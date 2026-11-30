@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "lockSha256": "85f1a32452715a266697f14ba763b35421898467d8b9e87b2fb0a467398f84e5",
-  "archiveSha256": "3a38e5ee79c23d0176dc98483a3953faa08f775c0032c86813b5cc7c06fb2f5b",
-  "archiveBytes": 8439477,
-  "fileCount": 303,
-  "files": 303,
-  "downloadUrl": "https://github.com/IM-DaXiong/bgxiong-third-party-adapters/releases/download/h3-face-refine-v1.0.10/third-party-frozen-resources-85f1a3245271.zip"
+  "lockSha256": "32180163473e80655c1111e54f904ef80310f3dd1c6d387d864c2e250f4c01fd",
+  "archiveSha256": "74cb43b9c93d6debcba8fb03416ae5c8d42157b3d698da4dbd8d1f2114c4ab48",
+  "archiveBytes": 8679117,
+  "fileCount": 312,
+  "files": 312,
+  "downloadUrl": "https://github.com/IM-DaXiong/bgxiong-third-party-adapters/releases/download/release-inputs-0.6.1202-32180163473e/third-party-frozen-resources-32180163473e.zip"
 }
