@@ -54,8 +54,9 @@ archiveStatus=sdk_package_and_install_envelope_validated
 
 
 $Inventory = @('adapter-install.json', 'LICENSE', 'README.md', 'README.txt', '安装说明.txt', 'package/adapter.wasm', 'package/manifest.json', 'package/manifest.sha256')
-$Inventory | ForEach-Object {
-    $Digest = (Get-FileHash -LiteralPath (Join-Path $OutputDirectory $_) -Algorithm SHA256).Hash.ToLowerInvariant()
-    "$Digest  $_"
-} | Set-Content -LiteralPath (Join-Path $OutputDirectory 'SHA256SUMS') -Encoding ascii
+$Lines = foreach ($Rel in $Inventory) {
+    $Digest = (Get-FileHash -LiteralPath (Join-Path $OutputDirectory $Rel) -Algorithm SHA256).Hash.ToLowerInvariant()
+    "$Digest  $Rel"
+}
+[IO.File]::WriteAllText((Join-Path $OutputDirectory 'SHA256SUMS'), (($Lines -join "`n") + "`n"), [Text.UTF8Encoding]::new($false))
 Write-Output "Installable package: $OutputDirectory"

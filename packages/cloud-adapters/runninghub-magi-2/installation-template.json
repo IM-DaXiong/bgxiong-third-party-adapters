@@ -31,7 +31,9 @@
       "revokedKeys": [],
       "denylistedHosts": [],
       "isFresh": false,
-      "supportedFeatures": ["operation-input-preflight-v2"]
+      "supportedFeatures": [
+        "operation-input-preflight-v2"
+      ]
     },
     "mediaTtlMs": 3600000,
     "transport": {
@@ -59,7 +61,6 @@
         "origins": [
           "https://www.runninghub.cn"
         ],
-        "accountOriginHostSuffix": "runninghub.cn",
         "customHeader": null
       }
     ]

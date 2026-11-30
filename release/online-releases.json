@@ -248,11 +248,16 @@
     },
     {
       "pluginId": "local.thirdparty.runninghub-magi-2",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "newInstall": true,
       "hostVersionRange": ">=0.6.1125",
-      "upgradeFrom": [],
-      "evidence": "release/evidence/20261130-runninghub-magi-2-0.1.0.json"
+      "upgradeFrom": [
+        {
+          "version": "0.1.0",
+          "manifestSha256": "364330279e0240d33666e0435a31acdd5b0589d4999424455bb1a2a5e90f911d"
+        }
+      ],
+      "evidence": "release/evidence/20261130-runninghub-magi-2-0.1.1.json"
     }
   ]
 }
