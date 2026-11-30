@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "packageDirectory": "package",
+  "manifestSha256": "BUILD_GENERATED_MANIFEST_SHA256",
+  "hostConfig": {
+    "bindingId": "runninghub-magi-2-manual",
+    "bindingRevision": 1,
+    "configurationRef": "runninghub-magi-2-v1",
+    "configuration": {
+      "endpointBaseUrl": "https://www.runninghub.cn",
+      "credentialRef": "runninghub-magi-2-user-key"
+    },
+    "network": {
+      "origins": [
+        "https://www.runninghub.cn",
+        "https://rh-images-1252422369.cos.ap-beijing.myqcloud.com",
+        "https://rh-images-switch-1252422369.cos.ap-guangzhou.myqcloud.com",
+        "https://rh-images.xiaoyaoyou.com",
+        "https://rh-comfyui01.tos-cn-beijing.volces.com"
+      ],
+      "allowPrivate": false,
+      "allowEmbeddedAuthorization": false,
+      "deniedHosts": [],
+      "deniedNetworks": []
+    },
+    "credentials": [],
+    "trust": {
+      "publishers": [],
+      "revokedPlugins": [],
+      "revokedVersions": [],
+      "revokedKeys": [],
+      "denylistedHosts": [],
+      "isFresh": false,
+      "supportedFeatures": ["operation-input-preflight-v2"]
+    },
+    "mediaTtlMs": 3600000,
+    "transport": {
+      "handshakeTimeoutMs": 10000,
+      "writeTimeoutMs": 60000,
+      "shutdownTimeoutMs": 10000,
+      "cancelGraceMs": 100
+    },
+    "budgetMs": {
+      "capabilities": 60000,
+      "probe": 60000,
+      "submit": 540000,
+      "query": 540000,
+      "cancel": 60000
+    },
+    "probe": null
+  },
+  "authentication": {
+    "source": "userInput",
+    "fields": [
+      {
+        "reference": "runninghub-magi-2-user-key",
+        "label": "RunningHub API Key（企业级-共享）",
+        "mode": "bearer",
+        "origins": [
+          "https://www.runninghub.cn"
+        ],
+        "accountOriginHostSuffix": "runninghub.cn",
+        "customHeader": null
+      }
+    ]
+  },
+  "managedMediaProbe": true
+}

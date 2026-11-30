@@ -245,6 +245,14 @@
         }
       ],
       "evidence": "release/evidence/20261128-bailian-asr-1.0.4-online-authorization.json"
+    },
+    {
+      "pluginId": "local.thirdparty.runninghub-magi-2",
+      "version": "0.1.0",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1125",
+      "upgradeFrom": [],
+      "evidence": "release/evidence/20261130-runninghub-magi-2-0.1.0.json"
     }
   ]
 }

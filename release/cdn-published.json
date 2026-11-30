@@ -8,13 +8,25 @@
       "bytes": 227056,
       "sha256": "5497ee6fe6f965a438479e988032e047880b63f3200bac5e3359643fb78278db"
     },
+    "local.bgx.ltx23-0.1.4.zip": {
+      "bytes": 224178,
+      "sha256": "50c1bfb7aa12d5c04d3b2af7a8bb7cac52d1772a5391f31f8c4716576680b548"
+    },
     "local.bgx.ltx25-0.1.0.zip": {
       "bytes": 226639,
       "sha256": "8154bc7172936a973acbbe75b37e734bb9dfae29332bb6349baaef8b40b22161"
     },
+    "local.bgx.ltx25-0.1.8.zip": {
+      "bytes": 232777,
+      "sha256": "917cd05391e5088098838e92e2c7ab330e90a96b8240701a77e3eedaecc91ea2"
+    },
     "local.bgx.minimax-h3-image-comfy-1.0.1.zip": {
       "bytes": 226444,
       "sha256": "86fda2203f8cba58e93e7a360062c27e6abd5e1a147facdd0c469d5aba9a93ed"
+    },
+    "local.bgx.minimax-h3-image-comfy-1.0.2.zip": {
+      "bytes": 223937,
+      "sha256": "a3cdb30f25d7648e5a814bccda37cfb5aac9da3b32ad4f571da38a8bf7c55cfb"
     },
     "local.bgx.minimax-m3-1.0.3.zip": {
       "bytes": 198051,
@@ -23,6 +35,10 @@
     "local.bgx.seedream-55-image-1.0.0.zip": {
       "bytes": 321721,
       "sha256": "afc4bf9288fb023efe0c433da0f5f7946b9cccbafb26b50cbd0119b8643cf7a4"
+    },
+    "local.bgx.seedream-55-image-1.0.1.zip": {
+      "bytes": 322674,
+      "sha256": "21274fbed320fa8245b61a3605695b86db5f8f2e7b83b4d820a4f935a6191d56"
     },
     "local.bgx.seedream-image-1.0.8.zip": {
       "bytes": 226442,
@@ -36,13 +52,29 @@
       "bytes": 224192,
       "sha256": "9a5f94740d67fece3787daa1d17921c0b4cf782a9ab99af1349d03867bad3a3f"
     },
+    "local.bgx.wan-animate2-0.1.3.zip": {
+      "bytes": 222021,
+      "sha256": "2308d4293688d6a6e8e4db5db1b21db7e37eb42278393bbe477c8ab8b473527b"
+    },
     "local.bgx.wan22-animate-0.2.13.zip": {
       "bytes": 318902,
       "sha256": "03f84834c5eee77ea3c335df5cfb5c66b8f7c80e13048f32e979601f21904d2f"
     },
+    "local.bgx.wan22-animate-0.2.14.zip": {
+      "bytes": 316721,
+      "sha256": "61e51686c5d00a92d609eeaa8dae20b4cf89a5298d3daa40a6377826d3c69f15"
+    },
     "local.bgx.wan22-s2v-0.1.5.zip": {
       "bytes": 215353,
       "sha256": "0a72e330d626ba6e10d894c9a3f8efb34f8a1ae15576704dc4c2acb06097d53a"
+    },
+    "local.bgx.wan22-s2v-0.1.6.zip": {
+      "bytes": 231339,
+      "sha256": "5d5b78a70b5f9ddc3b0fc66eb4e21a55be8dff92b91a201bf1a1d293098b369c"
+    },
+    "local.bgx.wan22-s2v-0.1.7.zip": {
+      "bytes": 229820,
+      "sha256": "9b9edb562cde596c5ac024efb898efbb27fe8d688c6b766af8e80a25b0f8906b"
     },
     "local.independent.comfy-h3-continuum-1.0.3.zip": {
       "bytes": 237280,
@@ -56,53 +88,25 @@
       "bytes": 405941,
       "sha256": "b5b6b50c93fc2cfd9da96799ab0f7ec45c1658a8a662a09330449658ed84adee"
     },
-    "local.thirdparty.runninghub-h3-all-1.0.5.zip": {
-      "bytes": 308739,
-      "sha256": "f4fd412a19181e5510b0c01970665d085dbf7a53deace9fb534ceda2280c04c8"
-    },
-    "local.thirdparty.runninghub-qwen-image-21-0.1.4.zip": {
-      "bytes": 241225,
-      "sha256": "144b77f165a201def6d1766951178efa223949a518ab23910cff4880995ec468"
-    },
-    "local.bgx.wan22-s2v-0.1.6.zip": {
-      "bytes": 231339,
-      "sha256": "5d5b78a70b5f9ddc3b0fc66eb4e21a55be8dff92b91a201bf1a1d293098b369c"
-    },
-    "local.bgx.ltx23-0.1.4.zip": {
-      "bytes": 224178,
-      "sha256": "50c1bfb7aa12d5c04d3b2af7a8bb7cac52d1772a5391f31f8c4716576680b548"
-    },
-    "local.bgx.ltx25-0.1.8.zip": {
-      "bytes": 232777,
-      "sha256": "917cd05391e5088098838e92e2c7ab330e90a96b8240701a77e3eedaecc91ea2"
-    },
-    "local.bgx.minimax-h3-image-comfy-1.0.2.zip": {
-      "bytes": 223937,
-      "sha256": "a3cdb30f25d7648e5a814bccda37cfb5aac9da3b32ad4f571da38a8bf7c55cfb"
-    },
-    "local.bgx.seedream-55-image-1.0.1.zip": {
-      "bytes": 322674,
-      "sha256": "21274fbed320fa8245b61a3605695b86db5f8f2e7b83b4d820a4f935a6191d56"
-    },
-    "local.bgx.wan-animate2-0.1.3.zip": {
-      "bytes": 222021,
-      "sha256": "2308d4293688d6a6e8e4db5db1b21db7e37eb42278393bbe477c8ab8b473527b"
-    },
-    "local.bgx.wan22-animate-0.2.14.zip": {
-      "bytes": 316721,
-      "sha256": "61e51686c5d00a92d609eeaa8dae20b4cf89a5298d3daa40a6377826d3c69f15"
-    },
-    "local.bgx.wan22-s2v-0.1.7.zip": {
-      "bytes": 229820,
-      "sha256": "9b9edb562cde596c5ac024efb898efbb27fe8d688c6b766af8e80a25b0f8906b"
-    },
     "local.thirdparty.h3-face-refine-1.0.0.zip": {
       "bytes": 400627,
       "sha256": "70fc5b19fb7355e365e103443ad7ebab45b74fc15e6e6d44087f7518de671af0"
     },
+    "local.thirdparty.runninghub-h3-all-1.0.5.zip": {
+      "bytes": 308739,
+      "sha256": "f4fd412a19181e5510b0c01970665d085dbf7a53deace9fb534ceda2280c04c8"
+    },
     "local.thirdparty.runninghub-h3-all-1.0.6.zip": {
       "bytes": 294408,
       "sha256": "2eb25e04b0cd56ff74c21a4766e264a9ae68a14693270560ba59fbef6db8ea9b"
+    },
+    "local.thirdparty.runninghub-magi-2-0.1.0.zip": {
+      "bytes": 236430,
+      "sha256": "e734040b5de8004dd7d40b91f4d51367168bd75b9ae24576734802fdd8a5f3a7"
+    },
+    "local.thirdparty.runninghub-qwen-image-21-0.1.4.zip": {
+      "bytes": 241225,
+      "sha256": "144b77f165a201def6d1766951178efa223949a518ab23910cff4880995ec468"
     }
   },
   "schemaVersion": 1
