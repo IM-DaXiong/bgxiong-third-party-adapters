@@ -12,7 +12,7 @@ use zune_png::PngDecoder;
 
 use crate::{
     append_media, create_media, fail, finish_media, http, malformed, media_len, port, read_media,
-    result_stage, text, Failure, Parameters, MODEL, PLUGIN,
+    result_stage, text, Failure, Parameters, PRO_MODEL, PLUGIN,
 };
 
 const RESULT_HOSTS: &[&str] = &[
@@ -127,6 +127,12 @@ fn check_pixels(size: Option<(usize, usize)>) -> Result<(), Failure> {
 }
 
 fn validate_image(bytes: &[u8], params: &Parameters<'_>) -> Result<&'static str, Failure> {
+    if params.model == PRO_MODEL {
+        return match infer::get(bytes).map(|kind| kind.mime_type()) {
+            Some(mime @ ("image/png" | "image/jpeg" | "image/webp" | "image/gif")) => Ok(mime),
+            _ => Err(malformed()),
+        };
+    }
     let options = DecoderOptions::new_safe()
         .set_strict_mode(true)
         .set_max_width(9_000)
@@ -367,7 +373,7 @@ pub(crate) fn collect(
         .collect();
         let completed = json!({
             "kind":"completed","vendorTaskId":null,"appliedParams":applied,"outputs":outputs,"usage":usage,
-            "data":{"model":MODEL,"providerRequestId":request_id,"imageCount":count,
+            "data":{"model":params.model,"providerRequestId":request_id,"imageCount":count,
                 "reportedUsageJson":response.get("usage").filter(|value| !value.is_null()).map(Value::to_string)},
         });
         persist_completed(host, request, &completed)?;

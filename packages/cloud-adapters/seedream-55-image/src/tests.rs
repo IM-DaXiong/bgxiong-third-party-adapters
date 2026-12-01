@@ -460,3 +460,44 @@ fn paid_attempt_failure_preserves_request_usage_and_partial_media() {
     assert_eq!(result["error"]["code"], "ACCEPTANCE_UNKNOWN");
     assert_eq!(host.plans.len(), 1);
 }
+
+#[test]
+fn pro_declares_four_supported_frames_and_sends_the_pro_request() {
+    let capabilities = capabilities();
+    let contracts = capabilities["capabilityContracts"].as_array().unwrap();
+    assert_eq!(contracts.len(), 4);
+    for operation in [PRO_GENERATE, PRO_EDIT] {
+        let contract = contracts.iter().find(|c| c["operations"][0]["id"] == operation).unwrap();
+        assert_eq!(contract["modelIds"], json!([PRO_MODEL]));
+        let controls = contract["operations"][0]["uiSchema"]["controls"].as_array().unwrap();
+        assert!(controls.iter().any(|c| c["displayRole"] == "aspectRatio"));
+        assert!(!controls.iter().any(|c| c["fieldPointer"] == "/outputFormat"));
+        for (ratio, size) in [("auto", "2K"), ("1:1", "2048x2048"), ("16:9", "2720x1530"), ("9:16", "1530x2720")] {
+            let mut host = Fixture::new();
+            let mut choice = selection(operation);
+            choice["modelId"] = json!(PRO_MODEL);
+            let mut input = json!({"prompt":"fixture","aspectRatio":ratio});
+            let media = if operation == PRO_EDIT {
+                let id = host.put("image", "image/png", host.png.clone());
+                input["referenceImages"] = json!([{"mediaId":id}]);
+                json!([{"id":id,"kind":"image","handle":id,"mime":"image/png"}])
+            } else {
+                json!([])
+            };
+            let result = host.invoke(&choice, input.clone(), media.clone(), false);
+            assert_eq!(result["kind"], "completed", "{result}");
+            assert_eq!(result["data"]["model"], PRO_MODEL);
+            assert_eq!(host.body["model"], PRO_MODEL);
+            assert_eq!(host.body["size"], size);
+            assert_eq!(host.body["watermark"], false);
+            assert_eq!(host.body["image"].is_string(), operation == PRO_EDIT);
+            assert!(host.body.get("output_format").is_none());
+            assert!(host.body.get("background").is_none());
+
+            host.plans.clear();
+            choice["modelId"] = json!(MODEL);
+            assert_ne!(host.invoke(&choice, input, media, false)["kind"], "completed");
+            assert!(host.plans.is_empty());
+        }
+    }
+}

@@ -3,11 +3,16 @@
   "packages": [
     {
       "pluginId": "local.bgx.seedream-55-image",
-      "version": "1.0.7",
+      "version": "1.0.8",
       "newInstall": true,
       "hostVersionRange": ">=0.6.1125",
-      "upgradeFrom": [],
-      "evidence": "release/evidence/20261123-current-adapters-host-range-authorization.json"
+      "upgradeFrom": [
+        {
+          "version": "1.0.7",
+          "manifestSha256": "62a7e5860b406a63675894bcbfa7e8cb417e956eddc210095034e148caeacf0d"
+        }
+      ],
+      "evidence": "release/evidence/20261201-seedream-1.0.8-online-authorization.json"
     },
     {
       "pluginId": "local.bgx.wan-animate2",
@@ -97,14 +102,6 @@
     {
       "pluginId": "local.bgx.seedvr2-image",
       "version": "1.0.4",
-      "newInstall": true,
-      "hostVersionRange": ">=0.6.1125",
-      "upgradeFrom": [],
-      "evidence": "release/evidence/20261123-current-adapters-host-range-authorization.json"
-    },
-    {
-      "pluginId": "local.bgx.seedream-image",
-      "version": "1.0.8",
       "newInstall": true,
       "hostVersionRange": ">=0.6.1125",
       "upgradeFrom": [],

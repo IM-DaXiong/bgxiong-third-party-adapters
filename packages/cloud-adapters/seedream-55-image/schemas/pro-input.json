@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "prompt": {
+      "type": "string",
+      "minLength": 1
+    },
+    "aspectRatio": {
+      "type": "string",
+      "enum": [
+        "auto",
+        "1:1",
+        "16:9",
+        "9:16"
+      ],
+      "default": "auto"
+    },
+    "responseFormat": {
+      "type": "string",
+      "enum": [
+        "url",
+        "b64_json"
+      ],
+      "default": "url"
+    },
+    "watermark": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "required": [
+    "prompt"
+  ],
+  "additionalProperties": false
+}

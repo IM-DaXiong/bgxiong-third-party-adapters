@@ -5,7 +5,7 @@ extern crate alloc;
 
 use alloc::{
     borrow::ToOwned,
-    string::String,
+    string::{String, ToString},
     vec::Vec,
 };
 
@@ -20,6 +20,9 @@ use sha2::{Digest, Sha256};
 
 const PLUGIN: &str = "local.bgx.seedream-55-image";
 const MODEL: &str = "doubao-seedream-5-5-261028";
+const PRO_MODEL: &str = "doubao-seedream-5-0-pro-260628";
+const PRO_GENERATE: &str = "local.bgx.seedream-55-image/generate-5-0-pro";
+const PRO_EDIT: &str = "local.bgx.seedream-55-image/edit-5-0-pro";
 const GENERATE: &str = "local.bgx.seedream-55-image/generate";
 const EDIT: &str = "local.bgx.seedream-55-image/edit";
 const OP_VERSION: u64 = 1;
@@ -91,15 +94,27 @@ fn control(pointer: &str, widget: &str, label: &str, group: &str, role: Option<&
     value
 }
 
-fn capability(edit: bool) -> Value {
-    let input = schema(
-        "input",
+fn capability(edit: bool, pro: bool) -> Value {
+    let input = if pro {
+        let mut definition: Value = serde_json::from_str(include_str!("../schemas/pro-input.json"))
+            .expect("Seedream Pro input schema");
         if edit {
-            include_str!("../schemas/edit-input.json")
-        } else {
-            include_str!("../schemas/input.json")
-        },
-    );
+            let edit_schema: Value = serde_json::from_str(include_str!("../schemas/edit-input.json"))
+                .expect("Seedream edit input schema");
+            definition["properties"]["referenceImages"] = edit_schema["properties"]["referenceImages"].clone();
+            definition["required"] = json!(["prompt", "referenceImages"]);
+        }
+        schema("input", &definition.to_string())
+    } else {
+        schema(
+            "input",
+            if edit {
+                include_str!("../schemas/edit-input.json")
+            } else {
+                include_str!("../schemas/input.json")
+            },
+        )
+    };
     let config = schema("config", CONFIG);
     let output = schema("output", include_str!("../schemas/output.json"));
     let mut controls = vec![
@@ -124,6 +139,12 @@ fn capability(edit: bool) -> Value {
         control("/background", "select", "背景", "参数", None),
         control("/watermark", "toggle", "水印", "参数", None),
     ];
+    if pro {
+        controls.retain(|control| !matches!(
+            control["fieldPointer"].as_str(),
+            Some("/size" | "/resolution" | "/outputFormat" | "/background")
+        ));
+    }
     let slots = if edit {
         controls.push(control(
             "/referenceImages",
@@ -136,13 +157,18 @@ fn capability(edit: bool) -> Value {
     } else {
         json!([])
     };
+    let (local_id, model, operation, label) = match (pro, edit) {
+        (false, false) => ("image", MODEL, GENERATE, "Seedream 5.5 文生图"),
+        (false, true) => ("image-edit", MODEL, EDIT, "Seedream 5.5 参考图生图"),
+        (true, false) => ("pro-image", PRO_MODEL, PRO_GENERATE, "Seedream 5.0 Pro 文生图"),
+        (true, true) => ("pro-image-edit", PRO_MODEL, PRO_EDIT, "Seedream 5.0 Pro 参考图生图"),
+    };
     json!({
-        "schemaVersion":2,"localId":if edit {"image-edit"} else {"image"},
-        "capabilityKey":"image.generate","transportSlot":"image","modelIds":[MODEL],
+        "schemaVersion":2,"localId":local_id,
+        "capabilityKey":"image.generate","transportSlot":"image","modelIds":[model],
         "configurationSchema":{"id":"config","digest":config["digest"]},"schemas":[input,config,output],
         "operations":[{
-            "id":if edit {EDIT} else {GENERATE},"version":OP_VERSION,
-            "label":if edit {"Seedream 5.5 参考图生图"} else {"Seedream 5.5 文生图"},
+            "id":operation,"version":OP_VERSION,"label":label,
             "inputProfile":"operation-input-v1",
             "inputSchema":{"id":"input","digest":input["digest"]},
             "outputSchema":{"id":"output","digest":output["digest"]},"resumeSchema":null,
@@ -159,7 +185,7 @@ fn capability(edit: bool) -> Value {
 fn capabilities() -> Value {
     json!({
         "schemaVersion":2,"pluginId":PLUGIN,"pluginVersion":env!("CARGO_PKG_VERSION"),
-        "capabilityContracts":[capability(false),capability(true)],
+        "capabilityContracts":[capability(false, false),capability(true, false),capability(false, true),capability(true, true)],
     })
 }
 
@@ -248,11 +274,14 @@ fn request_body(
         .as_array()
         .filter(|media| media.len() == params.references.len())
         .ok_or_else(missing)?;
-    let body = json!({
-        "model":MODEL,"prompt":params.prompt,"size":params.size,"stream":false,
-        "response_format":params.response_format,"output_format":params.output_format,
-        "watermark":params.watermark,"background":params.background,
+    let mut body = json!({
+        "model":params.model,"prompt":params.prompt,"size":params.size,"stream":false,
+        "response_format":params.response_format,"watermark":params.watermark,
     });
+    if params.model == MODEL {
+        body["output_format"] = json!(params.output_format);
+        body["background"] = json!(params.background);
+    }
     let mut prefix = serde_json::to_vec(&body).map_err(|_| malformed())?;
     let mut refs = vec![];
     let mut upper_bound = prefix.len() + 16;

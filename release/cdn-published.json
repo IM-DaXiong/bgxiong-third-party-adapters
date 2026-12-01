@@ -40,6 +40,10 @@
       "bytes": 322674,
       "sha256": "21274fbed320fa8245b61a3605695b86db5f8f2e7b83b4d820a4f935a6191d56"
     },
+      "local.bgx.seedream-55-image-1.0.8.zip": {
+        "bytes": 331838,
+        "sha256": "6552213869a1319cc65c56218bdde75e06df446c0b6e62e3fc9ac8e9856a5049"
+      },
     "local.bgx.seedream-image-1.0.8.zip": {
       "bytes": 226442,
       "sha256": "7b8aa609c6a8d572557170254aaf9c11ff8eba50bb5bbfad2cee4eaa6822f258"

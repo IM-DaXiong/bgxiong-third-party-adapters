@@ -4,45 +4,45 @@
   "packages": [
     {
       "pluginId": "local.bgx.seedream-55-image",
-      "version": "1.0.7",
+      "version": "1.0.8",
       "kind": "installable",
-      "validation": "sdk_package_validated",
+      "validation": "sdk_package_and_install_envelope_validated",
       "sourceManifest": "packages/cloud-adapters/seedream-55-image/manifest.json",
       "files": [
         {
           "path": "adapter-install.json",
-          "source": "artifacts/current/local.bgx.seedream-55-image/1.0.7/adapter-install.json",
-          "sha256": "2e250cf4633c97478ff98cf615d8c1e2283261edc4bb9e524e8bd0b158b5c6d0"
+          "source": "artifacts/current/local.bgx.seedream-55-image/1.0.8/adapter-install.json",
+          "sha256": "869b890929fedcf5e827aed762ee780f31ceaa3bb0696630fc071e183397737d"
         },
         {
           "path": "LICENSE",
-          "source": "artifacts/current/local.bgx.seedream-55-image/1.0.7/LICENSE",
+          "source": "artifacts/current/local.bgx.seedream-55-image/1.0.8/LICENSE",
           "sha256": "167618679a782bcde34af87d1f7c45afa2d11677d8c5d9f3ff540d4e5935a504"
         },
         {
           "path": "package/adapter.wasm",
-          "source": "artifacts/current/local.bgx.seedream-55-image/1.0.7/package/adapter.wasm",
-          "sha256": "f0544c75a3695403fc1e09b9be4c47fb2b4a54e04977865a8b5719de20da4228"
+          "source": "artifacts/current/local.bgx.seedream-55-image/1.0.8/package/adapter.wasm",
+          "sha256": "8b0370a98931b61e4a968cd7c2eeeb786f4e664203fe6db912dbf499b8e046fe"
         },
         {
           "path": "package/manifest.json",
-          "source": "artifacts/current/local.bgx.seedream-55-image/1.0.7/package/manifest.json",
-          "sha256": "62a7e5860b406a63675894bcbfa7e8cb417e956eddc210095034e148caeacf0d"
+          "source": "artifacts/current/local.bgx.seedream-55-image/1.0.8/package/manifest.json",
+          "sha256": "32d7b9899630f59cb4f555baa1ffd7a6039a04759de14ce24af6f0b34a1b5161"
         },
         {
           "path": "package/manifest.sha256",
-          "source": "artifacts/current/local.bgx.seedream-55-image/1.0.7/package/manifest.sha256",
-          "sha256": "51773f9a56198b997450cabb8760fdba786b583669a719467b918997360470fb"
+          "source": "artifacts/current/local.bgx.seedream-55-image/1.0.8/package/manifest.sha256",
+          "sha256": "26177e72bf1ce816e3e529cab498f0472c4d812a3bf22ba1c5568c8c5f593d51"
         },
         {
           "path": "README.txt",
-          "source": "artifacts/current/local.bgx.seedream-55-image/1.0.7/README.txt",
-          "sha256": "eb2e8bd3dced2539e54fb7d056d8f57d4624ba2837e3d9b013e5bd9163c6cb44"
+          "source": "artifacts/current/local.bgx.seedream-55-image/1.0.8/README.txt",
+          "sha256": "296d6986ed7da3c5b85b14ad3ffbc42e4ec7fb6b550f796b725e00e5e2ebd6c8"
         },
         {
           "path": "安装说明.txt",
-          "source": "artifacts/current/local.bgx.seedream-55-image/1.0.7/安装说明.txt",
-          "sha256": "134114226b5c0d6146835460bd940acd55524c7da5b31f07b60abd525a3853e8"
+          "source": "artifacts/current/local.bgx.seedream-55-image/1.0.8/安装说明.txt",
+          "sha256": "2c148a0468b0a209e7b62e62ad6329ef2649bb269fd5a2284e98867d118d3240"
         }
       ]
     },
@@ -913,50 +913,6 @@
           "path": "安装说明.txt",
           "source": "artifacts/current/local.bgx.seedvr2-image/1.0.4/安装说明.txt",
           "sha256": "6972dd5975a9009e396d7f4b1541b41ad24746c0098e1731e1275c5a43849fbc"
-        }
-      ]
-    },
-    {
-      "pluginId": "local.bgx.seedream-image",
-      "version": "1.0.8",
-      "kind": "installable",
-      "validation": "sdk_package_validated",
-      "sourceManifest": "packages/cloud-adapters/seedream-image/manifest.json",
-      "files": [
-        {
-          "path": "adapter-install.json",
-          "source": "artifacts/current/local.bgx.seedream-image/1.0.8/adapter-install.json",
-          "sha256": "ee2a9637f53d62f973e292663a78cce5b171e13461864830c57456a1bb6b8b2d"
-        },
-        {
-          "path": "LICENSE",
-          "source": "artifacts/current/local.bgx.seedream-image/1.0.8/LICENSE",
-          "sha256": "167618679a782bcde34af87d1f7c45afa2d11677d8c5d9f3ff540d4e5935a504"
-        },
-        {
-          "path": "package/adapter.wasm",
-          "source": "artifacts/current/local.bgx.seedream-image/1.0.8/package/adapter.wasm",
-          "sha256": "9d6cc470fd48ec889eaa2a4be6c0798bab323499bf10dc0821888c95242f06d8"
-        },
-        {
-          "path": "package/manifest.json",
-          "source": "artifacts/current/local.bgx.seedream-image/1.0.8/package/manifest.json",
-          "sha256": "33199e9185770d4e1e19c51c25d15ee24d2bf0ea141b0b039cbae75f3b414aab"
-        },
-        {
-          "path": "package/manifest.sha256",
-          "source": "artifacts/current/local.bgx.seedream-image/1.0.8/package/manifest.sha256",
-          "sha256": "20579c91fd7bd58e140a620948c5894ef764860ac83bdf5b1d291de1fb3f9556"
-        },
-        {
-          "path": "README.txt",
-          "source": "artifacts/current/local.bgx.seedream-image/1.0.8/README.txt",
-          "sha256": "7ee970c8a3fc2e53ac429f1811432c6c9e7cda1a6c9f13762f55a024351a1256"
-        },
-        {
-          "path": "安装说明.txt",
-          "source": "artifacts/current/local.bgx.seedream-image/1.0.8/安装说明.txt",
-          "sha256": "ba5872b3f0999c41254baf959672139dea36de1567c2f8a0c619013792c97afe"
         }
       ]
     },

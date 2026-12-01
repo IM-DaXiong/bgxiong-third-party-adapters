@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "kind": "ownerAuthorizedBeforeOnlineAcceptance",
+  "authorization": "2026-12-01 用户在确认 Seedream 1.0.8 合包及待验结果后明确要求直接用工具发布到生产 CDN。桌面安装和方舟真实出图待验。",
+  "packages": [
+    {
+      "pluginId": "local.bgx.seedream-55-image",
+      "version": "1.0.8",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1125",
+      "upgradeFrom": [
+        {
+          "version": "1.0.7",
+          "manifestSha256": "62a7e5860b406a63675894bcbfa7e8cb417e956eddc210095034e148caeacf0d"
+        }
+      ],
+      "targetZipBytes": 331838,
+      "targetZipSha256": "6552213869a1319cc65c56218bdde75e06df446c0b6e62e3fc9ac8e9856a5049"
+    }
+  ],
+  "sourceLock": "release/evidence/20261201-seedream-1.0.8-upgrade-sources.json"
+}
