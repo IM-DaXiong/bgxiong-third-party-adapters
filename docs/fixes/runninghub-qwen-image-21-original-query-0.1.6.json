@@ -1,0 +1,10 @@
+{
+  "packageDigest": "ceb6e6fc60987a2c62dae982e02e804c58faf6caf6944f4fddef6d9c24c317c0",
+  "pluginId": "local.thirdparty.runninghub-qwen-image-21",
+  "version": "0.1.6",
+  "operations": {
+    "local.thirdparty.runninghub-qwen-image-21/text-to-image": {"workflowId":"2119749068753825793"},
+    "local.thirdparty.runninghub-qwen-image-21/image-edit": {"workflowId":"2119750262788284418"}
+  },
+  "vendorTaskIdField": "taskId"
+}
