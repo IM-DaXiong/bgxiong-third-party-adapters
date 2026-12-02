@@ -17,10 +17,10 @@ import shutil
 import sys
 from types import SimpleNamespace
 import zipfile
-from artifact_paths import archive_checkout
+from artifact_paths import archive_checkout, cdn_directory
 
 ROOT = Path(__file__).resolve().parents[1]
-DEST = Path("L:/00Dev/bgxiong-00-release/cdn-bgxiong-third-party-adapters")
+DEST = cdn_directory(ROOT)
 QUALIFICATION = archive_checkout(ROOT) / "artifacts" / "cdn-index" / "qualification"
 
 

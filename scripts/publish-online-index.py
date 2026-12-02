@@ -19,7 +19,7 @@ import sys
 import tempfile
 import urllib.request
 import zipfile
-from artifact_paths import archive_checkout
+from artifact_paths import archive_checkout, cdn_directory
 
 ROOT = Path(__file__).resolve().parents[1]
 INDEX_URL = 'https://r.bgxiong.com/client/ai-story/bgxiong-third-party-adapters/latest.json'
@@ -200,7 +200,7 @@ def validate_owner_authorized_online_batch(entry, evidence, size, sha256):
 
 def validated_packages(args, zip_directory=None):
     if zip_directory is None:
-        zip_directory = Path("L:/00Dev/bgxiong-00-release/cdn-bgxiong-third-party-adapters")
+        zip_directory = cdn_directory(ROOT)
     current = read(ROOT/'release/current.json')
     archive_root = archive_checkout(ROOT)
     eligible = read(ROOT/'release/online-releases.json')

@@ -3,6 +3,10 @@ from pathlib import Path
 import subprocess
 
 
+def cdn_directory(checkout: Path) -> Path:
+    return checkout.parent / "bgxiong-00-release" / "cdn-bgxiong-third-party-adapters"
+
+
 def archive_checkout(checkout: Path) -> Path:
     if not (checkout / ".git").is_file():
         return checkout.resolve()
