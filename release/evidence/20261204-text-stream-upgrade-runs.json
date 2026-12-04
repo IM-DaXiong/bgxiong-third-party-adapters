@@ -1,0 +1,69 @@
+{
+  "testBinarySha256": "7eb651a1b576af51d959971268cdb1ddf3788ec376ff6e385a7db3c35cd793ce",
+  "hostExeSha256": "d70209dcb068aa5e8230fea7e50167c8683b05c44b8f15b2212000571af76c41",
+  "previousHost": "0.6.1206",
+  "previousHostOffersPreviousVersions": true,
+  "accountBindingPreserved": true,
+  "installedUpgradeRuns": [
+    {
+      "kind": "installedSourceOnlineUpgrade",
+      "pluginId": "local.bgx.bailian-token-plan",
+      "sourceVersion": "1.1.0",
+      "sourceManifestSha256": "a8d0c460eee1ea849664f65fc5312adc883826821f6b282827563fa5053126fd",
+      "targetVersion": "1.2.0",
+      "targetZipSha256": "e392ca0baa5c0d90b824591ff8a5b0a382289c216dff097e702b8bfa201a492c",
+      "targetZipBytes": 320549,
+      "hostVersion": "0.6.1207",
+      "phase": "done",
+      "currentSelectionMigrated": true,
+      "indexSequence": 36,
+      "evidenceSha256": "d3d7746b388417b0d6d9b0dbc0bf7da6cde949764a087b8772693ff7b3f3444f",
+      "validatedHostRange": ">=0.6.1207"
+    },
+    {
+      "kind": "installedSourceOnlineUpgrade",
+      "pluginId": "local.bgx.deepseek-text",
+      "sourceVersion": "1.2.0",
+      "sourceManifestSha256": "f236d46f1e45f3f859fce4628bc125be10e1c6b43903c92a13cfaaa0c337c55b",
+      "targetVersion": "1.3.0",
+      "targetZipSha256": "ea4a7c4d764dcaaeae0ef86d7f706b6016e563b793da5edc14da554f9c14ce88",
+      "targetZipBytes": 322100,
+      "hostVersion": "0.6.1207",
+      "phase": "done",
+      "currentSelectionMigrated": true,
+      "indexSequence": 36,
+      "evidenceSha256": "f9f23bc4fbc4ffdc9c1c0d16730bb49ed17f96d7062336e701df6aecda9930c3",
+      "validatedHostRange": ">=0.6.1207"
+    },
+    {
+      "kind": "installedSourceOnlineUpgrade",
+      "pluginId": "local.bgx.minimax-m3",
+      "sourceVersion": "1.1.0",
+      "sourceManifestSha256": "25f95c1a7504da74655bb9d8bbd5235cdf1434569bdaf92cf4bf49a5f235b26e",
+      "targetVersion": "1.2.0",
+      "targetZipSha256": "f3ca7617748dba81595aa5b75266329b07e0dda8f569b9420cc56447f6d9dbba",
+      "targetZipBytes": 330420,
+      "hostVersion": "0.6.1207",
+      "phase": "done",
+      "currentSelectionMigrated": true,
+      "indexSequence": 36,
+      "evidenceSha256": "e4fa0bcc0756b38ab23a27b99b2727fcef2586a580cf83012000bee74f31c421",
+      "validatedHostRange": ">=0.6.1207"
+    },
+    {
+      "kind": "installedSourceOnlineUpgrade",
+      "pluginId": "local.bgx.qwen-38-max",
+      "sourceVersion": "1.2.0",
+      "sourceManifestSha256": "7d5db3a1c102ab7ff3239a6db3f017972c56090663352a61d04dd51ba175df1d",
+      "targetVersion": "1.3.0",
+      "targetZipSha256": "83b8029bfa05e14a7b06f844c8fc5193aa8db5c6219d2678ea3f75f14d922248",
+      "targetZipBytes": 320947,
+      "hostVersion": "0.6.1207",
+      "phase": "done",
+      "currentSelectionMigrated": true,
+      "indexSequence": 36,
+      "evidenceSha256": "01f81be2dcc491b35881d06b6bd08096f8473de123dea1ce9c945c9d00b27a25",
+      "validatedHostRange": ">=0.6.1207"
+    }
+  ]
+}

@@ -8,6 +8,10 @@
       "bytes": 249212,
       "sha256": "76a97bef132826614477019a63ff52a5ba6dd38f889ed6ff55537c57fdc2d0b2"
     },
+    "local.bgx.bailian-token-plan-1.2.0.zip": {
+      "bytes": 320549,
+      "sha256": "e392ca0baa5c0d90b824591ff8a5b0a382289c216dff097e702b8bfa201a492c"
+    },
     "local.bgx.deepseek-text-1.0.1.zip": {
       "bytes": 200859,
       "sha256": "8c6e6fbda4ce67d1f4f6663e3a12e60d0550e451ed2a07d0f2d6ff7a8305442b"
@@ -19,6 +23,10 @@
     "local.bgx.deepseek-text-1.2.0.zip": {
       "bytes": 249939,
       "sha256": "bcfcf6e4298b6fcc628d4371050e5c9208c8f1a22e4c728d3e88385f1145cd1a"
+    },
+    "local.bgx.deepseek-text-1.3.0.zip": {
+      "bytes": 322100,
+      "sha256": "ea4a7c4d764dcaaeae0ef86d7f706b6016e563b793da5edc14da554f9c14ce88"
     },
     "local.bgx.ltx23-0.1.2.zip": {
       "bytes": 227056,
@@ -52,6 +60,10 @@
       "bytes": 259022,
       "sha256": "4cc7799f081055efbd244385fc93da1ce1c9105c40754941899c633067509435"
     },
+    "local.bgx.minimax-m3-1.2.0.zip": {
+      "bytes": 330420,
+      "sha256": "f3ca7617748dba81595aa5b75266329b07e0dda8f569b9420cc56447f6d9dbba"
+    },
     "local.bgx.qwen-38-max-1.1.1.zip": {
       "bytes": 222509,
       "sha256": "c9f6cfb9763cee88e97acc1309f5ecca4cbe5dd671fa916d864cbae9bfd11023"
@@ -59,6 +71,10 @@
     "local.bgx.qwen-38-max-1.2.0.zip": {
       "bytes": 248948,
       "sha256": "974b2189daa4dd9ed03d6279c55991312d2ef8900a6667e11ab4de343c323b66"
+    },
+    "local.bgx.qwen-38-max-1.3.0.zip": {
+      "bytes": 320947,
+      "sha256": "83b8029bfa05e14a7b06f844c8fc5193aa8db5c6219d2678ea3f75f14d922248"
     },
     "local.bgx.seedream-55-image-1.0.0.zip": {
       "bytes": 321721,
