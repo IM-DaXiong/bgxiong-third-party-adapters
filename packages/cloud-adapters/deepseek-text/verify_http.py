@@ -1,12 +1,16 @@
 """Real local HTTP through the fixed public CLI/worker; never calls the vendor."""
 import argparse
+import base64
 import copy
+import hashlib
 import json
+import struct
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import subprocess
 import threading
 import uuid
+import zlib
 
 
 def main():
@@ -69,6 +73,14 @@ def main():
     workspace = args.output / "workspace"
     records = []
 
+    # The SDK leases a real, strictly decodable PNG. Compare the outgoing bytes.
+    def png_chunk(kind, data):
+        return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
+
+    image_bytes = b"\x89PNG\r\n\x1a\n" + png_chunk(b"IHDR", struct.pack(">IIBBBBB", 64, 64, 8, 2, 0, 0, 0))
+    image_bytes += png_chunk(b"IDAT", zlib.compress((b"\0" + b"\xff\0\0" * 64) * 64)) + png_chunk(b"IEND", b"")
+    image_url = "data:image/png;base64," + base64.b64encode(image_bytes).decode("ascii")
+
     def invoke(operation, payload, label):
         request = {"protocolVersion": 2, "operation": operation, "profileId": "deepseek-http-fixture", "capabilitySlot": "generic" if operation == "capabilities" else "text", "requestId": str(uuid.uuid4()), "budgetMs": 60000, "payloadJson": json.dumps(payload, ensure_ascii=False), "bindingId": "deepseek-http-fixture", "negotiatedVersion": 2, "enabledFeatures": []}
         source = args.output / (label + ".input.json")
@@ -89,12 +101,22 @@ def main():
         catalog = json.loads(response["dataJson"])
         operation = catalog["capabilityContracts"][0]["operations"][0]
         payload = {"schemaVersion": 2, "modelId": "deepseek-flash", "capabilityKey": "text.generate", "operationId": operation["id"], "operationVersion": operation["version"], "inputSchemaDigest": operation["inputSchema"]["digest"], "input": {"messages": [{"role": "system", "content": "保持原文"}, {"role": "user", "content": original}], "parameters": {"thinking": False, "maxTokens": 32}}, "media": [], "configuration": config["configuration"], "uploads": []}
-        cases = [("normal", None), ("no-usage", None), ("unauthorized", "UNAUTHORIZED"), ("rate-limit", "RATE_LIMITED"), ("business-error", "UPSTREAM_ERROR"), ("wrong-model", "UPSTREAM_ERROR"), ("malformed", "UPSTREAM_ERROR"), ("unsupported-temperature", "INVALID_INPUT")]
+        cases = [("normal", None), ("image", None), ("no-usage", None), ("unauthorized", "UNAUTHORIZED"), ("rate-limit", "RATE_LIMITED"), ("business-error", "UPSTREAM_ERROR"), ("wrong-model", "UPSTREAM_ERROR"), ("malformed", "UPSTREAM_ERROR"), ("unsupported-temperature", "INVALID_INPUT")]
         if args.recorded_response:
             cases = [('recorded-vendor-response', None)]
         for name, expected_error in cases:
             scenario["name"] = name
             p = copy.deepcopy(payload)
+            config["media"] = []
+            if name == "image":
+                image_file = workspace / "inputs" / "sample.png"
+                image_file.parent.mkdir(exist_ok=True)
+                image_file.write_bytes(image_bytes)
+                config["media"] = [{"id": "image-1", "kind": "image", "path": str(image_file)}]
+                p["media"] = [{"id": "image-1", "kind": "image", "handle": "pending", "mime": "image/png", "fileName": hashlib.sha256(image_bytes).hexdigest() + ".png", "byteLength": str(len(image_bytes))}]
+                p["input"]["imageMedia"] = ["image-1"]
+                p["input"]["messages"][1]["content"] = [{"type": "text", "text": original}, {"type": "image", "mediaId": "image-1", "detail": "low"}]
+            config_file.write_text(json.dumps(config), encoding="utf-8")
             if name == "unsupported-temperature":
                 p["input"]["parameters"]["temperature"] = 0.7
                 p["input"]["parameters"]["thinking"] = True
@@ -122,7 +144,11 @@ def main():
         for call in calls:
             assert call["path"] == "/chat/completions" and call["credentialMatched"]
             assert call["body"]["model"] == "deepseek-flash"
-            assert call["body"]["messages"][1]["content"] == original
+            content = call["body"]["messages"][1]["content"]
+            if call["scenario"] == "image":
+                assert content == [{"type": "text", "text": original}, {"type": "image_url", "image_url": {"url": image_url, "detail": "low"}}]
+            else:
+                assert content == original
             assert call["body"]["max_tokens"] == 32 and call["body"]["thinking"]["type"] == "disabled"
         (args.output / "http-calls.json").write_text(json.dumps(calls, ensure_ascii=False, indent=2), encoding="utf-8")
         print(json.dumps({"status": "PASS", "cases": len(records), "httpCalls": len(calls), "scope": "local real HTTP through fixed SDK CLI/worker; no vendor request"}))

@@ -11,6 +11,8 @@
 
 ## 开发与交付约定
 
+- **复用账号中心（用户 2026-12-04）**：同厂商、同账号权限和鉴权合同的模型优先归入同一个适配包，共用账号中心已有账号。模型能力不同可以分操作，模型 ID、显示名、简介、资费与限制逐模型声明。只有鉴权、账号隔离或服务边界确有差异才拆包。见[开发指南](docs/DEVELOPING.md#账号中心与多模型适配包)。
+
 - **源码与成品各只留一处（用户2026-11-19）**：当前适配器源码只放 `packages/<分组>/<包名>`，一个包一个目录，不在 `projects/`、`artifacts/` 或发行哈希目录再放一份源码。本机安装归档只放 `artifacts/current/<pluginId>/<version>/`，文件树与 `release/current.json` 指向的字节一致，布局统一为安装信封、`package/manifest.json`、`package/manifest.sha256`、`package/adapter.wasm`，以及该包实际需要的 LICENSE、说明和伴随文件。每个 pluginId 只保留发行锁里的当前版本。旧版本成品、候选目录和已经搬进 `artifacts/current` 的散列发行副本直接删除，不另留平行成品目录。本地测试安装和卸载只使用 `artifacts/current/<pluginId>/<version>/`，该目录里有 `adapter-install.json`。不要再从 `artifacts/cache`、`artifacts/downloads`、`build/` 或 `projects/install-*` 拿安装包。
 
 - **本地与公开目录一致（用户2026-11-11）**：遵循 `docs/DIRECTORY_LAYOUT.zh-CN.md`。源码在 packages/projects，发行锁与下载目录在 release；完整二进制通过 Releases 分发并可远程恢复，artifacts/current 与安装 ZIP 解压树一致。旧根迁移材料、退役 sources 及重复产物入口已保全到 records/20261111-layout-cleanup，禁止重新创建活动 sources/main。不得把 sourceExample 或托管运行时说明文件冒充通用可安装 ZIP。

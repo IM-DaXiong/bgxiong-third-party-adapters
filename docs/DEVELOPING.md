@@ -18,3 +18,41 @@
 - 不得出现 `.sdkv2`、`SDK v2` 或其他内部技术尾标；也不要把 Zero Author、independent、author package、author example 等内部措辞写进显示名。
 - 内部 `pluginId`、`operationId`、API `modelId` 和账号 / 路由绑定不随显示名改动。
 - 默认账号名和别名应使用上述显示名（通常即 manifest `displayName`）。不要把内部 ID 当作标题。若宿主仍回退到 pluginId，属主程序问题，不在本仓改宿主。
+
+## 账号中心与多模型适配包
+
+同厂商的模型共用接口账号、权限和鉴权时，优先合在一个适配包。DeepSeek Flash 与 DeepSeek V4 Pro 共用一个 DeepSeek 包和一个凭证引用。用户在安装或换绑时直接选择账号中心已配置的 DeepSeek 账号。只有确实需要其他账号且账号中心尚未配置时，才新建账号。
+
+包内为每个模型分别登记模型 ID 和展示资料。输入模态、参数或请求结构有差异时，按各自合同声明操作，仍复用同一凭证引用。凭证来源、可用地区或权限隔离确实无法共用时才拆包，在包说明中写清边界。认证全程使用账号引用，密钥留在账号中心。验收用同一个已有账号选择包内各模型，确认无需重复填密钥且请求使用选中的账号。
+
+## 能力映射的模型资料
+
+制作新包或更新包时，为每个可选模型在 `adapter-install.json` 的 `modelPresentation` 写一条资料。键使用该包能力声明 `modelIds` 中的原始模型 ID。比格熊从该字段读取厂牌、产品名和简介。宿主支持此字段后再将它放进面向该宿主的正式包。
+
+```json
+{
+  "modelPresentation": {
+    "example-model": {
+      "displayName": "Example Model",
+      "vendor": "Example",
+      "summary": "支持多轮文本对话与摘要",
+      "contextWindowTokens": 32768,
+      "pricing": "厂商按输入与输出 tokens 分别计费",
+      "limits": "单次最多输出 8,192 tokens，仅支持纯文本"
+    }
+  }
+}
+```
+
+- `displayName`、`vendor` 和 `summary` 必填。简介用一句话写清适配器实际开放的输入、用途与输出。
+- `contextWindowTokens` 用整数标明上下文总窗口。单次最大输出写入 `limits`，图片张数、视频时长和分辨率等按实际能力填写。纯文本适配器应注明纯文本，即使同名厂商模型还有其他模态。
+- `pricing` 写清币种、计量单位和适用档位。厂商按套餐、地区或时段收取不同费用时，注明适用范围。在包说明中记录官方来源和核对日期。本地模型区分本机资源开销与云平台费用。
+- 资料未公开或无法确认时，省略对应可选字段。制包验收时打开「设置 → 能力映射」，逐个核对厂牌、模型名、简介和限制。多模型包应分别检查每行的资料是否对应正确模型。
+
+### 文本模型的附件输入
+
+同一个 `text.generate` 操作下的模型需要有相同输入模态。输入模态不同的模型分别声明操作。每个操作用正式模型名作为 `label`，登记别名默认从 `modelPresentation.displayName` 取得。
+
+纯文本仍可使用 `messages[].content` 字符串。支持附件的操作把 `content` 声明为 `oneOf`，允许字符串或有顺序的内容块数组。文本块为 `{"type":"text","text":"描述这段视频"}`。本地图片、视频块使用 `{"type":"image","mediaId":"media-1"}` 和 `{"type":"video","mediaId":"media-2","fps":1}`。对应素材 ID 分别列在 `input.imageMedia`、`input.videoMedia`，并在操作中声明 `/imageMedia`、`/videoMedia` 的可选 `mediaSlots`，`minCount` 为 0，`maxCount` 为该包实际支持的正整数。外部地址使用同类别的 `url` 内容块。图片和视频可以按厂商合同声明 `detail`，视频可以声明 `fps`。
+
+本地素材通过 SDK 的 `media` 租约读取，厂商字段转换由包实现。MiniMax M3 的图片与视频根据 [Anthropic Messages 合同](https://platform.minimax.cn/docs/api-reference/text-anthropic-api)转换为 `image` 和 `video` 内容块。显示资料写明上限、格式、接口资费及实际支持范围。构建使用新版本号，在隔离环境分别核对文本、图片和视频的出站报文与回包。

@@ -2,16 +2,24 @@
 //! DeepSeek HTTP semantics live only in this independent author package.
 extern crate alloc;
 use alloc::{format, string::{String, ToString}, vec::Vec};
+use base64::{engine::general_purpose::STANDARD, Engine};
 use bgx_adapter_v2_sdk::{guest, host, Adapter, Host, Invocation, Response};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 
 const PLUGIN: &str = "local.bgx.deepseek-text";
 const OPERATION: &str = "local.bgx.deepseek-text/complete";
-const MODELS: &[&str] = &["deepseek-flash", "deepseek-v4-pro"];
+const FLASH_OPERATION: &str = "local.bgx.deepseek-text/flash";
+const FLASH: &str = "deepseek-flash";
+const PRO: &str = "deepseek-v4-pro";
 const INPUT: &str = include_str!("../schemas/input.schema.json");
+const FLASH_INPUT: &str = include_str!("../schemas/input-flash.schema.json");
 const CONFIG: &str = include_str!("../schemas/config.schema.json");
 const OUTPUT: &str = include_str!("../schemas/output.schema.json");
+const MAX_IMAGE_BYTES: usize = 32 * 1024 * 1024;
+const MAX_REQUEST_BYTES: usize = 48 * 1024 * 1024;
+const MAX_IMAGES: usize = 9;
+const MEDIA_CHUNK_BYTES: usize = 64 * 1024;
 
 #[derive(Debug)]
 struct Failure { code: &'static str, message: String, vendor: Option<String>, request: Option<String> }
@@ -29,37 +37,103 @@ fn schema(id: &str, source: &str) -> Value {
     let digest: String = Sha256::digest(source.as_bytes()).iter().map(|b| format!("{b:02x}")).collect();
     json!({"id":id,"digest":digest,"schemaJson":source})
 }
-pub fn capabilities() -> Value {
-    let input = schema("input", INPUT);
+fn contract(model: &str, local_id: &str, operation: &str, label: &str, input_schema: &str, media_slots: Value) -> Value {
+    let input = schema("input", input_schema);
     let config = schema("config", CONFIG);
     let output = schema("output", OUTPUT);
-    json!({"schemaVersion":2,"pluginId":PLUGIN,"pluginVersion":env!("CARGO_PKG_VERSION"),"capabilityContracts":[{
-        "schemaVersion":2,"localId":"chat","capabilityKey":"text.generate","transportSlot":"text","modelIds":MODELS,
+    json!({"schemaVersion":2,"localId":local_id,"capabilityKey":"text.generate","transportSlot":"text","modelIds":[model],
         "configurationSchema":{"id":"config","digest":config["digest"]},
-        "operations":[{"id":OPERATION,"version":1,"label":"DeepSeek 文本补全",
+        "operations":[{"id":operation,"version":1,"label":label,
             "inputSchema":{"id":"input","digest":input["digest"]},"outputSchema":{"id":"output","digest":output["digest"]},"resumeSchema":null,
             "uiSchema":{"controls":[{"fieldPointer":"/messages","widget":"repeat","label":"对话消息","description":"按原顺序保留完整多轮文本","group":"输入"},
                 {"fieldPointer":"/parameters/maxTokens","widget":"integer","label":"输出上限","description":"max_tokens","group":"参数"},
                 {"fieldPointer":"/parameters/thinking","widget":"toggle","label":"思考","description":"enabled / disabled","group":"参数"}]},
-            "mediaSlots":[],"outputSlots":[{"role":"answer","kind":"text","minCount":1,"maxCount":1}],
+            "mediaSlots":media_slots,"outputSlots":[{"role":"answer","kind":"text","minCount":1,"maxCount":1}],
             "execution":{"mode":"synchronous","streaming":false,"cancellation":"unsupported","resumable":false,"remoteIdempotency":false}}],
         "schemas":[input,config,output]
-    }]})
+    })
+}
+
+pub fn capabilities() -> Value {
+    json!({"schemaVersion":2,"pluginId":PLUGIN,"pluginVersion":env!("CARGO_PKG_VERSION"),"capabilityContracts":[
+        contract(FLASH, "flash", FLASH_OPERATION, "DeepSeek Flash", FLASH_INPUT, json!([
+            {"role":"image","inputPointer":"/imageMedia","mediaKind":"image","minCount":0,"maxCount":MAX_IMAGES}
+        ])),
+        contract(PRO, "chat", OPERATION, "DeepSeek V4 Pro", INPUT, json!([])),
+    ]})
+}
+
+fn image_data_url(h: &mut dyn Host, payload: &Value, media_id: &str) -> Result<String, Failure> {
+    let media = payload["media"].as_array().into_iter().flatten()
+        .find(|media| media["id"] == media_id && media["kind"] == "image")
+        .ok_or_else(|| invalid("Image is missing from the request media leases"))?;
+    let mime = text(media, "mime")?;
+    if !matches!(mime, "image/jpeg" | "image/png" | "image/gif" | "image/webp") {
+        return Err(invalid("DeepSeek Flash supports JPEG, PNG, GIF and WebP images"));
+    }
+    let size = text(media, "byteLength")?.parse::<usize>().ok()
+        .filter(|size| (1..=MAX_IMAGE_BYTES).contains(size)).ok_or_else(|| invalid("Image exceeds DeepSeek's 32 MiB limit"))?;
+    let handle = text(media, "handle")?;
+    let mut bytes = Vec::with_capacity(size);
+    while bytes.len() < size {
+        let count = MEDIA_CHUNK_BYTES.min(size - bytes.len());
+        let chunk: Vec<u8> = host::call(h, "host-media.read", &json!({
+            "handle":handle,"offset":bytes.len().to_string(),"maxBytes":count
+        }))
+            .map_err(|_| invalid("The selected image could not be read"))?;
+        if chunk.is_empty() || chunk.len() > count { return Err(invalid("The selected image is incomplete")); }
+        bytes.extend(chunk);
+    }
+    Ok(format!("data:{mime};base64,{}", STANDARD.encode(bytes)))
 }
 
 /// The SDK validates the public schema; these checks also make direct native use explicit.
-fn request_body(payload: &Value) -> Result<Value, Failure> {
-    if !payload["modelId"].as_str().is_some_and(|m| MODELS.contains(&m)) || payload["operationId"] != OPERATION { return Err(invalid("Unknown selected model or operation")); }
+fn request_body(payload: &Value, mut read_image: impl FnMut(&str) -> Result<String, Failure>) -> Result<Value, Failure> {
+    let flash = match (payload["modelId"].as_str(), payload["operationId"].as_str()) {
+        (Some(FLASH), Some(FLASH_OPERATION)) => true,
+        (Some(PRO), Some(OPERATION)) => false,
+        _ => return Err(invalid("Unknown selected model or operation")),
+    };
     let input = payload["input"].as_object().ok_or_else(|| invalid("input must be an object"))?;
-    if input.keys().any(|k| k != "messages" && k != "parameters") { return Err(invalid("Unsupported text input field")); }
+    if input.keys().any(|k| k != "messages" && k != "parameters" && !(flash && k == "imageMedia")) { return Err(invalid("Unsupported text input field")); }
     let messages = input.get("messages").and_then(Value::as_array).filter(|a| !a.is_empty()).ok_or_else(|| invalid("messages must not be empty"))?;
     let mut projected = Vec::new();
+    let mut projected_images = 0;
+    let mut url_bytes = 0;
     for message in messages {
         let fields = message.as_object().ok_or_else(|| invalid("message must be an object"))?;
         if fields.keys().any(|k| !["role","content","reasoningContent"].contains(&k.as_str())) { return Err(invalid("Unsupported message field")); }
         let role = text(message, "role")?;
         if !["system","user","assistant"].contains(&role) { return Err(invalid("Unsupported message role")); }
-        let mut value = json!({"role":role,"content":text(message,"content")?});
+        let content = if message["content"].is_string() {
+            message["content"].clone()
+        } else {
+            let blocks = message["content"].as_array().filter(|blocks| flash && !blocks.is_empty())
+                .ok_or_else(|| invalid("Only DeepSeek Flash accepts image messages"))?;
+            let mut content = Vec::with_capacity(blocks.len());
+            for block in blocks {
+                match block["type"].as_str() {
+                    Some("text") => content.push(json!({"type":"text","text":text(block,"text")?})),
+                    Some("image") if role != "assistant" => {
+                        projected_images += 1;
+                        if projected_images > MAX_IMAGES { return Err(invalid("DeepSeek Flash accepts at most 9 images per request")); }
+                        let url = match (block["mediaId"].as_str(), block["url"].as_str()) {
+                            (Some(id), None) if payload["input"]["imageMedia"].as_array().is_some_and(|ids| ids.iter().any(|value| value == id)) => read_image(id)?,
+                            (None, Some(url)) if (url.starts_with("https://") || url.starts_with("http://")) && url.len() <= 8192 => url.to_string(),
+                            _ => return Err(invalid("Image needs one SDK lease or HTTP(S) URL")),
+                        };
+                        url_bytes += url.len();
+                        if url_bytes > MAX_REQUEST_BYTES { return Err(invalid("DeepSeek request exceeds 48 MiB")); }
+                        let mut resource = json!({"url":url});
+                        if let Some(detail) = block.get("detail") { resource["detail"] = detail.clone(); }
+                        content.push(json!({"type":"image_url","image_url":resource}));
+                    }
+                    _ => return Err(invalid("Unsupported content block for this message")),
+                }
+            }
+            json!(content)
+        };
+        let mut value = json!({"role":role,"content":content});
         if let Some(reasoning) = message.get("reasoningContent") {
             if role != "assistant" || !reasoning.is_string() { return Err(invalid("Reasoning history belongs to assistant messages")); }
             value["reasoning_content"] = reasoning.clone();
@@ -120,7 +194,22 @@ fn complete(response: &Value, model: &str) -> Result<Value, Failure> {
 }
 
 fn submit(h: &mut dyn Host, request: &Invocation, payload: &Value) -> Result<Value, Failure> {
-    let body = request_body(payload)?;
+    let body = request_body(payload, |id| image_data_url(h, payload, id))?;
+    let bytes = serde_json::to_vec(&body).map_err(|_| invalid("Request is not serializable"))?;
+    if bytes.len() > MAX_REQUEST_BYTES { return Err(invalid("DeepSeek request exceeds 48 MiB")); }
+    let http_body = if payload["media"].as_array().is_some_and(|media| !media.is_empty()) {
+        let handle: String = host::call(h, "host-media.create", &json!({"kind":"file","mimeHint":"application/octet-stream"}))
+            .map_err(|_| invalid("Could not stage the image request"))?;
+        for chunk in bytes.chunks(MEDIA_CHUNK_BYTES) {
+            let _: Value = host::call(h, "host-media.write", &json!({"handle":handle,"bytes":chunk}))
+                .map_err(|_| invalid("Could not write the image request"))?;
+        }
+        let _: Value = host::call(h, "host-media.finish", &json!({"handle":handle}))
+            .map_err(|_| invalid("Could not finish the image request"))?;
+        json!({"kind":"media","handle":handle})
+    } else {
+        json!({"kind":"bytes","bytes":bytes})
+    };
     let config = &payload["configuration"];
     let base = text(config,"endpointBaseUrl").map_err(|_| invalid("Explicit endpointBaseUrl is required"))?;
     let credential = text(config,"credentialRef").map_err(|_| invalid("Explicit credentialRef is required"))?;
@@ -129,7 +218,7 @@ fn submit(h: &mut dyn Host, request: &Invocation, payload: &Value) -> Result<Val
     let args = json!({"plan":{"method":"POST","url":format!("{}/chat/completions",base.trim_end_matches('/')),
         "headers":[{"name":"Content-Type","value":"application/json"}],
         "generatedHeaders":[{"kind":"bearer","name":"Authorization","targetField":"Authorization"}],
-        "body":{"kind":"bytes","bytes":serde_json::to_vec(&body).map_err(|_|invalid("Request is not serializable"))?},
+        "body":http_body,
         "sink":{"kind":"buffer","maxBytes":policy["limits"]["maxBufferedHttpBytes"]},"timeoutMs":request.r#budget_ms},"credential":credential});
     let wire: Value = host::call(h,"host-http.execute",&args).map_err(|error| {
         let value = serde_json::to_value(&error).expect("host error");
@@ -183,15 +272,29 @@ mod tests {
     use super::*;
     #[test]
     fn selected_models_and_effective_parameters_are_explicit() {
-        for model in MODELS {
-            let mut payload=json!({"modelId":model,"operationId":OPERATION,"input":{"messages":[{"role":"user","content":"原文\n\n🐻"}],"parameters":{"thinking":false,"temperature":0.7,"maxTokens":128}}});
-            let wire=request_body(&payload).unwrap();assert_eq!(wire["model"],*model);assert_eq!(wire["messages"],payload["input"]["messages"]);
+        for (model, operation) in [(FLASH, FLASH_OPERATION), (PRO, OPERATION)] {
+            let mut payload=json!({"modelId":model,"operationId":operation,"input":{"messages":[{"role":"user","content":"原文\n\n🐻"}],"parameters":{"thinking":false,"temperature":0.7,"maxTokens":128}}});
+            let wire=request_body(&payload, |_| unreachable!()).unwrap();assert_eq!(wire["model"],model);assert_eq!(wire["messages"],payload["input"]["messages"]);
             assert_eq!(wire["thinking"]["type"],"disabled");assert_eq!(wire["max_tokens"],128);
-            payload["input"]["parameters"]["thinking"]=json!(true);assert!(request_body(&payload).is_err());
+            payload["input"]["parameters"]["thinking"]=json!(true);assert!(request_body(&payload, |_| unreachable!()).is_err());
             payload["input"]["parameters"].as_object_mut().unwrap().remove("temperature");
-            assert_eq!(request_body(&payload).unwrap()["thinking"]["type"],"enabled");
-            payload["input"]["parameters"]["topP"]=json!(0.8);assert!(request_body(&payload).is_err());
+            assert_eq!(request_body(&payload, |_| unreachable!()).unwrap()["thinking"]["type"],"enabled");
+            payload["input"]["parameters"]["topP"]=json!(0.8);assert!(request_body(&payload, |_| unreachable!()).is_err());
         }
+    }
+    #[test]
+    fn only_flash_projects_images_in_original_message_order() {
+        let mut payload = json!({"modelId":FLASH,"operationId":FLASH_OPERATION,"input":{
+            "messages":[{"role":"user","content":[{"type":"text","text":"看图"},{"type":"image","mediaId":"image-1","detail":"low"}]}],
+            "imageMedia":["image-1"],"parameters":{}
+        }});
+        let body = request_body(&payload, |id| { assert_eq!(id, "image-1"); Ok("data:image/png;base64,YWJj".into()) }).unwrap();
+        assert_eq!(body["messages"][0]["content"], json!([
+            {"type":"text","text":"看图"},{"type":"image_url","image_url":{"url":"data:image/png;base64,YWJj","detail":"low"}}
+        ]));
+        payload["modelId"] = json!(PRO);
+        payload["operationId"] = json!(OPERATION);
+        assert!(request_body(&payload, |_| unreachable!()).is_err());
     }
     #[test]
     fn reported_zero_cache_usage_and_optional_reasoning_follow_the_public_result() {

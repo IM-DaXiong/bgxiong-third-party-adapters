@@ -1,5 +1,11 @@
 # DeepSeek 独立文本适配包
 
+## 1.1.0
+
+厂牌显示为 DeepSeek。DeepSeek Flash 和 DeepSeek V4 Pro 共用一个适配包和账号中心同一个凭证引用，默认别名为各自的模型名。Flash 操作接收文本及最多 9 张图片，V4 Pro 操作接收纯文本。Flash 经 SDK 素材租约读取 JPEG、PNG、GIF、WebP，支持公网 URL。每张本地图片上限 32 MiB，请求上限 48 MiB。
+
+逐模型的简介、上下文、资费及限制随安装信封交付。2026-12-04 核对 [DeepSeek 图片理解](https://api-docs.deepseek.com/guides/vision/)与[模型及资费](https://api-docs.deepseek.com/quick_start/pricing/)。以下记录适用于此前已发布的 1.0.1 纯文本版。
+
 本包仅依赖冻结的公开 SDK v2 Rust 库和锁定 registry 依赖，不依赖 MiniMax 包、应用源码或内部模型 Transport。用于检验新厂商能否通过独立包接入已有 SDK 和软件文本宿主。
 
 声明 `text.generate`，模型为 `deepseek-flash`、`deepseek-v4-pro`，操作 `local.bgx.deepseek-text/complete`。SDK/宿主处理标准身份、schema、消息、输出与reported用量；DeepSeek的地址、Bearer、报文、thinking和错误转换只在本包。

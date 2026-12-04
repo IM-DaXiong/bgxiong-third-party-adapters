@@ -1,6 +1,6 @@
 {
-  "artifactSha256": "40cb8a3ea2d0872e043cd667500d97648e2c491b0b89cf58c487ef466659573d",
-  "displayName": "DeepSeek 云端文本",
+  "artifactSha256": "f666ff2318a7f1454ec8baa7ea863ce98856eb320a42959189745bfcef264b94",
+  "displayName": "DeepSeek",
   "entry": "adapter.wasm",
   "language": "rust",
   "limits": {
@@ -27,11 +27,14 @@
       "userConfigurable",
       "allowPrivateNetwork"
     ],
-    "mediaSlots": [],
+    "mediaSlots": [
+      "image",
+      "file"
+    ],
     "networkHosts": [],
     "stateBytes": 0
   },
   "requiredFeatures": [],
   "schemaVersion": 2,
-  "version": "1.0.1"
+  "version": "1.1.0"
 }

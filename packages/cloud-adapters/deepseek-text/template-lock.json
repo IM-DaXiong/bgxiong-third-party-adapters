@@ -15,10 +15,10 @@
       "sources": [
         {
           "path": "sdk/rust/src/generated.rs",
-          "sha256": "fc0f25e689d269ac0569ab977057b6bd40603939100a60595d590054796aa325"
+          "sha256": "c540b164a4bdc8103d448208cf69f51b2481e58360d1733416a4f51f5da4f103"
         }
       ],
-      "sha256": "fc0f25e689d269ac0569ab977057b6bd40603939100a60595d590054796aa325",
+      "sha256": "c540b164a4bdc8103d448208cf69f51b2481e58360d1733416a4f51f5da4f103",
       "transform": "byte-copy"
     },
     {
@@ -37,10 +37,10 @@
       "sources": [
         {
           "path": "sdk/rust/src/host.rs",
-          "sha256": "c6af2d4db6f54645c3b21a5477f835ad0ebc7aa1fb59e7b45fec53e8c9629067"
+          "sha256": "4526cad02b5530cf84e1665a72c98af53e4f46c631a7b9a21834021decce6158"
         }
       ],
-      "sha256": "c6af2d4db6f54645c3b21a5477f835ad0ebc7aa1fb59e7b45fec53e8c9629067",
+      "sha256": "4526cad02b5530cf84e1665a72c98af53e4f46c631a7b9a21834021decce6158",
       "transform": "byte-copy"
     },
     {
@@ -48,10 +48,10 @@
       "sources": [
         {
           "path": "sdk/rust/src/lib.rs",
-          "sha256": "b81d939cf51c023ac473f78d5fb4a4da330963e773c161d00ac620ba2f46b4c3"
+          "sha256": "7768f1f415fbf398361db8bf415823010c20fc3ecf5dcca331f0a6e2eef5d14f"
         }
       ],
-      "sha256": "b81d939cf51c023ac473f78d5fb4a4da330963e773c161d00ac620ba2f46b4c3",
+      "sha256": "7768f1f415fbf398361db8bf415823010c20fc3ecf5dcca331f0a6e2eef5d14f",
       "transform": "byte-copy"
     },
     {
@@ -70,10 +70,10 @@
       "sources": [
         {
           "path": "wit/vendor-adapter.wit",
-          "sha256": "c1bf96aa89f35378f05684919c5e0ecac740092761066ce222dde4267b2d892a"
+          "sha256": "e7c09cf055e83e0a64f7b7c866c8d1d5f7837146e403664e42dd81720137015d"
         }
       ],
-      "sha256": "c1bf96aa89f35378f05684919c5e0ecac740092761066ce222dde4267b2d892a",
+      "sha256": "e7c09cf055e83e0a64f7b7c866c8d1d5f7837146e403664e42dd81720137015d",
       "transform": "byte-copy"
     },
     {
@@ -81,7 +81,7 @@
       "sources": [
         {
           "path": "Cargo.toml",
-          "sha256": "982226c1fdbd3669d7689d1c8d1bc1a6e667edafa9e8185bb60e5af051ed705e"
+          "sha256": "17689dea88c752a455076104de08678705caa74f93a260c443d4bce2e5074955"
         },
         {
           "path": "sdk/rust/Cargo.toml",
@@ -96,7 +96,7 @@
       "sources": [
         {
           "path": "Cargo.lock",
-          "sha256": "ce4cb4ad1d9029a8bfb1bbc6b10184ffbbb381ecfd43c7aa91661c21283cebbb"
+          "sha256": "bd199a1d7ebeb6f079dd1841e577aee4f41940f2b0b388133f73f644fc8c7ecf"
         },
         {
           "path": "sdk/rust/Cargo.toml",
