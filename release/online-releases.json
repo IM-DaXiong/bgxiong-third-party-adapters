@@ -32,16 +32,20 @@
     },
     {
       "pluginId": "local.bgx.deepseek-text",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "newInstall": true,
       "hostVersionRange": ">=0.6.1205",
       "upgradeFrom": [
+        {
+          "version": "1.1.0",
+          "manifestSha256": "fe76dd22771ee20e66bf878c5046e71993d05ec65c34543acb3c652db907090e"
+        },
         {
           "version": "1.0.1",
           "manifestSha256": "a3cede0abceecd68a19debfd288260295c61ecd0d98fa74acaeb3fd37a55e103"
         }
       ],
-      "evidence": "release/evidence/20261204-text-dev-online.json"
+      "evidence": "release/evidence/20261204-text-sidecar-online.json"
     },
     {
       "pluginId": "local.bgx.minimax-m3",
@@ -276,18 +280,27 @@
     },
     {
       "pluginId": "local.bgx.bailian-token-plan",
-      "version": "1.0.0",
-      "newInstall": true,
-      "hostVersionRange": ">=0.6.1205",
-      "upgradeFrom": [],
-      "evidence": "release/evidence/20261204-text-dev-online.json"
-    },
-    {
-      "pluginId": "local.bgx.qwen-38-max",
-      "version": "1.1.1",
+      "version": "1.0.1",
       "newInstall": true,
       "hostVersionRange": ">=0.6.1205",
       "upgradeFrom": [
+        {
+          "version": "1.0.0",
+          "manifestSha256": "17eeb98c098bb5ed060761963f818e152685eda516b383772dbd5f39ae17f3b6"
+        }
+      ],
+      "evidence": "release/evidence/20261204-text-sidecar-online.json"
+    },
+    {
+      "pluginId": "local.bgx.qwen-38-max",
+      "version": "1.1.2",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1205",
+      "upgradeFrom": [
+        {
+          "version": "1.1.1",
+          "manifestSha256": "05710a1a396aa3b2153a0e13435c3b43771705b0be53bffea4388df68ec1a0ad"
+        },
         {
           "version": "1.0.0",
           "manifestSha256": "d017a64defa95937e9772d72aac08d151a4b84f56a7e2b37bafb9db4e646f2d7"
@@ -301,7 +314,7 @@
           "manifestSha256": "8ae81ea859e273692c0398bc41b121ab7181cc724bbcd1db043d9eb49bbe9404"
         }
       ],
-      "evidence": "release/evidence/20261204-text-dev-online.json"
+      "evidence": "release/evidence/20261204-text-sidecar-online.json"
     }
   ]
 }

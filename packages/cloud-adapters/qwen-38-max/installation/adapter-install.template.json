@@ -2,24 +2,6 @@
   "schemaVersion": 1,
   "packageDirectory": "package",
   "manifestSha256": "BUILD_GENERATED_MANIFEST_SHA256",
-  "modelPresentation": {
-    "qwen3.8-max": {
-      "displayName": "通义千问 3.8 Max",
-      "vendor": "阿里百炼[按量]",
-      "summary": "支持多轮文本对话、图片和视频理解，可切换思考模式。",
-      "contextWindowTokens": 1000000,
-      "pricing": "北京官方实时参考价每百万 tokens：输入 ¥12，输出 ¥36，隐式缓存命中输入 ¥1.5。其他地区以百炼账单为准。",
-      "limits": "本包单次最多 9 张图和 4 段视频。单图原文件不超过 20 MB，本地视频编码后小于 10 MB。厂商输出上限 131,072 tokens。"
-    },
-    "qwen4-max": {
-      "displayName": "通义千问 4 Max",
-      "vendor": "阿里百炼[按量]",
-      "summary": "支持长文档分析、编程、图像和视频理解，可切换思考模式。",
-      "contextWindowTokens": 1000000,
-      "pricing": "北京实时调用每百万 tokens 输入 ¥10、输出 ¥30，思考内容计入输出。",
-      "limits": "本包每次最多 9 张图片、4 段视频，单张本地图片上限 20 MB，本地视频编码后小于 10 MB。可设置的最大输出为 131,072 tokens。"
-    }
-  },
   "hostConfig": {
     "bindingId": "qwen-38-max",
     "bindingRevision": 1,

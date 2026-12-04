@@ -27,11 +27,10 @@
 
 ## 能力映射的模型资料
 
-制作新包或更新包时，为每个可选模型在 `adapter-install.json` 的 `modelPresentation` 写一条资料。键使用该包能力声明 `modelIds` 中的原始模型 ID。比格熊从该字段读取厂牌、产品名和简介。宿主支持此字段后再将它放进面向该宿主的正式包。
+将 `model-presentation.json` 与 `adapter-install.json` 平级放进 ZIP。资料文件的根对象以能力声明中的原始模型 ID 为键。旧宿主可跳过整个资料文件，支持资料的宿主读取厂牌、产品名、简介和可选字段。新展示项目用 `details` 提供有序的 `label`、`value` 纯文本，最多 32 项。资料不会传给模型或授予权限。旧包的内嵌形式仍能读取，同一包只选一个来源。
 
 ```json
 {
-  "modelPresentation": {
     "example-model": {
       "displayName": "Example Model",
       "vendor": "Example",
@@ -40,7 +39,6 @@
       "pricing": "厂商按输入与输出 tokens 分别计费",
       "limits": "单次最多输出 8,192 tokens，仅支持纯文本"
     }
-  }
 }
 ```
 
@@ -51,7 +49,7 @@
 
 ### 文本模型的附件输入
 
-同一个 `text.generate` 操作下的模型需要有相同输入模态。输入模态不同的模型分别声明操作。每个操作用正式模型名作为 `label`，登记别名默认从 `modelPresentation.displayName` 取得。
+同一个 `text.generate` 操作下的模型需要有相同输入模态。输入模态不同的模型分别声明操作。每个操作用正式模型名作为 `label`，登记别名默认从资料文件的 `displayName` 取得。
 
 纯文本仍可使用 `messages[].content` 字符串。支持附件的操作把 `content` 声明为 `oneOf`，允许字符串或有顺序的内容块数组。文本块为 `{"type":"text","text":"描述这段视频"}`。本地图片、视频块使用 `{"type":"image","mediaId":"media-1"}` 和 `{"type":"video","mediaId":"media-2","fps":1}`。对应素材 ID 分别列在 `input.imageMedia`、`input.videoMedia`，并在操作中声明 `/imageMedia`、`/videoMedia` 的可选 `mediaSlots`，`minCount` 为 0，`maxCount` 为该包实际支持的正整数。外部地址使用同类别的 `url` 内容块。图片和视频可以按厂商合同声明 `detail`，视频可以声明 `fps`。
 

@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "kind": "ownerAuthorizedBeforeOnlineAcceptance",
+  "authorization": "用户要求在开发版通过在线安装和升级测试。新包将纯展示资料改为独立文件，沿用已有执行合同与账户类型。",
+  "packages": [
+    {
+      "pluginId": "local.bgx.deepseek-text",
+      "version": "1.1.1",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1205",
+      "upgradeFrom": [
+        {
+          "version": "1.1.0",
+          "manifestSha256": "fe76dd22771ee20e66bf878c5046e71993d05ec65c34543acb3c652db907090e"
+        },
+        {
+          "version": "1.0.1",
+          "manifestSha256": "a3cede0abceecd68a19debfd288260295c61ecd0d98fa74acaeb3fd37a55e103"
+        }
+      ],
+      "targetZipBytes": 220345,
+      "targetZipSha256": "eec6e0d6411be9df0abf374e45a6d4eb39e0120c769b109312a491d7d8e1ea35"
+    },
+    {
+      "pluginId": "local.bgx.qwen-38-max",
+      "version": "1.1.2",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1205",
+      "upgradeFrom": [
+        {
+          "version": "1.1.1",
+          "manifestSha256": "05710a1a396aa3b2153a0e13435c3b43771705b0be53bffea4388df68ec1a0ad"
+        },
+        {
+          "version": "1.0.0",
+          "manifestSha256": "d017a64defa95937e9772d72aac08d151a4b84f56a7e2b37bafb9db4e646f2d7"
+        },
+        {
+          "version": "1.0.1",
+          "manifestSha256": "388884afe2244c3060a44d59b0ddcfbe741a101f67165497247d1a66787d6dff"
+        },
+        {
+          "version": "1.1.0",
+          "manifestSha256": "8ae81ea859e273692c0398bc41b121ab7181cc724bbcd1db043d9eb49bbe9404"
+        }
+      ],
+      "targetZipBytes": 218950,
+      "targetZipSha256": "c1bb5b7542f9461125dea3be5c5fcdadb82e8dd9f7015d8ff0ab1225d602d8af"
+    },
+    {
+      "pluginId": "local.bgx.bailian-token-plan",
+      "version": "1.0.1",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1205",
+      "upgradeFrom": [
+        {
+          "version": "1.0.0",
+          "manifestSha256": "17eeb98c098bb5ed060761963f818e152685eda516b383772dbd5f39ae17f3b6"
+        }
+      ],
+      "targetZipBytes": 220299,
+      "targetZipSha256": "a8cf2950ec828d220582adcc0b950590ffbe00de7320a64221a581d9f1a6e832"
+    }
+  ],
+  "sourceLock": "release/evidence/20261204-text-sidecar-sources.json"
+}
