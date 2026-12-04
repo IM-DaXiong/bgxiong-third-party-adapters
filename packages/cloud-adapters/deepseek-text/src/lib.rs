@@ -4,6 +4,8 @@ extern crate alloc;
 use alloc::{format, string::{String, ToString}, vec::Vec};
 use base64::{engine::general_purpose::STANDARD, Engine};
 use bgx_adapter_v2_sdk::{guest, host, Adapter, Host, Invocation, Response};
+#[path = "../../text-tools-v1/adapter.rs"]
+mod agent;
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 
@@ -38,9 +40,9 @@ fn schema(id: &str, source: &str) -> Value {
     json!({"id":id,"digest":digest,"schemaJson":source})
 }
 fn contract(model: &str, local_id: &str, operation: &str, label: &str, input_schema: &str, media_slots: Value) -> Value {
-    let input = schema("input", input_schema);
+    let input = schema("input", &agent::input_schema(input_schema, 393216, if model == FLASH { 9 } else { 0 }, if model == FLASH { MAX_IMAGE_BYTES } else { 0 }));
     let config = schema("config", CONFIG);
-    let output = schema("output", OUTPUT);
+    let output = schema("output", &agent::output_schema(OUTPUT));
     json!({"schemaVersion":2,"localId":local_id,"capabilityKey":"text.generate","transportSlot":"text","modelIds":[model],
         "configurationSchema":{"id":"config","digest":config["digest"]},
         "operations":[{"id":operation,"version":1,"label":label,
@@ -194,10 +196,27 @@ fn complete(response: &Value, model: &str) -> Result<Value, Failure> {
 }
 
 fn submit(h: &mut dyn Host, request: &Invocation, payload: &Value) -> Result<Value, Failure> {
-    let body = request_body(payload, |id| image_data_url(h, payload, id))?;
+    let turn = payload["input"].get("agentTurn");
+    let body = if let Some(turn) = turn {
+        let model = payload["modelId"].as_str().ok_or_else(|| invalid("Missing model"))?;
+        let operation = payload["operationId"].as_str().ok_or_else(|| invalid("Missing operation"))?;
+        if !matches!((model, operation), (FLASH, FLASH_OPERATION) | (PRO, OPERATION)) { return Err(invalid("Unknown selected model or operation")); }
+        let mut turn = agent::decode_turn(turn).map_err(|message| invalid(&message))?;
+        agent::check_media(&turn,(if model == FLASH { MAX_IMAGES } else { 0 },MAX_IMAGE_BYTES),(0,0)).map_err(|msg| invalid(&msg))?;
+        agent::resolve_media(&mut turn, |kind,id| {
+            if model != FLASH || kind != "image" { return Err("The selected model has no image input".into()); }
+            let data = image_data_url(h, payload, id).map_err(|e| e.message)?;
+            agent::data_url_source(&data)
+        }).map_err(|message| invalid(&message))?;
+        let body = agent::request(agent::Wire::OpenAi, model, &turn, 393216)
+            .map_err(|message| invalid(&message))?;
+        if turn["action"] == "measure" { return Ok(agent::measured(&body)); }
+        if turn["action"] == "prepare" { return Ok(agent::prepared(&body)); }
+        body
+    } else { request_body(payload, |id| image_data_url(h, payload, id))? };
     let bytes = serde_json::to_vec(&body).map_err(|_| invalid("Request is not serializable"))?;
     if bytes.len() > MAX_REQUEST_BYTES { return Err(invalid("DeepSeek request exceeds 48 MiB")); }
-    let http_body = if payload["media"].as_array().is_some_and(|media| !media.is_empty()) {
+    let http_body = if bytes.len() > 1_048_576 || payload["media"].as_array().is_some_and(|media| !media.is_empty()) {
         let handle: String = host::call(h, "host-media.create", &json!({"kind":"file","mimeHint":"application/octet-stream"}))
             .map_err(|_| invalid("Could not stage the image request"))?;
         for chunk in bytes.chunks(MEDIA_CHUNK_BYTES) {
@@ -231,6 +250,7 @@ fn submit(h: &mut dyn Host, request: &Invocation, payload: &Value) -> Result<Val
     let bytes: Vec<u8> = serde_json::from_value(wire["payload"]["bytes"].clone()).map_err(|_| malformed())?;
     let parsed = serde_json::from_slice::<Value>(&bytes);
     if !(200..300).contains(&status) {
+        if turn.is_some() { return Ok(agent::http_error(status, &wire["headers"], "DeepSeek HTTP request failed")); }
         let value = parsed.unwrap_or(Value::Null);
         let mut failure = Failure::new(match status {401|403=>"UNAUTHORIZED",429=>"RATE_LIMITED",_=>"UPSTREAM_ERROR"}, format!("DeepSeek HTTP {status}; no retry attempted"));
         failure.vendor = value["error"]["code"].as_str().map(str::to_string).or_else(|| value["error"]["code"].as_i64().map(|v|v.to_string()));
@@ -243,6 +263,9 @@ fn submit(h: &mut dyn Host, request: &Invocation, payload: &Value) -> Result<Val
         failure.vendor=error["code"].as_str().map(str::to_string).or_else(||error["code"].as_i64().map(|v|v.to_string()));
         failure.request=value["id"].as_str().map(str::to_string);return Err(failure);
     }
+    if turn.is_some() {
+        if value["model"] != payload["modelId"] { return Err(malformed()); }
+        return agent::completed_turn(agent::Wire::OpenAi, &value, status).map_err(|_| malformed()); }
     complete(&value, payload["modelId"].as_str().ok_or_else(||invalid("modelId is required"))?)
 }
 

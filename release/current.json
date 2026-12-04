@@ -171,93 +171,108 @@
     },
     {
       "pluginId": "local.bgx.deepseek-text",
-      "version": "1.1.1",
+      "version": "1.2.0",
       "kind": "installable",
       "validation": "sdk_package_and_install_envelope_validated",
       "sourceManifest": "packages/cloud-adapters/deepseek-text/manifest.json",
       "files": [
         {
           "path": "LICENSE",
-          "source": "artifacts/current/local.bgx.deepseek-text/1.1.1/LICENSE",
+          "source": "artifacts/current/local.bgx.deepseek-text/1.2.0/LICENSE",
           "sha256": "167618679a782bcde34af87d1f7c45afa2d11677d8c5d9f3ff540d4e5935a504"
         },
         {
+          "path": "LICENSE-SDK.txt",
+          "source": "artifacts/current/local.bgx.deepseek-text/1.2.0/LICENSE-SDK.txt",
+          "sha256": "9b4522d4cbbed5a1a7e9f0935745c625951c8bf540fe4e469bfcce52f548b9b8"
+        },
+        {
           "path": "README.txt",
-          "source": "artifacts/current/local.bgx.deepseek-text/1.1.1/README.txt",
-          "sha256": "f21089ee27a7b98d99eb34fbfc41ae3f105589e2ace2b470f1af4e4cadd72ac3"
+          "source": "artifacts/current/local.bgx.deepseek-text/1.2.0/README.txt",
+          "sha256": "c78598f2bb9130ef36c3292673329bfab04438c06c4a7bb6f7b87b0859d82d07"
         },
         {
           "path": "adapter-install.json",
-          "source": "artifacts/current/local.bgx.deepseek-text/1.1.1/adapter-install.json",
-          "sha256": "8509909f7c768bace8eff947c88a4980154eeaa692a6d6d21c3bacbf266cdd9b"
+          "source": "artifacts/current/local.bgx.deepseek-text/1.2.0/adapter-install.json",
+          "sha256": "8d196d5a439d8aec5619f62876725f055beda84724d885ce08cdeb8acc66450f"
         },
         {
           "path": "model-presentation.json",
-          "source": "artifacts/current/local.bgx.deepseek-text/1.1.1/model-presentation.json",
-          "sha256": "c47858fb5b7e8828de982c960648c5e08534378faa2e3e89393e0d428fba8f6c"
+          "source": "artifacts/current/local.bgx.deepseek-text/1.2.0/model-presentation.json",
+          "sha256": "c77236d9d6f9592b22fb902df07646d4f2db8170cefbde2de1f0dfe1edf8018a"
         },
         {
           "path": "package/adapter.wasm",
-          "source": "artifacts/current/local.bgx.deepseek-text/1.1.1/package/adapter.wasm",
-          "sha256": "d85a47f8ce5b9e78e5fe35d73febcffd50c10ddcacf69d1041a33065492d16bc"
+          "source": "artifacts/current/local.bgx.deepseek-text/1.2.0/package/adapter.wasm",
+          "sha256": "a0e4dce07c1e96653de3c56627b3d7add91ddd1ba896cedaefec5e3de35c4911"
         },
         {
           "path": "package/manifest.json",
-          "source": "artifacts/current/local.bgx.deepseek-text/1.1.1/package/manifest.json",
-          "sha256": "3bf2fa3db1a5f57d638ff9abf94e55274da21237f163afa39b8068c4905e359a"
+          "source": "artifacts/current/local.bgx.deepseek-text/1.2.0/package/manifest.json",
+          "sha256": "f236d46f1e45f3f859fce4628bc125be10e1c6b43903c92a13cfaaa0c337c55b"
         },
         {
           "path": "package/manifest.sha256",
-          "source": "artifacts/current/local.bgx.deepseek-text/1.1.1/package/manifest.sha256",
-          "sha256": "64177ea91f4e431976e7f4957a738cdec864656f51b5662efbcd0b7c2bb4e2c4"
+          "source": "artifacts/current/local.bgx.deepseek-text/1.2.0/package/manifest.sha256",
+          "sha256": "51385487e46dd49e765f0b30c635e208213de677adb5677ba363829fccdcdd60"
         },
         {
           "path": "安装说明.txt",
-          "source": "artifacts/current/local.bgx.deepseek-text/1.1.1/安装说明.txt",
+          "source": "artifacts/current/local.bgx.deepseek-text/1.2.0/安装说明.txt",
           "sha256": "303a46cb006807a62710b50552240bb83f4008ae53e8aee2f8e3cb95ecde9024"
         }
       ]
     },
     {
       "pluginId": "local.bgx.minimax-m3",
-      "version": "1.0.6",
+      "version": "1.1.0",
       "kind": "installable",
       "validation": "sdk_package_and_install_envelope_validated",
       "sourceManifest": "packages/cloud-adapters/minimax-m3/manifest.json",
       "files": [
         {
-          "path": "adapter-install.json",
-          "source": "artifacts/current/local.bgx.minimax-m3/1.0.6/adapter-install.json",
-          "sha256": "ded2eecfe6f9728e945abfb286098d4d6e3e4715cd65eff8bfa2a0671dc9e19f"
-        },
-        {
           "path": "LICENSE",
-          "source": "artifacts/current/local.bgx.minimax-m3/1.0.6/LICENSE",
+          "source": "artifacts/current/local.bgx.minimax-m3/1.1.0/LICENSE",
           "sha256": "167618679a782bcde34af87d1f7c45afa2d11677d8c5d9f3ff540d4e5935a504"
         },
         {
-          "path": "package/adapter.wasm",
-          "source": "artifacts/current/local.bgx.minimax-m3/1.0.6/package/adapter.wasm",
-          "sha256": "8e897be1c3f1e135c5b9b663e45901aead58a38589f039456ba6c31d40396c74"
-        },
-        {
-          "path": "package/manifest.json",
-          "source": "artifacts/current/local.bgx.minimax-m3/1.0.6/package/manifest.json",
-          "sha256": "cab9f1f3efa8682274cfff541b93275bdfc05e691cc637aeb490e0c7a0af80b2"
-        },
-        {
-          "path": "package/manifest.sha256",
-          "source": "artifacts/current/local.bgx.minimax-m3/1.0.6/package/manifest.sha256",
-          "sha256": "7dd71626daa344c80336891d296962751e2ceb3c68d2903011a0d3931b9d86c5"
+          "path": "LICENSE-SDK.txt",
+          "source": "artifacts/current/local.bgx.minimax-m3/1.1.0/LICENSE-SDK.txt",
+          "sha256": "9b4522d4cbbed5a1a7e9f0935745c625951c8bf540fe4e469bfcce52f548b9b8"
         },
         {
           "path": "README.txt",
-          "source": "artifacts/current/local.bgx.minimax-m3/1.0.6/README.txt",
-          "sha256": "44e83a9728f0c559d07d56c49a242034f1831dea2bac412b375716474d9abbbc"
+          "source": "artifacts/current/local.bgx.minimax-m3/1.1.0/README.txt",
+          "sha256": "1ec4cd529e63e75392891b16d1f792424c0ae4c847c51f7029cf7f7fb0186c90"
+        },
+        {
+          "path": "adapter-install.json",
+          "source": "artifacts/current/local.bgx.minimax-m3/1.1.0/adapter-install.json",
+          "sha256": "48bfcea07d2044f67f145a305c61a46b5be1297dcc9c707b724a4d5fb2046e61"
+        },
+        {
+          "path": "model-presentation.json",
+          "source": "artifacts/current/local.bgx.minimax-m3/1.1.0/model-presentation.json",
+          "sha256": "6a743dd7aa289d640d058ffbae0b789b07262f544f8bb1135e9f0f5377fe8f45"
+        },
+        {
+          "path": "package/adapter.wasm",
+          "source": "artifacts/current/local.bgx.minimax-m3/1.1.0/package/adapter.wasm",
+          "sha256": "a16d33796ff9f57583ce5354bc5e738c27fb956cd0dc3b6b351dc91d136d8635"
+        },
+        {
+          "path": "package/manifest.json",
+          "source": "artifacts/current/local.bgx.minimax-m3/1.1.0/package/manifest.json",
+          "sha256": "25f95c1a7504da74655bb9d8bbd5235cdf1434569bdaf92cf4bf49a5f235b26e"
+        },
+        {
+          "path": "package/manifest.sha256",
+          "source": "artifacts/current/local.bgx.minimax-m3/1.1.0/package/manifest.sha256",
+          "sha256": "5f60b0ded3661f59054749f74603fcf24fb777a15dd4a4bcca0f8f99bfeb9827"
         },
         {
           "path": "安装说明.txt",
-          "source": "artifacts/current/local.bgx.minimax-m3/1.0.6/安装说明.txt",
+          "source": "artifacts/current/local.bgx.minimax-m3/1.1.0/安装说明.txt",
           "sha256": "65f3912940ecb06ad577cfc6554716ce0d204d80a494c4594df13bc7fcd88395"
         }
       ]
@@ -1813,98 +1828,108 @@
     },
     {
       "pluginId": "local.bgx.bailian-token-plan",
-      "version": "1.0.1",
+      "version": "1.1.0",
       "kind": "installable",
       "validation": "sdk_package_and_install_envelope_validated",
       "sourceManifest": "packages/cloud-adapters/bailian-token-plan/manifest.json",
       "files": [
         {
           "path": "LICENSE",
-          "source": "artifacts/current/local.bgx.bailian-token-plan/1.0.1/LICENSE",
+          "source": "artifacts/current/local.bgx.bailian-token-plan/1.1.0/LICENSE",
           "sha256": "167618679a782bcde34af87d1f7c45afa2d11677d8c5d9f3ff540d4e5935a504"
         },
         {
+          "path": "LICENSE-SDK.txt",
+          "source": "artifacts/current/local.bgx.bailian-token-plan/1.1.0/LICENSE-SDK.txt",
+          "sha256": "9b4522d4cbbed5a1a7e9f0935745c625951c8bf540fe4e469bfcce52f548b9b8"
+        },
+        {
           "path": "README.txt",
-          "source": "artifacts/current/local.bgx.bailian-token-plan/1.0.1/README.txt",
-          "sha256": "c627843b8ef6eb2dbd96430ff0bfb4a8bec8b345a05621913fa9f4d664ebec9f"
+          "source": "artifacts/current/local.bgx.bailian-token-plan/1.1.0/README.txt",
+          "sha256": "2e8e6c0854d2d218db83ebed2c6e5613d7dba2882b8baad162b35c04ea5bbb41"
         },
         {
           "path": "adapter-install.json",
-          "source": "artifacts/current/local.bgx.bailian-token-plan/1.0.1/adapter-install.json",
-          "sha256": "175d3f327722296e5a29e7473547e91a5b9e6fcc24315741843c42f667dc9e3b"
+          "source": "artifacts/current/local.bgx.bailian-token-plan/1.1.0/adapter-install.json",
+          "sha256": "34fe737d2187b599b3aa4e384008dcba4a66c1f2cb2e9f7d748a583e806ba2ca"
         },
         {
           "path": "model-presentation.json",
-          "source": "artifacts/current/local.bgx.bailian-token-plan/1.0.1/model-presentation.json",
-          "sha256": "1e506c0e215abc1df18a35f6bfd90d34b8bf52f889c7c36e6bbb479032b8d964"
+          "source": "artifacts/current/local.bgx.bailian-token-plan/1.1.0/model-presentation.json",
+          "sha256": "1c2004dfa8e38f3a3dce46f93e2ee4d32f0a263c7b34b723d5dae5148e270a3c"
         },
         {
           "path": "package/adapter.wasm",
-          "source": "artifacts/current/local.bgx.bailian-token-plan/1.0.1/package/adapter.wasm",
-          "sha256": "9015ab8f44f14c63b8491f3bac38ab8d6a18207295aef17297d80c3ed618ac5a"
+          "source": "artifacts/current/local.bgx.bailian-token-plan/1.1.0/package/adapter.wasm",
+          "sha256": "73e41575ffd7ee2531f8090f9f246ecf5f8764393710d16e840040f6be1e0465"
         },
         {
           "path": "package/manifest.json",
-          "source": "artifacts/current/local.bgx.bailian-token-plan/1.0.1/package/manifest.json",
-          "sha256": "fa6415a42fec55ce26eb04504d667f6a003e48c5630f7405479155a1798e9ced"
+          "source": "artifacts/current/local.bgx.bailian-token-plan/1.1.0/package/manifest.json",
+          "sha256": "a8d0c460eee1ea849664f65fc5312adc883826821f6b282827563fa5053126fd"
         },
         {
           "path": "package/manifest.sha256",
-          "source": "artifacts/current/local.bgx.bailian-token-plan/1.0.1/package/manifest.sha256",
-          "sha256": "68d8b8985b6b08316b910a787f614d8aaec22488bc8dfcbd81ff84fb5967deed"
+          "source": "artifacts/current/local.bgx.bailian-token-plan/1.1.0/package/manifest.sha256",
+          "sha256": "25dbcfdbf550c4e519d2402d36d7f590b5975694027c066f59a268b72d4af526"
         },
         {
           "path": "安装说明.txt",
-          "source": "artifacts/current/local.bgx.bailian-token-plan/1.0.1/安装说明.txt",
+          "source": "artifacts/current/local.bgx.bailian-token-plan/1.1.0/安装说明.txt",
           "sha256": "303a46cb006807a62710b50552240bb83f4008ae53e8aee2f8e3cb95ecde9024"
         }
       ]
     },
     {
       "pluginId": "local.bgx.qwen-38-max",
-      "version": "1.1.2",
+      "version": "1.2.0",
       "kind": "installable",
       "validation": "sdk_package_and_install_envelope_validated",
       "sourceManifest": "packages/cloud-adapters/qwen-38-max/manifest.json",
       "files": [
         {
           "path": "LICENSE",
-          "source": "artifacts/current/local.bgx.qwen-38-max/1.1.2/LICENSE",
+          "source": "artifacts/current/local.bgx.qwen-38-max/1.2.0/LICENSE",
           "sha256": "167618679a782bcde34af87d1f7c45afa2d11677d8c5d9f3ff540d4e5935a504"
         },
         {
+          "path": "LICENSE-SDK.txt",
+          "source": "artifacts/current/local.bgx.qwen-38-max/1.2.0/LICENSE-SDK.txt",
+          "sha256": "9b4522d4cbbed5a1a7e9f0935745c625951c8bf540fe4e469bfcce52f548b9b8"
+        },
+        {
           "path": "README.txt",
-          "source": "artifacts/current/local.bgx.qwen-38-max/1.1.2/README.txt",
-          "sha256": "d683fa2eaa64a749b098f51c3482a10bd77e16831bf492560e60ce3c2ecf35e2"
+          "source": "artifacts/current/local.bgx.qwen-38-max/1.2.0/README.txt",
+          "sha256": "bea0e3d37034cbc095752a25965579afdbaaf4ec2fc140aaf4186fd2f9e7a8d2"
         },
         {
           "path": "adapter-install.json",
-          "source": "artifacts/current/local.bgx.qwen-38-max/1.1.2/adapter-install.json",
-          "sha256": "02411985e7035d4bcd80cf30e478aa41e62acfb9f8b4b02ba049085f8c290090"
+          "source": "artifacts/current/local.bgx.qwen-38-max/1.2.0/adapter-install.json",
+          "sha256": "8ee8ed4887e84f90766471bc7fa06e8f90ad085a78a04891031b421dfde7191f"
         },
         {
           "path": "model-presentation.json",
-          "source": "artifacts/current/local.bgx.qwen-38-max/1.1.2/model-presentation.json",
-          "sha256": "1a454702988e03217c414e02cb2e737a42f3b34730a993a04e41668524946627"
+          "source": "artifacts/current/local.bgx.qwen-38-max/1.2.0/model-presentation.json",
+          "sha256": "042883e4ef4b0b2c765a0f4e0418729e9a7d3c7fbdaac468c8bd53abb77c7fb4"
         },
         {
           "path": "package/adapter.wasm",
-          "source": "artifacts/current/local.bgx.qwen-38-max/1.1.2/package/adapter.wasm",
-          "sha256": "7c8fcce5997d777227e697d8e94594d65252fc1df23f52fea4c88ae006d182e9"
+          "source": "artifacts/current/local.bgx.qwen-38-max/1.2.0/package/adapter.wasm",
+          "sha256": "15bfb67ee8995069835baedd6ac692d2923089decd7bfbe5f8e206009ee20eb8"
         },
         {
           "path": "package/manifest.json",
-          "source": "artifacts/current/local.bgx.qwen-38-max/1.1.2/package/manifest.json",
-          "sha256": "227938f62a6125f7d09dd4ad06d8e44f0a52064c3e46d421316b7d3fce45a46e"
+          "source": "artifacts/current/local.bgx.qwen-38-max/1.2.0/package/manifest.json",
+          "sha256": "7d5db3a1c102ab7ff3239a6db3f017972c56090663352a61d04dd51ba175df1d"
         },
         {
           "path": "package/manifest.sha256",
-          "source": "artifacts/current/local.bgx.qwen-38-max/1.1.2/package/manifest.sha256",
-          "sha256": "cfec79ede864af20128b6a2e38a0ee8ae5869905b6ae5a941e1a6e2d262b7f83"
+          "source": "artifacts/current/local.bgx.qwen-38-max/1.2.0/package/manifest.sha256",
+          "sha256": "ce8606666f23f479d50a253a4732e0f308008619bccc1645b425cce49df8fe3d"
         },
         {
           "path": "安装说明.txt",
-          "source": "artifacts/current/local.bgx.qwen-38-max/1.1.2/安装说明.txt",
+          "source": "artifacts/current/local.bgx.qwen-38-max/1.2.0/安装说明.txt",
           "sha256": "303a46cb006807a62710b50552240bb83f4008ae53e8aee2f8e3cb95ecde9024"
         }
       ]

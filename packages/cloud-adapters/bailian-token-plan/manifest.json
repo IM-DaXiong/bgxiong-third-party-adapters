@@ -1,5 +1,5 @@
 {
-  "artifactSha256": "9015ab8f44f14c63b8491f3bac38ab8d6a18207295aef17297d80c3ed618ac5a",
+  "artifactSha256": "73e41575ffd7ee2531f8090f9f246ecf5f8764393710d16e840040f6be1e0465",
   "displayName": "阿里百炼[TokenPlan]",
   "entry": "adapter.wasm",
   "language": "rust",
@@ -36,5 +36,5 @@
   },
   "requiredFeatures": [],
   "schemaVersion": 2,
-  "version": "1.0.1"
+  "version": "1.1.0"
 }

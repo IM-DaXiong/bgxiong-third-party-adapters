@@ -1,5 +1,5 @@
 {
-  "artifactSha256": "7c8fcce5997d777227e697d8e94594d65252fc1df23f52fea4c88ae006d182e9",
+  "artifactSha256": "15bfb67ee8995069835baedd6ac692d2923089decd7bfbe5f8e206009ee20eb8",
   "displayName": "阿里百炼[按量]",
   "entry": "adapter.wasm",
   "language": "rust",
@@ -36,5 +36,5 @@
   },
   "requiredFeatures": [],
   "schemaVersion": 2,
-  "version": "1.1.2"
+  "version": "1.2.0"
 }

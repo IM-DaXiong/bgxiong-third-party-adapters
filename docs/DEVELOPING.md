@@ -54,3 +54,9 @@
 纯文本仍可使用 `messages[].content` 字符串。支持附件的操作把 `content` 声明为 `oneOf`，允许字符串或有顺序的内容块数组。文本块为 `{"type":"text","text":"描述这段视频"}`。本地图片、视频块使用 `{"type":"image","mediaId":"media-1"}` 和 `{"type":"video","mediaId":"media-2","fps":1}`。对应素材 ID 分别列在 `input.imageMedia`、`input.videoMedia`，并在操作中声明 `/imageMedia`、`/videoMedia` 的可选 `mediaSlots`，`minCount` 为 0，`maxCount` 为该包实际支持的正整数。外部地址使用同类别的 `url` 内容块。图片和视频可以按厂商合同声明 `detail`，视频可以声明 `fps`。
 
 本地素材通过 SDK 的 `media` 租约读取，厂商字段转换由包实现。MiniMax M3 的图片与视频根据 [Anthropic Messages 合同](https://platform.minimax.cn/docs/api-reference/text-anthropic-api)转换为 `image` 和 `video` 内容块。显示资料写明上限、格式、接口资费及实际支持范围。构建使用新版本号，在隔离环境分别核对文本、图片和视频的出站报文与回包。
+
+## 文本适配包接入智能助手
+
+支持工具调用的模型在现有文本操作的输入 schema 内声明 `agentTurn`。该对象由 `profile=text-tools-v1`、`action` 和 `turnJson` 组成。厂牌账号及 HTTP 执行仍由当前包管理。工具执行、结果回传和授权由宿主 F1 负责。[SDK 作者合同](https://github.com/IM-DaXiong/bgxiong-adapter-sdk/tree/1f975e76a5c6787d22d4291e0d3a0fa07a09b234/profiles/text-tools-v1)
+
+包作者复用 `packages/cloud-adapters/text-tools-v1`，选择 OpenAI 或 Anthropic 消息格式，声明各模型的输入数量、字节与输出容量。三个动作使用相同的请求序列化。measure 返回实际字节数及 SHA-256，prepare 返回 UTF-8 请求正文，invoke 才触发厂商请求。收到厂商响应后保留 HTTP 状态、原生工具调用 ID、推理续文、终止原因和计量，便于宿主回传结果。新增同协议模型复用已有实现，以真实工具往返确认上线范围。

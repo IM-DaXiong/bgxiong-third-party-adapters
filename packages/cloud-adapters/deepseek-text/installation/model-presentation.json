@@ -2,7 +2,7 @@
   "deepseek-flash": {
     "displayName": "DeepSeek Flash",
     "vendor": "DeepSeek",
-    "summary": "支持多轮文本对话、图片理解和思考模式。",
+    "summary": "支持多轮文本对话、图片理解和思考模式，支持智能助手工具调用。",
     "contextWindowTokens": 1000000,
     "pricing": "官方峰谷参考价每百万 tokens：输入 US$0.15–0.30，输出 US$0.60–1.20，缓存命中 US$0.003–0.006。",
     "limits": "单次最多 9 张图，支持 JPEG、PNG、GIF、WebP，单图最大 32 MiB，整个请求最大 48 MiB。厂商输出上限 393,216 tokens。"
@@ -10,7 +10,7 @@
   "deepseek-v4-pro": {
     "displayName": "DeepSeek V4 Pro",
     "vendor": "DeepSeek",
-    "summary": "支持多轮纯文本对话和思考模式。",
+    "summary": "支持多轮纯文本对话和思考模式，支持智能助手工具调用。",
     "contextWindowTokens": 1000000,
     "pricing": "官方峰谷参考价每百万 tokens：输入 US$0.66–1.32，输出 US$1.98–3.96，缓存命中 US$0.022–0.044。",
     "limits": "仅收纯文本，厂商输出上限 393,216 tokens。"

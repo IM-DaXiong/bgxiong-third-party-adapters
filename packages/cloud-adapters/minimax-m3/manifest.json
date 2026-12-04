@@ -1,5 +1,5 @@
 {
-  "artifactSha256": "8e897be1c3f1e135c5b9b663e45901aead58a38589f039456ba6c31d40396c74",
+  "artifactSha256": "a16d33796ff9f57583ce5354bc5e738c27fb956cd0dc3b6b351dc91d136d8635",
   "displayName": "MiniMax",
   "entry": "adapter.wasm",
   "language": "rust",
@@ -29,12 +29,13 @@
     ],
     "mediaSlots": [
       "image",
-      "video"
+      "video",
+      "file"
     ],
     "networkHosts": [],
     "stateBytes": 0
   },
   "requiredFeatures": [],
   "schemaVersion": 2,
-  "version": "1.0.6"
+  "version": "1.1.0"
 }

@@ -1,0 +1,69 @@
+{
+  "sdkCommit": "1f975e76a5c6787d22d4291e0d3a0fa07a09b234",
+  "indexSequence": 34,
+  "releaseBundles": [
+    {
+      "file": "local.bgx.minimax-m3-1.1.0.zip",
+      "sha256": "4cc7799f081055efbd244385fc93da1ce1c9105c40754941899c633067509435",
+      "publicDownload": true,
+      "signedFirstInstall": true
+    },
+    {
+      "file": "local.bgx.deepseek-text-1.2.0.zip",
+      "sha256": "bcfcf6e4298b6fcc628d4371050e5c9208c8f1a22e4c728d3e88385f1145cd1a",
+      "publicDownload": true,
+      "signedFirstInstall": true
+    },
+    {
+      "file": "local.bgx.qwen-38-max-1.2.0.zip",
+      "sha256": "974b2189daa4dd9ed03d6279c55991312d2ef8900a6667e11ab4de343c323b66",
+      "publicDownload": true,
+      "signedFirstInstall": true
+    },
+    {
+      "file": "local.bgx.bailian-token-plan-1.1.0.zip",
+      "sha256": "76a97bef132826614477019a63ff52a5ba6dd38f889ed6ff55537c57fdc2d0b2",
+      "publicDownload": true,
+      "signedFirstInstall": true
+    }
+  ],
+  "liveTwoTurn": [
+    {
+      "case": "MiniMax M3",
+      "stage": "tool round trip",
+      "firstStop": "tool_use",
+      "lastStop": "end_turn",
+      "verified": true,
+      "measured": 849
+    },
+    {
+      "case": "qwen4-max",
+      "stage": "tool round trip",
+      "firstStop": "tool_use",
+      "lastStop": "end_turn",
+      "verified": true,
+      "measured": 514
+    },
+    {
+      "case": "DeepSeek Flash",
+      "stage": "tool round trip",
+      "firstStop": "tool_use",
+      "lastStop": "end_turn",
+      "verified": true,
+      "measured": 519
+    },
+    {
+      "case": "DeepSeek V4 Pro",
+      "stage": "tool round trip",
+      "firstStop": "tool_use",
+      "lastStop": "end_turn",
+      "verified": true,
+      "measured": 520
+    }
+  ],
+  "otherAccounts": {
+    "qwen3.8-max": "当次按量调用返回 HTTP 403，免费额度用完即停",
+    "bailian-token-plan": "未提供订阅 Key，未进行真实付费调用"
+  },
+  "toolHistory": "宿主交回与原始 call ID 关联的只读工具结果，再验证模型准确答复。M3 两轮均通过本次调用的实际图片租约。"
+}

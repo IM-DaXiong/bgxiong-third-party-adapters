@@ -3,6 +3,8 @@ extern crate alloc;
 use alloc::{format, string::{String, ToString}, vec::Vec};
 use base64::{engine::general_purpose::STANDARD, Engine};
 use bgx_adapter_v2_sdk::{guest, host, Adapter, Host, Invocation, Response};
+#[path = "../text-tools-v1/adapter.rs"]
+mod agent;
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 
@@ -39,8 +41,8 @@ struct Model {
 fn contract(spec: &Model) -> Value {
     let Model { id: model, local_id, operation, label } = spec;
     let output_schema = include_str!("output.schema.json").replace("qwen3.8-max", model);
-    let input = schema("input", if *model == "auto" { include_str!("input-auto.schema.json") } else { include_str!("input.schema.json") });
-    let output = schema("output", &output_schema);
+    let input = if *model == "auto" { schema("input", include_str!("input-auto.schema.json")) } else { schema("input", &agent::input_schema(include_str!("input.schema.json"), 131072, MAX_IMAGES, MAX_IMAGE_BYTES)) };
+    let output = schema("output", &agent::output_schema(&output_schema));
     let config = schema("configuration", include_str!("config.schema.json"));
     json!({
         "schemaVersion":2,"localId":local_id,"capabilityKey":"text.generate","transportSlot":"text","modelIds":[model],
@@ -173,7 +175,7 @@ fn request_bytes(h: &mut dyn Host, body: Value, has_media: bool) -> Result<Value
     if bytes.len() > MAX_REQUEST_BYTES {
         return Err(invalid("Request exceeds the package size limit"));
     }
-    if !has_media {
+    if !has_media && bytes.len() <= 1_048_576 {
         return Ok(json!({"kind":"bytes","bytes":bytes}));
     }
     let handle: String = host::call(h,"host-media.create",&json!({"kind":"file","mimeHint":"application/octet-stream"}))
@@ -187,11 +189,16 @@ fn request_bytes(h: &mut dyn Host, body: Value, has_media: bool) -> Result<Value
     Ok(json!({"kind":"media","handle":handle}))
 }
 
-fn complete(response: &Value, model: &str) -> Result<Value, Failure> {
+fn check_response_model(response: &Value, model: &str) -> Result<(), Failure> {
     const RETURNED_MODELS: &[&str] = &["qwen3.8-max", "qwen3.8-max-0902", "qwen3.8-max-2026-09-02"];
     if !response["model"].as_str().is_some_and(|id| id == model || (model == "qwen3.8-max" && RETURNED_MODELS.contains(&id)) || (model == "auto" && !id.is_empty())) {
         return Err(upstream("Returned model differs from the selected Qwen model"));
     }
+    Ok(())
+}
+
+fn complete(response: &Value, model: &str) -> Result<Value, Failure> {
+    check_response_model(response, model)?;
     let choice = response["choices"].as_array().filter(|items| items.len() == 1)
         .and_then(|items| items.first()).ok_or_else(|| upstream("Invalid response choices"))?;
     let reason = choice["finish_reason"].as_str().filter(|reason| matches!(*reason, "stop" | "length" | "content_filter"))
@@ -220,7 +227,23 @@ fn submit(h: &mut dyn Host, request: &Invocation, payload: &Value) -> Result<Val
         .ok_or_else(|| invalid("Select an existing Alibaba Cloud Model Studio account with an HTTPS endpoint"))?;
     let credential = config["credentialRef"].as_str().filter(|value| !value.is_empty())
         .ok_or_else(|| invalid("Model Studio needs an account credential reference"))?;
-    let mapped = request_body(payload, |id, kind| attachment(h, payload, id, kind))?;
+    let turn = payload["input"].get("agentTurn");
+    let mapped = if let Some(turn) = turn {
+        let model = payload["modelId"].as_str().ok_or_else(|| invalid("Missing model"))?;
+        let operation = payload["operationId"].as_str().ok_or_else(|| invalid("Missing operation"))?;
+        if model == "auto" || !MODELS.iter().any(|m| m.id == model && m.operation == operation) { return Err(invalid("Model has no declared tool operation")); }
+        let mut turn = agent::decode_turn(turn).map_err(|message| invalid(&message))?;
+        agent::check_media(&turn,(MAX_IMAGES,MAX_IMAGE_BYTES),(MAX_VIDEOS,MAX_VIDEO_BYTES)).map_err(|msg| invalid(&msg))?;
+        agent::resolve_media(&mut turn, |kind,id| {
+            let data = attachment(h, payload, id, kind).map_err(|e| e.1)?;
+            agent::data_url_source(&data)
+        }).map_err(|message| invalid(&message))?;
+        let body = agent::request(agent::Wire::OpenAi, model, &turn, 131072)
+            .map_err(|message| invalid(&message))?;
+        if turn["action"] == "measure" { return Ok(agent::measured(&body)); }
+        if turn["action"] == "prepare" { return Ok(agent::prepared(&body)); }
+        body
+    } else { request_body(payload, |id, kind| attachment(h, payload, id, kind))? };
     let body = request_bytes(h, mapped, payload["media"].as_array().is_some_and(|media| !media.is_empty()))?;
     let wire: Value = host::call(h,"host-http.execute",&json!({
         "plan":{"method":"POST","url":format!("{}/compatible-mode/v1/chat/completions", base.trim_end_matches('/')),
@@ -240,9 +263,14 @@ fn submit(h: &mut dyn Host, request: &Invocation, payload: &Value) -> Result<Val
     let response = serde_json::from_value::<Vec<u8>>(wire["payload"]["bytes"].clone()).ok()
         .and_then(|bytes| serde_json::from_slice::<Value>(&bytes).ok());
     if !(200..300).contains(&status) {
+        if turn.is_some() { return Ok(agent::http_error(status, &wire["headers"], &http_failure(status, response.as_ref()).1)); }
         return Err(http_failure(status, response.as_ref()));
     }
-    complete(&response.ok_or_else(|| upstream("Invalid Model Studio response"))?,
+    let value = response.ok_or_else(|| upstream("Invalid Model Studio response"))?;
+    if turn.is_some() {
+        check_response_model(&value, payload["modelId"].as_str().ok_or_else(|| invalid("Missing model"))?)?;
+        return agent::completed_turn(agent::Wire::OpenAi, &value, status).map_err(|msg| upstream(&msg)); }
+    complete(&value,
         payload["modelId"].as_str().ok_or_else(|| invalid("Missing model ID"))?)
 }
 

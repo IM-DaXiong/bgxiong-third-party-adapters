@@ -3,6 +3,8 @@
 extern crate alloc;
 use alloc::{format, string::{String, ToString}, vec, vec::Vec};
 use bgx_adapter_v2_sdk::{guest, host, Adapter, Host, Invocation, Response};
+#[path = "../../text-tools-v1/adapter.rs"]
+mod agent;
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 
@@ -89,10 +91,10 @@ fn capability_contract(spec: &ModelSpec, input: &Value, config: &Value, output: 
 }
 
 pub fn capabilities() -> Value {
-    let input_m3 = schema("input", INPUT_M3);
-    let input_effort = schema("input-effort", INPUT_EFFORT);
+    let input_m3 = schema("input", &agent::input_schema(INPUT_M3, 1_000_000, MAX_IMAGES, MAX_IMAGE_BYTES));
+    let input_effort = schema("input-effort", &agent::input_schema(INPUT_EFFORT, 1_000_000, MAX_IMAGES, MAX_IMAGE_BYTES));
     let config = schema("config", CONFIG);
-    let output = schema("output", OUTPUT);
+    let output = schema("output", &agent::output_schema(OUTPUT));
     json!({"schemaVersion":2,"pluginId":PLUGIN,"pluginVersion":env!("CARGO_PKG_VERSION"),"capabilityContracts":[
         capability_contract(&MODELS[0], &input_m3, &config, &output),
         capability_contract(&MODELS[1], &input_effort, &config, &output),
@@ -348,17 +350,47 @@ fn complete(response: &Value, model: &str) -> Result<Value, Failure> {
 }
 
 fn submit(h: &mut dyn Host, request: &Invocation, payload: &Value) -> Result<Value, Failure> {
-    let body = request_body(h, payload)?;
+    let turn = payload["input"].get("agentTurn");
+    let body = if let Some(turn) = turn {
+        let model = payload["modelId"].as_str().ok_or_else(|| invalid("Missing model"))?;
+        let operation = payload["operationId"].as_str().ok_or_else(|| invalid("Missing operation"))?;
+        spec_for(model, operation)?;
+        let mut turn = agent::decode_turn(turn).map_err(|message| invalid(&message))?;
+        agent::check_media(&turn,(MAX_IMAGES,MAX_IMAGE_BYTES),(MAX_VIDEOS,MAX_VIDEO_BYTES)).map_err(|msg| invalid(&msg))?;
+        agent::resolve_media(&mut turn, |kind,id| {
+            let (mime, bytes) = read_lease(h, &payload["media"], id, kind, if kind == "image" { MAX_IMAGE_BYTES } else { MAX_VIDEO_BYTES }).map_err(|e| e.message)?;
+            Ok(json!({"type":"base64","media_type":mime,"data":base64_encode(&bytes)}))
+        }).map_err(|message| invalid(&message))?;
+        let mut body = agent::request(agent::Wire::Anthropic, model, &turn, 1000000)
+            .map_err(|message| invalid(&message))?;
+        if model == MODEL_M3 { body["thinking"] = json!({"type":"disabled"}); }
+        if turn["action"] == "measure" { return Ok(agent::measured(&body)); }
+        if turn["action"] == "prepare" { return Ok(agent::prepared(&body)); }
+        body
+    } else { request_body(h, payload)? };
     let model = payload["modelId"].as_str().ok_or_else(|| invalid("modelId is required"))?;
     let config = &payload["configuration"];
     let base = text_field(config, "endpointBaseUrl").map_err(|_| invalid("Explicit endpointBaseUrl is required"))?;
     let credential = text_field(config, "credentialRef").map_err(|_| invalid("Explicit credentialRef is required"))?;
     if credential.is_empty() { return Err(invalid("credentialRef must not be empty")); }
     let policy: Value = serde_json::from_str(include_str!("../protocol/schema-policy.json")).expect("published SDK policy");
+    let bytes = serde_json::to_vec(&body).map_err(|_| invalid("Request is not serializable"))?;
+    let request_body = if bytes.len() <= 1_048_576 {
+        json!({"kind":"bytes","bytes":bytes})
+    } else {
+        let handle: String = host::call(h, "host-media.create", &json!({"kind":"file","mimeHint":"application/octet-stream"}))
+            .map_err(|_| invalid("Could not stage request body"))?;
+        for chunk in bytes.chunks(65536) {
+            let _: Value = host::call(h, "host-media.write", &json!({"handle":handle,"bytes":chunk}))
+                .map_err(|_| invalid("Could not write request body"))?;
+        }
+        let _: Value = host::call(h, "host-media.finish", &json!({"handle":handle})).map_err(|_| invalid("Could not finish request body"))?;
+        json!({"kind":"media","handle":handle})
+    };
     let args = json!({"plan":{"method":"POST","url":format!("{}/v1/messages",base.trim_end_matches('/')),
         "headers":[{"name":"Content-Type","value":"application/json"}],
         "generatedHeaders":[{"kind":"bearer","name":"Authorization","targetField":"Authorization"}],
-        "body":{"kind":"bytes","bytes":serde_json::to_vec(&body).map_err(|_|invalid("Request is not serializable"))?},
+        "body":request_body,
         "sink":{"kind":"buffer","maxBytes":policy["limits"]["maxBufferedHttpBytes"]},"timeoutMs":request.r#budget_ms},"credential":credential});
     let wire: Value = host::call(h,"host-http.execute",&args).map_err(|error| {
         let value = serde_json::to_value(&error).expect("host error");
@@ -371,6 +403,7 @@ fn submit(h: &mut dyn Host, request: &Invocation, payload: &Value) -> Result<Val
     let bytes: Vec<u8> = serde_json::from_value(wire["payload"]["bytes"].clone()).map_err(|_| malformed())?;
     let parsed = serde_json::from_slice::<Value>(&bytes);
     if !(200..300).contains(&status) {
+        if turn.is_some() { return Ok(agent::http_error(status, &wire["headers"], "MiniMax HTTP request failed")); }
         let value = parsed.unwrap_or(Value::Null);
         let mut failure = Failure::new(match status {401|403=>"UNAUTHORIZED",429=>"RATE_LIMITED",_=>"UPSTREAM_ERROR"}, format!("MiniMax HTTP {status}; no retry attempted"));
         failure.vendor = value["error"]["type"].as_str().or_else(|| value["error"]["code"].as_str()).map(str::to_string)
@@ -379,7 +412,17 @@ fn submit(h: &mut dyn Host, request: &Invocation, payload: &Value) -> Result<Val
         return Err(failure);
     }
     let value = parsed.map_err(|_| malformed())?;
+    if turn.is_some() { return agent_reply(value, model, status); }
     complete(&value, model)
+}
+
+fn agent_reply(mut value: Value, model: &str, status: u64) -> Result<Value, Failure> {
+    if value["model"] != model { return Err(invalid("Returned MiniMax model differs from the selected model")); }
+    if value["content"].as_array().into_iter().flatten().filter(|b| b["type"] == "text")
+        .filter_map(|b| b["text"].as_str()).any(|t| t.lines().any(|line| line.trim_start().starts_with("]<]minimax[>[<tool_call>"))) {
+        value["stop_reason"] = json!("invalid_tool_markup");
+    }
+    agent::completed_turn(agent::Wire::Anthropic, &value, status).map_err(|_| malformed())
 }
 
 pub struct MinimaxM3;
@@ -420,6 +463,14 @@ mod tests {
     }
 
 
+    #[test]
+    fn tool_markup_in_plain_text_is_preserved_and_rejected() {
+        let reply = json!({"model":MODEL_M3,"role":"assistant","content":[{"type":"text","text":"]<]minimax[>[<tool_call>"}],"stop_reason":"end_turn","usage":{"output_tokens":11}});
+        let result = agent_reply(reply, MODEL_M3, 200).unwrap();
+        let turn: Value = serde_json::from_str(result["data"]["agentTurnJson"].as_str().unwrap()).unwrap();
+        assert_eq!(turn["stop_reason"], "invalid_tool_markup");
+        assert_eq!(turn["usage"]["output_tokens"], 11);
+    }
     #[test]
     fn lists_one_text_generate_contract_per_model() {
         let caps = capabilities();

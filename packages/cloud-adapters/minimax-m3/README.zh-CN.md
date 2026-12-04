@@ -35,3 +35,7 @@
 ## 1.0.6 安装信封
 
 当前已发行宿主 0.6.1205（源码 `e338735288`）的安装信封解析使用 `deny_unknown_fields`，尚不认识 `modelPresentation`。1.0.5 公网包因此在线安装三次均报 `ONLINE_PACKAGE_IDENTITY_MISMATCH`。1.0.6 去掉该字段以便当前宿主可升级安装；能力映射厂牌/简介待宿主侧支持后再随新版本恢复。多模态合同拆分与 Anthropic 路径不变。
+
+## 全局智能助手
+
+支持 text-tools-v1 的桌面宿主可在 F1 选择此包中已声明工具能力的模型。普通聊天继续使用原有消息入口。模型介绍、资费及输入限制保存在安装包根的 model-presentation.json。

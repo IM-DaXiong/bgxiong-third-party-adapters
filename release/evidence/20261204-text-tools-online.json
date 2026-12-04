@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 1,
+  "kind": "ownerAuthorizedBeforeOnlineAcceptance",
+  "authorization": "用户要求通过开发版在线安装测试，授权发布本批四个原有适配包的工具调用升级；旧宿主可以安装并使用原有聊天能力。",
+  "packages": [
+    {
+      "pluginId": "local.bgx.minimax-m3",
+      "version": "1.1.0",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1205",
+      "upgradeFrom": [
+        {
+          "version": "1.0.6",
+          "manifestSha256": "cab9f1f3efa8682274cfff541b93275bdfc05e691cc637aeb490e0c7a0af80b2"
+        },
+        {
+          "version": "1.0.5",
+          "manifestSha256": "e43ff1dd628051b715ccc5e267078592c080c6d502e6c4d44c390b3e303b7de2"
+        },
+        {
+          "version": "1.0.4",
+          "manifestSha256": "afb7d943c4a205dd734edc7e3c505a587338ea305f4b00421981a048506c98cf"
+        },
+        {
+          "version": "1.0.3",
+          "manifestSha256": "2b9aba94d4df69ec846c9d37a5ba12004aa89f6a1b625777cddd09d81c2a6bee"
+        }
+      ],
+      "targetZipBytes": 259022,
+      "targetZipSha256": "4cc7799f081055efbd244385fc93da1ce1c9105c40754941899c633067509435"
+    },
+    {
+      "pluginId": "local.bgx.deepseek-text",
+      "version": "1.2.0",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1205",
+      "upgradeFrom": [
+        {
+          "version": "1.1.1",
+          "manifestSha256": "3bf2fa3db1a5f57d638ff9abf94e55274da21237f163afa39b8068c4905e359a"
+        },
+        {
+          "version": "1.1.0",
+          "manifestSha256": "fe76dd22771ee20e66bf878c5046e71993d05ec65c34543acb3c652db907090e"
+        },
+        {
+          "version": "1.0.1",
+          "manifestSha256": "a3cede0abceecd68a19debfd288260295c61ecd0d98fa74acaeb3fd37a55e103"
+        }
+      ],
+      "targetZipBytes": 249939,
+      "targetZipSha256": "bcfcf6e4298b6fcc628d4371050e5c9208c8f1a22e4c728d3e88385f1145cd1a"
+    },
+    {
+      "pluginId": "local.bgx.qwen-38-max",
+      "version": "1.2.0",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1205",
+      "upgradeFrom": [
+        {
+          "version": "1.1.2",
+          "manifestSha256": "227938f62a6125f7d09dd4ad06d8e44f0a52064c3e46d421316b7d3fce45a46e"
+        },
+        {
+          "version": "1.1.1",
+          "manifestSha256": "05710a1a396aa3b2153a0e13435c3b43771705b0be53bffea4388df68ec1a0ad"
+        },
+        {
+          "version": "1.0.0",
+          "manifestSha256": "d017a64defa95937e9772d72aac08d151a4b84f56a7e2b37bafb9db4e646f2d7"
+        },
+        {
+          "version": "1.0.1",
+          "manifestSha256": "388884afe2244c3060a44d59b0ddcfbe741a101f67165497247d1a66787d6dff"
+        },
+        {
+          "version": "1.1.0",
+          "manifestSha256": "8ae81ea859e273692c0398bc41b121ab7181cc724bbcd1db043d9eb49bbe9404"
+        }
+      ],
+      "targetZipBytes": 248948,
+      "targetZipSha256": "974b2189daa4dd9ed03d6279c55991312d2ef8900a6667e11ab4de343c323b66"
+    },
+    {
+      "pluginId": "local.bgx.bailian-token-plan",
+      "version": "1.1.0",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1205",
+      "upgradeFrom": [
+        {
+          "version": "1.0.1",
+          "manifestSha256": "fa6415a42fec55ce26eb04504d667f6a003e48c5630f7405479155a1798e9ced"
+        },
+        {
+          "version": "1.0.0",
+          "manifestSha256": "17eeb98c098bb5ed060761963f818e152685eda516b383772dbd5f39ae17f3b6"
+        }
+      ],
+      "targetZipBytes": 249212,
+      "targetZipSha256": "76a97bef132826614477019a63ff52a5ba6dd38f889ed6ff55537c57fdc2d0b2"
+    }
+  ],
+  "sourceLock": "release/evidence/20261204-text-tools-sources.json"
+}
