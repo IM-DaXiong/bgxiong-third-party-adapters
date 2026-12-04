@@ -34,7 +34,7 @@
       "pluginId": "local.bgx.deepseek-text",
       "version": "1.2.0",
       "newInstall": true,
-      "hostVersionRange": ">=0.6.1205",
+      "hostVersionRange": ">=0.6.1206",
       "upgradeFrom": [
         {
           "version": "1.1.1",
@@ -49,13 +49,13 @@
           "manifestSha256": "a3cede0abceecd68a19debfd288260295c61ecd0d98fa74acaeb3fd37a55e103"
         }
       ],
-      "evidence": "release/evidence/20261204-text-tools-online.json"
+      "evidence": "release/evidence/20261204-text-tools-host1206-online.json"
     },
     {
       "pluginId": "local.bgx.minimax-m3",
       "version": "1.1.0",
       "newInstall": true,
-      "hostVersionRange": ">=0.6.1205",
+      "hostVersionRange": ">=0.6.1206",
       "upgradeFrom": [
         {
           "version": "1.0.6",
@@ -74,7 +74,7 @@
           "manifestSha256": "2b9aba94d4df69ec846c9d37a5ba12004aa89f6a1b625777cddd09d81c2a6bee"
         }
       ],
-      "evidence": "release/evidence/20261204-text-tools-online.json"
+      "evidence": "release/evidence/20261204-text-tools-host1206-online.json"
     },
     {
       "pluginId": "local.independent.comfy-h3-continuum",
@@ -290,7 +290,7 @@
       "pluginId": "local.bgx.bailian-token-plan",
       "version": "1.1.0",
       "newInstall": true,
-      "hostVersionRange": ">=0.6.1205",
+      "hostVersionRange": ">=0.6.1206",
       "upgradeFrom": [
         {
           "version": "1.0.1",
@@ -301,13 +301,13 @@
           "manifestSha256": "17eeb98c098bb5ed060761963f818e152685eda516b383772dbd5f39ae17f3b6"
         }
       ],
-      "evidence": "release/evidence/20261204-text-tools-online.json"
+      "evidence": "release/evidence/20261204-text-tools-host1206-online.json"
     },
     {
       "pluginId": "local.bgx.qwen-38-max",
       "version": "1.2.0",
       "newInstall": true,
-      "hostVersionRange": ">=0.6.1205",
+      "hostVersionRange": ">=0.6.1206",
       "upgradeFrom": [
         {
           "version": "1.1.2",
@@ -330,7 +330,7 @@
           "manifestSha256": "8ae81ea859e273692c0398bc41b121ab7181cc724bbcd1db043d9eb49bbe9404"
         }
       ],
-      "evidence": "release/evidence/20261204-text-tools-online.json"
+      "evidence": "release/evidence/20261204-text-tools-host1206-online.json"
     }
   ]
 }
