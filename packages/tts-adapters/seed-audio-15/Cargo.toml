@@ -1,0 +1,17 @@
+[package]
+name = "bgx-seed-audio-15"
+version = "1.0.0"
+edition = "2021"
+license = "LicenseRef-Proprietary"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[features]
+default = []
+guest = ["bgx-adapter-v2-sdk/component-guest"]
+
+[dependencies]
+bgx-adapter-v2-sdk = { path = "vendor-sdk/sdk/rust", default-features = false, optional = true }
+serde_json = { version = "=1.0.149", default-features = false, features = ["alloc"] }

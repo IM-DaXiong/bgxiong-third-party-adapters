@@ -6,7 +6,7 @@
 
 - `workflow-adapters/`：`wan22-animate`、`wan-animate2`、`seedvr2-image`、`seedvr2-video`、`panorama-image`
 - `cloud-adapters/`：DeepSeek / MiniMax M3 / Seedream / RunningHub 系列。视频生成见 [RunningHub H3 全工作流](cloud-adapters/runninghub-h3-all/README.md) 与 [RunningHub-MAGI-2](cloud-adapters/runninghub-magi-2/README.md)
-- `tts-adapters/`：Breeze（及暂缓独立 SDK 分发的 VoxCPM 材料）
+- `tts-adapters/`：Breeze（及暂缓独立 SDK 分发的 VoxCPM 材料）、豆包 Seed Audio 1.0、豆包 Seed Audio 1.5
 - `comfy-workflow-adapter/`：作者与教学切片
 - `third-party/`：独立工程指针（如 H3 Face Refine → `projects/bgxiong-h3-face-refine-adapter`）
 

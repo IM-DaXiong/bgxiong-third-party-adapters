@@ -1,0 +1,8 @@
+{
+  "seed-audio-1.0": {
+    "displayName": "豆包 Seed Audio 1.0",
+    "vendor": "火山语音",
+    "summary": "OpenSpeech 音频生成，最长约 2 分钟",
+    "limits": "3000 字；最多 3 条参考音频或 1 张参考图，二者不能同时使用"
+  }
+}

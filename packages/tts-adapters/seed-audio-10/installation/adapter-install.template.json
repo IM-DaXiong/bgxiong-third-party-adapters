@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "packageDirectory": "package",
+  "manifestSha256": "BUILD_GENERATED_MANIFEST_SHA256",
+  "hostConfig": {
+    "bindingId": "seed-audio-10",
+    "bindingRevision": 1,
+    "configurationRef": "seed-audio-10-v1",
+    "configuration": {
+      "credentialRef": "seed-audio-10-key"
+    },
+    "network": {
+      "origins": ["https://openspeech.bytedance.com"],
+      "allowPrivate": false,
+      "allowEmbeddedAuthorization": false,
+      "deniedHosts": [],
+      "deniedNetworks": []
+    },
+    "credentials": [],
+    "trust": {
+      "publishers": [],
+      "revokedPlugins": [],
+      "revokedVersions": [],
+      "revokedKeys": [],
+      "denylistedHosts": [],
+      "isFresh": false,
+      "supportedFeatures": ["synchronous-http-wait-v1"]
+    },
+    "transport": {
+      "handshakeTimeoutMs": 10000,
+      "writeTimeoutMs": 180000,
+      "shutdownTimeoutMs": 10000,
+      "cancelGraceMs": 100
+    },
+    "mediaTtlMs": 3600000,
+    "budgetMs": {
+      "capabilities": 60000,
+      "probe": 60000,
+      "submit": 180000,
+      "query": 60000,
+      "cancel": 60000
+    },
+    "probe": null
+  },
+  "authentication": {
+    "source": "userInput",
+    "fields": [
+      {
+        "reference": "seed-audio-10-key",
+        "label": "语音新版控制台 API Key",
+        "mode": "custom-header",
+        "origins": [],
+        "customHeader": "X-Api-Key",
+        "accountOriginHostSuffix": "openspeech.bytedance.com"
+      }
+    ]
+  },
+  "managedMediaProbe": false
+}

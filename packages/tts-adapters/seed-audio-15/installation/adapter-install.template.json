@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "packageDirectory": "package",
+  "manifestSha256": "BUILD_GENERATED_MANIFEST_SHA256",
+  "hostConfig": {
+    "bindingId": "seed-audio-15",
+    "bindingRevision": 1,
+    "configurationRef": "seed-audio-15-v1",
+    "configuration": {
+      "credentialRef": "seed-audio-15-key"
+    },
+    "network": {
+      "origins": [
+        "https://ark.cn-beijing.volces.com",
+        "https://ark-content-generation-v2-cn-beijing.tos-cn-beijing.volces.com",
+        "https://ark-acg-cn-beijing.tos-cn-beijing.volces.com"
+      ],
+      "allowPrivate": false,
+      "allowEmbeddedAuthorization": false,
+      "deniedHosts": [],
+      "deniedNetworks": []
+    },
+    "credentials": [],
+    "trust": {
+      "publishers": [],
+      "revokedPlugins": [],
+      "revokedVersions": [],
+      "revokedKeys": [],
+      "denylistedHosts": [],
+      "isFresh": false,
+      "supportedFeatures": ["synchronous-http-wait-v1"]
+    },
+    "transport": {
+      "handshakeTimeoutMs": 10000,
+      "writeTimeoutMs": 900000,
+      "shutdownTimeoutMs": 10000,
+      "cancelGraceMs": 100
+    },
+    "mediaTtlMs": 3600000,
+    "budgetMs": {
+      "capabilities": 60000,
+      "probe": 60000,
+      "submit": 900000,
+      "query": 180000,
+      "cancel": 60000
+    },
+    "probe": null
+  },
+  "authentication": {
+    "source": "userInput",
+    "fields": [
+      {
+        "reference": "seed-audio-15-key",
+        "label": "火山方舟 API Key",
+        "mode": "bearer",
+        "origins": [],
+        "customHeader": null,
+        "accountOriginHostSuffix": "ark.cn-beijing.volces.com"
+      }
+    ]
+  },
+  "managedMediaProbe": false
+}

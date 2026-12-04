@@ -1,0 +1,19 @@
+{
+  "models": [
+    {
+      "modelId": "doubao-seed-audio-1-5-261128",
+      "speech": {
+        "schemaVersion": 1,
+        "modes": [
+          {"mode": "plain", "support": "supported"},
+          {"mode": "reference_clone", "support": "supported"},
+          {"mode": "audio_separate", "support": "supported"},
+          {"mode": "video_dub", "support": "supported"},
+          {"mode": "voice_enroll", "support": "supported"},
+          {"mode": "voice_design", "support": "unsupported"}
+        ],
+        "textLimit": {"unit": "unicode_scalars", "max": 10000}
+      }
+    }
+  ]
+}

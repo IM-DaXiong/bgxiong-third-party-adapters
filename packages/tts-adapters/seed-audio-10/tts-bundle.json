@@ -1,0 +1,19 @@
+{
+  "models": [
+    {
+      "modelId": "seed-audio-1.0",
+      "speech": {
+        "schemaVersion": 1,
+        "modes": [
+          {"mode": "plain", "support": "supported"},
+          {"mode": "voice_design", "support": "supported"},
+          {"mode": "reference_clone", "support": "supported"},
+          {"mode": "voice_enroll", "support": "supported"},
+          {"mode": "audio_separate", "support": "unsupported"},
+          {"mode": "video_dub", "support": "unsupported"}
+        ],
+        "textLimit": {"unit": "unicode_scalars", "max": 3000}
+      }
+    }
+  ]
+}
