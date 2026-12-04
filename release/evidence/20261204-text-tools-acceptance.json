@@ -65,5 +65,82 @@
     "qwen3.8-max": "当次按量调用返回 HTTP 403，免费额度用完即停",
     "bailian-token-plan": "未提供订阅 Key，未进行真实付费调用"
   },
-  "toolHistory": "宿主交回与原始 call ID 关联的只读工具结果，再验证模型准确答复。M3 两轮均通过本次调用的实际图片租约。"
+  "toolHistory": "宿主交回与原始 call ID 关联的只读工具结果，再验证模型准确答复。M3 两轮均通过本次调用的实际图片租约。",
+  "hostEligibilityCheck": {
+    "indexSequence": 35,
+    "indexSha256": "d834c9e5441a33009024c3bc9360435ad23b5427fcea1cbb8aa408605c46ba0a",
+    "minimumHost": "0.6.1206",
+    "unchangedPublicBundlesVerified": 4,
+    "oldHost": {
+      "version": "0.6.1205",
+      "sourceCommit": "e33873528821647d102701fc793ab55c72c95712",
+      "method": "Running application, read-only comfy.workflow.adapterPackage.onlineCheck, scoped to the four releaseBundles.",
+      "blockedReason": "hostVersion",
+      "blockedCount": 4,
+      "updates": 0,
+      "newPackages": 0,
+      "settingsUi": {
+        "method": "Rendered the old source revision with the returned availability state, using one installed package and three absent packages.",
+        "installedCard": "需要先更新主程序",
+        "absentPackages": "Hidden from the new-install list.",
+        "onlineUpgradeButton": false,
+        "onlineInstallButton": false,
+        "passed": true
+      }
+    }
+  },
+  "modelPickerUi": {
+    "hostAliasFixCommit": "fb36c32142d1c62836ae5acbb8263002da74c31b",
+    "source": "Capability catalogs and packaged model presentation extracted from the four public ZIPs, rendered with isolated settings and one account binding per adapter.",
+    "models": {
+      "local.bgx.minimax-m3": [
+        "M3",
+        "M4",
+        "M3.1-Flash"
+      ],
+      "local.bgx.deepseek-text": [
+        "DeepSeek Flash",
+        "DeepSeek V4 Pro"
+      ],
+      "local.bgx.qwen-38-max": [
+        "通义千问 3.8 Max",
+        "通义千问 4 Max"
+      ],
+      "local.bgx.bailian-token-plan": [
+        "通义千问 3.8 Max",
+        "通义千问 4 Max",
+        "通义千问 3.8 Flash",
+        "Auto 自动选模"
+      ]
+    },
+    "verifiedFields": [
+      "vendor",
+      "displayName",
+      "defaultAlias",
+      "summary",
+      "pricing",
+      "limits"
+    ],
+    "opaqueSelectionIdVisible": false,
+    "customAliasPreservedInF1": true,
+    "targetedVitestCasesPassed": 50,
+    "publicBundleUiCasesPassed": 4
+  },
+  "subscriptionOffline": [
+    {
+      "case": "qwen3.8-flash",
+      "exactOfflinePreparedBytes": 518,
+      "verified": true
+    },
+    {
+      "case": "qwen3.8-max",
+      "exactOfflinePreparedBytes": 516,
+      "verified": true
+    },
+    {
+      "case": "qwen4-max",
+      "exactOfflinePreparedBytes": 514,
+      "verified": true
+    }
+  ]
 }
