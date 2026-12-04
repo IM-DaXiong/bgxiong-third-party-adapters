@@ -1,17 +1,30 @@
 #![cfg_attr(target_arch = "wasm32", no_std)]
 //! MiniMax HTTP semantics live only in this independent author package.
 extern crate alloc;
-use alloc::{format, string::{String, ToString}, vec::Vec};
+use alloc::{format, string::{String, ToString}, vec, vec::Vec};
 use bgx_adapter_v2_sdk::{guest, host, Adapter, Host, Invocation, Response};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 
 const PLUGIN: &str = "local.bgx.minimax-m3";
-const OPERATION: &str = "local.bgx.minimax-m3/complete";
-const MODEL: &str = "MiniMax-M3";
-const INPUT: &str = include_str!("../schemas/input.schema.json");
+const OP_M3: &str = "local.bgx.minimax-m3/complete";
+const OP_M4: &str = "local.bgx.minimax-m3/m4";
+const OP_FLASH: &str = "local.bgx.minimax-m3/m31-flash";
+const MODEL_M3: &str = "MiniMax-M3";
+const MODEL_M4: &str = "MiniMax-M4";
+const MODEL_FLASH: &str = "MiniMax-M3.1-Flash";
+const INPUT_M3: &str = include_str!("../schemas/input.schema.json");
+const INPUT_EFFORT: &str = include_str!("../schemas/input-effort.schema.json");
 const CONFIG: &str = include_str!("../schemas/config.schema.json");
 const OUTPUT: &str = include_str!("../schemas/output.schema.json");
+const EFFORTS: &[&str] = &["low", "medium", "high", "xhigh", "max"];
+const MAX_TOKENS: u64 = 1_000_000;
+const DEFAULT_MAX_TOKENS: u64 = 4096;
+const MAX_IMAGES: usize = 200;
+const MAX_VIDEOS: usize = 20;
+const MAX_IMAGE_BYTES: usize = 10 * 1024 * 1024;
+const MAX_VIDEO_BYTES: usize = 50 * 1024 * 1024;
+const READ_CHUNK: u32 = 65536;
 
 #[derive(Debug)]
 struct Failure { code: &'static str, message: String, vendor: Option<String>, request: Option<String> }
@@ -22,109 +35,323 @@ impl Failure {
 }
 fn invalid(message: &str) -> Failure { Failure::new("INVALID_INPUT", message) }
 fn malformed() -> Failure { Failure::new("UPSTREAM_ERROR", "MiniMax returned an invalid structured response; no retry attempted") }
-fn text<'a>(value: &'a Value, field: &str) -> Result<&'a str, Failure> {
+fn text_field<'a>(value: &'a Value, field: &str) -> Result<&'a str, Failure> {
     value[field].as_str().ok_or_else(malformed)
 }
 fn schema(id: &str, source: &str) -> Value {
     let digest: String = Sha256::digest(source.as_bytes()).iter().map(|b| format!("{b:02x}")).collect();
     json!({"id":id,"digest":digest,"schemaJson":source})
 }
+
+struct ModelSpec { id: &'static str, operation: &'static str, label: &'static str, effort: bool }
+
+const MODELS: [ModelSpec; 3] = [
+    ModelSpec { id: MODEL_M3, operation: OP_M3, label: "M3", effort: false },
+    ModelSpec { id: MODEL_M4, operation: OP_M4, label: "M4", effort: true },
+    ModelSpec { id: MODEL_FLASH, operation: OP_FLASH, label: "M3.1-Flash", effort: true },
+];
+
+fn spec_for(model: &str, operation: &str) -> Result<&'static ModelSpec, Failure> {
+    MODELS.iter().find(|item| item.id == model && item.operation == operation).ok_or_else(|| invalid("Unknown selected model or operation"))
+}
+
+fn operation_contract(spec: &ModelSpec, input: &Value, output: &Value) -> Value {
+    let mut controls = vec![
+        json!({"fieldPointer":"/messages","widget":"repeat","label":"对话消息","description":"按原顺序保留完整多轮文本、图片和视频","group":"输入"}),
+        json!({"fieldPointer":"/imageMedia","widget":"media","label":"图片","description":"本地图片附件","group":"输入"}),
+        json!({"fieldPointer":"/videoMedia","widget":"media","label":"视频","description":"本地视频附件","group":"输入"}),
+        json!({"fieldPointer":"/parameters/maxTokens","widget":"integer","label":"输出上限","description":"max_tokens，思考 token 计入此上限","group":"参数"}),
+    ];
+    if spec.effort {
+        controls.push(json!({"fieldPointer":"/parameters/effort","widget":"select","label":"思考深度","description":"low / medium / high / xhigh / max，省略时官方默认为 max；思考无法关闭","group":"参数"}));
+    }
+    json!({
+        "id":spec.operation,"version":1,"label":spec.label,
+        "inputSchema":{"id":input["id"],"digest":input["digest"]},"outputSchema":{"id":"output","digest":output["digest"]},"resumeSchema":null,
+        "uiSchema":{"controls":controls},
+        "mediaSlots":[
+            {"role":"image","inputPointer":"/imageMedia","mediaKind":"image","minCount":0,"maxCount":MAX_IMAGES},
+            {"role":"video","inputPointer":"/videoMedia","mediaKind":"video","minCount":0,"maxCount":MAX_VIDEOS}
+        ],
+        "outputSlots":[{"role":"answer","kind":"text","minCount":1,"maxCount":1}],
+        "execution":{"mode":"synchronous","streaming":false,"cancellation":"unsupported","resumable":false,"remoteIdempotency":false}
+    })
+}
+
 pub fn capabilities() -> Value {
-    let input = schema("input", INPUT);
+    let input_m3 = schema("input", INPUT_M3);
+    let input_effort = schema("input-effort", INPUT_EFFORT);
     let config = schema("config", CONFIG);
     let output = schema("output", OUTPUT);
     json!({"schemaVersion":2,"pluginId":PLUGIN,"pluginVersion":env!("CARGO_PKG_VERSION"),"capabilityContracts":[{
-        "schemaVersion":2,"localId":"chat","capabilityKey":"text.generate","transportSlot":"text","modelIds":[MODEL],
+        "schemaVersion":2,"localId":"chat","capabilityKey":"text.generate","transportSlot":"text",
+        "modelIds":[MODEL_M3,MODEL_M4,MODEL_FLASH],
         "configurationSchema":{"id":"config","digest":config["digest"]},
-        "operations":[{"id":OPERATION,"version":1,"label":"MiniMax M3 文本补全",
-            "inputSchema":{"id":"input","digest":input["digest"]},"outputSchema":{"id":"output","digest":output["digest"]},"resumeSchema":null,
-            "uiSchema":{"controls":[{"fieldPointer":"/messages","widget":"repeat","label":"对话消息","description":"按原顺序保留完整多轮文本","group":"输入"},
-                {"fieldPointer":"/parameters/maxTokens","widget":"integer","label":"输出上限","description":"max_completion_tokens","group":"参数"},
-                {"fieldPointer":"/parameters/thinking","widget":"toggle","label":"思考","description":"adaptive / disabled","group":"参数"}]},
-            "mediaSlots":[],"outputSlots":[{"role":"answer","kind":"text","minCount":1,"maxCount":1}],
-            "execution":{"mode":"synchronous","streaming":false,"cancellation":"unsupported","resumable":false,"remoteIdempotency":false}}],
-        "schemas":[input,config,output]
+        "operations":[
+            operation_contract(&MODELS[0], &input_m3, &output),
+            operation_contract(&MODELS[1], &input_effort, &output),
+            operation_contract(&MODELS[2], &input_effort, &output)
+        ],
+        "schemas":[input_m3,input_effort,config,output]
     }]})
 }
 
-/// The SDK validates the public schema; these checks also make direct native use explicit.
-fn request_body(payload: &Value) -> Result<Value, Failure> {
-    if payload["modelId"] != MODEL || payload["operationId"] != OPERATION { return Err(invalid("Unknown selected model or operation")); }
+fn base64_encode(data: &[u8]) -> String {
+    const TABLE: &[u8] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    let mut out = String::with_capacity(data.len().div_ceil(3) * 4);
+    let mut i = 0;
+    while i < data.len() {
+        let remain = data.len() - i;
+        let b0 = data[i];
+        let b1 = if remain > 1 { data[i + 1] } else { 0 };
+        let b2 = if remain > 2 { data[i + 2] } else { 0 };
+        out.push(TABLE[(b0 >> 2) as usize] as char);
+        out.push(TABLE[(((b0 & 3) << 4) | (b1 >> 4)) as usize] as char);
+        if remain > 1 { out.push(TABLE[(((b1 & 15) << 2) | (b2 >> 6)) as usize] as char); } else { out.push('='); }
+        if remain > 2 { out.push(TABLE[(b2 & 63) as usize] as char); } else { out.push('='); }
+        i += 3;
+    }
+    out
+}
+
+fn image_mime(value: &str) -> Result<&str, Failure> {
+    match value {
+        "image/jpeg" | "image/jpg" => Ok("image/jpeg"),
+        "image/png" | "image/gif" | "image/webp" => Ok(value),
+        _ => Err(invalid("Unsupported image format; JPEG, PNG, GIF, and WEBP are allowed")),
+    }
+}
+fn video_mime(value: &str) -> Result<&str, Failure> {
+    match value {
+        "video/mp4" | "video/quicktime" | "video/x-msvideo" | "video/x-matroska" | "video/avi" | "video/mkv" => Ok(value),
+        _ => Err(invalid("Unsupported video format; MP4, AVI, MOV, and MKV are allowed")),
+    }
+}
+
+fn listed_ids(input: &Value, field: &str) -> Result<Vec<String>, Failure> {
+    match input.get(field) {
+        None => Ok(Vec::new()),
+        Some(Value::Array(items)) => items.iter().map(|item| item.as_str().map(str::to_string).ok_or_else(|| invalid("Media ID list must contain strings"))).collect(),
+        Some(_) => Err(invalid("Media ID list must be an array")),
+    }
+}
+
+fn read_lease(host: &mut dyn Host, media: &Value, media_id: &str, kind: &str, limit: usize) -> Result<(String, Vec<u8>), Failure> {
+    let items = media.as_array().ok_or_else(|| invalid("Submit media leases are required for local attachments"))?;
+    let mut matches = items.iter().filter(|item| item["id"] == media_id);
+    let lease = matches.next().ok_or_else(|| invalid("Local attachment is missing a media lease"))?;
+    if matches.next().is_some() { return Err(invalid("Duplicate media lease for the same attachment")); }
+    if lease["kind"] != kind { return Err(invalid("Media lease kind does not match the content block")); }
+    let handle = text_field(lease, "handle").map_err(|_| invalid("Media lease handle is required"))?;
+    let info: Value = host::call(host, "host-media.info", &json!({"handle":handle})).map_err(|error| Failure::new("ACCEPTANCE_UNKNOWN", format!("Managed media info failed: {}", host::diagnostic(&error))))?;
+    if info["kind"] != kind || info["id"] != media_id { return Err(invalid("Media lease does not match the declared attachment")); }
+    let length: usize = info["byteLength"].as_str().or_else(|| lease["byteLength"].as_str()).ok_or_else(|| invalid("Media byte length is required"))?.parse().map_err(|_| invalid("Media byte length is invalid"))?;
+    if length == 0 || length > limit { return Err(Failure::new("RESOURCE_UNAVAILABLE", format!("Attachment exceeds the {kind} size limit"))); }
+    let mut bytes = Vec::with_capacity(length);
+    while bytes.len() < length {
+        let count = READ_CHUNK.min((length - bytes.len()) as u32);
+        let part: Vec<u8> = host::call(host, "host-media.read", &json!({"handle":handle,"offset":(bytes.len() as u64).to_string(),"maxBytes":count})).map_err(|error| Failure::new("ACCEPTANCE_UNKNOWN", format!("Managed media read failed: {}", host::diagnostic(&error))))?;
+        if part.is_empty() || part.len() > count as usize { return Err(malformed()); }
+        bytes.extend_from_slice(&part);
+    }
+    let raw = text_field(lease, "mime").map_err(|_| invalid("Media lease mime is required"))?;
+    let mime = if kind == "image" { image_mime(raw)? } else { video_mime(raw)? };
+    Ok((mime.to_string(), bytes))
+}
+
+fn media_source(host: &mut dyn Host, media: &Value, block: &Value, kind: &str, used_images: &mut Vec<String>, used_videos: &mut Vec<String>) -> Result<Value, Failure> {
+    let has_id = block.get("mediaId").is_some();
+    let has_url = block.get("url").is_some();
+    if has_id == has_url { return Err(invalid("Each image or video block must use either mediaId or url")); }
+    let mut source = if has_url {
+        json!({"type":"url","url":text_field(block,"url").map_err(|_| invalid("url must be a string"))?})
+    } else {
+        let id = text_field(block, "mediaId").map_err(|_| invalid("mediaId must be a string"))?;
+        let limit = if kind == "image" { MAX_IMAGE_BYTES } else { MAX_VIDEO_BYTES };
+        let (mime, bytes) = read_lease(host, media, id, kind, limit)?;
+        if kind == "image" { used_images.push(id.to_string()); } else { used_videos.push(id.to_string()); }
+        json!({"type":"base64","media_type":mime,"data":base64_encode(&bytes)})
+    };
+    if let Some(detail) = block.get("detail") {
+        let value = detail.as_str().ok_or_else(|| invalid("detail must be low, default, or high"))?;
+        if !["low","default","high"].contains(&value) { return Err(invalid("detail must be low, default, or high")); }
+        source["detail"] = json!(value);
+    }
+    if kind == "video" {
+        if let Some(fps) = block.get("fps") {
+            let value = fps.as_f64().ok_or_else(|| invalid("fps must be a number between 0.2 and 5"))?;
+            if !(0.2..=5.0).contains(&value) { return Err(invalid("fps must be between 0.2 and 5")); }
+            source["fps"] = json!(value);
+        }
+    }
+    Ok(source)
+}
+
+fn project_content(host: &mut dyn Host, media: &Value, content: &Value, role: &str, reasoning: Option<&Value>, used_images: &mut Vec<String>, used_videos: &mut Vec<String>) -> Result<Value, Failure> {
+    let mut blocks = Vec::new();
+    if let Some(reasoning) = reasoning {
+        if role != "assistant" || !reasoning.is_string() { return Err(invalid("Reasoning history belongs to assistant messages")); }
+        blocks.push(json!({"type":"thinking","thinking":reasoning}));
+    }
+    match content {
+        Value::String(text) => blocks.push(json!({"type":"text","text":text})),
+        Value::Array(items) if !items.is_empty() => {
+            for item in items {
+                let kind = text_field(item, "type").map_err(|_| invalid("Content block type is required"))?;
+                match kind {
+                    "text" => blocks.push(json!({"type":"text","text":text_field(item,"text").map_err(|_| invalid("text block requires text"))?})),
+                    "image" => {
+                        if used_images.len() >= MAX_IMAGES { return Err(invalid("A request may include at most 200 images")); }
+                        let source = media_source(host, media, item, "image", used_images, used_videos)?;
+                        blocks.push(json!({"type":"image","source":source}));
+                    }
+                    "video" => {
+                        if used_videos.len() >= MAX_VIDEOS { return Err(invalid("A request may include at most 20 videos")); }
+                        let source = media_source(host, media, item, "video", used_images, used_videos)?;
+                        blocks.push(json!({"type":"video","source":source}));
+                    }
+                    _ => return Err(invalid("Unsupported content block type")),
+                }
+            }
+        }
+        _ => return Err(invalid("content must be a string or a non-empty array of content blocks")),
+    }
+    Ok(Value::Array(blocks))
+}
+
+fn request_body(host: &mut dyn Host, payload: &Value) -> Result<Value, Failure> {
+    let model = payload["modelId"].as_str().ok_or_else(|| invalid("modelId is required"))?;
+    let operation = payload["operationId"].as_str().ok_or_else(|| invalid("operationId is required"))?;
+    let spec = spec_for(model, operation)?;
     let input = payload["input"].as_object().ok_or_else(|| invalid("input must be an object"))?;
-    if input.keys().any(|k| k != "messages" && k != "parameters") { return Err(invalid("Unsupported text input field")); }
-    let messages = input.get("messages").and_then(Value::as_array).filter(|a| !a.is_empty()).ok_or_else(|| invalid("messages must not be empty"))?;
+    if input.keys().any(|key| !["messages","parameters","imageMedia","videoMedia"].contains(&key.as_str())) { return Err(invalid("Unsupported text input field")); }
+    let messages = input.get("messages").and_then(Value::as_array).filter(|items| !items.is_empty()).ok_or_else(|| invalid("messages must not be empty"))?;
+    let image_ids = listed_ids(&payload["input"], "imageMedia")?;
+    let video_ids = listed_ids(&payload["input"], "videoMedia")?;
+    if image_ids.len() > MAX_IMAGES || video_ids.len() > MAX_VIDEOS { return Err(invalid("Attachment count exceeds the documented limit")); }
+    let media = payload.get("media").cloned().unwrap_or(Value::Array(Vec::new()));
+    let mut used_images = Vec::new();
+    let mut used_videos = Vec::new();
+    let mut system_parts = Vec::new();
     let mut projected = Vec::new();
     for message in messages {
         let fields = message.as_object().ok_or_else(|| invalid("message must be an object"))?;
-        if fields.keys().any(|k| !["role","content","reasoningContent"].contains(&k.as_str())) { return Err(invalid("Unsupported message field")); }
-        let role = text(message, "role")?;
+        if fields.keys().any(|key| !["role","content","reasoningContent"].contains(&key.as_str())) { return Err(invalid("Unsupported message field")); }
+        let role = text_field(message, "role")?;
         if !["system","user","assistant"].contains(&role) { return Err(invalid("Unsupported message role")); }
-        let mut value = json!({"role":role,"content":text(message,"content")?});
-        if let Some(reasoning) = message.get("reasoningContent") {
-            if role != "assistant" || !reasoning.is_string() { return Err(invalid("Reasoning history belongs to assistant messages")); }
-            value["reasoning_content"] = reasoning.clone();
+        let content = project_content(host, &media, &message["content"], role, message.get("reasoningContent"), &mut used_images, &mut used_videos)?;
+        if role == "system" {
+            if message.get("reasoningContent").is_some() { return Err(invalid("Reasoning history belongs to assistant messages")); }
+            for block in content.as_array().unwrap() {
+                if block["type"] != "text" { return Err(invalid("System messages may only contain text")); }
+                system_parts.push(block["text"].as_str().unwrap().to_string());
+            }
+        } else {
+            projected.push(json!({"role":role,"content":content}));
         }
-        projected.push(value);
+    }
+    if projected.is_empty() { return Err(invalid("At least one user or assistant message is required")); }
+    for id in &image_ids {
+        if !used_images.iter().any(|used| used == id) { return Err(invalid("imageMedia must list only attachments used in the messages")); }
+    }
+    for id in &used_images {
+        if !image_ids.iter().any(|listed| listed == id) { return Err(invalid("Local image attachments must be listed in imageMedia")); }
+    }
+    for id in &video_ids {
+        if !used_videos.iter().any(|used| used == id) { return Err(invalid("videoMedia must list only attachments used in the messages")); }
+    }
+    for id in &used_videos {
+        if !video_ids.iter().any(|listed| listed == id) { return Err(invalid("Local video attachments must be listed in videoMedia")); }
     }
     let parameters = input.get("parameters").and_then(Value::as_object).ok_or_else(|| invalid("parameters must be an object"))?;
-    if parameters.keys().any(|k| !["maxTokens","thinking","temperature"].contains(&k.as_str())) { return Err(invalid("Unsupported parameter; nothing was discarded")); }
-    let mut body = json!({"model":MODEL,"messages":projected,"stream":false,"reasoning_split":true});
-    if let Some(max) = parameters.get("maxTokens") {
-        if !max.as_u64().is_some_and(|v| (1..=524288).contains(&v)) { return Err(invalid("maxTokens is outside the documented range")); }
-        body["max_completion_tokens"] = max.clone();
+    let allowed = if spec.effort { ["maxTokens","effort","temperature"].as_slice() } else { ["maxTokens","temperature"].as_slice() };
+    if parameters.keys().any(|key| !allowed.contains(&key.as_str())) {
+        if parameters.contains_key("thinking") { return Err(invalid("This package does not expose a thinking switch; thinking cannot be disabled")); }
+        if parameters.contains_key("effort") { return Err(invalid("This model does not support adjusting thinking depth")); }
+        return Err(invalid("Unsupported parameter; nothing was discarded"));
     }
-    if let Some(thinking) = parameters.get("thinking") {
-        let enabled = thinking.as_bool().ok_or_else(|| invalid("thinking must be boolean"))?;
-        body["thinking"] = json!({"type":if enabled {"adaptive"} else {"disabled"}});
+    let mut body = json!({"model":spec.id,"messages":projected,"stream":false,"thinking":{"type":"adaptive"}});
+    let max_tokens = match parameters.get("maxTokens") {
+        Some(max) => max.as_u64().filter(|value| (1..=MAX_TOKENS).contains(value)).ok_or_else(|| invalid("maxTokens is outside the documented range"))?,
+        None => DEFAULT_MAX_TOKENS,
+    };
+    body["max_tokens"] = json!(max_tokens);
+    if !system_parts.is_empty() { body["system"] = json!(system_parts.join("\n")); }
+    if let Some(effort) = parameters.get("effort") {
+        let value = effort.as_str().ok_or_else(|| invalid("effort must be a documented thinking-depth grade"))?;
+        if value == "none" { return Err(invalid("effort cannot be none; this model requires adaptive thinking")); }
+        if !EFFORTS.contains(&value) { return Err(invalid("effort must be low, medium, high, xhigh, or max")); }
+        body["output_config"] = json!({"effort":value});
     }
     if let Some(temperature) = parameters.get("temperature") {
-        if temperature.as_f64() != Some(1.0) { return Err(invalid("MiniMax M3 fixes temperature at 1; other values do not take effect")); }
+        if temperature.as_f64() != Some(1.0) { return Err(invalid("This MiniMax model fixes temperature at 1; other values do not take effect")); }
         body["temperature"] = temperature.clone();
     }
     Ok(body)
 }
 
 fn usage(response: &Value) -> Result<Value, Failure> {
-    let Some(usage) = response.get("usage").filter(|v| !v.is_null()) else { return Ok(Value::Null); };
+    let Some(usage) = response.get("usage").filter(|value| !value.is_null()) else { return Ok(Value::Null); };
     if !usage.is_object() { return Err(malformed()); }
     let mut measurements = Vec::new();
-    for (pointer, metric, unit) in [("/prompt_tokens","input_tokens","tokens"),("/completion_tokens","output_tokens","tokens"),("/total_tokens","total_tokens","tokens"),
-        ("/total_characters","characters","characters"),("/prompt_tokens_details/cached_tokens","cached_input_tokens","tokens"),("/completion_tokens_details/reasoning_tokens","reasoning_tokens","tokens")] {
+    for (pointer, metric, unit) in [
+        ("/input_tokens","input_tokens","tokens"),
+        ("/output_tokens","output_tokens","tokens"),
+        ("/cache_read_input_tokens","cached_input_tokens","tokens"),
+        ("/cache_creation_input_tokens","cache_creation_input_tokens","tokens"),
+    ] {
         if let Some(value) = usage.pointer(pointer) {
             let amount = value.as_u64().ok_or_else(malformed)?;
-            let metric = match metric {"cached_input_tokens"|"reasoning_tokens" => format!("{PLUGIN}/{metric}"), _ => metric.to_string()};
+            let metric = match metric { "cached_input_tokens"|"cache_creation_input_tokens" => format!("{PLUGIN}/{metric}"), _ => metric.to_string() };
             measurements.push(json!({"metric":metric,"unit":unit,"amount":amount.to_string(),"source":"reported"}));
         }
+    }
+    if let (Some(input), Some(output)) = (usage.get("input_tokens").and_then(Value::as_u64), usage.get("output_tokens").and_then(Value::as_u64)) {
+        measurements.push(json!({"metric":"total_tokens","unit":"tokens","amount":(input + output).to_string(),"source":"reported"}));
     }
     if measurements.is_empty() { Ok(Value::Null) } else { Ok(json!({"measurements":measurements})) }
 }
 
-fn complete(response: &Value) -> Result<Value, Failure> {
-    if response["model"] != MODEL { return Err(Failure::new("UPSTREAM_ERROR", "Returned model differs from the explicit selection")); }
-    let choices = response["choices"].as_array().filter(|a| a.len()==1).ok_or_else(malformed)?;
-    let choice = &choices[0];
-    let reason = text(choice,"finish_reason")?;
-    if !["stop","length","content_filter"].contains(&reason) { return Err(Failure::new("UNSUPPORTED_FEATURE", "This operation does not execute tool-call responses")); }
-    let message = &choice["message"];
-    if message["role"] != "assistant" || message.get("tool_calls").is_some_and(|v| v.as_array().is_none_or(|a| !a.is_empty())) { return Err(malformed()); }
-    let content = text(message,"content")?;
-    let reasoning = message.get("reasoning_content").cloned().unwrap_or(Value::Null);
-    if !reasoning.is_null() && !reasoning.is_string() { return Err(malformed()); }
+fn complete(response: &Value, model: &str) -> Result<Value, Failure> {
+    if response["model"] != model { return Err(Failure::new("UPSTREAM_ERROR", "Returned model differs from the explicit selection")); }
+    if response.get("role").is_some() && response["role"] != "assistant" { return Err(malformed()); }
+    let reason = response.get("stop_reason").and_then(Value::as_str).ok_or_else(malformed)?;
+    let mapped = match reason {
+        "end_turn" | "stop_sequence" => "stop",
+        "max_tokens" => "length",
+        "content_filter" | "refusal" => "content_filter",
+        "tool_use" => return Err(Failure::new("UNSUPPORTED_FEATURE", "This operation does not execute tool-call responses")),
+        _ => return Err(Failure::new("UPSTREAM_ERROR", "MiniMax returned an unsupported stop reason")),
+    };
+    let content = response["content"].as_array().ok_or_else(malformed)?;
+    let mut text_parts = Vec::new();
+    let mut thinking_parts = Vec::new();
+    for block in content {
+        match block["type"].as_str() {
+            Some("text") => text_parts.push(text_field(block, "text")?.to_string()),
+            Some("thinking") => thinking_parts.push(text_field(block, "thinking")?.to_string()),
+            Some("tool_use") => return Err(Failure::new("UNSUPPORTED_FEATURE", "This operation does not execute tool-call responses")),
+            _ => return Err(malformed()),
+        }
+    }
+    if text_parts.is_empty() && mapped != "length" { return Err(malformed()); }
+    let reasoning = if thinking_parts.is_empty() { Value::Null } else { json!(thinking_parts.join("")) };
     let id = response.get("id").cloned().unwrap_or(Value::Null);
     if !id.is_null() && !id.is_string() { return Err(malformed()); }
     Ok(json!({"kind":"completed","vendorTaskId":null,"appliedParams":null,
-        "outputs":[{"kind":"text","role":"answer","text":content}],
-        "data":{"model":MODEL,"providerRequestId":id,"finishReason":reason,"reasoningContent":reasoning,"assistantMessageJson":serde_json::to_string(message).map_err(|_|malformed())?},"usage":usage(response)?}))
+        "outputs":[{"kind":"text","role":"answer","text":text_parts.join("")}],
+        "data":{"model":model,"providerRequestId":id,"finishReason":mapped,"reasoningContent":reasoning,"assistantMessageJson":serde_json::to_string(&response["content"]).map_err(|_|malformed())?},"usage":usage(response)?}))
 }
 
 fn submit(h: &mut dyn Host, request: &Invocation, payload: &Value) -> Result<Value, Failure> {
-    let body = request_body(payload)?;
+    let body = request_body(h, payload)?;
+    let model = payload["modelId"].as_str().ok_or_else(|| invalid("modelId is required"))?;
     let config = &payload["configuration"];
-    let base = text(config,"endpointBaseUrl").map_err(|_| invalid("Explicit endpointBaseUrl is required"))?;
-    let credential = text(config,"credentialRef").map_err(|_| invalid("Explicit credentialRef is required"))?;
+    let base = text_field(config, "endpointBaseUrl").map_err(|_| invalid("Explicit endpointBaseUrl is required"))?;
+    let credential = text_field(config, "credentialRef").map_err(|_| invalid("Explicit credentialRef is required"))?;
     if credential.is_empty() { return Err(invalid("credentialRef must not be empty")); }
     let policy: Value = serde_json::from_str(include_str!("../protocol/schema-policy.json")).expect("published SDK policy");
-    let args = json!({"plan":{"method":"POST","url":format!("{}/v1/chat/completions",base.trim_end_matches('/')),
+    let args = json!({"plan":{"method":"POST","url":format!("{}/v1/messages",base.trim_end_matches('/')),
         "headers":[{"name":"Content-Type","value":"application/json"}],
         "generatedHeaders":[{"kind":"bearer","name":"Authorization","targetField":"Authorization"}],
         "body":{"kind":"bytes","bytes":serde_json::to_vec(&body).map_err(|_|invalid("Request is not serializable"))?},
@@ -142,16 +369,13 @@ fn submit(h: &mut dyn Host, request: &Invocation, payload: &Value) -> Result<Val
     if !(200..300).contains(&status) {
         let value = parsed.unwrap_or(Value::Null);
         let mut failure = Failure::new(match status {401|403=>"UNAUTHORIZED",429=>"RATE_LIMITED",_=>"UPSTREAM_ERROR"}, format!("MiniMax HTTP {status}; no retry attempted"));
-        failure.vendor = value["error"]["code"].as_str().map(str::to_string).or_else(|| value["base_resp"]["status_code"].as_i64().map(|v|v.to_string()));
+        failure.vendor = value["error"]["type"].as_str().or_else(|| value["error"]["code"].as_str()).map(str::to_string)
+            .or_else(|| value["base_resp"]["status_code"].as_i64().map(|v| v.to_string()));
         failure.request = value["id"].as_str().map(str::to_string);
         return Err(failure);
     }
     let value = parsed.map_err(|_| malformed())?;
-    if let Some(code) = value["base_resp"].get("status_code") {
-        let code = code.as_i64().ok_or_else(malformed)?;
-        if code != 0 { let mut failure=Failure::new("UPSTREAM_ERROR","MiniMax reported a business failure; no retry attempted");failure.vendor=Some(code.to_string());failure.request=value["id"].as_str().map(str::to_string);return Err(failure); }
-    }
-    complete(&value)
+    complete(&value, model)
 }
 
 pub struct MinimaxM3;
@@ -178,21 +402,69 @@ bgx_adapter_v2_sdk::export_adapter!(MinimaxM3);
 #[cfg(test)]
 mod tests {
     use super::*;
-    fn payload() -> Value { json!({"modelId":MODEL,"operationId":OPERATION,"input":{"messages":[{"role":"system","content":"原样保留\n空行"},{"role":"user","content":"中文 API 测试"}],"parameters":{"thinking":false,"maxTokens":32}}}) }
-    #[test]
-    fn preserves_message_bytes_and_only_projects_effective_parameters() {
-        let mut p=payload();let b=request_body(&p).unwrap();assert_eq!(b["messages"],p["input"]["messages"]);assert_eq!(b["thinking"]["type"],"disabled");assert_eq!(b["max_completion_tokens"],32);
-        p["input"]["parameters"]["temperature"]=json!(0.7);assert!(request_body(&p).is_err());
-        p["input"]["parameters"].as_object_mut().unwrap().remove("temperature");p["input"]["parameters"]["topP"]=json!(0.8);assert!(request_body(&p).is_err());
+    use bgx_adapter_v2_sdk::HostPortCallV2;
+
+    struct NoMediaHost;
+    impl Host for NoMediaHost {
+        fn call(&mut self, _call: HostPortCallV2) -> Result<Value, host::HostError> {
+            panic!("text-only tests must not read media");
+        }
     }
+
+    fn payload(model: &str, operation: &str, parameters: Value) -> Value {
+        json!({"modelId":model,"operationId":operation,"input":{"messages":[{"role":"system","content":"原样保留"},{"role":"user","content":"中文 API 测试"}],"parameters":parameters},"media":[]})
+    }
+
     #[test]
-    fn reported_usage_and_reasoning_are_retained_without_estimation() {
-        let response=json!({"id":"request-1","model":MODEL,"choices":[{"finish_reason":"stop","message":{"role":"assistant","content":"你好","reasoning_content":"思考"}}],"usage":{"prompt_tokens":0,"completion_tokens":3,"total_tokens":3,"total_characters":0,"prompt_tokens_details":{"cached_tokens":0},"completion_tokens_details":{"reasoning_tokens":2}}});
-        let result=complete(&response).unwrap();assert_eq!(result["outputs"][0]["text"],"你好");assert_eq!(result["data"]["reasoningContent"],"思考");assert_eq!(result["usage"]["measurements"][0]["amount"],"0");
-        assert_eq!(result["usage"]["measurements"].as_array().unwrap().len(),6);
-        assert_eq!(result["usage"]["measurements"][3],json!({"metric":"characters","unit":"characters","amount":"0","source":"reported"}));
-        assert_eq!(result["usage"]["measurements"][4]["amount"],"0");assert_eq!(result["usage"]["measurements"][5]["amount"],"2");
-        let mut no_usage=response.clone();no_usage.as_object_mut().unwrap().remove("usage");assert!(complete(&no_usage).unwrap()["usage"].is_null());
-        let mut wrong=response;wrong["model"]=json!("different");assert!(complete(&wrong).is_err());
+    fn projects_anthropic_text_requests_and_rejects_disabled_thinking() {
+        let mut host = NoMediaHost;
+        let body = request_body(&mut host, &payload(MODEL_M3, OP_M3, json!({"maxTokens":32}))).unwrap();
+        assert_eq!(body["model"], MODEL_M3);
+        assert_eq!(body["system"], "原样保留");
+        assert_eq!(body["messages"][0]["role"], "user");
+        assert_eq!(body["messages"][0]["content"][0]["text"], "中文 API 测试");
+        assert_eq!(body["max_tokens"], 32);
+        assert_eq!(body["thinking"]["type"], "adaptive");
+        assert!(body.get("output_config").is_none());
+        let missing = request_body(&mut host, &payload(MODEL_M4, OP_M4, json!({}))).unwrap();
+        assert_eq!(missing["max_tokens"], 4096);
+        assert_eq!(request_body(&mut host, &payload(MODEL_M4, OP_M4, json!({"effort":"low"}))).unwrap()["output_config"]["effort"], "low");
+        assert!(request_body(&mut host, &payload(MODEL_M4, OP_M4, json!({"effort":"none"}))).is_err());
+        assert!(request_body(&mut host, &payload(MODEL_M3, OP_M3, json!({"thinking":false}))).is_err());
+        assert!(request_body(&mut host, &payload(MODEL_M3, OP_M3, json!({"effort":"low"}))).is_err());
+        assert!(request_body(&mut host, &payload(MODEL_FLASH, OP_FLASH, json!({"temperature":0.7}))).is_err());
+        let url = json!({"modelId":MODEL_M4,"operationId":OP_M4,"input":{"messages":[{"role":"user","content":[{"type":"text","text":"看这张图"},{"type":"image","url":"https://example.com/a.png","detail":"low"}]}],"parameters":{"maxTokens":16}},"media":[]});
+        let projected = request_body(&mut host, &url).unwrap();
+        assert_eq!(projected["messages"][0]["content"][1]["type"], "image");
+        assert_eq!(projected["messages"][0]["content"][1]["source"]["url"], "https://example.com/a.png");
+        assert_eq!(projected["messages"][0]["content"][1]["source"]["detail"], "low");
+    }
+
+    #[test]
+    fn reports_anthropic_usage_and_thinking_without_estimation() {
+        let response = json!({"id":"request-1","model":MODEL_M4,"role":"assistant","stop_reason":"end_turn","content":[{"type":"thinking","thinking":"思考"},{"type":"text","text":"你好"}],"usage":{"input_tokens":4,"output_tokens":3,"cache_read_input_tokens":1}});
+        let result = complete(&response, MODEL_M4).unwrap();
+        assert_eq!(result["outputs"][0]["text"], "你好");
+        assert_eq!(result["data"]["reasoningContent"], "思考");
+        assert_eq!(result["data"]["finishReason"], "stop");
+        assert_eq!(result["usage"]["measurements"][0]["amount"], "4");
+        let mut no_usage = response.clone();
+        no_usage.as_object_mut().unwrap().remove("usage");
+        assert!(complete(&no_usage, MODEL_M4).unwrap()["usage"].is_null());
+        let mut length = response.clone();
+        length["stop_reason"] = json!("max_tokens");
+        length["content"] = json!([{"type":"thinking","thinking":"未写完"}]);
+        assert_eq!(complete(&length, MODEL_M4).unwrap()["data"]["finishReason"], "length");
+        let mut wrong = response;
+        wrong["model"] = json!("different");
+        assert!(complete(&wrong, MODEL_M4).is_err());
+    }
+
+    #[test]
+    fn base64_roundtrip_padding() {
+        assert_eq!(base64_encode(b""), "");
+        assert_eq!(base64_encode(b"f"), "Zg==");
+        assert_eq!(base64_encode(b"fo"), "Zm8=");
+        assert_eq!(base64_encode(b"foo"), "Zm9v");
     }
 }

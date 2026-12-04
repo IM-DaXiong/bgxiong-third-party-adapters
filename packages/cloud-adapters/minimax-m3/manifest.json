@@ -1,6 +1,6 @@
 {
-  "artifactSha256": "0808dc1bb8ad259c4202b3b3ffcf28e0dc9b12cd83fb21147ce5116b23debfed",
-  "displayName": "MiniMax M3 云端文本",
+  "artifactSha256": "323e83c316fc9a02548130d2223e330f0c2d3e07e43d3b4f6bd9e5dfeeda98fd",
+  "displayName": "MiniMax",
   "entry": "adapter.wasm",
   "language": "rust",
   "limits": {
@@ -27,11 +27,14 @@
       "userConfigurable",
       "allowPrivateNetwork"
     ],
-    "mediaSlots": [],
+    "mediaSlots": [
+      "image",
+      "video"
+    ],
     "networkHosts": [],
     "stateBytes": 0
   },
   "requiredFeatures": [],
   "schemaVersion": 2,
-  "version": "1.0.3"
+  "version": "1.0.4"
 }

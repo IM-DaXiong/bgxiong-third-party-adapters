@@ -2,18 +2,46 @@
   "schemaVersion": 1,
   "packageDirectory": "package",
   "manifestSha256": "BUILD_GENERATED_MANIFEST_SHA256",
+  "modelPresentation": {
+    "MiniMax-M3": {
+      "displayName": "M3",
+      "vendor": "MiniMax",
+      "summary": "接受多轮文本、图片和视频，生成文本答复和思考内容。",
+      "contextWindowTokens": 1000000,
+      "pricing": "国内开放平台标准服务按量计费（人民币，每百万 tokens，永久五折后）：输入 ≤512k 时输入 2.10 元、输出 8.40 元、缓存读取 0.42 元；输入 >512k 时输入 4.20 元、输出 16.80 元、缓存读取 0.84 元。优先服务为标准价的 1.5 倍。国际 Token Plan 标准服务（美元，每百万 tokens，永久五折后）：输入 ≤512k 时输入 0.30 美元、输出 1.20 美元、缓存读取 0.06 美元；输入 >512k 时输入 0.60 美元、输出 2.40 美元、缓存读取 0.12 美元。",
+      "limits": "单次输出上限由 max_tokens 约束，思考 token 计入该上限；本包允许 1～1,000,000。图片最多 200 张，格式 JPEG、PNG、GIF、WEBP，URL 或本地附件单张最大 10 MB。视频最多 20 个，格式 MP4、AVI、MOV、MKV，URL 或本地附件单个最大 50 MB，时长不超过 30 分钟；fps 范围 0.2～5。本包不支持通过 Files API 上传超过 50 MB 的视频。宽高须大于 0，宽高比不超过 200:1。不支持调节思考深度。"
+    },
+    "MiniMax-M4": {
+      "displayName": "M4",
+      "vendor": "MiniMax",
+      "summary": "接受多轮文本、图片和视频，可调节思考深度，生成文本答复和思考内容。",
+      "contextWindowTokens": 1000000,
+      "pricing": "国内开放平台按量计费（人民币，每百万 tokens）：输入 5.00 元，输出 20.00 元，缓存读取 0.30 元。国际 Token Plan（美元，每百万 tokens）：输入 0.80 美元，输出 3.10 美元，缓存读取 0.05 美元。",
+      "limits": "单次输出上限由 max_tokens 约束，思考 token 计入该上限；本包允许 1～1,000,000。图片最多 200 张，格式 JPEG、PNG、GIF、WEBP，URL 或本地附件单张最大 10 MB。视频最多 20 个，格式 MP4、AVI、MOV、MKV，URL 或本地附件单个最大 50 MB，时长不超过 30 分钟；fps 范围 0.2～5。本包不支持通过 Files API 上传超过 50 MB 的视频。宽高须大于 0，宽高比不超过 200:1。思考深度可取 low、medium、high、xhigh、max，省略时官方默认为 max；思考不能关闭。"
+    },
+    "MiniMax-M3.1-Flash": {
+      "displayName": "M3.1-Flash",
+      "vendor": "MiniMax",
+      "summary": "接受多轮文本、图片和视频，可调节思考深度，生成文本答复和思考内容。",
+      "contextWindowTokens": 1000000,
+      "pricing": "国内开放平台按量计费（人民币，每百万 tokens）：输入 1.00 元，输出 4.00 元，缓存读取 0.10 元。国际 Token Plan（美元，每百万 tokens）：输入 0.15 美元，输出 0.60 美元，缓存读取 0.015 美元。",
+      "limits": "单次输出上限由 max_tokens 约束，思考 token 计入该上限；本包允许 1～1,000,000。图片最多 200 张，格式 JPEG、PNG、GIF、WEBP，URL 或本地附件单张最大 10 MB。视频最多 20 个，格式 MP4、AVI、MOV、MKV，URL 或本地附件单个最大 50 MB，时长不超过 30 分钟；fps 范围 0.2～5。本包不支持通过 Files API 上传超过 50 MB 的视频。宽高须大于 0，宽高比不超过 200:1。思考深度可取 low、medium、high、xhigh、max，省略时官方默认为 max；思考不能关闭。"
+    }
+  },
   "hostConfig": {
     "bindingId": "minimax-m3-manual",
     "bindingRevision": 1,
     "configurationRef": "minimax-m3-v1",
     "configuration": {
-      "endpointBaseUrl": "https://api.minimax.chat",
+      "endpointBaseUrl": "https://api.minimax.cn/anthropic",
       "credentialRef": "minimax-m3-user-key"
     },
     "network": {
       "origins": [
-        "https://api.minimax.chat",
-        "https://api.minimaxi.com"
+        "https://api.minimax.cn",
+        "https://api.minimax.io",
+        "https://api.minimaxi.com",
+        "https://api.minimax.chat"
       ],
       "allowPrivate": false,
       "allowEmbeddedAuthorization": false,
@@ -54,8 +82,10 @@
         "label": "MiniMax API Key",
         "mode": "bearer",
         "origins": [
-        "https://api.minimax.chat",
-        "https://api.minimaxi.com"
+          "https://api.minimax.cn",
+          "https://api.minimax.io",
+          "https://api.minimaxi.com",
+          "https://api.minimax.chat"
         ],
         "customHeader": null
       }

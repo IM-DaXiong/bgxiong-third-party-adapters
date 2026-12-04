@@ -1,29 +1,33 @@
-# MiniMax M3 独立文本适配包
+# MiniMax
 
-使用项目公开SDK v2 2.0.0，SDK源码/合同/CLI/worker不作厂商修改。厂商HTTP协议只在本包。当前首个操作为`text.generate` / `local.bgx.minimax-m3/complete`，模型明确为`MiniMax-M3`。
+使用项目公开 SDK v2 2.0.0，SDK 源码/合同/CLI/worker 不作厂商修改。厂商 HTTP 协议只在本包。本包 pluginId 仍为 `local.bgx.minimax-m3`，在同一适配器中提供 `MiniMax-M3`、`MiniMax-M4`、`MiniMax-M3.1-Flash`。包标题和默认账号名为 MiniMax；能力映射中的产品名为 M3、M4、M3.1-Flash。
 
 ## 当前范围
 
-普通多轮文本、完整中文原文、缓冲回复、独立思考内容、finish reason及厂商报告的token用量。没有自动换模型、自动重试或异步恢复。工具循环、图片/视频理解、UI逐字流式及M3.1-Flash未在本包开放；不能拿普通文本结果作为这些功能的验证。
+三个模型均开放多轮文本、图片和视频输入，以及缓冲文本答复、独立思考内容、finish reason 与厂商报告的 token 用量。没有自动换模型、自动重试或异步恢复。工具循环和 UI 逐字流式未在本包开放。
 
-参数`maxTokens`映射官方`max_completion_tokens`（1～524288）；`thinking`布尔映射`adaptive`/`disabled`。M3温度实际固定1，因此只接受1，其他值明确报错。不接受未消费的topP/JSON模式等字段，不静默剥离。
+本包改用官方推荐的 Anthropic Messages 兼容协议：默认服务 origin 为 `https://api.minimax.cn`，`endpointBaseUrl` 配 `https://api.minimax.cn/anthropic`，精确请求路径为 `/v1/messages`。国际区应按该账户官方 Anthropic 兼容地址显式配置，不自动轮换地区。OpenAI 兼容路径不再由本包发送。
 
-结果outputs为一项answer文本；data的assistantMessageJson保留完整assistant消息JSON，另有模型、响应ID、finishReason和reasoningContent；usage为reported measurements，缺失就null，不估算。`length`或`content_filter`保留原状态，不假称完整结束。原始厂商消息作为不透明JSON文本保留，宿主不依赖其厂商字段，不扩大SDK结构合同。
+参数 `maxTokens` 映射官方 `max_tokens`（1～1,000,000，省略时按 4096 发送，因该字段为接口必填）。思考 token 计入该上限。本包不提供关闭思考的开关，也不发送 `thinking.type=disabled` 或 `effort=none`。对 M3，请求显式发送 `thinking.type=adaptive`，以开启思考（Anthropic 兼容接口上 M3 省略该字段时默认关闭）。`MiniMax-M4` 与 `MiniMax-M3.1-Flash` 可通过 `effort` 映射 `output_config.effort`（`low`、`medium`、`high`、`xhigh`、`max`）；省略时不发送，由官方默认为 `max`。M3 不支持调节思考深度，传入 `effort` 会明确报错。温度实际固定为 1，因此只接受 1。不接受未消费字段，不静默剥离。
 
-官方核对日期2026-10-25：[OpenAI兼容](https://platform.minimax.cn/docs/api-reference/text-openai-api)、[对话补全合同](https://platform.minimax.cn/docs/api-reference/text-chat-openai)。默认服务origin可用`https://api.minimax.cn`，精确请求路径为`/v1/chat/completions`；国际区应按该账户官方地址显式配置，不自动轮换地区。
+图片与视频按 Anthropic Messages 合同转换为 `image` / `video` 内容块。本地附件经 SDK 素材租约读取后以 base64 发送；外部地址使用 `url`。本包实际支持：图片 JPEG/PNG/GIF/WEBP，单张最大 10 MB，累计最多 200 张；视频 MP4/AVI/MOV/MKV，单个最大 50 MB，累计最多 20 个，时长不超过 30 分钟，fps 为 0.2～5。不实现 Files API，因此不接受超过 50 MB 的本地或 URL 视频。
+
+结果 outputs 为一项 answer 文本；data 保留完整 assistant 内容 JSON、模型、响应 ID、finishReason 和 reasoningContent；usage 为 reported measurements，缺失就 null，不估算。
+
+官方核对日期 2026-12-04：[模型调用](https://platform.minimaxi.com/docs/guides/text-generation)、[Anthropic API 兼容](https://platform.minimax.cn/docs/api-reference/text-anthropic-api)、[国内按量计费](https://platform.minimax.cn/docs/pricing/overview)、[国际 Token Plan](https://platform.minimax.io/subscribe/token-plan?tab=api-enterprise)。资费与限制已写入安装信封 `modelPresentation`，验收入口为「设置 → 能力映射」。
 
 ## 构建和接入
 
-本工程仅依赖公开SDK Rust包及锁定registry依赖。使用固定CLI依次`build --sdk <SDK> --project <本工程>`、`check --sdk <runtime-sdk> --worker <worker> --project <本工程>`、`pack --sdk <SDK> --project <本工程> --out <不存在的输出目录>`，再对打包目录执行同样的check。
+本工程仅依赖公开 SDK Rust 包及锁定 registry 依赖。使用固定 CLI 依次 `build --sdk <SDK> --project <本工程>`、`check --sdk <runtime-sdk> --worker <worker> --project <本工程>`、`pack --sdk <SDK> --project <本工程> --out <不存在的输出目录>`，再对打包目录执行同样的 check。
 
-从capabilities读取真实schema摘要和操作身份。host-config显式配置`endpointBaseUrl`（origin，不带/v1）、`credentialRef`；network.origins仅授权实际origin，生产不需开启私网。凭证由host.credentials受控提供，guest只获得引用，SDK负责Bearer注入；不得在本包放API Key。构建/包检查只证明包合法，不证明厂商连接或计费请求成功。
+从 capabilities 读取真实 schema 摘要和操作身份。host-config 显式配置 `endpointBaseUrl`（Anthropic 兼容 base，含 `/anthropic`、不含 `/v1`）、`credentialRef`。凭证由 host.credentials 受控提供，guest 只获得引用；不得在本包放 API Key。构建/包检查只证明包合法，不证明厂商连接或计费请求成功。
 
-提交input示例：
+离线行为测试使用本包 Rust 单元测试，以及同目录 `verify_http.py`（本地夹具 HTTP，不访问厂商）。真实厂商调用必须显式另行指定，默认不执行。
+
+提交 input 示例：
 
 ```json
-{"messages":[{"role":"system","content":"简洁回答。"},{"role":"user","content":"你好"}],"parameters":{"thinking":false,"maxTokens":32}}
+{"messages":[{"role":"user","content":"你好"}],"parameters":{"maxTokens":32,"effort":"low"}}
 ```
 
-外层使用SDK公开submit信封，modelId为`MiniMax-M3`，capabilityKey为`text.generate`，operationId为`local.bgx.minimax-m3/complete`，operationVersion为1，inputSchemaDigest取当前capabilities原值，media/uploads均空数组。每次调用使用独立requestId。
-
-2026-10-25，1.0.3已通过固定SDK的真实厂商调用；0.6.1101开发版还完成软件标准安装、加入普通文本模型、选择此包及普通聊天真实回复。软件使用隔离验收profile和显式短期凭据，测试后已删除密钥文件并恢复临时DNS调整；这不代表生产账号自动绑定或新安装器已验。宿主侧计划与验收回执不在本公开仓库，本次未能读取产品仓原文，因此不转载。上面这段是迁入时已写明的公开结论。
+`effort` 仅用于 M4 与 M3.1-Flash 操作。外层使用 SDK 公开 submit 信封，capabilityKey 为 `text.generate`，operationVersion 为 1，inputSchemaDigest 取当前 capabilities 原值。每次调用使用独立 requestId。
