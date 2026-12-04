@@ -18,14 +18,14 @@ const MAX_REQUEST_BYTES: usize = 64 * 1024 * 1024;
 const CHUNK: usize = 64 * 1024;
 
 #[derive(Debug)]
-struct Failure(&'static str, String);
+struct Failure(&'static str, String, Option<String>);
 
 fn invalid(message: &str) -> Failure {
-    Failure("INVALID_INPUT", message.into())
+    Failure("INVALID_INPUT", message.into(), None)
 }
 
 fn upstream(message: &str) -> Failure {
-    Failure("UPSTREAM_ERROR", message.into())
+    Failure("UPSTREAM_ERROR", message.into(), None)
 }
 
 fn schema(id: &str, body: &str) -> Value {
@@ -218,16 +218,27 @@ fn submit(h: &mut dyn Host, request: &Invocation, payload: &Value) -> Result<Val
         } else {
             "ACCEPTANCE_UNKNOWN"
         };
-        Failure(code, "Model Studio did not return a confirmed completion".into())
+        Failure(code, "Model Studio did not return a confirmed completion".into(), None)
     })?;
     let status = wire["status"].as_u64().ok_or_else(|| upstream("Missing HTTP status"))?;
+    let response = serde_json::from_value::<Vec<u8>>(wire["payload"]["bytes"].clone()).ok()
+        .and_then(|bytes| serde_json::from_slice::<Value>(&bytes).ok());
     if !(200..300).contains(&status) {
-        let code = match status { 401 | 403 => "UNAUTHORIZED", 429 => "RATE_LIMITED", _ => "UPSTREAM_ERROR" };
-        return Err(Failure(code, format!("Model Studio HTTP {status}")));
+        return Err(http_failure(status, response.as_ref()));
     }
-    let bytes: Vec<u8> = serde_json::from_value(wire["payload"]["bytes"].clone()).map_err(|_| upstream("Response body is missing"))?;
-    let response: Value = serde_json::from_slice(&bytes).map_err(|_| upstream("Invalid Model Studio response"))?;
-    complete(&response)
+    complete(&response.ok_or_else(|| upstream("Invalid Model Studio response"))?)
+}
+
+fn http_failure(status: u64, response: Option<&Value>) -> Failure {
+    let vendor_code = response.and_then(|body| body.pointer("/error/code").or_else(|| body.get("code")))
+        .and_then(Value::as_str)
+        .filter(|code| !code.is_empty() && code.len() <= 80 && code.bytes().all(|b| b.is_ascii_alphanumeric() || b"_.-".contains(&b)))
+        .map(str::to_string);
+    if vendor_code.as_deref() == Some("insufficient_quota") {
+        return Failure("RESOURCE_UNAVAILABLE", "百炼账号额度不足，请在百炼恢复额度后重试。".into(), vendor_code);
+    }
+    let code = match status { 401 | 403 => "UNAUTHORIZED", 429 => "RATE_LIMITED", _ => "UPSTREAM_ERROR" };
+    Failure(code, format!("Model Studio HTTP {status}"), vendor_code)
 }
 
 pub struct Qwen;
@@ -240,13 +251,13 @@ impl Adapter for Qwen {
                 Some("submit") => submit(h, &request, &payload),
                 Some("probe") if payload["kind"] == "package_validation" =>
                     Ok(json!({"packageValid":true,"connection":"not_checked","authentication":"not_checked","resources":"not_checked","issues":[]})),
-                _ => Err(Failure("UNSUPPORTED_FEATURE", "Unsupported operation".into())),
+                _ => Err(Failure("UNSUPPORTED_FEATURE", "Unsupported operation".into(), None)),
             }
         };
         match run() {
             Ok(value) => guest::completed_response(&request, &value).expect("serializable result"),
-            Err(Failure(code, message)) => serde_json::from_value(json!({"protocolVersion":2,"operation":request.r#operation,
-                "error":{"code":code,"message":message,"retryable":false,"vendorCode":null,"vendorRequestId":null}})).expect("serializable error"),
+            Err(Failure(code, message, vendor_code)) => serde_json::from_value(json!({"protocolVersion":2,"operation":request.r#operation,
+                "error":{"code":code,"message":message,"retryable":false,"vendorCode":vendor_code,"vendorRequestId":null}})).expect("serializable error"),
         }
     }
 }
@@ -283,5 +294,13 @@ mod tests {
         let result = complete(&response).unwrap();
         assert_eq!(result["data"]["reasoningContent"], "reason");
         assert_eq!(result["usage"]["measurements"][0]["amount"], "0");
+    }
+
+    #[test]
+    fn distinguishes_vendor_quota_from_invalid_credentials() {
+        let quota = http_failure(403, Some(&json!({"error":{"code":"insufficient_quota"}})));
+        assert_eq!(quota.0, "RESOURCE_UNAVAILABLE");
+        assert_eq!(quota.2.as_deref(), Some("insufficient_quota"));
+        assert_eq!(http_failure(403, None).0, "UNAUTHORIZED");
     }
 }

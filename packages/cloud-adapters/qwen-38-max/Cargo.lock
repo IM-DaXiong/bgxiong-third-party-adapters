@@ -28,7 +28,7 @@ dependencies = [
 
 [[package]]
 name = "bgx-qwen-38-max"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "base64",
  "bgx-adapter-v2-sdk",

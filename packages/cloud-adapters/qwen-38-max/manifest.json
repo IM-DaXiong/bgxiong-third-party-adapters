@@ -1,5 +1,5 @@
 {
-  "artifactSha256": "80e7c165d40b1d852986fb300ae75508e64b9a678821989bae48500a3bc555ee",
+  "artifactSha256": "9f764904b1ac14cdab46421c3668d3a38974302d3f5368e1c6455496f5418dec",
   "displayName": "阿里云百炼",
   "entry": "adapter.wasm",
   "language": "rust",
@@ -36,5 +36,5 @@
   },
   "requiredFeatures": [],
   "schemaVersion": 2,
-  "version": "1.0.0"
+  "version": "1.0.1"
 }
