@@ -5,7 +5,7 @@
   "modelPresentation": {
     "qwen3.8-max": {
       "displayName": "通义千问 3.8 Max",
-      "vendor": "阿里云百炼",
+      "vendor": "阿里百炼[按量]",
       "summary": "支持多轮文本对话、图片和视频理解，可切换思考模式。",
       "contextWindowTokens": 1000000,
       "pricing": "北京官方实时参考价每百万 tokens：输入 ¥12，输出 ¥36，隐式缓存命中输入 ¥1.5。其他地区以百炼账单为准。",
@@ -13,7 +13,7 @@
     },
     "qwen4-max": {
       "displayName": "通义千问 4 Max",
-      "vendor": "阿里云百炼",
+      "vendor": "阿里百炼[按量]",
       "summary": "支持长文档分析、编程、图像和视频理解，可切换思考模式。",
       "contextWindowTokens": 1000000,
       "pricing": "北京实时调用每百万 tokens 输入 ¥10、输出 ¥30，思考内容计入输出。",
@@ -66,7 +66,7 @@
     "fields": [
       {
         "reference": "dashscope-api-key",
-        "label": "阿里云百炼 API Key",
+        "label": "阿里百炼[按量] API Key",
         "mode": "bearer",
         "origins": [],
         "customHeader": null,

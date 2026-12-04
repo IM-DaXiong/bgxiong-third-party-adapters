@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "packageDirectory": "package",
+  "manifestSha256": "BUILD_GENERATED_MANIFEST_SHA256",
+  "modelPresentation": {
+    "qwen3.8-max": {
+      "displayName": "通义千问 3.8 Max",
+      "vendor": "阿里百炼[TokenPlan]",
+      "summary": "支持多轮文本对话、图片和视频理解，可切换思考模式。",
+      "contextWindowTokens": 1000000,
+      "pricing": "按 Token Plan 套餐 Credits 抵扣，实际消耗见订阅用量明细。",
+      "limits": "本包单次最多 9 张图和 4 段视频。单图原文件不超过 20 MB，本地视频编码后小于 10 MB。厂商输出上限 131,072 tokens。"
+    },
+    "qwen4-max": {
+      "displayName": "通义千问 4 Max",
+      "vendor": "阿里百炼[TokenPlan]",
+      "summary": "支持长文档分析、编程、图像和视频理解，可切换思考模式。",
+      "contextWindowTokens": 1000000,
+      "pricing": "按 Token Plan 套餐 Credits 抵扣，实际消耗见订阅用量明细。",
+      "limits": "本包每次最多 9 张图片、4 段视频，单张本地图片上限 20 MB，本地视频编码后小于 10 MB。可设置的最大输出为 131,072 tokens。"
+    },
+    "qwen3.8-flash": {
+      "displayName": "通义千问 3.8 Flash",
+      "vendor": "阿里百炼[TokenPlan]",
+      "summary": "面向低延迟对话、图片与视频理解。",
+      "contextWindowTokens": 1000000,
+      "pricing": "按 Token Plan 套餐 Credits 抵扣，实际消耗见订阅用量明细。",
+      "limits": "本包单次最多 9 张图和 4 段视频。单图原文件不超过 20 MB，本地视频编码后小于 10 MB。厂商输出上限 131,072 tokens。"
+    },
+    "auto": {
+      "displayName": "Auto 自动选模",
+      "vendor": "阿里百炼[TokenPlan]",
+      "summary": "由百炼按当前对话自动选择模型。",
+      "pricing": "按 Token Plan 套餐 Credits 抵扣，实际消耗见订阅用量明细。",
+      "limits": "本包的 Auto 入口接受文本，实际能力和可用上下文取决于路由结果。"
+    }
+  },
+  "hostConfig": {
+    "bindingId": "bailian-token-plan",
+    "bindingRevision": 1,
+    "configurationRef": "bailian-token-plan-v1",
+    "configuration": {
+      "endpointBaseUrl": "https://token-plan.cn-beijing.maas.aliyuncs.com",
+      "credentialRef": "token-plan-api-key"
+    },
+    "network": {
+      "origins": [
+        "https://token-plan.cn-beijing.maas.aliyuncs.com"
+      ],
+      "allowPrivate": false,
+      "allowEmbeddedAuthorization": false,
+      "deniedHosts": [],
+      "deniedNetworks": []
+    },
+    "credentials": [],
+    "trust": {
+      "publishers": [],
+      "revokedPlugins": [],
+      "revokedVersions": [],
+      "revokedKeys": [],
+      "denylistedHosts": [],
+      "isFresh": false,
+      "supportedFeatures": []
+    },
+    "mediaTtlMs": 3600000,
+    "transport": {
+      "handshakeTimeoutMs": 10000,
+      "writeTimeoutMs": 60000,
+      "shutdownTimeoutMs": 10000,
+      "cancelGraceMs": 100
+    },
+    "budgetMs": {
+      "capabilities": 60000,
+      "probe": 60000,
+      "submit": 180000,
+      "query": 180000,
+      "cancel": 60000
+    },
+    "probe": null
+  },
+  "authentication": {
+    "source": "userInput",
+    "fields": [
+      {
+        "reference": "token-plan-api-key",
+        "label": "阿里百炼[TokenPlan] API Key",
+        "mode": "bearer",
+        "origins": [
+          "https://token-plan.cn-beijing.maas.aliyuncs.com"
+        ],
+        "customHeader": null
+      }
+    ]
+  },
+  "managedMediaProbe": true
+}
