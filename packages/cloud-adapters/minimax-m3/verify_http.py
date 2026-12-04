@@ -107,7 +107,24 @@ def main():
         run, response, _command = invoke("capabilities", {}, "capabilities")
         assert run.returncode == 0 and response and "dataJson" in response, (run.returncode, run.stderr)
         catalog = json.loads(response["dataJson"])
-        operations = {item["id"]: item for item in catalog["capabilityContracts"][0]["operations"]}
+        contracts = catalog["capabilityContracts"]
+        assert len(contracts) == 3, contracts
+        expected = {
+            "local.bgx.minimax-m3/complete": ("chat", "MiniMax-M3"),
+            "local.bgx.minimax-m3/m4": ("m4", "MiniMax-M4"),
+            "local.bgx.minimax-m3/m31-flash": ("m31-flash", "MiniMax-M3.1-Flash"),
+        }
+        operations = {}
+        for contract in contracts:
+            assert contract["capabilityKey"] == "text.generate"
+            assert len(contract["modelIds"]) == 1
+            assert len(contract["operations"]) == 1
+            item = contract["operations"][0]
+            local_id, model_id = expected[item["id"]]
+            assert contract["localId"] == local_id
+            assert contract["modelIds"] == [model_id]
+            operations[item["id"]] = item
+        assert set(operations) == set(expected)
         operation = operations["local.bgx.minimax-m3/m4"]
         payload = {"schemaVersion": 2, "modelId": "MiniMax-M4", "capabilityKey": "text.generate", "operationId": operation["id"], "operationVersion": operation["version"], "inputSchemaDigest": operation["inputSchema"]["digest"], "input": {"messages": [{"role": "system", "content": "保持原文"}, {"role": "user", "content": original}], "parameters": {"effort": "low", "maxTokens": 32}}, "media": [], "configuration": config["configuration"], "uploads": []}
         cases = [("normal", None), ("no-usage", None), ("unauthorized", "UNAUTHORIZED"), ("rate-limit", "RATE_LIMITED"), ("wrong-model", "UPSTREAM_ERROR"), ("malformed", "UPSTREAM_ERROR"), ("unsupported-temperature", "INVALID_INPUT"), ("disabled-thinking", "INVALID_INPUT"), ("m3-effort", "INVALID_INPUT")]

@@ -43,12 +43,12 @@ fn schema(id: &str, source: &str) -> Value {
     json!({"id":id,"digest":digest,"schemaJson":source})
 }
 
-struct ModelSpec { id: &'static str, operation: &'static str, label: &'static str, effort: bool }
+struct ModelSpec { id: &'static str, local_id: &'static str, operation: &'static str, label: &'static str, effort: bool }
 
 const MODELS: [ModelSpec; 3] = [
-    ModelSpec { id: MODEL_M3, operation: OP_M3, label: "M3", effort: false },
-    ModelSpec { id: MODEL_M4, operation: OP_M4, label: "M4", effort: true },
-    ModelSpec { id: MODEL_FLASH, operation: OP_FLASH, label: "M3.1-Flash", effort: true },
+    ModelSpec { id: MODEL_M3, local_id: "chat", operation: OP_M3, label: "M3", effort: false },
+    ModelSpec { id: MODEL_M4, local_id: "m4", operation: OP_M4, label: "M4", effort: true },
+    ModelSpec { id: MODEL_FLASH, local_id: "m31-flash", operation: OP_FLASH, label: "M3.1-Flash", effort: true },
 ];
 
 fn spec_for(model: &str, operation: &str) -> Result<&'static ModelSpec, Failure> {
@@ -78,22 +78,26 @@ fn operation_contract(spec: &ModelSpec, input: &Value, output: &Value) -> Value 
     })
 }
 
+fn capability_contract(spec: &ModelSpec, input: &Value, config: &Value, output: &Value) -> Value {
+    json!({
+        "schemaVersion":2,"localId":spec.local_id,"capabilityKey":"text.generate","transportSlot":"text",
+        "modelIds":[spec.id],
+        "configurationSchema":{"id":"config","digest":config["digest"]},
+        "operations":[operation_contract(spec, input, output)],
+        "schemas":[input, config, output]
+    })
+}
+
 pub fn capabilities() -> Value {
     let input_m3 = schema("input", INPUT_M3);
     let input_effort = schema("input-effort", INPUT_EFFORT);
     let config = schema("config", CONFIG);
     let output = schema("output", OUTPUT);
-    json!({"schemaVersion":2,"pluginId":PLUGIN,"pluginVersion":env!("CARGO_PKG_VERSION"),"capabilityContracts":[{
-        "schemaVersion":2,"localId":"chat","capabilityKey":"text.generate","transportSlot":"text",
-        "modelIds":[MODEL_M3,MODEL_M4,MODEL_FLASH],
-        "configurationSchema":{"id":"config","digest":config["digest"]},
-        "operations":[
-            operation_contract(&MODELS[0], &input_m3, &output),
-            operation_contract(&MODELS[1], &input_effort, &output),
-            operation_contract(&MODELS[2], &input_effort, &output)
-        ],
-        "schemas":[input_m3,input_effort,config,output]
-    }]})
+    json!({"schemaVersion":2,"pluginId":PLUGIN,"pluginVersion":env!("CARGO_PKG_VERSION"),"capabilityContracts":[
+        capability_contract(&MODELS[0], &input_m3, &config, &output),
+        capability_contract(&MODELS[1], &input_effort, &config, &output),
+        capability_contract(&MODELS[2], &input_effort, &config, &output)
+    ]})
 }
 
 fn base64_encode(data: &[u8]) -> String {
@@ -413,6 +417,28 @@ mod tests {
 
     fn payload(model: &str, operation: &str, parameters: Value) -> Value {
         json!({"modelId":model,"operationId":operation,"input":{"messages":[{"role":"system","content":"原样保留"},{"role":"user","content":"中文 API 测试"}],"parameters":parameters},"media":[]})
+    }
+
+
+    #[test]
+    fn lists_one_text_generate_contract_per_model() {
+        let caps = capabilities();
+        let contracts = caps["capabilityContracts"].as_array().expect("contracts");
+        assert_eq!(contracts.len(), 3);
+        let expected = [
+            ("chat", MODEL_M3, OP_M3),
+            ("m4", MODEL_M4, OP_M4),
+            ("m31-flash", MODEL_FLASH, OP_FLASH),
+        ];
+        for (contract, (local_id, model, operation)) in contracts.iter().zip(expected) {
+            assert_eq!(contract["localId"], local_id);
+            assert_eq!(contract["capabilityKey"], "text.generate");
+            assert_eq!(contract["modelIds"], json!([model]));
+            let operations = contract["operations"].as_array().expect("operations");
+            assert_eq!(operations.len(), 1);
+            assert_eq!(operations[0]["id"], operation);
+            assert_eq!(operations[0]["label"], MODELS.iter().find(|item| item.operation == operation).unwrap().label);
+        }
     }
 
     #[test]
