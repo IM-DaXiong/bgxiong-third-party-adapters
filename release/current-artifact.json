@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "lockSha256": "71a95eba44269dd22e94cf799a6ecceccc04db267ee5c736f1c004332fb3016e",
-  "archiveSha256": "52e591a3f263a7ee8919176f4719a7d8cc6748b44eb77f8e29ac25892e8cd33b",
-  "archiveBytes": 8517485,
-  "fileCount": 305,
-  "files": 305,
-  "downloadUrl": "https://github.com/IM-DaXiong/bgxiong-third-party-adapters/releases/download/release-inputs-seedream-1.0.8-71a95eba4426/third-party-frozen-resources-71a95eba4426.zip"
+  "lockSha256": "08526d09e5dfa1b91c91dc603b3f4970ccd3ef34bc4aeef515496597e31995c8",
+  "archiveSha256": "3dba90d7ee3260744a4e7b8ad0cd9fc80430de91def9e6a375eaa5390def58aa",
+  "archiveBytes": 9071725,
+  "fileCount": 327,
+  "files": 327,
+  "downloadUrl": "https://github.com/IM-DaXiong/bgxiong-third-party-adapters/releases/download/release-inputs-text-tools-08526d09e5df/third-party-frozen-resources-08526d09e5df.zip"
 }
