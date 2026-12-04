@@ -15,6 +15,25 @@ spec.loader.exec_module(publisher)
 
 
 class PublisherContractTests(unittest.TestCase):
+    def test_older_host_compatibility_uses_exact_previously_published_zip(self):
+        from online_compatibility import retained_files
+        import hashlib
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "release").mkdir()
+            row = {"pluginId": "local.test", "version": "1.1.0",
+                   "files": [{"path": "manifest.json", "sha256": hashlib.sha256(b"old").hexdigest()}]}
+            path = root / "local.test-1.1.0.zip"
+            with zipfile.ZipFile(path, "w") as zipped:
+                zipped.writestr("manifest.json", b"old")
+            data = path.read_bytes()
+            (root / "release/cdn-published.json").write_text(json.dumps({"files": {path.name: {
+                "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()}}}))
+            self.assertEqual(retained_files(root, row, (root,)), (path.name, [("manifest.json", b"old")]))
+            path.write_bytes(data + b"changed")
+            with self.assertRaisesRegex(ValueError, "digest mismatch"):
+                retained_files(root, row, (root,))
+
     def test_managed_speech_uses_frozen_bytes_and_requires_exact_host_evidence(self):
         packer_spec = importlib.util.spec_from_file_location('packer', Path(__file__).with_name('pack-cdn-directory.py'))
         packer = importlib.util.module_from_spec(packer_spec)

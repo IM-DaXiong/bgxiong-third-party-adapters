@@ -19,6 +19,7 @@ import sys
 import tempfile
 import urllib.request
 import zipfile
+from online_compatibility import retained_rows, retained_files
 from artifact_paths import archive_checkout, cdn_directory
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -212,8 +213,10 @@ def validated_packages(args, zip_directory=None):
     }
     source_locks = {evidence_path(evidence['sourceLock']) for evidence in evidence_by_path.values()
                     if evidence.get('sourceLock')}
-    sources = source_fingerprints([current] + [read(p) for p in source_locks.union(args.source_lock)])
-    inventory = {(p['pluginId'], p['version']): p for p in current['packages']}
+    retained = retained_rows(ROOT)
+    retained_ids = {(r['pluginId'], r['version']) for r in retained}
+    sources = source_fingerprints([current, {'packages': retained}] + [read(p) for p in source_locks.union(args.source_lock)])
+    inventory = {(p['pluginId'], p['version']): p for p in [*retained, *current['packages']]}
     seen, packages = set(), []
     for entry in eligible['packages']:
         resource = entry.get('resourceVersion')
@@ -252,7 +255,9 @@ def validated_packages(args, zip_directory=None):
             if not HEX.fullmatch(source['manifestSha256']) or sources.get((plugin, source['version'])) != source['manifestSha256']:
                 raise ValueError('Source fingerprint missing/mismatched; provide --source-lock')
         # Every locked input is rechecked: an existing ZIP alone is not authority.
-        for item in locked['files']:
+        if identity in retained_ids:
+            retained_files(ROOT, locked, (zip_directory,))
+        for item in ([] if identity in retained_ids else locked['files']):
             source = (archive_root/item['source']).resolve()
             if not source.is_relative_to(archive_root) or digest(source.read_bytes()) != item['sha256']:
                 raise ValueError('Current release lock source changed')

@@ -318,3 +318,7 @@ impl Adapter for Qwen {
 
 #[cfg(target_arch = "wasm32")]
 bgx_adapter_v2_sdk::export_adapter!(Qwen);
+
+#[cfg(test)]
+#[path = "stream_tests.rs"]
+mod stream_tests;

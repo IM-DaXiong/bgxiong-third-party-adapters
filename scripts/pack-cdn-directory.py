@@ -18,6 +18,7 @@ import sys
 from types import SimpleNamespace
 import zipfile
 from artifact_paths import archive_checkout, cdn_directory
+from online_compatibility import retained_files, retained_rows
 
 ROOT = Path(__file__).resolve().parents[1]
 DEST = cdn_directory(ROOT)
@@ -94,6 +95,12 @@ def locked_packages() -> list[tuple[str, list[tuple[str, bytes]]]]:
             problems.append(f"{name}: missing locked installation files: {', '.join(sorted(missing))}")
         print(f"{name}: {len(files)} verified files", flush=True)
         packages.append((name, sorted(files)))
+    for row in retained_rows(ROOT):
+        name, files = retained_files(ROOT, row, (DEST, QUALIFICATION))
+        if name in seen:
+            raise PackError(f"Duplicate current and compatibility ZIP: {name}")
+        seen.add(name)
+        packages.append((name, files))
     print(f"installable packages: {len(packages)}", flush=True)
     if problems:
         raise PackError("\n".join(problems))
@@ -122,6 +129,12 @@ def published_bytes(name: str, files: list[tuple[str, bytes]]) -> bytes | None:
     if set(pins) != {"schemaVersion", "files"} or pins["schemaVersion"] != 1:
         raise PackError("Invalid published CDN receipt")
     pin = pins["files"].get(name)
+    developer_receipt = ROOT / "release/development-published.json"
+    if developer_receipt.exists():
+        prior = json.loads(developer_receipt.read_bytes())["files"].get(name)
+        if prior is not None and pin is not None and prior != pin:
+            raise PackError(f"Published releases disagree on immutable ZIP: {name}", 2)
+        pin = pin or prior
     if pin is None:
         return None
     path = DEST / name

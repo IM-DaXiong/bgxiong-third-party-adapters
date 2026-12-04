@@ -331,6 +331,114 @@
         }
       ],
       "evidence": "release/evidence/20261204-text-tools-host1206-online.json"
+    },
+    {
+      "pluginId": "local.bgx.deepseek-text",
+      "version": "1.3.0",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1207",
+      "upgradeFrom": [
+        {
+          "version": "1.2.0",
+          "manifestSha256": "f236d46f1e45f3f859fce4628bc125be10e1c6b43903c92a13cfaaa0c337c55b"
+        },
+        {
+          "version": "1.1.1",
+          "manifestSha256": "3bf2fa3db1a5f57d638ff9abf94e55274da21237f163afa39b8068c4905e359a"
+        },
+        {
+          "version": "1.1.0",
+          "manifestSha256": "fe76dd22771ee20e66bf878c5046e71993d05ec65c34543acb3c652db907090e"
+        },
+        {
+          "version": "1.0.1",
+          "manifestSha256": "a3cede0abceecd68a19debfd288260295c61ecd0d98fa74acaeb3fd37a55e103"
+        }
+      ],
+      "evidence": "release/evidence/20261204-text-stream-host1207-online.json"
+    },
+    {
+      "pluginId": "local.bgx.minimax-m3",
+      "version": "1.2.0",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1207",
+      "upgradeFrom": [
+        {
+          "version": "1.1.0",
+          "manifestSha256": "25f95c1a7504da74655bb9d8bbd5235cdf1434569bdaf92cf4bf49a5f235b26e"
+        },
+        {
+          "version": "1.0.6",
+          "manifestSha256": "cab9f1f3efa8682274cfff541b93275bdfc05e691cc637aeb490e0c7a0af80b2"
+        },
+        {
+          "version": "1.0.5",
+          "manifestSha256": "e43ff1dd628051b715ccc5e267078592c080c6d502e6c4d44c390b3e303b7de2"
+        },
+        {
+          "version": "1.0.4",
+          "manifestSha256": "afb7d943c4a205dd734edc7e3c505a587338ea305f4b00421981a048506c98cf"
+        },
+        {
+          "version": "1.0.3",
+          "manifestSha256": "2b9aba94d4df69ec846c9d37a5ba12004aa89f6a1b625777cddd09d81c2a6bee"
+        }
+      ],
+      "evidence": "release/evidence/20261204-text-stream-host1207-online.json"
+    },
+    {
+      "pluginId": "local.bgx.bailian-token-plan",
+      "version": "1.2.0",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1207",
+      "upgradeFrom": [
+        {
+          "version": "1.1.0",
+          "manifestSha256": "a8d0c460eee1ea849664f65fc5312adc883826821f6b282827563fa5053126fd"
+        },
+        {
+          "version": "1.0.1",
+          "manifestSha256": "fa6415a42fec55ce26eb04504d667f6a003e48c5630f7405479155a1798e9ced"
+        },
+        {
+          "version": "1.0.0",
+          "manifestSha256": "17eeb98c098bb5ed060761963f818e152685eda516b383772dbd5f39ae17f3b6"
+        }
+      ],
+      "evidence": "release/evidence/20261204-text-stream-host1207-online.json"
+    },
+    {
+      "pluginId": "local.bgx.qwen-38-max",
+      "version": "1.3.0",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1207",
+      "upgradeFrom": [
+        {
+          "version": "1.2.0",
+          "manifestSha256": "7d5db3a1c102ab7ff3239a6db3f017972c56090663352a61d04dd51ba175df1d"
+        },
+        {
+          "version": "1.1.2",
+          "manifestSha256": "227938f62a6125f7d09dd4ad06d8e44f0a52064c3e46d421316b7d3fce45a46e"
+        },
+        {
+          "version": "1.1.1",
+          "manifestSha256": "05710a1a396aa3b2153a0e13435c3b43771705b0be53bffea4388df68ec1a0ad"
+        },
+        {
+          "version": "1.0.0",
+          "manifestSha256": "d017a64defa95937e9772d72aac08d151a4b84f56a7e2b37bafb9db4e646f2d7"
+        },
+        {
+          "version": "1.0.1",
+          "manifestSha256": "388884afe2244c3060a44d59b0ddcfbe741a101f67165497247d1a66787d6dff"
+        },
+        {
+          "version": "1.1.0",
+          "manifestSha256": "8ae81ea859e273692c0398bc41b121ab7181cc724bbcd1db043d9eb49bbe9404"
+        }
+      ],
+      "evidence": "release/evidence/20261204-text-stream-host1207-online.json"
     }
   ]
 }
