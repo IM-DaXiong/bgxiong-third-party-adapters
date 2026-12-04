@@ -31,3 +31,7 @@
 ```
 
 `effort` 仅用于 M4 与 M3.1-Flash 操作。外层使用 SDK 公开 submit 信封，capabilityKey 为 `text.generate`，operationVersion 为 1，inputSchemaDigest 取当前 capabilities 原值。每次调用使用独立 requestId。
+
+## 1.0.6 安装信封
+
+当前已发行宿主 0.6.1205（源码 `e338735288`）的安装信封解析使用 `deny_unknown_fields`，尚不认识 `modelPresentation`。1.0.5 公网包因此在线安装三次均报 `ONLINE_PACKAGE_IDENTITY_MISMATCH`。1.0.6 去掉该字段以便当前宿主可升级安装；能力映射厂牌/简介待宿主侧支持后再随新版本恢复。多模态合同拆分与 Anthropic 路径不变。

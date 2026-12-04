@@ -1,5 +1,5 @@
 {
-  "artifactSha256": "cbc49a88e447ecc75bdd415607b8b86d7c39969daa5a1a510ddb9e846c0dce60",
+  "artifactSha256": "8e897be1c3f1e135c5b9b663e45901aead58a38589f039456ba6c31d40396c74",
   "displayName": "MiniMax",
   "entry": "adapter.wasm",
   "language": "rust",
@@ -36,5 +36,5 @@
   },
   "requiredFeatures": [],
   "schemaVersion": 2,
-  "version": "1.0.5"
+  "version": "1.0.6"
 }
