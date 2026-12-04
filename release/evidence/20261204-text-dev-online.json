@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "kind": "ownerAuthorizedBeforeOnlineAcceptance",
+  "authorization": "用户要求将本批文本适配包发布至在线更新源，在支持模型资料的新版开发程序中测试首装和旧版本更新。Token Plan 由用户自行输入 Key。",
+  "packages": [
+    {
+      "pluginId": "local.bgx.bailian-token-plan",
+      "version": "1.0.0",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1205",
+      "upgradeFrom": [],
+      "targetZipBytes": 225167,
+      "targetZipSha256": "e11c384f16f71aa15a3a44abf6bb5ddd7df16ef9a70945f4727d7855478ad4b8"
+    },
+    {
+      "pluginId": "local.bgx.deepseek-text",
+      "version": "1.1.0",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1205",
+      "upgradeFrom": [
+        {
+          "version": "1.0.1",
+          "manifestSha256": "a3cede0abceecd68a19debfd288260295c61ecd0d98fa74acaeb3fd37a55e103"
+        }
+      ],
+      "targetZipBytes": 222916,
+      "targetZipSha256": "1b4d36c46d7688f13a6bdd824f9c9916946d660552cdad99e80c00e107872631"
+    },
+    {
+      "pluginId": "local.bgx.qwen-38-max",
+      "version": "1.1.1",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1205",
+      "upgradeFrom": [
+        {
+          "version": "1.0.0",
+          "manifestSha256": "d017a64defa95937e9772d72aac08d151a4b84f56a7e2b37bafb9db4e646f2d7"
+        },
+        {
+          "version": "1.0.1",
+          "manifestSha256": "388884afe2244c3060a44d59b0ddcfbe741a101f67165497247d1a66787d6dff"
+        },
+        {
+          "version": "1.1.0",
+          "manifestSha256": "8ae81ea859e273692c0398bc41b121ab7181cc724bbcd1db043d9eb49bbe9404"
+        }
+      ],
+      "targetZipBytes": 222509,
+      "targetZipSha256": "c9f6cfb9763cee88e97acc1309f5ecca4cbe5dd671fa916d864cbae9bfd11023"
+    }
+  ],
+  "sourceLock": "release/evidence/20261204-text-dev-upgrade-sources.json"
+}

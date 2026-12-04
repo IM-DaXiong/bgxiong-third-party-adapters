@@ -32,18 +32,27 @@
     },
     {
       "pluginId": "local.bgx.deepseek-text",
-      "version": "1.0.1",
-      "newInstall": true,
-      "hostVersionRange": ">=0.6.1125",
-      "upgradeFrom": [],
-      "evidence": "release/evidence/20261123-current-adapters-host-range-authorization.json"
-    },
-    {
-      "pluginId": "local.bgx.minimax-m3",
-      "version": "1.0.5",
+      "version": "1.1.0",
       "newInstall": true,
       "hostVersionRange": ">=0.6.1205",
       "upgradeFrom": [
+        {
+          "version": "1.0.1",
+          "manifestSha256": "a3cede0abceecd68a19debfd288260295c61ecd0d98fa74acaeb3fd37a55e103"
+        }
+      ],
+      "evidence": "release/evidence/20261204-text-dev-online.json"
+    },
+    {
+      "pluginId": "local.bgx.minimax-m3",
+      "version": "1.0.6",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1205",
+      "upgradeFrom": [
+        {
+          "version": "1.0.5",
+          "manifestSha256": "e43ff1dd628051b715ccc5e267078592c080c6d502e6c4d44c390b3e303b7de2"
+        },
         {
           "version": "1.0.4",
           "manifestSha256": "afb7d943c4a205dd734edc7e3c505a587338ea305f4b00421981a048506c98cf"
@@ -53,7 +62,7 @@
           "manifestSha256": "2b9aba94d4df69ec846c9d37a5ba12004aa89f6a1b625777cddd09d81c2a6bee"
         }
       ],
-      "evidence": "release/evidence/20261204-minimax-m3-1.0.5-online-authorization.json"
+      "evidence": "release/evidence/20261204-minimax-m3-1.0.6-online-authorization.json"
     },
     {
       "pluginId": "local.independent.comfy-h3-continuum",
@@ -264,6 +273,35 @@
         }
       ],
       "evidence": "release/evidence/20261130-runninghub-magi-2-0.1.1.json"
+    },
+    {
+      "pluginId": "local.bgx.bailian-token-plan",
+      "version": "1.0.0",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1205",
+      "upgradeFrom": [],
+      "evidence": "release/evidence/20261204-text-dev-online.json"
+    },
+    {
+      "pluginId": "local.bgx.qwen-38-max",
+      "version": "1.1.1",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1205",
+      "upgradeFrom": [
+        {
+          "version": "1.0.0",
+          "manifestSha256": "d017a64defa95937e9772d72aac08d151a4b84f56a7e2b37bafb9db4e646f2d7"
+        },
+        {
+          "version": "1.0.1",
+          "manifestSha256": "388884afe2244c3060a44d59b0ddcfbe741a101f67165497247d1a66787d6dff"
+        },
+        {
+          "version": "1.1.0",
+          "manifestSha256": "8ae81ea859e273692c0398bc41b121ab7181cc724bbcd1db043d9eb49bbe9404"
+        }
+      ],
+      "evidence": "release/evidence/20261204-text-dev-online.json"
     }
   ]
 }

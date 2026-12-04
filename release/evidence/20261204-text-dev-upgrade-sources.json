@@ -1,0 +1,181 @@
+{
+  "schemaVersion": 1,
+  "packages": [
+    {
+      "pluginId": "local.bgx.deepseek-text",
+      "version": "1.0.1",
+      "kind": "installable",
+      "validation": "sdk_package_and_install_envelope_validated",
+      "sourceManifest": "packages/cloud-adapters/deepseek-text/manifest.json",
+      "files": [
+        {
+          "path": "adapter-install.json",
+          "source": "artifacts/current/local.bgx.deepseek-text/1.0.1/adapter-install.json",
+          "sha256": "c31769e31dd20e4252b3170c3d22ff72ce3ffe10bce6ddead1483e39bee8af2b"
+        },
+        {
+          "path": "LICENSE",
+          "source": "artifacts/current/local.bgx.deepseek-text/1.0.1/LICENSE",
+          "sha256": "167618679a782bcde34af87d1f7c45afa2d11677d8c5d9f3ff540d4e5935a504"
+        },
+        {
+          "path": "package/adapter.wasm",
+          "source": "artifacts/current/local.bgx.deepseek-text/1.0.1/package/adapter.wasm",
+          "sha256": "40cb8a3ea2d0872e043cd667500d97648e2c491b0b89cf58c487ef466659573d"
+        },
+        {
+          "path": "package/manifest.json",
+          "source": "artifacts/current/local.bgx.deepseek-text/1.0.1/package/manifest.json",
+          "sha256": "a3cede0abceecd68a19debfd288260295c61ecd0d98fa74acaeb3fd37a55e103"
+        },
+        {
+          "path": "package/manifest.sha256",
+          "source": "artifacts/current/local.bgx.deepseek-text/1.0.1/package/manifest.sha256",
+          "sha256": "c132aed926e47041b4dd5ab965e834e3797c9a2a761b6821c7ce04077c182a85"
+        },
+        {
+          "path": "README.txt",
+          "source": "artifacts/current/local.bgx.deepseek-text/1.0.1/README.txt",
+          "sha256": "ffdf0aca75cb286fd8f1ea149fed97d041d6b0741b769ef4e6da8eb1df49acd0"
+        },
+        {
+          "path": "安装说明.txt",
+          "source": "artifacts/current/local.bgx.deepseek-text/1.0.1/安装说明.txt",
+          "sha256": "c1eb553bc423f45cbcc853e0a29de3d2bac3746923246f6e0db51da148336e11"
+        }
+      ]
+    },
+    {
+      "pluginId": "local.bgx.qwen-38-max",
+      "version": "1.0.0",
+      "kind": "installable",
+      "validation": "sdk_package_and_install_envelope_validated",
+      "sourceManifest": "packages/cloud-adapters/qwen-38-max/manifest.json",
+      "files": [
+        {
+          "path": "LICENSE",
+          "source": "artifacts/current/local.bgx.qwen-38-max/1.0.0/LICENSE",
+          "sha256": "167618679a782bcde34af87d1f7c45afa2d11677d8c5d9f3ff540d4e5935a504"
+        },
+        {
+          "path": "README.txt",
+          "source": "artifacts/current/local.bgx.qwen-38-max/1.0.0/README.txt",
+          "sha256": "4eeb67d38ec1a401a4aa798cfb0656b56aece164b51c2bb31dc7f3391a8149a7"
+        },
+        {
+          "path": "adapter-install.json",
+          "source": "artifacts/current/local.bgx.qwen-38-max/1.0.0/adapter-install.json",
+          "sha256": "1ff81afdffbb5fc068fcf23a7d18247d2103b8796e7e324f849107dbbf4a0574"
+        },
+        {
+          "path": "package/adapter.wasm",
+          "source": "artifacts/current/local.bgx.qwen-38-max/1.0.0/package/adapter.wasm",
+          "sha256": "80e7c165d40b1d852986fb300ae75508e64b9a678821989bae48500a3bc555ee"
+        },
+        {
+          "path": "package/manifest.json",
+          "source": "artifacts/current/local.bgx.qwen-38-max/1.0.0/package/manifest.json",
+          "sha256": "d017a64defa95937e9772d72aac08d151a4b84f56a7e2b37bafb9db4e646f2d7"
+        },
+        {
+          "path": "package/manifest.sha256",
+          "source": "artifacts/current/local.bgx.qwen-38-max/1.0.0/package/manifest.sha256",
+          "sha256": "3c0f196409140df7736053a0df7144bf86bbb23b1f52c559933adcd70e8c66d9"
+        },
+        {
+          "path": "安装说明.txt",
+          "source": "artifacts/current/local.bgx.qwen-38-max/1.0.0/安装说明.txt",
+          "sha256": "303a46cb006807a62710b50552240bb83f4008ae53e8aee2f8e3cb95ecde9024"
+        }
+      ]
+    },
+    {
+      "pluginId": "local.bgx.qwen-38-max",
+      "version": "1.0.1",
+      "kind": "installable",
+      "validation": "sdk_package_and_install_envelope_validated",
+      "sourceManifest": "packages/cloud-adapters/qwen-38-max/manifest.json",
+      "files": [
+        {
+          "path": "LICENSE",
+          "source": "artifacts/current/local.bgx.qwen-38-max/1.0.1/LICENSE",
+          "sha256": "167618679a782bcde34af87d1f7c45afa2d11677d8c5d9f3ff540d4e5935a504"
+        },
+        {
+          "path": "README.txt",
+          "source": "artifacts/current/local.bgx.qwen-38-max/1.0.1/README.txt",
+          "sha256": "4eeb67d38ec1a401a4aa798cfb0656b56aece164b51c2bb31dc7f3391a8149a7"
+        },
+        {
+          "path": "adapter-install.json",
+          "source": "artifacts/current/local.bgx.qwen-38-max/1.0.1/adapter-install.json",
+          "sha256": "149f7fdd009f36e5b56215b7cad04274b391a346b854cd838a8906d120d04200"
+        },
+        {
+          "path": "package/adapter.wasm",
+          "source": "artifacts/current/local.bgx.qwen-38-max/1.0.1/package/adapter.wasm",
+          "sha256": "9f764904b1ac14cdab46421c3668d3a38974302d3f5368e1c6455496f5418dec"
+        },
+        {
+          "path": "package/manifest.json",
+          "source": "artifacts/current/local.bgx.qwen-38-max/1.0.1/package/manifest.json",
+          "sha256": "388884afe2244c3060a44d59b0ddcfbe741a101f67165497247d1a66787d6dff"
+        },
+        {
+          "path": "package/manifest.sha256",
+          "source": "artifacts/current/local.bgx.qwen-38-max/1.0.1/package/manifest.sha256",
+          "sha256": "0ed1cfd6dca9fae4d712663a69a4da1c4fc3e6d6d0bbdf0c1bb11389cce8d64e"
+        },
+        {
+          "path": "安装说明.txt",
+          "source": "artifacts/current/local.bgx.qwen-38-max/1.0.1/安装说明.txt",
+          "sha256": "303a46cb006807a62710b50552240bb83f4008ae53e8aee2f8e3cb95ecde9024"
+        }
+      ]
+    },
+    {
+      "pluginId": "local.bgx.qwen-38-max",
+      "version": "1.1.0",
+      "kind": "installable",
+      "validation": "sdk_package_and_install_envelope_validated",
+      "sourceManifest": "packages/cloud-adapters/qwen-38-max/manifest.json",
+      "files": [
+        {
+          "path": "LICENSE",
+          "source": "artifacts/current/local.bgx.qwen-38-max/1.1.0/LICENSE",
+          "sha256": "167618679a782bcde34af87d1f7c45afa2d11677d8c5d9f3ff540d4e5935a504"
+        },
+        {
+          "path": "README.txt",
+          "source": "artifacts/current/local.bgx.qwen-38-max/1.1.0/README.txt",
+          "sha256": "4bd02df150bf6a65d252d67dadd5977e5221a5e17ce46c50b78d7101d16e8879"
+        },
+        {
+          "path": "adapter-install.json",
+          "source": "artifacts/current/local.bgx.qwen-38-max/1.1.0/adapter-install.json",
+          "sha256": "4c9d6117a703ebbeff8906f172bfeadcec5720e9b9f44736175f29fb7eaa41d6"
+        },
+        {
+          "path": "package/adapter.wasm",
+          "source": "artifacts/current/local.bgx.qwen-38-max/1.1.0/package/adapter.wasm",
+          "sha256": "3fbbfbbbecc08da82c51ddbaef9a2b654225e2c1b29b6d6d4940971f008dc620"
+        },
+        {
+          "path": "package/manifest.json",
+          "source": "artifacts/current/local.bgx.qwen-38-max/1.1.0/package/manifest.json",
+          "sha256": "8ae81ea859e273692c0398bc41b121ab7181cc724bbcd1db043d9eb49bbe9404"
+        },
+        {
+          "path": "package/manifest.sha256",
+          "source": "artifacts/current/local.bgx.qwen-38-max/1.1.0/package/manifest.sha256",
+          "sha256": "31dc01981af4ff8ae73029e7d3a10f0104424766c39b072756c6580fd9073fd2"
+        },
+        {
+          "path": "安装说明.txt",
+          "source": "artifacts/current/local.bgx.qwen-38-max/1.1.0/安装说明.txt",
+          "sha256": "303a46cb006807a62710b50552240bb83f4008ae53e8aee2f8e3cb95ecde9024"
+        }
+      ]
+    }
+  ]
+}

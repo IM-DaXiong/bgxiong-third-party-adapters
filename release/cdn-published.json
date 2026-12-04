@@ -40,10 +40,10 @@
       "bytes": 322674,
       "sha256": "21274fbed320fa8245b61a3605695b86db5f8f2e7b83b4d820a4f935a6191d56"
     },
-      "local.bgx.seedream-55-image-1.0.8.zip": {
-        "bytes": 331838,
-        "sha256": "6552213869a1319cc65c56218bdde75e06df446c0b6e62e3fc9ac8e9856a5049"
-      },
+    "local.bgx.seedream-55-image-1.0.8.zip": {
+      "bytes": 331838,
+      "sha256": "6552213869a1319cc65c56218bdde75e06df446c0b6e62e3fc9ac8e9856a5049"
+    },
     "local.bgx.seedream-image-1.0.8.zip": {
       "bytes": 226442,
       "sha256": "7b8aa609c6a8d572557170254aaf9c11ff8eba50bb5bbfad2cee4eaa6822f258"
@@ -115,6 +115,18 @@
     "local.thirdparty.runninghub-magi-2-0.1.1.zip": {
       "bytes": 238600,
       "sha256": "efd7b6de509f944c6bdc6170a41e55ad7c9df423e146652a7cf57de8e0393694"
+    },
+    "local.bgx.bailian-token-plan-1.0.0.zip": {
+      "bytes": 225167,
+      "sha256": "e11c384f16f71aa15a3a44abf6bb5ddd7df16ef9a70945f4727d7855478ad4b8"
+    },
+    "local.bgx.deepseek-text-1.1.0.zip": {
+      "bytes": 222916,
+      "sha256": "1b4d36c46d7688f13a6bdd824f9c9916946d660552cdad99e80c00e107872631"
+    },
+    "local.bgx.qwen-38-max-1.1.1.zip": {
+      "bytes": 222509,
+      "sha256": "c9f6cfb9763cee88e97acc1309f5ecca4cbe5dd671fa916d864cbae9bfd11023"
     }
   },
   "schemaVersion": 1
