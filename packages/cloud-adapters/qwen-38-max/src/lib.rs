@@ -10,6 +10,8 @@ use sha2::{Digest, Sha256};
 const PLUGIN: &str = "local.bgx.qwen-38-max";
 const OPERATION: &str = "local.bgx.qwen-38-max/chat";
 const MODEL: &str = "qwen3.8-max";
+const QWEN4: &str = "qwen4-max";
+const QWEN4_OPERATION: &str = "local.bgx.qwen-38-max/chat-qwen4";
 const MAX_IMAGES: usize = 9;
 const MAX_VIDEOS: usize = 4;
 const MAX_IMAGE_BYTES: usize = 20_000_000;
@@ -33,14 +35,14 @@ fn schema(id: &str, body: &str) -> Value {
     json!({"id":id,"digest":digest,"schemaJson":body})
 }
 
-fn capabilities() -> Value {
+fn contract(model: &str, local_id: &str, operation: &str, label: &str, output_schema: &str) -> Value {
     let input = schema("input", include_str!("../schemas/input.schema.json"));
-    let output = schema("output", include_str!("../schemas/output.schema.json"));
+    let output = schema("output", output_schema);
     let config = schema("configuration", include_str!("../schemas/config.schema.json"));
-    json!({"schemaVersion":2,"pluginId":PLUGIN,"pluginVersion":env!("CARGO_PKG_VERSION"),"capabilityContracts":[{
-        "schemaVersion":2,"localId":"chat","capabilityKey":"text.generate","transportSlot":"text","modelIds":[MODEL],
+    json!({
+        "schemaVersion":2,"localId":local_id,"capabilityKey":"text.generate","transportSlot":"text","modelIds":[model],
         "configurationSchema":{"id":"configuration","digest":config["digest"]},
-        "operations":[{"id":OPERATION,"version":1,"label":"通义千问 3.8 Max",
+        "operations":[{"id":operation,"version":1,"label":label,
             "inputSchema":{"id":"input","digest":input["digest"]},"outputSchema":{"id":"output","digest":output["digest"]},"resumeSchema":null,
             "uiSchema":{"controls":[{"fieldPointer":"/parameters/thinking","widget":"toggle","label":"思考","description":"","group":"参数"}]},
             "mediaSlots":[
@@ -50,7 +52,14 @@ fn capabilities() -> Value {
             "outputSlots":[{"role":"answer","kind":"text","minCount":1,"maxCount":1}],
             "execution":{"mode":"synchronous","streaming":false,"cancellation":"unsupported","resumable":false,"remoteIdempotency":false}}],
         "schemas":[input,config,output]
-    }]})
+    })
+}
+
+fn capabilities() -> Value {
+    json!({"schemaVersion":2,"pluginId":PLUGIN,"pluginVersion":env!("CARGO_PKG_VERSION"),"capabilityContracts":[
+        contract(MODEL, "chat", OPERATION, "通义千问 3.8 Max", include_str!("../schemas/output.schema.json")),
+        contract(QWEN4, "chat-qwen4", QWEN4_OPERATION, "通义千问 4 Max", include_str!("../schemas/output-qwen4.schema.json"))
+    ]})
 }
 
 fn attachment(h: &mut dyn Host, payload: &Value, id: &str, kind: &str) -> Result<String, Failure> {
@@ -81,7 +90,8 @@ fn attachment(h: &mut dyn Host, payload: &Value, id: &str, kind: &str) -> Result
 }
 
 fn request_body(payload: &Value, mut read: impl FnMut(&str, &str) -> Result<String, Failure>) -> Result<Value, Failure> {
-    if payload["modelId"] != MODEL || payload["operationId"] != OPERATION {
+    if !matches!((payload["modelId"].as_str(), payload["operationId"].as_str()),
+        (Some(MODEL), Some(OPERATION)) | (Some(QWEN4), Some(QWEN4_OPERATION))) {
         return Err(invalid("Unknown model or operation"));
     }
     let input = &payload["input"];
@@ -141,9 +151,15 @@ fn request_body(payload: &Value, mut read: impl FnMut(&str, &str) -> Result<Stri
             }
             json!(projected)
         };
-        output.push(json!({"role":role,"content":content}));
+        let mut mapped = json!({"role":role,"content":content});
+        if role == "assistant" {
+            if let Some(reasoning) = message["reasoningContent"].as_str() {
+                mapped["reasoning_content"] = json!(reasoning);
+            }
+        }
+        output.push(mapped);
     }
-    let mut body = json!({"model":MODEL,"stream":false,"messages":output});
+    let mut body = json!({"model":payload["modelId"],"stream":false,"messages":output});
     for (from, to) in [("thinking", "enable_thinking"), ("maxTokens", "max_tokens"), ("temperature", "temperature")] {
         if let Some(value) = input["parameters"].get(from) {
             body[to] = value.clone();
@@ -171,9 +187,9 @@ fn request_bytes(h: &mut dyn Host, body: Value, has_media: bool) -> Result<Value
     Ok(json!({"kind":"media","handle":handle}))
 }
 
-fn complete(response: &Value) -> Result<Value, Failure> {
+fn complete(response: &Value, model: &str) -> Result<Value, Failure> {
     const RETURNED_MODELS: &[&str] = &[MODEL, "qwen3.8-max-0902", "qwen3.8-max-2026-09-02"];
-    if !response["model"].as_str().is_some_and(|id| RETURNED_MODELS.contains(&id)) {
+    if !response["model"].as_str().is_some_and(|id| id == model || (model == MODEL && RETURNED_MODELS.contains(&id))) {
         return Err(upstream("Returned model differs from the selected Qwen model"));
     }
     let choice = response["choices"].as_array().filter(|items| items.len() == 1)
@@ -194,7 +210,7 @@ fn complete(response: &Value) -> Result<Value, Failure> {
     let usage = if measurements.is_empty() { Value::Null } else { json!({"measurements":measurements}) };
     Ok(json!({"kind":"completed","vendorTaskId":null,"appliedParams":null,
         "outputs":[{"kind":"text","role":"answer","text":content}],
-        "data":{"model":MODEL,"providerRequestId":response["id"].as_str(),"finishReason":reason,
+        "data":{"model":model,"providerRequestId":response["id"].as_str(),"finishReason":reason,
             "reasoningContent":reasoning,"assistantMessageJson":message.to_string()},"usage":usage}))
 }
 
@@ -226,7 +242,8 @@ fn submit(h: &mut dyn Host, request: &Invocation, payload: &Value) -> Result<Val
     if !(200..300).contains(&status) {
         return Err(http_failure(status, response.as_ref()));
     }
-    complete(&response.ok_or_else(|| upstream("Invalid Model Studio response"))?)
+    complete(&response.ok_or_else(|| upstream("Invalid Model Studio response"))?,
+        payload["modelId"].as_str().ok_or_else(|| invalid("Missing model ID"))?)
 }
 
 fn http_failure(status: u64, response: Option<&Value>) -> Failure {
@@ -234,6 +251,13 @@ fn http_failure(status: u64, response: Option<&Value>) -> Failure {
         .and_then(Value::as_str)
         .filter(|code| !code.is_empty() && code.len() <= 80 && code.bytes().all(|b| b.is_ascii_alphanumeric() || b"_.-".contains(&b)))
         .map(str::to_string);
+    let only_free = vendor_code.as_deref() == Some("AllocationQuota.FreeTierOnly")
+        || (vendor_code.as_deref() == Some("insufficient_quota")
+            && response.and_then(|body| body.pointer("/error/message"))
+                .and_then(Value::as_str).is_some_and(|message| message.to_ascii_lowercase().contains("free tier only")));
+    if only_free {
+        return Failure("RESOURCE_UNAVAILABLE", "该模型免费额度已用完。如需按量付费，请在百炼免费额度页面关闭该模型的「免费额度用完即停」。".into(), vendor_code);
+    }
     if vendor_code.as_deref() == Some("insufficient_quota") {
         return Failure("RESOURCE_UNAVAILABLE", "百炼账号额度不足，请在百炼恢复额度后重试。".into(), vendor_code);
     }
@@ -291,9 +315,24 @@ mod tests {
         let response = json!({"model":"qwen3.8-max-0902","id":"fixture",
             "choices":[{"finish_reason":"stop","message":{"role":"assistant","content":"answer","reasoning_content":"reason"}}],
             "usage":{"prompt_tokens":0,"completion_tokens":2,"total_tokens":2}});
-        let result = complete(&response).unwrap();
+        let result = complete(&response, MODEL).unwrap();
         assert_eq!(result["data"]["reasoningContent"], "reason");
         assert_eq!(result["usage"]["measurements"][0]["amount"], "0");
+    }
+
+    #[test]
+    fn qwen4_uses_its_own_operation_and_response_model() {
+        let mut payload = json!({"modelId":QWEN4,"operationId":QWEN4_OPERATION,"input":{"messages":[
+            {"role":"assistant","content":"prior","reasoningContent":"history"},
+            {"role":"user","content":"continue"}]}});
+        let body = request_body(&payload, |_, _| unreachable!()).unwrap();
+        assert_eq!(body["model"], QWEN4);
+        assert_eq!(body["messages"][0]["reasoning_content"], "history");
+        let response = json!({"model":QWEN4,"choices":[{"finish_reason":"stop","message":{"role":"assistant","content":"OK"}}]});
+        assert_eq!(complete(&response, QWEN4).unwrap()["data"]["model"], QWEN4);
+        assert!(complete(&response, MODEL).is_err());
+        payload["operationId"] = json!(OPERATION);
+        assert!(request_body(&payload, |_, _| unreachable!()).is_err());
     }
 
     #[test]
@@ -301,6 +340,8 @@ mod tests {
         let quota = http_failure(403, Some(&json!({"error":{"code":"insufficient_quota"}})));
         assert_eq!(quota.0, "RESOURCE_UNAVAILABLE");
         assert_eq!(quota.2.as_deref(), Some("insufficient_quota"));
+        let capped = http_failure(403, Some(&json!({"error":{"code":"insufficient_quota","message":"Please disable the use free tier only mode"}})));
+        assert!(capped.1.contains("免费额度用完即停"));
         assert_eq!(http_failure(403, None).0, "UNAUTHORIZED");
     }
 }
