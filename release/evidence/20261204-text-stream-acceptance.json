@@ -1,0 +1,127 @@
+{
+  "sdkCommit": "32a27bae60933022e12f437752255b08140a22c5",
+  "source": "SDK CLI + worker + package WASM",
+  "operations": [
+    {
+      "package": "qwen-38-max",
+      "model": "qwen3.8-max",
+      "vendor": "free-tier quota exhausted"
+    },
+    {
+      "package": "qwen-38-max",
+      "model": "qwen4-max",
+      "vendor": "success",
+      "firstToEndSeconds": 0.687,
+      "answerChars": 3,
+      "finishReason": "stop"
+    },
+    {
+      "package": "bailian-token-plan",
+      "model": "qwen3.8-max",
+      "vendor": "success",
+      "firstToEndSeconds": 0.734,
+      "answerChars": 3,
+      "finishReason": "stop"
+    },
+    {
+      "package": "bailian-token-plan",
+      "model": "qwen4-max",
+      "vendor": "success",
+      "firstToEndSeconds": 0.781,
+      "answerChars": 3,
+      "finishReason": "stop"
+    },
+    {
+      "package": "bailian-token-plan",
+      "model": "qwen3.8-flash",
+      "vendor": "success",
+      "firstToEndSeconds": 0.625,
+      "answerChars": 2,
+      "finishReason": "stop"
+    },
+    {
+      "package": "bailian-token-plan",
+      "model": "auto",
+      "vendor": "success",
+      "firstToEndSeconds": 0.781,
+      "answerChars": 2,
+      "finishReason": "stop"
+    },
+    {
+      "package": "deepseek-text",
+      "model": "deepseek-flash",
+      "vendor": "HTTP 401"
+    },
+    {
+      "package": "deepseek-text",
+      "model": "deepseek-v4-pro",
+      "vendor": "HTTP 401"
+    },
+    {
+      "package": "minimax-m3",
+      "model": "MiniMax-M3",
+      "vendor": "success",
+      "firstToEndSeconds": 0.735,
+      "answerChars": 2,
+      "finishReason": "stop"
+    },
+    {
+      "package": "minimax-m3",
+      "model": "MiniMax-M4",
+      "vendor": "success",
+      "firstToEndSeconds": 0.938,
+      "answerChars": 2,
+      "finishReason": "stop"
+    },
+    {
+      "package": "minimax-m3",
+      "model": "MiniMax-M3.1-Flash",
+      "vendor": "success",
+      "firstToEndSeconds": 0.687,
+      "answerChars": 2,
+      "finishReason": "stop"
+    }
+  ],
+  "delayedLoopback": [
+    {
+      "package": "deepseek-text",
+      "model": "deepseek-flash",
+      "ok": true,
+      "previewChars": 2,
+      "firstToEndSeconds": 2.047,
+      "finish": "stop"
+    },
+    {
+      "package": "deepseek-text",
+      "model": "deepseek-v4-pro",
+      "ok": true,
+      "previewChars": 2,
+      "firstToEndSeconds": 2.11,
+      "finish": "stop"
+    },
+    {
+      "package": "minimax-m3",
+      "model": "MiniMax-M3",
+      "ok": true,
+      "previewChars": 2,
+      "firstToEndSeconds": 2.094,
+      "finish": "stop"
+    },
+    {
+      "package": "minimax-m3",
+      "model": "MiniMax-M4",
+      "ok": true,
+      "previewChars": 2,
+      "firstToEndSeconds": 2.141,
+      "finish": "stop"
+    },
+    {
+      "package": "minimax-m3",
+      "model": "MiniMax-M3.1-Flash",
+      "ok": true,
+      "previewChars": 2,
+      "firstToEndSeconds": 2.125,
+      "finish": "stop"
+    }
+  ]
+}

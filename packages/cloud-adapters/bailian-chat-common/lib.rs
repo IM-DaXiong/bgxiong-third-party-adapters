@@ -2,7 +2,7 @@ extern crate alloc;
 
 use alloc::{format, string::{String, ToString}, vec::Vec};
 use base64::{engine::general_purpose::STANDARD, Engine};
-use bgx_adapter_v2_sdk::{guest, host, Adapter, Host, Invocation, Response};
+use bgx_adapter_v2_sdk::{text_stream, text_tools::Wire, guest, host, Adapter, Host, Invocation, Response};
 #[path = "../text-tools-v1/adapter.rs"]
 mod agent;
 use serde_json::{json, Value};
@@ -49,13 +49,13 @@ fn contract(spec: &Model) -> Value {
         "configurationSchema":{"id":"configuration","digest":config["digest"]},
         "operations":[{"id":operation,"version":1,"label":label,
             "inputSchema":{"id":"input","digest":input["digest"]},"outputSchema":{"id":"output","digest":output["digest"]},"resumeSchema":null,
-            "uiSchema":{"controls":[{"fieldPointer":"/parameters/thinking","widget":"toggle","label":"思考","description":"","group":"参数"}]},
+            "uiSchema":{"controls":if *model == "auto" { json!([]) } else { json!([{"fieldPointer":"/parameters/thinking","widget":"toggle","label":"思考","description":"","group":"参数"}]) }},
             "mediaSlots":if *model == "auto" { json!([]) } else { json!([
                 {"role":"image","inputPointer":"/imageMedia","mediaKind":"image","minCount":0,"maxCount":MAX_IMAGES},
                 {"role":"video","inputPointer":"/videoMedia","mediaKind":"video","minCount":0,"maxCount":MAX_VIDEOS}
             ]) },
             "outputSlots":[{"role":"answer","kind":"text","minCount":1,"maxCount":1}],
-            "execution":{"mode":"synchronous","streaming":false,"cancellation":"unsupported","resumable":false,"remoteIdempotency":false}}],
+            "execution":{"mode":"synchronous","streaming":true,"cancellation":"unsupported","resumable":false,"remoteIdempotency":false}}],
         "schemas":[input,config,output]
     })
 }
@@ -221,6 +221,8 @@ fn complete(response: &Value, model: &str) -> Result<Value, Failure> {
             "reasoningContent":reasoning,"assistantMessageJson":message.to_string()},"usage":usage}))
 }
 
+const STREAM_WIRE: Wire = Wire::OpenAi;
+
 fn submit(h: &mut dyn Host, request: &Invocation, payload: &Value) -> Result<Value, Failure> {
     let config = &payload["configuration"];
     let base = config["endpointBaseUrl"].as_str().filter(|base| valid_origin(base))
@@ -228,7 +230,7 @@ fn submit(h: &mut dyn Host, request: &Invocation, payload: &Value) -> Result<Val
     let credential = config["credentialRef"].as_str().filter(|value| !value.is_empty())
         .ok_or_else(|| invalid("Model Studio needs an account credential reference"))?;
     let turn = payload["input"].get("agentTurn");
-    let mapped = if let Some(turn) = turn {
+    let mut mapped = if let Some(turn) = turn {
         let model = payload["modelId"].as_str().ok_or_else(|| invalid("Missing model"))?;
         let operation = payload["operationId"].as_str().ok_or_else(|| invalid("Missing operation"))?;
         if model == "auto" || !MODELS.iter().any(|m| m.id == model && m.operation == operation) { return Err(invalid("Model has no declared tool operation")); }
@@ -238,14 +240,16 @@ fn submit(h: &mut dyn Host, request: &Invocation, payload: &Value) -> Result<Val
             let data = attachment(h, payload, id, kind).map_err(|e| e.1)?;
             agent::data_url_source(&data)
         }).map_err(|message| invalid(&message))?;
-        let body = agent::request(agent::Wire::OpenAi, model, &turn, 131072)
+        let mut body = agent::request(agent::Wire::OpenAi, model, &turn, 131072)
             .map_err(|message| invalid(&message))?;
+        text_stream::configure(STREAM_WIRE, &mut body);
         if turn["action"] == "measure" { return Ok(agent::measured(&body)); }
         if turn["action"] == "prepare" { return Ok(agent::prepared(&body)); }
         body
     } else { request_body(payload, |id, kind| attachment(h, payload, id, kind))? };
+    text_stream::configure(STREAM_WIRE, &mut mapped);
     let body = request_bytes(h, mapped, payload["media"].as_array().is_some_and(|media| !media.is_empty()))?;
-    let wire: Value = host::call(h,"host-http.execute",&json!({
+    let reply = text_stream::receive(STREAM_WIRE, h, request,&json!({
         "plan":{"method":"POST","url":format!("{}/compatible-mode/v1/chat/completions", base.trim_end_matches('/')),
             "headers":[{"name":"Content-Type","value":"application/json"}],
             "generatedHeaders":[{"kind":"bearer","name":"Authorization","targetField":"Authorization"}],
@@ -259,14 +263,12 @@ fn submit(h: &mut dyn Host, request: &Invocation, payload: &Value) -> Result<Val
         };
         Failure(code, "Model Studio did not return a confirmed completion".into(), None)
     })?;
-    let status = wire["status"].as_u64().ok_or_else(|| upstream("Missing HTTP status"))?;
-    let response = serde_json::from_value::<Vec<u8>>(wire["payload"]["bytes"].clone()).ok()
-        .and_then(|bytes| serde_json::from_slice::<Value>(&bytes).ok());
+    let status = reply.status;
     if !(200..300).contains(&status) {
-        if turn.is_some() { return Ok(agent::http_error(status, &wire["headers"], &http_failure(status, response.as_ref()).1)); }
-        return Err(http_failure(status, response.as_ref()));
+        if turn.is_some() { return Ok(agent::http_error(status, &reply.headers, &http_failure(status, Some(&reply.body)).1)); }
+        return Err(http_failure(status, Some(&reply.body)));
     }
-    let value = response.ok_or_else(|| upstream("Invalid Model Studio response"))?;
+    let value = reply.body;
     if turn.is_some() {
         check_response_model(&value, payload["modelId"].as_str().ok_or_else(|| invalid("Missing model"))?)?;
         return agent::completed_turn(agent::Wire::OpenAi, &value, status).map_err(|msg| upstream(&msg)); }

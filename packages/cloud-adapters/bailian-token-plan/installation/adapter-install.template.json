@@ -27,7 +27,9 @@
       "revokedKeys": [],
       "denylistedHosts": [],
       "isFresh": false,
-      "supportedFeatures": []
+      "supportedFeatures": [
+        "stream-events-v1"
+      ]
     },
     "mediaTtlMs": 3600000,
     "transport": {

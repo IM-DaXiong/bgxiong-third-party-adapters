@@ -1,5 +1,7 @@
 # MiniMax
 
+1.2.0 使用 SDK 公共文本流接收器。在支持流式文本的宿主中可提前读取正文，完整结束后按厂商回执记录用量。
+
 使用项目公开 SDK v2 2.0.0，SDK 源码/合同/CLI/worker 不作厂商修改。厂商 HTTP 协议只在本包。本包 pluginId 仍为 `local.bgx.minimax-m3`，在同一适配器中提供 `MiniMax-M3`、`MiniMax-M4`、`MiniMax-M3.1-Flash`。包标题和默认账号名为 MiniMax；能力映射中的产品名为 M3、M4、M3.1-Flash。
 
 ## 当前范围

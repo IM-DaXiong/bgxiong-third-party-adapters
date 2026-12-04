@@ -2,7 +2,7 @@
 //! MiniMax HTTP semantics live only in this independent author package.
 extern crate alloc;
 use alloc::{format, string::{String, ToString}, vec, vec::Vec};
-use bgx_adapter_v2_sdk::{guest, host, Adapter, Host, Invocation, Response};
+use bgx_adapter_v2_sdk::{text_stream, text_tools::Wire, guest, host, Adapter, Host, Invocation, Response};
 #[path = "../../text-tools-v1/adapter.rs"]
 mod agent;
 use serde_json::{json, Value};
@@ -76,7 +76,7 @@ fn operation_contract(spec: &ModelSpec, input: &Value, output: &Value) -> Value 
             {"role":"video","inputPointer":"/videoMedia","mediaKind":"video","minCount":0,"maxCount":MAX_VIDEOS}
         ],
         "outputSlots":[{"role":"answer","kind":"text","minCount":1,"maxCount":1}],
-        "execution":{"mode":"synchronous","streaming":false,"cancellation":"unsupported","resumable":false,"remoteIdempotency":false}
+        "execution":{"mode":"synchronous","streaming":true,"cancellation":"unsupported","resumable":false,"remoteIdempotency":false}
     })
 }
 
@@ -349,9 +349,11 @@ fn complete(response: &Value, model: &str) -> Result<Value, Failure> {
         "data":{"model":model,"providerRequestId":id,"finishReason":mapped,"reasoningContent":reasoning,"assistantMessageJson":serde_json::to_string(&response["content"]).map_err(|_|malformed())?},"usage":usage(response)?}))
 }
 
+const STREAM_WIRE: Wire = Wire::Anthropic;
+
 fn submit(h: &mut dyn Host, request: &Invocation, payload: &Value) -> Result<Value, Failure> {
     let turn = payload["input"].get("agentTurn");
-    let body = if let Some(turn) = turn {
+    let mut body = if let Some(turn) = turn {
         let model = payload["modelId"].as_str().ok_or_else(|| invalid("Missing model"))?;
         let operation = payload["operationId"].as_str().ok_or_else(|| invalid("Missing operation"))?;
         spec_for(model, operation)?;
@@ -364,6 +366,7 @@ fn submit(h: &mut dyn Host, request: &Invocation, payload: &Value) -> Result<Val
         let mut body = agent::request(agent::Wire::Anthropic, model, &turn, 1000000)
             .map_err(|message| invalid(&message))?;
         if model == MODEL_M3 { body["thinking"] = json!({"type":"disabled"}); }
+        text_stream::configure(STREAM_WIRE, &mut body);
         if turn["action"] == "measure" { return Ok(agent::measured(&body)); }
         if turn["action"] == "prepare" { return Ok(agent::prepared(&body)); }
         body
@@ -374,6 +377,7 @@ fn submit(h: &mut dyn Host, request: &Invocation, payload: &Value) -> Result<Val
     let credential = text_field(config, "credentialRef").map_err(|_| invalid("Explicit credentialRef is required"))?;
     if credential.is_empty() { return Err(invalid("credentialRef must not be empty")); }
     let policy: Value = serde_json::from_str(include_str!("../protocol/schema-policy.json")).expect("published SDK policy");
+    text_stream::configure(STREAM_WIRE, &mut body);
     let bytes = serde_json::to_vec(&body).map_err(|_| invalid("Request is not serializable"))?;
     let request_body = if bytes.len() <= 1_048_576 {
         json!({"kind":"bytes","bytes":bytes})
@@ -392,26 +396,24 @@ fn submit(h: &mut dyn Host, request: &Invocation, payload: &Value) -> Result<Val
         "generatedHeaders":[{"kind":"bearer","name":"Authorization","targetField":"Authorization"}],
         "body":request_body,
         "sink":{"kind":"buffer","maxBytes":policy["limits"]["maxBufferedHttpBytes"]},"timeoutMs":request.r#budget_ms},"credential":credential});
-    let wire: Value = host::call(h,"host-http.execute",&args).map_err(|error| {
+    let reply = text_stream::receive(STREAM_WIRE, h, request,&args).map_err(|error| {
         let value = serde_json::to_value(&error).expect("host error");
         let denied = value["code"]=="PERMISSION_DENIED";
         let message = if denied {format!("Managed HTTP denied: {}; no retry attempted",host::diagnostic(&error))}
             else {"Managed HTTP did not return a complete response; no retry attempted".into()};
         Failure::new(if denied {"PERMISSION_DENIED"} else {"ACCEPTANCE_UNKNOWN"}, message)
     })?;
-    let status = wire["status"].as_u64().ok_or_else(malformed)?;
-    let bytes: Vec<u8> = serde_json::from_value(wire["payload"]["bytes"].clone()).map_err(|_| malformed())?;
-    let parsed = serde_json::from_slice::<Value>(&bytes);
+    let status = reply.status;
     if !(200..300).contains(&status) {
-        if turn.is_some() { return Ok(agent::http_error(status, &wire["headers"], "MiniMax HTTP request failed")); }
-        let value = parsed.unwrap_or(Value::Null);
+        if turn.is_some() { return Ok(agent::http_error(status, &reply.headers, "MiniMax HTTP request failed")); }
+        let value = &reply.body;
         let mut failure = Failure::new(match status {401|403=>"UNAUTHORIZED",429=>"RATE_LIMITED",_=>"UPSTREAM_ERROR"}, format!("MiniMax HTTP {status}; no retry attempted"));
         failure.vendor = value["error"]["type"].as_str().or_else(|| value["error"]["code"].as_str()).map(str::to_string)
             .or_else(|| value["base_resp"]["status_code"].as_i64().map(|v| v.to_string()));
         failure.request = value["id"].as_str().map(str::to_string);
         return Err(failure);
     }
-    let value = parsed.map_err(|_| malformed())?;
+    let value = reply.body;
     if turn.is_some() { return agent_reply(value, model, status); }
     complete(&value, model)
 }

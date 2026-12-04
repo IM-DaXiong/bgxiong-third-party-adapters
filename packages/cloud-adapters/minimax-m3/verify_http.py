@@ -9,6 +9,11 @@ import threading
 import uuid
 
 
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from text_http_fixture import stream_response
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for field in ("cli", "sdk", "worker", "package", "output"):
@@ -59,8 +64,11 @@ def main():
             if name == "rate-limit":
                 value = {"error": {"type": "rate_limit_error"}}
             wire = b"not-json" if name in {"unauthorized", "malformed"} else json.dumps(value, ensure_ascii=False).encode()
+            if status == 200 and name != "malformed":
+                assert body["stream"] is True
+                wire = stream_response(value)
             self.send_response(status)
-            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Type", "text/event-stream" if status == 200 else "application/json")
             self.send_header("Content-Length", str(len(wire)))
             self.end_headers()
             self.wfile.write(wire)
@@ -76,7 +84,7 @@ def main():
         "bindingRevision": 1,
         "configurationRef": "minimax-family-http-fixture-v1",
         "configuration": {"endpointBaseUrl": origin + "/anthropic", "credentialRef": "fixture-credential"},
-        "trust": {"publishers": [], "revokedPlugins": [], "revokedVersions": [], "revokedKeys": [], "denylistedHosts": [], "isFresh": False, "supportedFeatures": []},
+        "trust": {"publishers": [], "revokedPlugins": [], "revokedVersions": [], "revokedKeys": [], "denylistedHosts": [], "isFresh": False, "supportedFeatures": ["stream-events-v1"]},
         "network": {"origins": [origin], "allowPrivate": True, "allowEmbeddedAuthorization": False, "deniedHosts": [], "deniedNetworks": []},
         "credentials": [{"reference": "fixture-credential", "secretFile": str(secret), "publicId": None, "customHeader": None, "modes": ["bearer"], "origins": [origin], "ttlMs": 60000}],
         "media": [],
@@ -90,7 +98,7 @@ def main():
     records = []
 
     def invoke(operation, payload, label):
-        request = {"protocolVersion": 2, "operation": operation, "profileId": "minimax-family-http-fixture", "capabilitySlot": "generic" if operation == "capabilities" else "text", "requestId": str(uuid.uuid4()), "budgetMs": 60000, "payloadJson": json.dumps(payload, ensure_ascii=False), "bindingId": "minimax-family-http-fixture", "negotiatedVersion": 2, "enabledFeatures": []}
+        request = {"protocolVersion": 2, "operation": operation, "profileId": "minimax-family-http-fixture", "capabilitySlot": "generic" if operation == "capabilities" else "text", "requestId": str(uuid.uuid4()), "budgetMs": 60000, "payloadJson": json.dumps(payload, ensure_ascii=False), "bindingId": "minimax-family-http-fixture", "negotiatedVersion": 2, "enabledFeatures": ["stream-events-v1"]}
         source = args.output / (label + ".input.json")
         target = workspace / "receipts" / (label + ".output.json")
         source.write_text(json.dumps(request, ensure_ascii=False), encoding="utf-8")
@@ -127,7 +135,7 @@ def main():
         assert set(operations) == set(expected)
         operation = operations["local.bgx.minimax-m3/m4"]
         payload = {"schemaVersion": 2, "modelId": "MiniMax-M4", "capabilityKey": "text.generate", "operationId": operation["id"], "operationVersion": operation["version"], "inputSchemaDigest": operation["inputSchema"]["digest"], "input": {"messages": [{"role": "system", "content": "保持原文"}, {"role": "user", "content": original}], "parameters": {"effort": "low", "maxTokens": 32}}, "media": [], "configuration": config["configuration"], "uploads": []}
-        cases = [("normal", None), ("no-usage", None), ("unauthorized", "UNAUTHORIZED"), ("rate-limit", "RATE_LIMITED"), ("wrong-model", "UPSTREAM_ERROR"), ("malformed", "UPSTREAM_ERROR"), ("unsupported-temperature", "INVALID_INPUT"), ("disabled-thinking", "INVALID_INPUT"), ("m3-effort", "INVALID_INPUT")]
+        cases = [("normal", None), ("no-usage", None), ("unauthorized", "UNAUTHORIZED"), ("rate-limit", "RATE_LIMITED"), ("wrong-model", "UPSTREAM_ERROR"), ("malformed", "ACCEPTANCE_UNKNOWN"), ("unsupported-temperature", "INVALID_INPUT"), ("disabled-thinking", "INVALID_INPUT"), ("m3-effort", "INVALID_INPUT")]
         if args.recorded_response:
             cases = [("recorded-vendor-response", None)]
         for name, expected_error in cases:

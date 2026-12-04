@@ -3,7 +3,7 @@
 extern crate alloc;
 use alloc::{format, string::{String, ToString}, vec::Vec};
 use base64::{engine::general_purpose::STANDARD, Engine};
-use bgx_adapter_v2_sdk::{guest, host, Adapter, Host, Invocation, Response};
+use bgx_adapter_v2_sdk::{text_stream, text_tools::Wire, guest, host, Adapter, Host, Invocation, Response};
 #[path = "../../text-tools-v1/adapter.rs"]
 mod agent;
 use serde_json::{json, Value};
@@ -51,7 +51,7 @@ fn contract(model: &str, local_id: &str, operation: &str, label: &str, input_sch
                 {"fieldPointer":"/parameters/maxTokens","widget":"integer","label":"输出上限","description":"max_tokens","group":"参数"},
                 {"fieldPointer":"/parameters/thinking","widget":"toggle","label":"思考","description":"enabled / disabled","group":"参数"}]},
             "mediaSlots":media_slots,"outputSlots":[{"role":"answer","kind":"text","minCount":1,"maxCount":1}],
-            "execution":{"mode":"synchronous","streaming":false,"cancellation":"unsupported","resumable":false,"remoteIdempotency":false}}],
+            "execution":{"mode":"synchronous","streaming":true,"cancellation":"unsupported","resumable":false,"remoteIdempotency":false}}],
         "schemas":[input,config,output]
     })
 }
@@ -195,9 +195,11 @@ fn complete(response: &Value, model: &str) -> Result<Value, Failure> {
         "data":{"model":model,"providerRequestId":id,"finishReason":reason,"reasoningContent":reasoning,"assistantMessageJson":serde_json::to_string(message).map_err(|_|malformed())?},"usage":usage(response)?}))
 }
 
+const STREAM_WIRE: Wire = Wire::OpenAi;
+
 fn submit(h: &mut dyn Host, request: &Invocation, payload: &Value) -> Result<Value, Failure> {
     let turn = payload["input"].get("agentTurn");
-    let body = if let Some(turn) = turn {
+    let mut body = if let Some(turn) = turn {
         let model = payload["modelId"].as_str().ok_or_else(|| invalid("Missing model"))?;
         let operation = payload["operationId"].as_str().ok_or_else(|| invalid("Missing operation"))?;
         if !matches!((model, operation), (FLASH, FLASH_OPERATION) | (PRO, OPERATION)) { return Err(invalid("Unknown selected model or operation")); }
@@ -208,12 +210,14 @@ fn submit(h: &mut dyn Host, request: &Invocation, payload: &Value) -> Result<Val
             let data = image_data_url(h, payload, id).map_err(|e| e.message)?;
             agent::data_url_source(&data)
         }).map_err(|message| invalid(&message))?;
-        let body = agent::request(agent::Wire::OpenAi, model, &turn, 393216)
+        let mut body = agent::request(agent::Wire::OpenAi, model, &turn, 393216)
             .map_err(|message| invalid(&message))?;
+        text_stream::configure(STREAM_WIRE, &mut body);
         if turn["action"] == "measure" { return Ok(agent::measured(&body)); }
         if turn["action"] == "prepare" { return Ok(agent::prepared(&body)); }
         body
     } else { request_body(payload, |id| image_data_url(h, payload, id))? };
+    text_stream::configure(STREAM_WIRE, &mut body);
     let bytes = serde_json::to_vec(&body).map_err(|_| invalid("Request is not serializable"))?;
     if bytes.len() > MAX_REQUEST_BYTES { return Err(invalid("DeepSeek request exceeds 48 MiB")); }
     let http_body = if bytes.len() > 1_048_576 || payload["media"].as_array().is_some_and(|media| !media.is_empty()) {
@@ -239,25 +243,23 @@ fn submit(h: &mut dyn Host, request: &Invocation, payload: &Value) -> Result<Val
         "generatedHeaders":[{"kind":"bearer","name":"Authorization","targetField":"Authorization"}],
         "body":http_body,
         "sink":{"kind":"buffer","maxBytes":policy["limits"]["maxBufferedHttpBytes"]},"timeoutMs":request.r#budget_ms},"credential":credential});
-    let wire: Value = host::call(h,"host-http.execute",&args).map_err(|error| {
+    let reply = text_stream::receive(STREAM_WIRE, h, request,&args).map_err(|error| {
         let value = serde_json::to_value(&error).expect("host error");
         let denied = value["code"]=="PERMISSION_DENIED";
         let message = if denied {format!("Managed HTTP denied: {}; no retry attempted",host::diagnostic(&error))}
             else {"Managed HTTP did not return a complete response; no retry attempted".into()};
         Failure::new(if denied {"PERMISSION_DENIED"} else {"ACCEPTANCE_UNKNOWN"}, message)
     })?;
-    let status = wire["status"].as_u64().ok_or_else(malformed)?;
-    let bytes: Vec<u8> = serde_json::from_value(wire["payload"]["bytes"].clone()).map_err(|_| malformed())?;
-    let parsed = serde_json::from_slice::<Value>(&bytes);
+    let status = reply.status;
     if !(200..300).contains(&status) {
-        if turn.is_some() { return Ok(agent::http_error(status, &wire["headers"], "DeepSeek HTTP request failed")); }
-        let value = parsed.unwrap_or(Value::Null);
+        if turn.is_some() { return Ok(agent::http_error(status, &reply.headers, "DeepSeek HTTP request failed")); }
+        let value = &reply.body;
         let mut failure = Failure::new(match status {401|403=>"UNAUTHORIZED",429=>"RATE_LIMITED",_=>"UPSTREAM_ERROR"}, format!("DeepSeek HTTP {status}; no retry attempted"));
         failure.vendor = value["error"]["code"].as_str().map(str::to_string).or_else(|| value["error"]["code"].as_i64().map(|v|v.to_string()));
         failure.request = value["id"].as_str().map(str::to_string);
         return Err(failure);
     }
-    let value = parsed.map_err(|_| malformed())?;
+    let value = reply.body;
     if let Some(error) = value.get("error").filter(|e|!e.is_null()) {
         let mut failure=Failure::new("UPSTREAM_ERROR","DeepSeek reported a business failure; no retry attempted");
         failure.vendor=error["code"].as_str().map(str::to_string).or_else(||error["code"].as_i64().map(|v|v.to_string()));

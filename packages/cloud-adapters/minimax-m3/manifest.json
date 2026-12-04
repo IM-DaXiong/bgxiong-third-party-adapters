@@ -1,5 +1,5 @@
 {
-  "artifactSha256": "a16d33796ff9f57583ce5354bc5e738c27fb956cd0dc3b6b351dc91d136d8635",
+  "artifactSha256": "1549fd3f45faab716541ab3001ab6e879c15f358b21c9bd724bbb012c9a6c183",
   "displayName": "MiniMax",
   "entry": "adapter.wasm",
   "language": "rust",
@@ -35,7 +35,9 @@
     "networkHosts": [],
     "stateBytes": 0
   },
-  "requiredFeatures": [],
+  "requiredFeatures": [
+    "stream-events-v1"
+  ],
   "schemaVersion": 2,
-  "version": "1.1.0"
+  "version": "1.2.0"
 }

@@ -1,6 +1,6 @@
 {
-  "artifactSha256": "15bfb67ee8995069835baedd6ac692d2923089decd7bfbe5f8e206009ee20eb8",
-  "displayName": "阿里百炼[按量]",
+  "artifactSha256": "8790f81471c0f3a96d0e26ce29258af16114a71af3dabd6dfcd1944dfc153353",
+  "displayName": "闃块噷鐧剧偧[鎸夐噺]",
   "entry": "adapter.wasm",
   "language": "rust",
   "limits": {
@@ -34,7 +34,9 @@
     "networkHosts": [],
     "stateBytes": 0
   },
-  "requiredFeatures": [],
+  "requiredFeatures": [
+    "stream-events-v1"
+  ],
   "schemaVersion": 2,
-  "version": "1.2.0"
+  "version": "1.3.0"
 }

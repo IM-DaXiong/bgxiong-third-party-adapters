@@ -76,6 +76,10 @@ mod tests {
             assert_eq!(request_body(&input, |_,_| unreachable!()).unwrap()["model"], spec.id);
         }
         let reply = json!({"model":"qwen4-max","choices":[{"finish_reason":"stop","message":{"role":"assistant","content":"OK"}}]});
+        let auto = contracts.iter().find(|contract| contract["modelIds"] == json!(["auto"])).unwrap();
+        let schema: Value = serde_json::from_str(auto["schemas"][0]["schemaJson"].as_str().unwrap()).unwrap();
+        assert!(schema.pointer("/properties/parameters/properties/thinking").is_none());
+        assert_eq!(auto["operations"][0]["uiSchema"]["controls"], json!([]));
         assert!(complete(&reply, "auto").is_ok());
         assert!(!valid_origin("https://workspace.cn-beijing.maas.aliyuncs.com"));
     }

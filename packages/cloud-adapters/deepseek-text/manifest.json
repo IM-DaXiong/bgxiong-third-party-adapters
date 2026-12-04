@@ -1,5 +1,5 @@
 {
-  "artifactSha256": "a0e4dce07c1e96653de3c56627b3d7add91ddd1ba896cedaefec5e3de35c4911",
+  "artifactSha256": "2b0da0d8a160eaf7f8b0bd9f487d40a967bf2edb7df389ae8d8ff76a1a377a63",
   "displayName": "DeepSeek",
   "entry": "adapter.wasm",
   "language": "rust",
@@ -34,7 +34,9 @@
     "networkHosts": [],
     "stateBytes": 0
   },
-  "requiredFeatures": [],
+  "requiredFeatures": [
+    "stream-events-v1"
+  ],
   "schemaVersion": 2,
-  "version": "1.2.0"
+  "version": "1.3.0"
 }

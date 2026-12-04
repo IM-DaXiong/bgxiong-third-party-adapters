@@ -1,6 +1,6 @@
 {
-  "artifactSha256": "73e41575ffd7ee2531f8090f9f246ecf5f8764393710d16e840040f6be1e0465",
-  "displayName": "阿里百炼[TokenPlan]",
+  "artifactSha256": "27db69abe81507a65f25d9677fbf54250d406a9c8645d5be67dab20b5e154dcd",
+  "displayName": "闃块噷鐧剧偧[TokenPlan]",
   "entry": "adapter.wasm",
   "language": "rust",
   "limits": {
@@ -34,7 +34,9 @@
     "networkHosts": [],
     "stateBytes": 0
   },
-  "requiredFeatures": [],
+  "requiredFeatures": [
+    "stream-events-v1"
+  ],
   "schemaVersion": 2,
-  "version": "1.1.0"
+  "version": "1.2.0"
 }

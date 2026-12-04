@@ -1,5 +1,7 @@
 # DeepSeek 独立文本适配包
 
+1.3.0 使用 SDK 公共文本流接收器。在支持流式文本的宿主中可提前读取正文，完整结束后按厂商回执记录用量。
+
 ## 1.1.0
 
 厂牌显示为 DeepSeek。DeepSeek Flash 和 DeepSeek V4 Pro 共用一个适配包和账号中心同一个凭证引用，默认别名为各自的模型名。Flash 操作接收文本及最多 9 张图片，V4 Pro 操作接收纯文本。Flash 经 SDK 素材租约读取 JPEG、PNG、GIF、WebP，支持公网 URL。每张本地图片上限 32 MiB，请求上限 48 MiB。

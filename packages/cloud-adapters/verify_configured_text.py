@@ -85,6 +85,7 @@ def main():
         key = encrypted.encode()
     args.output.mkdir(parents=True, exist_ok=False)
     manifest = json.loads((args.package / 'manifest.json').read_text(encoding='utf-8'))
+    features = [f for f in manifest['requiredFeatures'] if f == 'stream-events-v1']
     budget = manifest['limits']['wallMs']
     workspace = args.output / 'workspace'
     record = {'pluginId': manifest['pluginId'], 'version': manifest['version'], 'modelId': args.model_id, 'origin': origin,
@@ -95,7 +96,7 @@ def main():
         with private_credential(args.output, key) as secret_path:
             config = {'bindingId': 'configured-text', 'bindingRevision': 1, 'configurationRef': 'configured-text-v1',
                       'configuration': {'endpointBaseUrl': account['baseUrl'].rstrip('/'), 'credentialRef': 'configured-account'},
-                      'trust': {'publishers': [], 'revokedPlugins': [], 'revokedVersions': [], 'revokedKeys': [], 'denylistedHosts': [], 'isFresh': False, 'supportedFeatures': []},
+                      'trust': {'publishers': [], 'revokedPlugins': [], 'revokedVersions': [], 'revokedKeys': [], 'denylistedHosts': [], 'isFresh': False, 'supportedFeatures': features},
                       'network': {'origins': [origin], 'allowPrivate': False, 'allowEmbeddedAuthorization': False, 'deniedHosts': [], 'deniedNetworks': []},
                       'credentials': [{'reference': 'configured-account', 'secretFile': str(secret_path), 'publicId': None, 'customHeader': None, 'modes': ['bearer'], 'origins': [origin], 'ttlMs': budget}],
                       'media': [], 'mediaTtlMs': budget, 'transport': {'handshakeTimeoutMs': 10000, 'writeTimeoutMs': budget, 'shutdownTimeoutMs': 10000, 'cancelGraceMs': 100}, 'probe': None}
@@ -117,7 +118,7 @@ def main():
             def invoke(operation, payload):
                 request = {'protocolVersion': 2, 'operation': operation, 'profileId': config['bindingId'], 'bindingId': config['bindingId'],
                            'capabilitySlot': 'generic' if operation == 'capabilities' else 'text', 'requestId': 'text.' + uuid.uuid4().hex,
-                           'budgetMs': budget, 'payloadJson': json.dumps(payload, ensure_ascii=False), 'negotiatedVersion': 2, 'enabledFeatures': []}
+                           'budgetMs': budget, 'payloadJson': json.dumps(payload, ensure_ascii=False), 'negotiatedVersion': 2, 'enabledFeatures': features}
                 source = args.output / (operation + '.input.json'); source.write_text(json.dumps(request, ensure_ascii=False, indent=2), encoding='utf-8')
                 target = workspace / 'receipts' / (operation + '.output.json')
                 command = [str(args.cli), operation, '--sdk', str(args.sdk), '--worker', str(args.worker), '--package', str(args.package), '--workspace', str(workspace),
