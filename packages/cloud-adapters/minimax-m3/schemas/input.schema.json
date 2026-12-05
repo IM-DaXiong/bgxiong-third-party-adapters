@@ -143,6 +143,10 @@
         "temperature": {
           "type": "number",
           "const": 1
+        },
+        "thinking": {
+          "type": "boolean",
+          "default": true
         }
       },
       "required": [],

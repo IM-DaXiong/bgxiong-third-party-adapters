@@ -66,6 +66,8 @@ fn operation_contract(spec: &ModelSpec, input: &Value, output: &Value) -> Value 
     ];
     if spec.effort {
         controls.push(json!({"fieldPointer":"/parameters/effort","widget":"select","label":"思考深度","description":"low / medium / high / xhigh / max，省略时官方默认为 max；思考无法关闭","group":"参数"}));
+    } else {
+        controls.push(json!({"fieldPointer":"/parameters/thinking","widget":"toggle","label":"思考","description":"","group":"参数"}));
     }
     json!({
         "id":spec.operation,"version":1,"label":spec.label,
@@ -270,13 +272,17 @@ fn request_body(host: &mut dyn Host, payload: &Value) -> Result<Value, Failure> 
         if !video_ids.iter().any(|listed| listed == id) { return Err(invalid("Local video attachments must be listed in videoMedia")); }
     }
     let parameters = input.get("parameters").and_then(Value::as_object).ok_or_else(|| invalid("parameters must be an object"))?;
-    let allowed = if spec.effort { ["maxTokens","effort","temperature"].as_slice() } else { ["maxTokens","temperature"].as_slice() };
+    let allowed = if spec.effort { ["maxTokens","effort","temperature"] } else { ["maxTokens","thinking","temperature"] };
     if parameters.keys().any(|key| !allowed.contains(&key.as_str())) {
-        if parameters.contains_key("thinking") { return Err(invalid("This package does not expose a thinking switch; thinking cannot be disabled")); }
-        if parameters.contains_key("effort") { return Err(invalid("This model does not support adjusting thinking depth")); }
+        if spec.effort && parameters.contains_key("thinking") { return Err(invalid("This model requires adaptive thinking")); }
+        if !spec.effort && parameters.contains_key("effort") { return Err(invalid("This model does not support adjusting thinking depth")); }
         return Err(invalid("Unsupported parameter; nothing was discarded"));
     }
-    let mut body = json!({"model":spec.id,"messages":projected,"stream":false,"thinking":{"type":"adaptive"}});
+    let thinking = match parameters.get("thinking") {
+        Some(value) => value.as_bool().ok_or_else(|| invalid("thinking must be boolean"))?,
+        None => true,
+    };
+    let mut body = json!({"model":spec.id,"messages":projected,"stream":false,"thinking":{"type":if thinking {"adaptive"} else {"disabled"}}});
     let max_tokens = match parameters.get("maxTokens") {
         Some(max) => max.as_u64().filter(|value| (1..=MAX_TOKENS).contains(value)).ok_or_else(|| invalid("maxTokens is outside the documented range"))?,
         None => DEFAULT_MAX_TOKENS,
@@ -491,11 +497,16 @@ mod tests {
             assert_eq!(operations.len(), 1);
             assert_eq!(operations[0]["id"], operation);
             assert_eq!(operations[0]["label"], MODELS.iter().find(|item| item.operation == operation).unwrap().label);
+            let input: Value = serde_json::from_str(contract["schemas"][0]["schemaJson"].as_str().unwrap()).unwrap();
+            let declared = input.pointer("/properties/parameters/properties/thinking/type");
+            assert_eq!(declared.and_then(Value::as_str), (model == MODEL_M3).then_some("boolean"));
+            let controls = operations[0]["uiSchema"]["controls"].as_array().unwrap();
+            assert_eq!(controls.iter().any(|control| control["fieldPointer"] == "/parameters/thinking" && control["widget"] == "toggle"), model == MODEL_M3);
         }
     }
 
     #[test]
-    fn projects_anthropic_text_requests_and_rejects_disabled_thinking() {
+    fn projects_anthropic_text_requests_with_model_specific_thinking() {
         let mut host = NoMediaHost;
         let body = request_body(&mut host, &payload(MODEL_M3, OP_M3, json!({"maxTokens":32}))).unwrap();
         assert_eq!(body["model"], MODEL_M3);
@@ -509,7 +520,13 @@ mod tests {
         assert_eq!(missing["max_tokens"], 4096);
         assert_eq!(request_body(&mut host, &payload(MODEL_M4, OP_M4, json!({"effort":"low"}))).unwrap()["output_config"]["effort"], "low");
         assert!(request_body(&mut host, &payload(MODEL_M4, OP_M4, json!({"effort":"none"}))).is_err());
-        assert!(request_body(&mut host, &payload(MODEL_M3, OP_M3, json!({"thinking":false}))).is_err());
+        for (enabled, kind) in [(true, "adaptive"), (false, "disabled")] {
+            let body = request_body(&mut host, &payload(MODEL_M3, OP_M3, json!({"thinking":enabled}))).unwrap();
+            assert_eq!(body["thinking"]["type"], kind);
+        }
+        assert!(request_body(&mut host, &payload(MODEL_M3, OP_M3, json!({"thinking":"disabled"}))).is_err());
+        assert!(request_body(&mut host, &payload(MODEL_M4, OP_M4, json!({"thinking":false}))).is_err());
+        assert!(request_body(&mut host, &payload(MODEL_FLASH, OP_FLASH, json!({"thinking":false}))).is_err());
         assert!(request_body(&mut host, &payload(MODEL_M3, OP_M3, json!({"effort":"low"}))).is_err());
         assert!(request_body(&mut host, &payload(MODEL_FLASH, OP_FLASH, json!({"temperature":0.7}))).is_err());
         let url = json!({"modelId":MODEL_M4,"operationId":OP_M4,"input":{"messages":[{"role":"user","content":[{"type":"text","text":"看这张图"},{"type":"image","url":"https://example.com/a.png","detail":"low"}]}],"parameters":{"maxTokens":16}},"media":[]});

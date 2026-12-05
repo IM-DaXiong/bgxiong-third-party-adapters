@@ -57,6 +57,8 @@ def main():
             status = 401 if name == "unauthorized" else 429 if name == "rate-limit" else 200
             value = copy.deepcopy(success)
             value["model"] = body.get("model", success["model"])
+            if name == "m3-thinking-off":
+                value["content"] = [block for block in value["content"] if block["type"] != "thinking"]
             if name == "no-usage":
                 value.pop("usage")
             if name == "wrong-model":
@@ -135,7 +137,7 @@ def main():
         assert set(operations) == set(expected)
         operation = operations["local.bgx.minimax-m3/m4"]
         payload = {"schemaVersion": 2, "modelId": "MiniMax-M4", "capabilityKey": "text.generate", "operationId": operation["id"], "operationVersion": operation["version"], "inputSchemaDigest": operation["inputSchema"]["digest"], "input": {"messages": [{"role": "system", "content": "保持原文"}, {"role": "user", "content": original}], "parameters": {"effort": "low", "maxTokens": 32}}, "media": [], "configuration": config["configuration"], "uploads": []}
-        cases = [("normal", None), ("no-usage", None), ("unauthorized", "UNAUTHORIZED"), ("rate-limit", "RATE_LIMITED"), ("wrong-model", "UPSTREAM_ERROR"), ("malformed", "ACCEPTANCE_UNKNOWN"), ("unsupported-temperature", "INVALID_INPUT"), ("disabled-thinking", "INVALID_INPUT"), ("m3-effort", "INVALID_INPUT")]
+        cases = [("normal", None), ("no-usage", None), ("unauthorized", "UNAUTHORIZED"), ("rate-limit", "RATE_LIMITED"), ("wrong-model", "UPSTREAM_ERROR"), ("malformed", "ACCEPTANCE_UNKNOWN"), ("unsupported-temperature", "INVALID_INPUT"), ("disabled-thinking", "INVALID_INPUT"), ("m3-effort", "INVALID_INPUT"), ("m3-default", None), ("m3-thinking-on", None), ("m3-thinking-off", None)]
         if args.recorded_response:
             cases = [("recorded-vendor-response", None)]
         for name, expected_error in cases:
@@ -145,12 +147,18 @@ def main():
                 p["input"]["parameters"]["temperature"] = 0.7
             if name == "disabled-thinking":
                 p["input"]["parameters"]["thinking"] = False
-            if name == "m3-effort":
+            if name.startswith("m3-"):
                 m3 = operations["local.bgx.minimax-m3/complete"]
                 p["modelId"] = "MiniMax-M3"
                 p["operationId"] = m3["id"]
+                p["operationVersion"] = m3["version"]
                 p["inputSchemaDigest"] = m3["inputSchema"]["digest"]
-                p["input"]["parameters"] = {"maxTokens": 32, "effort": "low"}
+                parameters = {"maxTokens": 32}
+                if name == "m3-effort":
+                    parameters["effort"] = "low"
+                if name in {"m3-thinking-on", "m3-thinking-off"}:
+                    parameters["thinking"] = name == "m3-thinking-on"
+                p["input"]["parameters"] = parameters
             before = len(calls)
             run, response, command = invoke("submit", p, name)
             delta = len(calls) - before
@@ -165,7 +173,8 @@ def main():
                 assert run.returncode == 0 and response and "dataJson" in response, (name, run.returncode, run.stderr)
                 result = json.loads(response["dataJson"])
                 assert result["outputs"][0]["text"] == success["content"][1]["text"]
-                assert result["data"]["reasoningContent"] == success["content"][0]["thinking"]
+                reasoning = None if name == "m3-thinking-off" else success["content"][0]["thinking"]
+                assert result["data"]["reasoningContent"] == reasoning
                 if name == "no-usage":
                     assert result["usage"] is None
                 else:
@@ -175,9 +184,13 @@ def main():
             (args.output / "cases.json").write_text(json.dumps(records, indent=2), encoding="utf-8")
         for call in calls:
             assert call["path"] == "/anthropic/v1/messages" and call["credentialMatched"]
-            assert call["body"]["thinking"]["type"] == "adaptive"
-            assert call["body"]["model"] == "MiniMax-M4"
-            assert call["body"]["output_config"]["effort"] == "low"
+            assert call["body"]["thinking"]["type"] == ("disabled" if call["scenario"] == "m3-thinking-off" else "adaptive")
+            if call["scenario"].startswith("m3-"):
+                assert call["body"]["model"] == "MiniMax-M3"
+                assert "output_config" not in call["body"]
+            else:
+                assert call["body"]["model"] == "MiniMax-M4"
+                assert call["body"]["output_config"]["effort"] == "low"
             assert call["body"]["max_tokens"] == 32
             assert call["body"]["system"] == "保持原文"
             assert call["body"]["messages"][0]["content"][0]["text"] == original

@@ -20,7 +20,7 @@ dependencies = [
 
 [[package]]
 name = "bgx-minimax-m3"
-version = "1.2.0"
+version = "1.2.1"
 dependencies = [
  "bgx-adapter-v2-sdk",
  "serde_json",
