@@ -334,10 +334,14 @@
     },
     {
       "pluginId": "local.bgx.deepseek-text",
-      "version": "1.3.0",
+      "version": "1.3.1",
       "newInstall": true,
       "hostVersionRange": ">=0.6.1207",
       "upgradeFrom": [
+        {
+          "version": "1.3.0",
+          "manifestSha256": "883ed7abb84832384a4d010f95cef9995c7b41e5c93272cea5263ecff7ee6f2b"
+        },
         {
           "version": "1.2.0",
           "manifestSha256": "f236d46f1e45f3f859fce4628bc125be10e1c6b43903c92a13cfaaa0c337c55b"
@@ -355,7 +359,7 @@
           "manifestSha256": "a3cede0abceecd68a19debfd288260295c61ecd0d98fa74acaeb3fd37a55e103"
         }
       ],
-      "evidence": "release/evidence/20261204-text-stream-host1207-online.json"
+      "evidence": "release/evidence/20261206-qwen-deepseek-thinking-online-authorization.json"
     },
     {
       "pluginId": "local.bgx.minimax-m3",
@@ -392,10 +396,14 @@
     },
     {
       "pluginId": "local.bgx.bailian-token-plan",
-      "version": "1.2.0",
+      "version": "1.2.1",
       "newInstall": true,
       "hostVersionRange": ">=0.6.1207",
       "upgradeFrom": [
+        {
+          "version": "1.2.0",
+          "manifestSha256": "e51cab0573c4000a5d6be1dfe8e4b61e98bb9cab1d0d5af77055a114b848e6d1"
+        },
         {
           "version": "1.1.0",
           "manifestSha256": "a8d0c460eee1ea849664f65fc5312adc883826821f6b282827563fa5053126fd"
@@ -409,14 +417,18 @@
           "manifestSha256": "17eeb98c098bb5ed060761963f818e152685eda516b383772dbd5f39ae17f3b6"
         }
       ],
-      "evidence": "release/evidence/20261204-text-stream-host1207-online.json"
+      "evidence": "release/evidence/20261206-qwen-deepseek-thinking-online-authorization.json"
     },
     {
       "pluginId": "local.bgx.qwen-38-max",
-      "version": "1.3.0",
+      "version": "1.3.1",
       "newInstall": true,
       "hostVersionRange": ">=0.6.1207",
       "upgradeFrom": [
+        {
+          "version": "1.3.0",
+          "manifestSha256": "6701a46ae9549925274b997861640d44bd7a1d0ebf51b8c9e9dca6d854d18e73"
+        },
         {
           "version": "1.2.0",
           "manifestSha256": "7d5db3a1c102ab7ff3239a6db3f017972c56090663352a61d04dd51ba175df1d"
@@ -442,7 +454,7 @@
           "manifestSha256": "8ae81ea859e273692c0398bc41b121ab7181cc724bbcd1db043d9eb49bbe9404"
         }
       ],
-      "evidence": "release/evidence/20261204-text-stream-host1207-online.json"
+      "evidence": "release/evidence/20261206-qwen-deepseek-thinking-online-authorization.json"
     },
     {
       "pluginId": "local.bgx.minimax-h3-speech",

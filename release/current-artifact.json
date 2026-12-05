@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "lockSha256": "7c8ae3eb5dd6bd08525d001565b475d1399c42b7cf1c16e5f1b23895dbe2f826",
-  "archiveSha256": "9eeb0e4db4180b4b56f6ac95770b214771d12badd1d504568d86f0184750881f",
-  "archiveBytes": 9552739,
+  "lockSha256": "5c141f3b78d1120bc3b490e426a41c1deda76ad41750cb0482598ad7c7ed6225",
+  "archiveSha256": "b30ab1a84f3a74dac1b94d058cb18d7c01ff355237539aa1e65fa6902f1f0c61",
+  "archiveBytes": 9560912,
   "fileCount": 333,
   "files": 333,
-  "downloadUrl": "https://github.com/IM-DaXiong/bgxiong-third-party-adapters/releases/download/release-inputs-minimax-m3-thinking-7c8ae3eb5dd6/third-party-frozen-resources-7c8ae3eb5dd6.zip"
+  "downloadUrl": "https://github.com/IM-DaXiong/bgxiong-third-party-adapters/releases/download/release-inputs-thinking-depth-5c141f3b78d1/third-party-frozen-resources-5c141f3b78d1.zip"
 }
