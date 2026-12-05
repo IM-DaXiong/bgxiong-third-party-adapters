@@ -38,10 +38,36 @@ struct Model {
     label: &'static str,
 }
 
+impl Model {
+    fn effort_levels(&self) -> Option<[&'static str; 3]> {
+        match self.id {
+            "qwen4-max" => Some(["low", "high", "xhigh"]),
+            "qwen3.8-max" | "qwen3.8-flash" => Some(["low", "medium", "xhigh"]),
+            _ => None,
+        }
+    }
+}
+
 fn contract(spec: &Model) -> Value {
     let Model { id: model, local_id, operation, label } = spec;
     let output_schema = include_str!("output.schema.json").replace("qwen3.8-max", model);
-    let input = if *model == "auto" { schema("input", include_str!("input-auto.schema.json")) } else { schema("input", &agent::input_schema(include_str!("input.schema.json"), 131072, MAX_IMAGES, MAX_IMAGE_BYTES)) };
+    let input = if *model == "auto" {
+        schema("input", include_str!("input-auto.schema.json"))
+    } else {
+        let mut authored: Value = serde_json::from_str(include_str!("input.schema.json")).expect("authored input schema");
+        if let Some(levels) = spec.effort_levels() {
+            authored["properties"]["parameters"]["properties"]["effort"] =
+                json!({"type":"string","enum":levels,"default":levels[1]});
+        }
+        schema("input", &agent::input_schema(&authored.to_string(), 131072, MAX_IMAGES, MAX_IMAGE_BYTES))
+    };
+    let mut controls = Vec::new();
+    if *model != "auto" {
+        controls.push(json!({"fieldPointer":"/parameters/thinking","widget":"toggle","label":"思考","description":"","group":"参数"}));
+    }
+    if spec.effort_levels().is_some() {
+        controls.push(json!({"fieldPointer":"/parameters/effort","widget":"select","label":"思考深度","description":"","group":"参数"}));
+    }
     let output = schema("output", &agent::output_schema(&output_schema));
     let config = schema("configuration", include_str!("config.schema.json"));
     json!({
@@ -49,7 +75,7 @@ fn contract(spec: &Model) -> Value {
         "configurationSchema":{"id":"configuration","digest":config["digest"]},
         "operations":[{"id":operation,"version":1,"label":label,
             "inputSchema":{"id":"input","digest":input["digest"]},"outputSchema":{"id":"output","digest":output["digest"]},"resumeSchema":null,
-            "uiSchema":{"controls":if *model == "auto" { json!([]) } else { json!([{"fieldPointer":"/parameters/thinking","widget":"toggle","label":"思考","description":"","group":"参数"}]) }},
+            "uiSchema":{"controls":controls},
             "mediaSlots":if *model == "auto" { json!([]) } else { json!([
                 {"role":"image","inputPointer":"/imageMedia","mediaKind":"image","minCount":0,"maxCount":MAX_IMAGES},
                 {"role":"video","inputPointer":"/videoMedia","mediaKind":"video","minCount":0,"maxCount":MAX_VIDEOS}
@@ -92,9 +118,8 @@ fn attachment(h: &mut dyn Host, payload: &Value, id: &str, kind: &str) -> Result
 }
 
 fn request_body(payload: &Value, mut read: impl FnMut(&str, &str) -> Result<String, Failure>) -> Result<Value, Failure> {
-    if !MODELS.iter().any(|model| payload["modelId"] == model.id && payload["operationId"] == model.operation) {
-        return Err(invalid("Unknown model or operation"));
-    }
+    let spec = MODELS.iter().find(|model| payload["modelId"] == model.id && payload["operationId"] == model.operation)
+        .ok_or_else(|| invalid("Unknown model or operation"))?;
     let input = &payload["input"];
     let messages = input["messages"].as_array().filter(|messages| !messages.is_empty())
         .ok_or_else(|| invalid("Messages must not be empty"))?;
@@ -166,6 +191,14 @@ fn request_body(payload: &Value, mut read: impl FnMut(&str, &str) -> Result<Stri
         if let Some(value) = input["parameters"].get(from) {
             body[to] = value.clone();
         }
+    }
+    if let Some(effort) = input["parameters"].get("effort") {
+        if input["parameters"]["thinking"] == false {
+            return Err(invalid("Thinking effort requires thinking to be enabled"));
+        }
+        let effort = effort.as_str().filter(|level| spec.effort_levels().is_some_and(|levels| levels.contains(level)))
+            .ok_or_else(|| invalid("Unsupported thinking effort for the selected model"))?;
+        body["reasoning_effort"] = json!(effort);
     }
     Ok(body)
 }

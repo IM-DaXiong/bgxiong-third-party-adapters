@@ -1,5 +1,5 @@
 {
-  "artifactSha256": "27db69abe81507a65f25d9677fbf54250d406a9c8645d5be67dab20b5e154dcd",
+  "artifactSha256": "9179821beb28ba0b1d63352015edffe58badd1cf9ff10574b1b583c419266268",
   "displayName": "闃块噷鐧剧偧[TokenPlan]",
   "entry": "adapter.wasm",
   "language": "rust",
@@ -38,5 +38,5 @@
     "stream-events-v1"
   ],
   "schemaVersion": 2,
-  "version": "1.2.0"
+  "version": "1.2.1"
 }

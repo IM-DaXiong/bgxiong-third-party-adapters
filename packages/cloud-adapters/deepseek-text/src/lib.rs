@@ -22,6 +22,7 @@ const MAX_IMAGE_BYTES: usize = 32 * 1024 * 1024;
 const MAX_REQUEST_BYTES: usize = 48 * 1024 * 1024;
 const MAX_IMAGES: usize = 9;
 const MEDIA_CHUNK_BYTES: usize = 64 * 1024;
+const EFFORT_LEVELS: [&str; 3] = ["low", "high", "max"];
 
 #[derive(Debug)]
 struct Failure { code: &'static str, message: String, vendor: Option<String>, request: Option<String> }
@@ -40,7 +41,10 @@ fn schema(id: &str, source: &str) -> Value {
     json!({"id":id,"digest":digest,"schemaJson":source})
 }
 fn contract(model: &str, local_id: &str, operation: &str, label: &str, input_schema: &str, media_slots: Value) -> Value {
-    let input = schema("input", &agent::input_schema(input_schema, 393216, if model == FLASH { 9 } else { 0 }, if model == FLASH { MAX_IMAGE_BYTES } else { 0 }));
+    let mut authored: Value = serde_json::from_str(input_schema).expect("authored input schema");
+    authored["properties"]["parameters"]["properties"]["effort"] =
+        json!({"type":"string","enum":EFFORT_LEVELS,"default":EFFORT_LEVELS[1]});
+    let input = schema("input", &agent::input_schema(&authored.to_string(), 393216, if model == FLASH { 9 } else { 0 }, if model == FLASH { MAX_IMAGE_BYTES } else { 0 }));
     let config = schema("config", CONFIG);
     let output = schema("output", &agent::output_schema(OUTPUT));
     json!({"schemaVersion":2,"localId":local_id,"capabilityKey":"text.generate","transportSlot":"text","modelIds":[model],
@@ -49,7 +53,8 @@ fn contract(model: &str, local_id: &str, operation: &str, label: &str, input_sch
             "inputSchema":{"id":"input","digest":input["digest"]},"outputSchema":{"id":"output","digest":output["digest"]},"resumeSchema":null,
             "uiSchema":{"controls":[{"fieldPointer":"/messages","widget":"repeat","label":"对话消息","description":"按原顺序保留完整多轮文本","group":"输入"},
                 {"fieldPointer":"/parameters/maxTokens","widget":"integer","label":"输出上限","description":"max_tokens","group":"参数"},
-                {"fieldPointer":"/parameters/thinking","widget":"toggle","label":"思考","description":"enabled / disabled","group":"参数"}]},
+                {"fieldPointer":"/parameters/thinking","widget":"toggle","label":"思考","description":"enabled / disabled","group":"参数"},
+                {"fieldPointer":"/parameters/effort","widget":"select","label":"思考深度","description":"","group":"参数"}]},
             "mediaSlots":media_slots,"outputSlots":[{"role":"answer","kind":"text","minCount":1,"maxCount":1}],
             "execution":{"mode":"synchronous","streaming":true,"cancellation":"unsupported","resumable":false,"remoteIdempotency":false}}],
         "schemas":[input,config,output]
@@ -143,7 +148,7 @@ fn request_body(payload: &Value, mut read_image: impl FnMut(&str) -> Result<Stri
         projected.push(value);
     }
     let parameters = input.get("parameters").and_then(Value::as_object).ok_or_else(|| invalid("parameters must be an object"))?;
-    if parameters.keys().any(|k| !["maxTokens","thinking","temperature"].contains(&k.as_str())) { return Err(invalid("Unsupported parameter; nothing was discarded")); }
+    if parameters.keys().any(|k| !["maxTokens","thinking","temperature","effort"].contains(&k.as_str())) { return Err(invalid("Unsupported parameter; nothing was discarded")); }
     let mut body = json!({"model":payload["modelId"],"messages":projected,"stream":false});
     if let Some(max) = parameters.get("maxTokens") {
         if !max.as_u64().is_some_and(|v| (1..=393216).contains(&v)) { return Err(invalid("maxTokens is outside the documented range")); }
@@ -152,6 +157,14 @@ fn request_body(payload: &Value, mut read_image: impl FnMut(&str) -> Result<Stri
     if let Some(thinking) = parameters.get("thinking") {
         let enabled = thinking.as_bool().ok_or_else(|| invalid("thinking must be boolean"))?;
         body["thinking"] = json!({"type":if enabled {"enabled"} else {"disabled"}});
+    }
+    if let Some(effort) = parameters.get("effort") {
+        if parameters.get("thinking") == Some(&Value::Bool(false)) {
+            return Err(invalid("Thinking effort requires thinking to be enabled"));
+        }
+        let effort = effort.as_str().filter(|level| EFFORT_LEVELS.contains(level))
+            .ok_or_else(|| invalid("Unsupported thinking effort for the selected model"))?;
+        body["reasoning_effort"] = json!(effort);
     }
     if let Some(temperature) = parameters.get("temperature") {
         if !temperature.as_f64().is_some_and(|v| (0.0..=2.0).contains(&v)) { return Err(invalid("DeepSeek temperature must be between 0 and 2")); }
@@ -304,6 +317,12 @@ mod tests {
             payload["input"]["parameters"]["thinking"]=json!(true);assert!(request_body(&payload, |_| unreachable!()).is_err());
             payload["input"]["parameters"].as_object_mut().unwrap().remove("temperature");
             assert_eq!(request_body(&payload, |_| unreachable!()).unwrap()["thinking"]["type"],"enabled");
+            payload["input"]["parameters"]["effort"] = json!("medium");
+            assert!(request_body(&payload, |_| unreachable!()).is_err());
+            payload["input"]["parameters"]["effort"] = json!("high");
+            payload["input"]["parameters"]["thinking"] = json!(false);
+            assert!(request_body(&payload, |_| unreachable!()).is_err());
+            payload["input"]["parameters"].as_object_mut().unwrap().remove("effort");
             payload["input"]["parameters"]["topP"]=json!(0.8);assert!(request_body(&payload, |_| unreachable!()).is_err());
         }
     }

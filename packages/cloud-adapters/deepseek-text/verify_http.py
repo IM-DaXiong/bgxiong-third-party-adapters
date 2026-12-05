@@ -46,6 +46,8 @@ def main():
             name = scenario["name"]
             status = 401 if name == "unauthorized" else 429 if name == "rate-limit" else 200
             value = copy.deepcopy(success)
+            if name.startswith("effort-"):
+                value["model"] = body["model"]
             if name == "no-usage":
                 value.pop("usage")
             if name == "wrong-model":
@@ -107,15 +109,32 @@ def main():
         run, response, command = invoke("capabilities", {}, "capabilities")
         assert run.returncode == 0 and response and "dataJson" in response, (run.returncode, run.stderr)
         catalog = json.loads(response["dataJson"])
-        operation = catalog["capabilityContracts"][0]["operations"][0]
+        contracts = {entry["modelIds"][0]: entry for entry in catalog["capabilityContracts"]}
+        operation = contracts["deepseek-flash"]["operations"][0]
         payload = {"schemaVersion": 2, "modelId": "deepseek-flash", "capabilityKey": "text.generate", "operationId": operation["id"], "operationVersion": operation["version"], "inputSchemaDigest": operation["inputSchema"]["digest"], "input": {"messages": [{"role": "system", "content": "保持原文"}, {"role": "user", "content": original}], "parameters": {"thinking": False, "maxTokens": 32}}, "media": [], "configuration": config["configuration"], "uploads": []}
         cases = [("normal", None), ("image", None), ("no-usage", None), ("unauthorized", "UNAUTHORIZED"), ("rate-limit", "RATE_LIMITED"), ("business-error", "ACCEPTANCE_UNKNOWN"), ("wrong-model", "UPSTREAM_ERROR"), ("malformed", "ACCEPTANCE_UNKNOWN"), ("unsupported-temperature", "INVALID_INPUT")]
+        effort_cases = {}
         if args.recorded_response:
             cases = [('recorded-vendor-response', None)]
+        else:
+            for model in ("deepseek-flash", "deepseek-v4-pro"):
+                contract = contracts[model]
+                op, = contract["operations"]
+                specification = next(schema for schema in contract["schemas"] if schema["digest"] == op["inputSchema"]["digest"])
+                effort = json.loads(specification["schemaJson"])["properties"]["parameters"]["properties"]["effort"]
+                assert effort == {"type": "string", "enum": ["low", "high", "max"], "default": "high"}
+                for level in effort["enum"]:
+                    name = f"effort-{model}-{level}"
+                    effort_cases[name] = (model, op, level)
+                    cases.append((name, None))
         for name, expected_error in cases:
             scenario["name"] = name
             p = copy.deepcopy(payload)
             config["media"] = []
+            if name in effort_cases:
+                model, op, level = effort_cases[name]
+                p.update(modelId=model, operationId=op["id"], operationVersion=op["version"], inputSchemaDigest=op["inputSchema"]["digest"])
+                p["input"]["parameters"].update(thinking=True, effort=level)
             if name == "image":
                 image_file = workspace / "inputs" / "sample.png"
                 image_file.parent.mkdir(exist_ok=True)
@@ -151,13 +170,19 @@ def main():
             (args.output / "cases.json").write_text(json.dumps(records, indent=2), encoding="utf-8")
         for call in calls:
             assert call["path"] == "/chat/completions" and call["credentialMatched"]
-            assert call["body"]["model"] == "deepseek-flash"
+            if call["scenario"] in effort_cases:
+                model, _, level = effort_cases[call["scenario"]]
+                assert call["body"]["model"] == model and call["body"]["reasoning_effort"] == level
+                assert call["body"]["thinking"]["type"] == "enabled" and "thinking_budget" not in call["body"]
+            else:
+                assert call["body"]["model"] == "deepseek-flash" and "reasoning_effort" not in call["body"]
+                assert call["body"]["thinking"]["type"] == "disabled"
             content = call["body"]["messages"][1]["content"]
             if call["scenario"] == "image":
                 assert content == [{"type": "text", "text": original}, {"type": "image_url", "image_url": {"url": image_url, "detail": "low"}}]
             else:
                 assert content == original
-            assert call["body"]["max_tokens"] == 32 and call["body"]["thinking"]["type"] == "disabled"
+            assert call["body"]["max_tokens"] == 32
         (args.output / "http-calls.json").write_text(json.dumps(calls, ensure_ascii=False, indent=2), encoding="utf-8")
         print(json.dumps({"status": "PASS", "cases": len(records), "httpCalls": len(calls), "scope": "local real HTTP through fixed SDK CLI/worker; no vendor request"}))
     finally:
