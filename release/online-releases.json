@@ -359,10 +359,14 @@
     },
     {
       "pluginId": "local.bgx.minimax-m3",
-      "version": "1.2.0",
+      "version": "1.2.1",
       "newInstall": true,
       "hostVersionRange": ">=0.6.1207",
       "upgradeFrom": [
+        {
+          "version": "1.2.0",
+          "manifestSha256": "fca8a5e538b4a078b198c5982663bd75bb3dcfc8c2db704c28014ffecb04a517"
+        },
         {
           "version": "1.1.0",
           "manifestSha256": "25f95c1a7504da74655bb9d8bbd5235cdf1434569bdaf92cf4bf49a5f235b26e"
@@ -384,7 +388,7 @@
           "manifestSha256": "2b9aba94d4df69ec846c9d37a5ba12004aa89f6a1b625777cddd09d81c2a6bee"
         }
       ],
-      "evidence": "release/evidence/20261204-text-stream-host1207-online.json"
+      "evidence": "release/evidence/20261206-minimax-m3-1.2.1-online-authorization.json"
     },
     {
       "pluginId": "local.bgx.bailian-token-plan",

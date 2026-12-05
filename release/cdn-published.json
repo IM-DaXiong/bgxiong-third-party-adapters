@@ -64,6 +64,10 @@
       "bytes": 330420,
       "sha256": "f3ca7617748dba81595aa5b75266329b07e0dda8f569b9420cc56447f6d9dbba"
     },
+    "local.bgx.minimax-m3-1.2.1.zip": {
+      "bytes": 326031,
+      "sha256": "df209e458f050bc3160c9a7f68a58672d89071fbcdbe7a199cda79afe90f1f42"
+    },
     "local.bgx.qwen-38-max-1.1.1.zip": {
       "bytes": 222509,
       "sha256": "c9f6cfb9763cee88e97acc1309f5ecca4cbe5dd671fa916d864cbae9bfd11023"

@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "kind": "ownerAuthorizedBeforeOnlineAcceptance",
+  "authorization": "用户于 2026-12-06 明确要求将 MiniMax-M3 思考开关更新发布至生产 CDN，供客户端在线更新。沿用 1.2.0 的宿主范围。",
+  "packages": [
+    {
+      "pluginId": "local.bgx.minimax-m3",
+      "version": "1.2.1",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1207",
+      "upgradeFrom": [
+        {
+          "version": "1.2.0",
+          "manifestSha256": "fca8a5e538b4a078b198c5982663bd75bb3dcfc8c2db704c28014ffecb04a517"
+        },
+        {
+          "version": "1.1.0",
+          "manifestSha256": "25f95c1a7504da74655bb9d8bbd5235cdf1434569bdaf92cf4bf49a5f235b26e"
+        },
+        {
+          "version": "1.0.6",
+          "manifestSha256": "cab9f1f3efa8682274cfff541b93275bdfc05e691cc637aeb490e0c7a0af80b2"
+        },
+        {
+          "version": "1.0.5",
+          "manifestSha256": "e43ff1dd628051b715ccc5e267078592c080c6d502e6c4d44c390b3e303b7de2"
+        },
+        {
+          "version": "1.0.4",
+          "manifestSha256": "afb7d943c4a205dd734edc7e3c505a587338ea305f4b00421981a048506c98cf"
+        },
+        {
+          "version": "1.0.3",
+          "manifestSha256": "2b9aba94d4df69ec846c9d37a5ba12004aa89f6a1b625777cddd09d81c2a6bee"
+        }
+      ],
+      "targetZipBytes": 326031,
+      "targetZipSha256": "df209e458f050bc3160c9a7f68a58672d89071fbcdbe7a199cda79afe90f1f42"
+    }
+  ],
+  "sourceLock": "release/evidence/20261206-minimax-m3-1.2.1-upgrade-source.json"
+}
