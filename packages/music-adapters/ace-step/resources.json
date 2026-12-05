@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "packageId": "local.music.acestep",
+  "version": "1.0.0",
+  "resources": [
+    {
+      "id": "ace-wheelhouse-cu128",
+      "kind": "zip",
+      "source": "https://r.bgxiong.com/client/ai-story/runtimes/music/acestep-wheelhouse-windows-x64-1.5.0.zip",
+      "sha256": "6b389479493117b5d93c52ded07806b3eb76da7622fed8f1d2d63ec071db20ee",
+      "byteLength": "3509927904"
+    },
+    {
+      "id": "ace-turbo-checkpoints",
+      "kind": "zip",
+      "source": "https://r.bgxiong.com/client/ai-story/runtimes/music/acestep-checkpoints-openbox-1.5.0.zip",
+      "sha256": "6aab9b32fb4b4e247ac1cef752f80ec3f4471fb1033f268a2f210fd165028a22",
+      "byteLength": "9016822797"
+    },
+    {
+      "id": "ace-base-apg_guidance.py",
+      "kind": "file",
+      "target": "checkpoints/acestep-v15-base/apg_guidance.py",
+      "source": "https://huggingface.co/ACE-Step/acestep-v15-base/resolve/353e85b61c8a798b7af19e8ef258e7237e59a424/apg_guidance.py",
+      "sha256": "0c0ce9755952c99307ecad2fac67863d43258e34541cd37ce2f2221f59e76b15",
+      "byteLength": "7956"
+    },
+    {
+      "id": "ace-base-config.json",
+      "kind": "file",
+      "target": "checkpoints/acestep-v15-base/config.json",
+      "source": "https://huggingface.co/ACE-Step/acestep-v15-base/resolve/353e85b61c8a798b7af19e8ef258e7237e59a424/config.json",
+      "sha256": "9bb4f832f2e5e6c8bf7bddab3c6a6da1b13c01d072efbf0ed3c830536c473359",
+      "byteLength": "1940"
+    },
+    {
+      "id": "ace-base-configuration_acestep_v15.py",
+      "kind": "file",
+      "target": "checkpoints/acestep-v15-base/configuration_acestep_v15.py",
+      "source": "https://huggingface.co/ACE-Step/acestep-v15-base/resolve/353e85b61c8a798b7af19e8ef258e7237e59a424/configuration_acestep_v15.py",
+      "sha256": "b89870c5c7a7ce060eb0bcdbb5ffc86b0b1a324ca325a26be552ea1b42496dc5",
+      "byteLength": "13130"
+    },
+    {
+      "id": "ace-base-modeling_acestep_v15_base.py",
+      "kind": "file",
+      "target": "checkpoints/acestep-v15-base/modeling_acestep_v15_base.py",
+      "source": "https://huggingface.co/ACE-Step/acestep-v15-base/resolve/353e85b61c8a798b7af19e8ef258e7237e59a424/modeling_acestep_v15_base.py",
+      "sha256": "9797feb66f2739e63ede3cbc479238f54898ca4451c4ead60e3a80c69c02d270",
+      "byteLength": "95459"
+    },
+    {
+      "id": "ace-base-silence_latent.pt",
+      "kind": "file",
+      "target": "checkpoints/acestep-v15-base/silence_latent.pt",
+      "source": "https://huggingface.co/ACE-Step/acestep-v15-base/resolve/353e85b61c8a798b7af19e8ef258e7237e59a424/silence_latent.pt",
+      "sha256": "a778e9dd942f5e8b2c09c55370782d318834432b03dabbcdf70e6ed49ad6358b",
+      "byteLength": "3841215"
+    },
+    {
+      "id": "ace-base-model.safetensors",
+      "kind": "file",
+      "target": "checkpoints/acestep-v15-base/model.safetensors",
+      "source": "https://huggingface.co/ACE-Step/acestep-v15-base/resolve/353e85b61c8a798b7af19e8ef258e7237e59a424/model.safetensors",
+      "sha256": "4177f600501a6d4bd81cadaa0abac557ffd15c54e5c8cb52053cdb24a0844d6b",
+      "byteLength": "4787825604"
+    }
+  ]
+}
