@@ -159,6 +159,10 @@
     "local.thirdparty.runninghub-qwen-image-21-0.1.4.zip": {
       "bytes": 241225,
       "sha256": "144b77f165a201def6d1766951178efa223949a518ab23910cff4880995ec468"
+    },
+    "local.bgx.minimax-h3-speech-0.1.0.zip": {
+      "bytes": 212903,
+      "sha256": "979f8c7cf9e7d502ea95bbe4d5192f9894c14e7cdfc4c53b4e23ed76eacd6eb8"
     }
   },
   "schemaVersion": 1

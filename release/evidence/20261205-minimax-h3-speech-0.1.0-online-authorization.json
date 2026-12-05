@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "kind": "ownerAuthorizedWithoutFirstInstall",
+  "authorization": "2026-12-05 用户明确要求将已交付的 MiniMax-H3 原声数字人 0.1.0 开发包直接发布至生产 CDN。本批开放当前正式宿主 0.6.1208 及后续版本的首装，待应用内实际安装及生成验收。",
+  "packages": [
+    {
+      "pluginId": "local.bgx.minimax-h3-speech",
+      "version": "0.1.0",
+      "hostVersionRange": ">=0.6.1208",
+      "targetZipBytes": 212903,
+      "targetZipSha256": "979f8c7cf9e7d502ea95bbe4d5192f9894c14e7cdfc4c53b4e23ed76eacd6eb8"
+    }
+  ]
+}

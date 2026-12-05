@@ -439,6 +439,14 @@
         }
       ],
       "evidence": "release/evidence/20261204-text-stream-host1207-online.json"
+    },
+    {
+      "pluginId": "local.bgx.minimax-h3-speech",
+      "version": "0.1.0",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1208",
+      "upgradeFrom": [],
+      "evidence": "release/evidence/20261205-minimax-h3-speech-0.1.0-online-authorization.json"
     }
   ]
 }
