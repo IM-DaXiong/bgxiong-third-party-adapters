@@ -1,5 +1,5 @@
 {
-  "artifactSha256": "1ac7c6eea1d537055485daa9f3e8cfca70b1501c8a98e4fc9cc5789be0540996",
+  "artifactSha256": "ffe95e415d7829423ef277588cebdb37bd20787e372e0a19d0faa77687de2aad",
   "displayName": "RunningHub-千问-Image-2.1",
   "entry": "adapter.wasm",
   "language": "rust",
