@@ -1,57 +1,15 @@
-use crate::PLUGIN;
-use alloc::{format, string::String, vec::Vec};
+use alloc::{
+    collections::BTreeSet,
+    format,
+    string::{String, ToString},
+    vec::Vec,
+};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Mode {
-    Text,
-    ReferenceImages,
-}
+use crate::PLUGIN;
 
-impl Mode {
-    pub fn slug(self) -> &'static str {
-        match self {
-            Self::Text => "text",
-            Self::ReferenceImages => "reference-images",
-        }
-    }
-
-    pub fn input_mode(self) -> &'static str {
-        match self {
-            Self::Text => "text_to_video",
-            Self::ReferenceImages => "multi_image_to_video",
-        }
-    }
-
-    pub fn model(self) -> String {
-        format!("kling-4.0.{}", self.slug())
-    }
-
-    pub fn operation(self) -> String {
-        format!("{PLUGIN}/{}", self.slug())
-    }
-
-    fn input_schema(self) -> &'static str {
-        match self {
-            Self::Text => include_str!("../schemas/text.input.json"),
-            Self::ReferenceImages => include_str!("../schemas/reference-images.input.json"),
-        }
-    }
-
-    pub fn input_digest(self) -> String {
-        digest(self.input_schema().replace("\r\n", "\n").as_bytes())
-    }
-
-    fn label(self) -> &'static str {
-        match self {
-            Self::Text => "Kling 4.0 · 文生视频",
-            Self::ReferenceImages => "Kling 4.0 · 多图参考",
-        }
-    }
-}
-
-pub fn digest(bytes: &[u8]) -> String {
+pub(crate) fn digest(bytes: &[u8]) -> String {
     Sha256::digest(bytes)
         .iter()
         .map(|byte| format!("{byte:02x}"))
@@ -63,62 +21,113 @@ pub(crate) fn schema(id: &str, raw: &str) -> Value {
     json!({"id":id,"digest":digest(normalized.as_bytes()),"schemaJson":normalized})
 }
 
-fn contract(mode: Mode) -> Value {
-    let input = schema("input", mode.input_schema());
-    let output = schema("output", include_str!("../schemas/output.json"));
-    let config = schema(
-        "configuration",
-        include_str!("../schemas/configuration.json"),
-    );
-    let resume = schema("resume", include_str!("../schemas/resume.json"));
-    let slots = if mode == Mode::ReferenceImages {
-        json!([{"role":"reference_image","inputPointer":"/referenceImages","mediaKind":"image","minCount":1,"maxCount":10}])
-    } else {
-        json!([])
-    };
-    let controls: Vec<_> = [
-        ("prompt","multiline","提示词"),
-        ("durationSeconds","number","时长"),
-        ("aspectRatio","select","画幅"),
-        ("resolution","select","清晰度"),
-    ].into_iter().map(|(field,widget,label)| json!({
-        "fieldPointer":format!("/{field}"),"widget":widget,"label":label,"description":"","group":"视频输入"
-    })).collect();
-    json!({
-        "schemaVersion":2,"localId":mode.slug(),"capabilityKey":"video.generate","transportSlot":"video",
-        "modelIds":[mode.model()],"configurationSchema":{"id":"configuration","digest":config["digest"]},
-        "schemas":[input,output,config,resume],
-        "operations":[{
-            "id":mode.operation(),"version":1,"label":mode.label(),
-            "inputSchema":{"id":"input","digest":input["digest"]},
-            "outputSchema":{"id":"output","digest":output["digest"]},
-            "resumeSchema":{"id":"resume","digest":resume["digest"]},
-            "uiSchema":{"controls":controls},"mediaSlots":slots,
-            "outputSlots":[{"role":"video","kind":"video","minCount":1,"maxCount":1}],
-            "execution":{"mode":"asynchronous","streaming":false,"cancellation":"unsupported","resumable":true,"remoteIdempotency":false}
-        }]
-    })
-}
-
-pub fn capabilities() -> Value {
-    let mut contracts = alloc::vec![contract(Mode::Text), contract(Mode::ReferenceImages)];
-    contracts.extend(crate::image::capabilities());
-    json!({"schemaVersion":2,"pluginId":PLUGIN,"pluginVersion":env!("CARGO_PKG_VERSION"),
-        "capabilityContracts":contracts})
-}
-
-pub fn mode(payload: &Value, submit: bool) -> Option<Mode> {
-    if payload["schemaVersion"] != 2
-        || payload["capabilityKey"] != "video.generate"
-        || payload["operationVersion"] != 1
-    {
-        return None;
+pub(crate) fn control(pointer: &str, widget: &str, label: &str, role: Option<&str>) -> Value {
+    let mut item = json!({
+        "fieldPointer": pointer,
+        "widget": widget,
+        "label": label,
+        "description": "",
+        "group": ""
+    });
+    if let Some(role) = role {
+        item["displayRole"] = json!(role);
     }
-    [Mode::Text, Mode::ReferenceImages]
-        .into_iter()
-        .find(|mode| {
-            payload["modelId"] == mode.model()
-                && payload["operationId"] == mode.operation()
-                && (!submit || payload["inputSchemaDigest"] == mode.input_digest())
-        })
+    item
+}
+
+pub(crate) fn validate_kling4_prompt(prompt: &str) -> bool {
+    let ascii = prompt.chars().filter(|c| c.is_ascii()).count();
+    let other = prompt.chars().count() - ascii;
+    ascii <= 26000 && other <= 11000 && ascii * 11000 + other * 26000 <= 26000 * 11000
+}
+
+pub(crate) fn valid_https_url(url: &str) -> bool {
+    if url.len() > 2048
+        || url
+            .chars()
+            .any(|c| c.is_control() || c.is_whitespace() || matches!(c, '\\' | '#'))
+    {
+        return false;
+    }
+    let Some(rest) = url.strip_prefix("https://") else {
+        return false;
+    };
+    let authority = rest.split(['/', '?']).next().unwrap_or_default();
+    if authority.is_empty() || authority.contains('@') {
+        return false;
+    }
+    let host = authority.split(':').next().unwrap_or_default();
+    !host.starts_with('.')
+        && !host.ends_with('.')
+        && host.contains('.')
+        && host
+            .bytes()
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, b'.' | b'-'))
+}
+
+pub(crate) fn valid_alias(alias: &str) -> bool {
+    !alias.is_empty()
+        && alias.len() <= 64
+        && alias
+            .bytes()
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, b'_' | b'-'))
+}
+
+pub(crate) fn valid_vendor_id(value: &str) -> bool {
+    !value.is_empty()
+        && value.len() <= 128
+        && !value.chars().any(|c| c.is_control() || c.is_whitespace())
+}
+
+/// Parses newline-separated entries in either `value` or `alias=value` form.
+pub(crate) fn parse_named_lines(
+    raw: Option<&str>,
+    pointer: &'static str,
+    prefix: &str,
+    start_index: usize,
+    max: usize,
+    validate_value: fn(&str) -> bool,
+    invalid_message: &'static str,
+    seen_ids: &mut BTreeSet<String>,
+) -> core::result::Result<Vec<(String, String)>, (&'static str, &'static str)> {
+    let mut out = Vec::new();
+    let Some(raw) = raw else {
+        return Ok(out);
+    };
+    for line in raw.lines().map(str::trim).filter(|line| !line.is_empty()) {
+        if out.len() >= max {
+            return Err((pointer, "输入条目数量超出可灵官方上限"));
+        }
+        let (alias, value) = match line.split_once('=') {
+            Some((left, right))
+                if !left.contains("://") && !left.trim().is_empty() && !right.trim().is_empty() =>
+            {
+                let alias = left.trim().to_string();
+                if !valid_alias(&alias) {
+                    return Err((pointer, "素材引用别名仅支持字母、数字、下划线或短横线"));
+                }
+                (alias, right.trim())
+            }
+            _ => (format!("{prefix}_{}", start_index + out.len()), line),
+        };
+        if !validate_value(value) {
+            return Err((pointer, invalid_message));
+        }
+        if !seen_ids.insert(alias.clone()) {
+            return Err((pointer, "同一任务中的素材引用别名重复"));
+        }
+        out.push((alias, value.to_string()));
+    }
+    Ok(out)
+}
+
+pub(crate) fn capabilities() -> Value {
+    let mut contracts = crate::video::capabilities();
+    contracts.extend(crate::image::capabilities());
+    json!({
+        "schemaVersion": 2,
+        "pluginId": PLUGIN,
+        "pluginVersion": env!("CARGO_PKG_VERSION"),
+        "capabilityContracts": contracts
+    })
 }

@@ -1972,6 +1972,50 @@
           "sha256": "8779e37e32766be2bd8b771eb2a4f812135110939b6817b16bbe869e1d80ce49"
         }
       ]
+    },
+    {
+      "pluginId": "local.thirdparty.kling4-omni",
+      "version": "1.0.0",
+      "kind": "installable",
+      "validation": "sdk_package_and_install_envelope_validated",
+      "sourceManifest": "packages/cloud-adapters/kling4-omni/manifest.json",
+      "files": [
+        {
+          "path": "LICENSE",
+          "source": "artifacts/current/local.thirdparty.kling4-omni/1.0.0/LICENSE",
+          "sha256": "167618679a782bcde34af87d1f7c45afa2d11677d8c5d9f3ff540d4e5935a504"
+        },
+        {
+          "path": "README.md",
+          "source": "artifacts/current/local.thirdparty.kling4-omni/1.0.0/README.md",
+          "sha256": "463019cfa820a3572a8989b534c94b5e011b54e64afc634ed472d870c54678e8"
+        },
+        {
+          "path": "adapter-install.json",
+          "source": "artifacts/current/local.thirdparty.kling4-omni/1.0.0/adapter-install.json",
+          "sha256": "4589f55359c2e536a696415509b0f1a818595dae70793598ac96fee4f35b445c"
+        },
+        {
+          "path": "model-presentation.json",
+          "source": "artifacts/current/local.thirdparty.kling4-omni/1.0.0/model-presentation.json",
+          "sha256": "8cc7f9235b1b0c5b061b4b0730baf1b29412ca1f824ab53214697c7c02c732ca"
+        },
+        {
+          "path": "package/adapter.wasm",
+          "source": "artifacts/current/local.thirdparty.kling4-omni/1.0.0/package/adapter.wasm",
+          "sha256": "5603a6ac87234c2163c5b3205eb7c9f6090e3fe2426ad8809da050f2e24afacb"
+        },
+        {
+          "path": "package/manifest.json",
+          "source": "artifacts/current/local.thirdparty.kling4-omni/1.0.0/package/manifest.json",
+          "sha256": "0ab96420f412b62429ae2a42175fbf82fd2a4d8b9c5aab163296bf44e435cba1"
+        },
+        {
+          "path": "package/manifest.sha256",
+          "source": "artifacts/current/local.thirdparty.kling4-omni/1.0.0/package/manifest.sha256",
+          "sha256": "b4a1453b08aae963a92a933951c9e207a6db7fc6ba8747105e304aadc4030c7b"
+        }
+      ]
     }
   ],
   "unpublishable": [

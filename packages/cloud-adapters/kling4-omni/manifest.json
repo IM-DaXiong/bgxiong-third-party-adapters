@@ -1,11 +1,11 @@
 {
-  "artifactSha256": "c54681865800985cfad472faa3f5be8915387029a56712356e64735db16cc6bd",
+  "artifactSha256": "5603a6ac87234c2163c5b3205eb7c9f6090e3fe2426ad8809da050f2e24afacb",
   "displayName": "可灵",
   "entry": "adapter.wasm",
   "language": "rust",
   "limits": {
-    "fuel": 20000000000,
-    "memoryBytes": 67108864,
+    "fuel": 30000000000,
+    "memoryBytes": 268435456,
     "outputBytes": 1048576,
     "wallMs": 540000
   },
@@ -36,7 +36,19 @@
     ],
     "networkHosts": [
       "api-beijing.klingai.com",
-      "p2-kling.klingai.com"
+      "api-singapore.klingai.com",
+      "p1-kling.klingai.com",
+      "p2-kling.klingai.com",
+      "p3-kling.klingai.com",
+      "p4-kling.klingai.com",
+      "v1-kling.klingai.com",
+      "v2-kling.klingai.com",
+      "v15-kling.klingai.com",
+      "v21-kling.klingai.com",
+      "s2-kling.klingai.com",
+      "s16-kling.klingai.com",
+      "cdn.klingai.com",
+      "kcdn.klingai.com"
     ],
     "stateBytes": 0
   },
@@ -45,5 +57,5 @@
     "operation-input-preflight-v2"
   ],
   "schemaVersion": 2,
-  "version": "0.1.3"
+  "version": "1.0.0"
 }

@@ -8,7 +8,11 @@
   "properties": {
     "endpointBaseUrl": {
       "type": "string",
-      "const": "https://api-beijing.klingai.com"
+      "enum": [
+        "https://api-beijing.klingai.com",
+        "https://api-singapore.klingai.com"
+      ],
+      "default": "https://api-beijing.klingai.com"
     },
     "credentialRef": {
       "type": "string",
@@ -16,7 +20,10 @@
     },
     "credentialMode": {
       "type": "string",
-      "enum": ["bearer", "jwt-hs256"],
+      "enum": [
+        "bearer",
+        "jwt-hs256"
+      ],
       "default": "bearer"
     }
   }

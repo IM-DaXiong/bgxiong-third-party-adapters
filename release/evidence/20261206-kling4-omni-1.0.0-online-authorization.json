@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "kind": "ownerAuthorizedWithoutFirstInstall",
+  "authorization": "2026-12-06 用户明确要求将可灵 4.0 全能力适配器 1.0.0（7 模型 / 13 操作，SDK 2.5.0 构建与 WASM 校验通过）直接发布至生产 CDN，供在线更新并由用户人工验证。本批开放当前宿主 0.6.1208 及后续版本的首装，待应用内实际安装与云端出片验收。",
+  "packages": [
+    {
+      "pluginId": "local.thirdparty.kling4-omni",
+      "version": "1.0.0",
+      "hostVersionRange": ">=0.6.1208",
+      "targetZipBytes": 292429,
+      "targetZipSha256": "57fcac987e8c54a02f77c532cb765a072293c9ad8b164f16a971b1ce803924b3"
+    }
+  ]
+}

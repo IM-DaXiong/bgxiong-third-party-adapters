@@ -9,12 +9,24 @@
     "configuration": {
       "endpointBaseUrl": "https://api-beijing.klingai.com",
       "credentialRef": "kling4-user-key",
-      "credentialMode": "jwt-hs256"
+      "credentialMode": "bearer"
     },
     "network": {
       "origins": [
         "https://api-beijing.klingai.com",
-        "https://p2-kling.klingai.com"
+        "https://api-singapore.klingai.com",
+        "https://p1-kling.klingai.com",
+        "https://p2-kling.klingai.com",
+        "https://p3-kling.klingai.com",
+        "https://p4-kling.klingai.com",
+        "https://v1-kling.klingai.com",
+        "https://v2-kling.klingai.com",
+        "https://v15-kling.klingai.com",
+        "https://v21-kling.klingai.com",
+        "https://s2-kling.klingai.com",
+        "https://s16-kling.klingai.com",
+        "https://cdn.klingai.com",
+        "https://kcdn.klingai.com"
       ],
       "allowPrivate": false,
       "allowEmbeddedAuthorization": false,
@@ -56,8 +68,8 @@
     "fields": [
       {
         "reference": "kling4-user-key",
-        "label": "可灵 Access Key / Secret Key",
-        "mode": "jwt-hs256",
+        "label": "可灵 API Key",
+        "mode": "bearer",
         "origins": [
           "https://api-beijing.klingai.com"
         ],

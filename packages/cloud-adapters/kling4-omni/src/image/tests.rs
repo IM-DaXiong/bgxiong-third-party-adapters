@@ -3,6 +3,7 @@ use base64::{engine::general_purpose::STANDARD, Engine};
 use bgx_adapter_v2_sdk::{host::HostError, HostPortCallV2};
 
 use super::*;
+use crate::API;
 
 const IMAGE: &str = "https://p2-kling.klingai.com/fixture.png";
 const TASK: &str = "task-72";
@@ -227,7 +228,10 @@ fn jwt_image_signs_for_submit_and_query_and_keeps_the_cdn_unauthenticated() {
     }
     let download = &host.calls[4]["args"];
     assert_eq!(download["plan"]["url"], IMAGE);
-    assert_eq!(download["plan"]["headers"], json!([]));
+    assert_eq!(
+        download["plan"]["headers"],
+        json!([{"name":"Referer","value":"https://www.klingai.com/"}])
+    );
     assert_eq!(download["plan"]["generatedHeaders"], json!([]));
     assert!(download["credential"].is_null());
 }
@@ -288,7 +292,7 @@ fn scoped_reference_operations_send_original_bytes_to_each_provider_route() {
             vec!["first", "second"],
         ),
     ] {
-        let ratio = if mode.is_omni() { "auto" } else { "1:1" };
+        let ratio = if mode.is_omni_v3() { "auto" } else { "1:1" };
         let (invocation, mut payload) = fixture_for(
             mode,
             model,
@@ -308,7 +312,7 @@ fn scoped_reference_operations_send_original_bytes_to_each_provider_route() {
         assert_eq!(post["args"]["plan"]["body"]["handle"], "staged-request");
         let posted: Value = serde_json::from_slice(&host.staged).unwrap();
         let mut expected = json!({"model_name":model,"prompt":"一杯清茶","n":1,"resolution":"2k","aspect_ratio":ratio});
-        if mode.is_omni() {
+        if mode.is_omni_v3() {
             expected["image_list"] =
                 json!([{"image":STANDARD.encode(FIRST)},{"image":STANDARD.encode(SECOND)}]);
         } else {
@@ -396,6 +400,214 @@ fn reference_counts_match_the_existing_routes() {
         .push(json!("ten"));
     assert_eq!(
         material(&omni, &omni["input"]).unwrap_err().0,
+        "/referenceImages"
+    );
+}
+
+#[test]
+fn kling4_image_single_series_reference_and_long_image_work_end_to_end() {
+    #[derive(Default)]
+    struct Kling4ImageHost {
+        calls: Vec<Value>,
+        staged: Vec<u8>,
+        raw: Vec<u8>,
+        posted: Option<Value>,
+        posted_url: Option<String>,
+        checkpoint: Option<Value>,
+    }
+
+    impl Host for Kling4ImageHost {
+        fn call(&mut self, request: HostPortCallV2) -> core::result::Result<Value, HostError> {
+            let call = serde_json::to_value(request).unwrap();
+            let args = &call["args"];
+            let plan = &args["plan"];
+            let buffered = |v: Value| {
+                json!({"status":200,"headers":[],"payload":{"kind":"buffered","bytes":v.to_string().into_bytes()}})
+            };
+            self.calls.push(call.clone());
+            Ok(match call["method"].as_str().unwrap() {
+                "host-checkpoint.read" => json!({
+                    "revision": "0",
+                    "valueJson": json!({
+                        "revision": "0",
+                        "requestId": "fixture-image",
+                        "requestDigest": "fixture",
+                        "state": "acceptance_unknown",
+                        "vendorTaskId": null,
+                        "resumeToken": null,
+                        "result": null
+                    }).to_string()
+                }),
+                "host-checkpoint.write" => {
+                    self.checkpoint =
+                        Some(serde_json::from_str(args["valueJson"].as_str().unwrap()).unwrap());
+                    json!({"revision": "1"})
+                }
+                "host-media.create" if args["mimeHint"] == "application/octet-stream" => {
+                    json!("staged-k4")
+                }
+                "host-media.create" => json!("receipt-k4"),
+                "host-media.write" => {
+                    let target = if args["handle"] == "staged-k4" {
+                        &mut self.staged
+                    } else {
+                        &mut self.raw
+                    };
+                    target.extend(serde_json::from_value::<Vec<u8>>(args["bytes"].clone()).unwrap());
+                    Value::Null
+                }
+                "host-media.finish" | "host-media.release" => Value::Null,
+                "host-media.info" if args["handle"] == "first" => json!({
+                    "id": "first",
+                    "kind": "image",
+                    "mime": "image/png",
+                    "byteLength": FIRST.len().to_string(),
+                    "width": 512,
+                    "height": 512
+                }),
+                "host-media.read" => {
+                    let offset = args["offset"].as_str().unwrap().parse::<usize>().unwrap();
+                    let limit = args["maxBytes"].as_u64().unwrap() as usize;
+                    json!(&FIRST[offset..offset + limit])
+                }
+                "host-media.info" if args["handle"] == "img-1" || args["handle"] == "img-2" => json!({
+                    "id": args["handle"],
+                    "kind": "image",
+                    "mime": "image/png",
+                    "fileName": "out.png",
+                    "byteLength": "4096"
+                }),
+                "host-media.info" => json!({
+                    "id": "receipt",
+                    "kind": "file",
+                    "mime": "application/json",
+                    "fileName": "response.json",
+                    "byteLength": self.raw.len().to_string()
+                }),
+                "host-http.execute" if plan["method"] == "POST" => {
+                    self.posted_url = plan["url"].as_str().map(ToString::to_string);
+                    let bytes = if plan["body"]["kind"] == "media" {
+                        self.staged.clone()
+                    } else {
+                        serde_json::from_value(plan["body"]["bytes"].clone()).unwrap()
+                    };
+                    self.posted = Some(serde_json::from_slice(&bytes).unwrap());
+                    buffered(json!({"code": 0, "data": {"id": "k4-img-99", "status": "submitted"}}))
+                }
+                "host-http.execute"
+                    if plan["url"] == format!("{API}/tasks?task_ids=k4-img-99") =>
+                {
+                    buffered(json!({
+                        "code": 0,
+                        "data": [{
+                            "id": "k4-img-99",
+                            "status": "succeeded",
+                            "outputs": [
+                                {"type": "image", "url": "https://p1-kling.klingai.com/out1.png"},
+                                {"type": "image", "image": {"url": "https://p2-kling.klingai.com/out2.png"}}
+                            ],
+                            "billing": [{"amount": "1.5", "currency": "unit"}]
+                        }]
+                    }))
+                }
+                "host-http.execute" => {
+                    let handle = if plan["url"].as_str().unwrap().contains("out1") {
+                        "img-1"
+                    } else {
+                        "img-2"
+                    };
+                    json!({"status": 200, "headers": [], "payload": {"kind": "media", "handle": handle}})
+                }
+                other => panic!("unexpected port {other}"),
+            })
+        }
+    }
+
+    // 1) Kling 4.0 8K series text-to-image
+    let (inv, mut payload) = fixture_for(
+        ImageMode::Kling4Text,
+        "kling-image-4.0",
+        json!({
+            "prompt": "赛博海报，中文大字标题：比格熊",
+            "size": "8k",
+            "aspectRatio": "16:9",
+            "resultType": "series",
+            "imageCount": -1,
+            "watermarkEnabled": false
+        }),
+    );
+    let mut host = Kling4ImageHost::default();
+    let accepted = submit(&mut host, &inv, &payload).unwrap();
+    assert_eq!(accepted["vendorTaskId"], "k4-img-99");
+    assert_eq!(
+        host.posted_url.as_deref(),
+        Some("https://api-beijing.klingai.com/image-generation/kling-4.0")
+    );
+    let sent = host.posted.as_ref().unwrap();
+    assert_eq!(sent["settings"]["resolution"], "8k");
+    assert_eq!(sent["settings"]["result_type"], "series");
+    assert_eq!(sent["settings"]["series_amount"], "auto");
+    assert_eq!(host.checkpoint.as_ref().unwrap()["state"], "accepted");
+
+    payload["vendorTaskId"] = accepted["vendorTaskId"].clone();
+    payload["resumeToken"] = accepted["resumeToken"].clone();
+    let done = query(&mut host, &inv, &payload).unwrap();
+    assert_eq!(done["status"], "succeeded");
+    assert_eq!(done["data"]["imageCount"], 2);
+    assert_eq!(done["outputs"].as_array().unwrap().len(), 3); // 2 images + 1 provider-response
+    assert_eq!(done["usage"]["measurements"][0]["amount"], "1.5");
+
+    // 2) Kling 4.0 multi-reference + elementIds
+    let (inv_ref, mut ref_payload) = fixture_for(
+        ImageMode::Kling4Reference,
+        "kling-image-4.0",
+        json!({
+            "prompt": "结合 @image_1 和 @hero 制作电影海报",
+            "size": "4k",
+            "aspectRatio": "auto",
+            "resultType": "single",
+            "imageCount": 2,
+            "referenceImages": ["first"],
+            "elementIds": "hero=el_99"
+        }),
+    );
+    ref_payload["media"] = references_payload();
+    let mut ref_host = Kling4ImageHost::default();
+    submit(&mut ref_host, &inv_ref, &ref_payload).unwrap();
+    let ref_sent = ref_host.posted.unwrap();
+    assert_eq!(ref_sent["contents"][1]["type"], "refer_image");
+    assert_eq!(ref_sent["contents"][1]["id"], "image_1");
+    assert_eq!(
+        ref_sent["contents"][2],
+        json!({"type": "element", "id": "hero", "element_id": "el_99"})
+    );
+    assert_eq!(ref_sent["settings"]["n"], 2);
+
+    // 3) Kling 4.0 long image (ecommerce requires >=1 reference image)
+    let (inv_long, mut long_payload) = fixture_for(
+        ImageMode::Kling4Long,
+        "kling-image-4.0-long",
+        json!({
+            "prompt": "高端茶具电商详情页长图",
+            "skill": "ecommerce",
+            "size": "2k",
+            "referenceImages": ["first"]
+        }),
+    );
+    long_payload["media"] = references_payload();
+    let mut long_host = Kling4ImageHost::default();
+    submit(&mut long_host, &inv_long, &long_payload).unwrap();
+    assert_eq!(
+        long_host.posted_url.as_deref(),
+        Some("https://api-beijing.klingai.com/long-image-generation/kling-4.0")
+    );
+    assert_eq!(long_host.posted.unwrap()["settings"], json!({"skill": "ecommerce", "resolution": "2k"}));
+
+    // Reject ecommerce with 0 reference images
+    let mut bad_long = long_payload.clone();
+    bad_long["input"]["referenceImages"] = json!([]);
+    assert_eq!(
+        material(&bad_long, &bad_long["input"]).unwrap_err().0,
         "/referenceImages"
     );
 }

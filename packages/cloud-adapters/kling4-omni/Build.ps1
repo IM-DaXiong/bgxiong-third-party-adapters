@@ -1,17 +1,19 @@
 param(
     [Parameter(Mandatory=$true)][string]$Sdk,
     [Parameter(Mandatory=$true)][string]$OutputDirectory,
+    [string]$CliPath = '',
+    [string]$WorkerPath = '',
     [switch]$Online
 )
 $ErrorActionPreference = 'Stop'
 $Sdk = (Resolve-Path -LiteralPath $Sdk).Path
 $Project = $PSScriptRoot
-if (-not [IO.Path]::IsPathFullyQualified($OutputDirectory)) { throw 'OutputDirectory must be absolute.' }
+if (-not [IO.Path]::IsPathRooted($OutputDirectory)) { throw 'OutputDirectory must be absolute.' }
 if (Test-Path -LiteralPath $OutputDirectory) { throw 'OutputDirectory must not exist.' }
 $RuntimeDirectory = Join-Path $OutputDirectory 'package'
 $SdkSource = $Sdk
-$Cli = Join-Path $Sdk 'bin/bgx-adapter-v2.exe'
-$Worker = Join-Path $Sdk 'bin/bgx-adapter-v2-worker.exe'
+$Cli = if ($CliPath) { (Resolve-Path -LiteralPath $CliPath).Path } else { Join-Path $Sdk 'bin/bgx-adapter-v2.exe' }
+$Worker = if ($WorkerPath) { (Resolve-Path -LiteralPath $WorkerPath).Path } else { Join-Path $Sdk 'bin/bgx-adapter-v2-worker.exe' }
 foreach ($tool in @($Cli, $Worker)) {
     if (-not (Test-Path -LiteralPath $tool -PathType Leaf)) { throw "Required SDK tool missing: $tool" }
 }
@@ -30,5 +32,6 @@ $Envelope = Get-Content -LiteralPath (Join-Path $Project 'installation-template.
 $Envelope.manifestSha256 = (Get-FileHash -LiteralPath (Join-Path $RuntimeDirectory 'manifest.json') -Algorithm SHA256).Hash.ToLowerInvariant()
 [IO.File]::WriteAllText((Join-Path $OutputDirectory 'adapter-install.json'), (($Envelope | ConvertTo-Json -Depth 30) -replace "`r`n", "`n"), [Text.UTF8Encoding]::new($false))
 
-Copy-Item -LiteralPath (Join-Path $Project "LICENSE") -Destination (Join-Path $OutputDirectory "LICENSE")
-Copy-Item -LiteralPath (Join-Path $Project "README.md") -Destination (Join-Path $OutputDirectory "README.md")
+Copy-Item -LiteralPath (Join-Path $Project 'model-presentation.json') -Destination (Join-Path $OutputDirectory 'model-presentation.json')
+Copy-Item -LiteralPath (Join-Path $Project 'LICENSE') -Destination (Join-Path $OutputDirectory 'LICENSE')
+Copy-Item -LiteralPath (Join-Path $Project 'README.md') -Destination (Join-Path $OutputDirectory 'README.md')

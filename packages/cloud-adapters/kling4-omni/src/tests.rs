@@ -3,26 +3,54 @@ use base64::{engine::general_purpose::STANDARD, Engine};
 use bgx_adapter_v2_sdk::{host::HostError, HostPortCallV2};
 
 fn invocation(operation: &str, payload: &Value) -> Invocation {
-    serde_json::from_value(
-        json!({"protocolVersion":2,"operation":operation,"profileId":"test","bindingId":"test",
-        "capabilitySlot":"video","requestId":"test-request","budgetMs":10000,"negotiatedVersion":2,
-        "enabledFeatures":[],"payloadJson":payload.to_string()}),
-    )
+    serde_json::from_value(json!({
+        "protocolVersion": 2,
+        "operation": operation,
+        "profileId": "test",
+        "bindingId": "test",
+        "capabilitySlot": "video",
+        "requestId": "test-request",
+        "budgetMs": 10000,
+        "negotiatedVersion": 2,
+        "enabledFeatures": [],
+        "payloadJson": payload.to_string()
+    }))
     .unwrap()
 }
 
-fn payload(mode: Mode) -> Value {
-    let mut input = json!({"prompt":"第一行\n第二行 @image_1","inputMode":mode.input_mode(),
-        "durationSeconds":5,"fps":24,"resolution":"1080p","aspectRatio":"16:9"});
-    let media = if mode == Mode::ReferenceImages {
-        input["referenceImages"] = json!([{"mediaId":"photo"}]);
-        json!([{"id":"photo","kind":"image","mime":"image/png","fileName":"source.png","handle":"image-handle","byteLength":"1100001"}])
-    } else {
-        json!([])
-    };
-    json!({"schemaVersion":2,"modelId":mode.model(),"capabilityKey":"video.generate","operationId":mode.operation(),
-        "operationVersion":1,"inputSchemaDigest":mode.input_digest(),"input":input,"media":media,"uploads":[],
-        "configuration":{"endpointBaseUrl":API,"credentialRef":"managed-test-key"}})
+fn video_contract(local_id: &str) -> Value {
+    let caps = contracts::capabilities();
+    caps["capabilityContracts"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|c| c["localId"] == local_id)
+        .unwrap()
+        .clone()
+}
+
+fn video_payload(local_id: &str, model: &str, input: Value, media: Value) -> Value {
+    let contract = video_contract(local_id);
+    let op = &contract["operations"][0];
+    let selection = json!({
+        "schemaVersion": 2,
+        "modelId": model,
+        "capabilityKey": "video.generate",
+        "operationId": op["id"],
+        "operationVersion": 1,
+        "inputSchemaDigest": op["inputSchema"]["digest"],
+        "input": input,
+        "media": media,
+        "uploads": [],
+        "configuration": {
+            "endpointBaseUrl": API,
+            "credentialRef": "managed-test-key"
+        }
+    });
+    let mat = video::material(&selection, &selection["input"]).unwrap();
+    let mut payload = selection;
+    payload["preparation"] = json!({"material": mat});
+    payload
 }
 
 #[derive(Default)]
@@ -30,14 +58,20 @@ struct Fixture {
     calls: Vec<Value>,
     staged: Vec<u8>,
     posted: Option<Value>,
+    posted_url: Option<String>,
     checkpoint: Option<Value>,
     unknown_submit: bool,
     deny_download: bool,
+    nested_video_output: bool,
     signatures: usize,
 }
 
 fn buffered(body: Value) -> Value {
-    json!({"status":200,"headers":[],"payload":{"kind":"buffered","bytes":body.to_string().into_bytes()}})
+    json!({
+        "status": 200,
+        "headers": [],
+        "payload": {"kind": "buffered", "bytes": body.to_string().into_bytes()}
+    })
 }
 
 impl Host for Fixture {
@@ -50,29 +84,73 @@ impl Host for Fixture {
                 self.signatures += 1;
                 json!(format!("synthetic.video.{}", self.signatures))
             }
-            "host-checkpoint.read" => json!({"revision":"0","valueJson":json!({
-                "revision":"0","requestId":"test-request","requestDigest":"fixture",
-                "state":"acceptance_unknown","vendorTaskId":null,"resumeToken":null,"result":null
-            }).to_string()}),
+            "host-checkpoint.read" => json!({
+                "revision": "0",
+                "valueJson": json!({
+                    "revision": "0",
+                    "requestId": "test-request",
+                    "requestDigest": "fixture",
+                    "state": "acceptance_unknown",
+                    "vendorTaskId": null,
+                    "resumeToken": null,
+                    "result": null
+                }).to_string()
+            }),
             "host-checkpoint.write" => {
                 assert_eq!(args["expectedRevision"], "0");
                 self.checkpoint =
                     Some(serde_json::from_str(args["valueJson"].as_str().unwrap()).unwrap());
-                json!({"revision":"1"})
+                json!({"revision": "1"})
             }
-            "host-media.info" if args["handle"] == "image-handle" => {
-                json!({"id":"photo","kind":"image",
-                "mime":"image/png","fileName":"source.png","byteLength":"1100001","width":1024,"height":768})
-            }
-            "host-media.info" => {
-                json!({"id":"result","kind":"video","mime":"video/mp4","fileName":"result.mp4",
-                "byteLength":"100","durationMs":"5000","width":1280,"height":720})
-            }
+            "host-media.info" if args["handle"] == "image-handle" => json!({
+                "id": "photo",
+                "kind": "image",
+                "mime": "image/png",
+                "fileName": "source.png",
+                "byteLength": "1100001",
+                "width": 1024,
+                "height": 768
+            }),
+            "host-media.info" if args["handle"] == "first-handle" => json!({
+                "id": "first",
+                "kind": "image",
+                "mime": "image/png",
+                "fileName": "first.png",
+                "byteLength": "3",
+                "width": 1024,
+                "height": 768
+            }),
+            "host-media.info" if args["handle"] == "last-handle" => json!({
+                "id": "last",
+                "kind": "image",
+                "mime": "image/jpeg",
+                "fileName": "last.jpg",
+                "byteLength": "3",
+                "width": 1024,
+                "height": 768
+            }),
+            "host-media.info" => json!({
+                "id": "result",
+                "kind": "video",
+                "mime": "video/mp4",
+                "fileName": "result.mp4",
+                "byteLength": "100",
+                "durationMs": "5000",
+                "width": 1920,
+                "height": 1080
+            }),
             "host-media.create" => json!("staged-json"),
             "host-media.read" => {
-                let count = args["maxBytes"].as_u64().unwrap();
-                assert!(count <= 48 * 1024);
-                json!(alloc::vec![19u8; count as usize])
+                let handle = args["handle"].as_str().unwrap();
+                if handle == "first-handle" {
+                    json!([1u8, 2u8, 3u8])
+                } else if handle == "last-handle" {
+                    json!([4u8, 5u8, 6u8])
+                } else {
+                    let count = args["maxBytes"].as_u64().unwrap();
+                    assert!(count <= 48 * 1024);
+                    json!(alloc::vec![19u8; count as usize])
+                }
             }
             "host-media.write" => {
                 let bytes: Vec<u8> = serde_json::from_value(args["bytes"].clone()).unwrap();
@@ -84,7 +162,7 @@ impl Host for Fixture {
             "host-http.execute" => {
                 let plan = &args["plan"];
                 if plan["method"] == "POST" {
-                    assert_eq!(plan["url"], format!("{API}{CREATE}"));
+                    self.posted_url = plan["url"].as_str().map(ToString::to_string);
                     assert_eq!(args["credential"], "managed-test-key");
                     let bytes = if plan["body"]["kind"] == "media" {
                         assert_eq!(plan["body"]["handle"], "staged-json");
@@ -94,21 +172,40 @@ impl Host for Fixture {
                     };
                     self.posted = Some(serde_json::from_slice(&bytes).unwrap());
                     if self.unknown_submit {
-                        buffered(json!({"code":0,"data":{}}))
+                        buffered(json!({"code": 0, "data": {}}))
                     } else {
-                        buffered(json!({"code":0,"data":{"id":"task-71","status":"submitted"}}))
+                        buffered(json!({"code": 0, "data": {"id": "task-71", "status": "submitted"}}))
                     }
-                } else if plan["url"] == format!("{API}/tasks?task_ids=task-71") {
-                    buffered(
-                        json!({"code":0,"data":[{"id":"task-71","status":"succeeded",
-                        "outputs":[{"type":"video","url":"https://p2-kling.klingai.com/result.mp4?sig=synthetic"}],
-                        "usage":{"output_duration":"5"}}]}),
-                    )
+                } else if plan["url"]
+                    .as_str()
+                    .is_some_and(|u| u.ends_with("/tasks?task_ids=task-71"))
+                {
+                    let output = if self.nested_video_output {
+                        json!({"type": "video", "video": {"url": "https://v2-kling.klingai.com/result.mp4?sig=synthetic", "duration": "8.0"}})
+                    } else {
+                        json!({"type": "video", "url": "https://p2-kling.klingai.com/result.mp4?sig=synthetic", "duration": "5.0"})
+                    };
+                    buffered(json!({
+                        "code": 0,
+                        "data": [{
+                            "id": "task-71",
+                            "status": "succeeded",
+                            "outputs": [output],
+                            "usage": {"input_duration": "3", "output_duration": "5"}
+                        }]
+                    }))
                 } else {
                     assert!(args["credential"].is_null());
                     assert_eq!(plan["generatedHeaders"], json!([]));
-                    json!({"status":if self.deny_download {403} else {200},"headers":[],
-                        "payload":{"kind":"media","handle":"video-handle"}})
+                    assert_eq!(
+                        plan["headers"],
+                        json!([{"name": "Referer", "value": "https://www.klingai.com/"}])
+                    );
+                    json!({
+                        "status": if self.deny_download { 403 } else { 200 },
+                        "headers": [],
+                        "payload": {"kind": "media", "handle": "video-handle"}
+                    })
                 }
             }
             other => panic!("unexpected port: {other}"),
@@ -117,99 +214,253 @@ impl Host for Fixture {
 }
 
 #[test]
-fn submit_and_query_use_frozen_task_and_never_send_key_to_media_origin() {
-    let mut host = Fixture::default();
-    let mut p = payload(Mode::Text);
-    let accepted = submit(&mut host, &invocation("submit", &p), &p).unwrap();
-    assert_eq!(accepted["vendorTaskId"], "task-71");
-    assert_eq!(host.checkpoint.as_ref().unwrap()["state"], "accepted");
+fn capabilities_declare_all_thirteen_video_and_image_operations() {
+    let caps = contracts::capabilities();
+    let list = caps["capabilityContracts"].as_array().unwrap();
+    assert_eq!(list.len(), 13);
     assert_eq!(
-        host.calls[0]["args"]["plan"]["generatedHeaders"][0]["kind"],
-        "bearer"
-    );
-    assert_eq!(
-        host.posted.as_ref().unwrap()["contents"][0]["text"],
-        p["input"]["prompt"]
-    );
-    p["vendorTaskId"] = accepted["vendorTaskId"].clone();
-    p["resumeToken"] = accepted["resumeToken"].clone();
-    host.deny_download = true;
-    assert!(
-        query(&mut host, &invocation("query", &p), &p)
-            .unwrap_err()
-            .retryable
-    );
-    host.deny_download = false;
-    let result = query(&mut host, &invocation("query", &p), &p).unwrap();
-    assert_eq!(result["status"], "succeeded");
-    assert_eq!(result["outputs"][0]["media"]["kind"], "video");
-    assert_eq!(result["usage"]["measurements"][0]["amount"], "5");
-    assert_eq!(
-        host.calls
-            .iter()
-            .filter(|c| c["args"]["plan"]["method"] == "POST")
+        list.iter()
+            .filter(|c| c["capabilityKey"] == "video.generate")
             .count(),
-        1
+        6
     );
+    assert_eq!(
+        list.iter()
+            .filter(|c| c["capabilityKey"] == "image.generate")
+            .count(),
+        7
+    );
+    assert!(list
+        .iter()
+        .all(|c| c["operations"][0]["inputProfile"] == "operation-input-v1"));
 }
 
 #[test]
-fn jwt_video_keeps_the_existing_create_query_and_download_contract() {
-    let mut host = Fixture::default();
-    let mut p = payload(Mode::Text);
-    p["configuration"]["credentialMode"] = json!("jwt-hs256");
-    let accepted = submit(&mut host, &invocation("submit", &p), &p).unwrap();
+fn submit_and_query_use_frozen_task_and_never_send_key_to_media_origin() {
+    let mut host = Fixture {
+        nested_video_output: true,
+        ..Fixture::default()
+    };
+    let mut p = video_payload(
+        "kling4-video-text",
+        "kling-4.0",
+        json!({
+            "inputMode": "text_to_video",
+            "prompt": "雨夜赛博霓虹街道",
+            "durationSeconds": -1,
+            "resolution": "4k",
+            "dynamicRange": "hdr",
+            "aspectRatio": "21:9",
+            "watermarkEnabled": false
+        }),
+        json!([]),
+    );
+    let accepted = video::submit(&mut host, &invocation("submit", &p), &p).unwrap();
     assert_eq!(accepted["vendorTaskId"], "task-71");
-    assert!(!host
-        .checkpoint
-        .as_ref()
-        .unwrap()
-        .to_string()
-        .contains("synthetic.video."));
+    assert_eq!(
+        host.posted_url.as_deref(),
+        Some("https://api-beijing.klingai.com/omni-video/kling-4.0")
+    );
+    let sent = host.posted.as_ref().unwrap();
+    assert!(sent["settings"].get("duration").is_none());
+    assert_eq!(sent["settings"]["resolution"], "4k");
+    assert_eq!(sent["settings"]["dynamic_range"], "hdr");
+    assert_eq!(sent["settings"]["aspect_ratio"], "21:9");
+    assert_eq!(host.checkpoint.as_ref().unwrap()["state"], "accepted");
+
+    p["vendorTaskId"] = accepted["vendorTaskId"].clone();
+    p["resumeToken"] = accepted["resumeToken"].clone();
+    host.deny_download = true;
+    assert!(video::query(&mut host, &invocation("query", &p), &p)
+        .unwrap_err()
+        .retryable);
+    host.deny_download = false;
+    let result = video::query(&mut host, &invocation("query", &p), &p).unwrap();
+    assert_eq!(result["status"], "succeeded");
+    assert_eq!(result["outputs"][0]["media"]["kind"], "video");
+    assert_eq!(result["data"]["actualDuration"], "8.0");
+    assert_eq!(result["usage"]["measurements"].as_array().unwrap().len(), 2);
+}
+
+#[test]
+fn flash_model_and_singapore_endpoint_and_jwt_mode_work_cleanly() {
+    let mut host = Fixture::default();
+    let mut p = video_payload(
+        "kling4-video-first-last-frame",
+        "kling-4.0-flash",
+        json!({
+            "inputMode": "first_last_frame",
+            "prompt": "从 @image_1 平滑过渡到 @image_2",
+            "durationSeconds": 8,
+            "resolution": "1080p",
+            "dynamicRange": "sdr",
+            "aspectRatio": "adaptive",
+            "firstFrame": ["first"],
+            "lastFrame": ["last"]
+        }),
+        json!([
+            {"id": "first", "kind": "image", "mime": "image/png", "handle": "first-handle", "byteLength": "3"},
+            {"id": "last", "kind": "image", "mime": "image/jpeg", "handle": "last-handle", "byteLength": "3"}
+        ]),
+    );
+    p["configuration"]["endpointBaseUrl"] = json!("https://api-singapore.klingai.com");
+    p["configuration"]["credentialMode"] = json!("jwt-hs256");
+
+    let accepted = video::submit(&mut host, &invocation("submit", &p), &p).unwrap();
+    assert_eq!(
+        host.posted_url.as_deref(),
+        Some("https://api-singapore.klingai.com/omni-video/kling-4.0-flash")
+    );
+    let sent = host.posted.as_ref().unwrap();
+    assert_eq!(sent["contents"][1]["type"], "first_frame");
+    assert_eq!(sent["contents"][1]["id"], "image_1");
+    assert_eq!(sent["contents"][2]["type"], "last_frame");
+    assert_eq!(sent["contents"][2]["id"], "image_2");
+    assert_eq!(sent["settings"]["duration"], 8);
+    assert!(sent["settings"].get("dynamic_range").is_none());
+
     p["vendorTaskId"] = accepted["vendorTaskId"].clone();
     p["resumeToken"] = accepted["resumeToken"].clone();
     assert_eq!(
-        query(&mut host, &invocation("query", &p), &p).unwrap()["status"],
+        video::query(&mut host, &invocation("query", &p), &p).unwrap()["status"],
         "succeeded"
     );
     assert_eq!(host.signatures, 2);
-    let requests: Vec<_> = host
-        .calls
-        .iter()
-        .filter(|call| call["method"] == "host-http.execute")
-        .collect();
-    for (index, url) in [
-        format!("{API}{CREATE}"),
-        format!("{API}/tasks?task_ids=task-71"),
-    ]
-    .iter()
-    .enumerate()
-    {
-        let args = &requests[index]["args"];
-        assert_eq!(args["credential"], "managed-test-key");
-        assert_eq!(args["plan"]["url"], *url);
-        assert_eq!(args["plan"]["generatedHeaders"], json!([]));
-        assert_eq!(
-            args["plan"]["headers"].as_array().unwrap().last().unwrap(),
-            &json!({"name":"Authorization","value":format!("Bearer synthetic.video.{}", index + 1)})
-        );
-    }
-    assert!(requests[2]["args"]["credential"].is_null());
-    assert_eq!(requests[2]["args"]["plan"]["headers"], json!([]));
+}
+
+#[test]
+fn omni_and_edit_assemble_multimodal_assets_and_enforce_official_rules() {
+    let mut host = Fixture::default();
+    let p = video_payload(
+        "kling4-video-omni",
+        "kling-4.0",
+        json!({
+            "inputMode": "reference_to_video",
+            "prompt": "按 @cam 运镜，让 @hero 说台词，保留 @image_1 首帧和 @image_2 尾帧",
+            "durationSeconds": 10,
+            "resolution": "1080p",
+            "dynamicRange": "hdr",
+            "aspectRatio": "16:9",
+            "firstFrame": ["first"],
+            "lastFrame": ["last"],
+            "featureVideoSources": "cam=https://cdn.example.com/camera.mp4",
+            "elementIds": "hero=el_12345",
+            "voiceIds": "narrator=vc_999",
+            "audioMode": "native"
+        }),
+        json!([
+            {"id": "first", "kind": "image", "mime": "image/png", "handle": "first-handle", "byteLength": "3"},
+            {"id": "last", "kind": "image", "mime": "image/jpeg", "handle": "last-handle", "byteLength": "3"}
+        ]),
+    );
+    video::submit(&mut host, &invocation("submit", &p), &p).unwrap();
+    let sent = host.posted.as_ref().unwrap();
+    assert_eq!(sent["contents"][1]["type"], "first_frame");
+    assert_eq!(sent["contents"][2]["type"], "last_frame");
+    assert_eq!(
+        sent["contents"][3],
+        json!({"type": "feature_video", "id": "cam", "url": "https://cdn.example.com/camera.mp4"})
+    );
+    assert_eq!(
+        sent["contents"][4],
+        json!({"type": "element", "id": "hero", "element_id": "el_12345"})
+    );
+    assert_eq!(
+        sent["contents"][5],
+        json!({"type": "voice", "id": "narrator", "voice_id": "vc_999"})
+    );
+
+    // Original audio + voice must be rejected in preflight.
+    let contract = video_contract("kling4-video-omni");
+    let op = &contract["operations"][0];
+    let bad = json!({
+        "environment": {"ready": true},
+        "requestDigest": "req-1",
+        "selection": {
+            "modelId": "kling-4.0",
+            "capabilityKey": "video.generate",
+            "operationId": op["id"],
+            "operationVersion": 1,
+            "inputSchemaDigest": op["inputSchema"]["digest"]
+        },
+        "input": {
+            "inputMode": "reference_to_video",
+            "prompt": "测试互斥",
+            "featureVideoSources": "https://cdn.example.com/v.mp4",
+            "voiceIds": "vc_1",
+            "audioMode": "original"
+        }
+    });
+    let pre = video::preflight(&bad);
+    assert_eq!(pre["status"], "rejected");
+    assert_eq!(pre["diagnostics"][0]["fieldPointer"], "/audioMode");
+
+    // 720p + HDR must be rejected.
+    let mut bad_hdr = bad.clone();
+    bad_hdr["input"] = json!({
+        "inputMode": "reference_to_video",
+        "prompt": "测试 HDR 门禁",
+        "resolution": "720p",
+        "dynamicRange": "hdr",
+        "featureVideoSources": "https://cdn.example.com/v.mp4"
+    });
+    let pre_hdr = video::preflight(&bad_hdr);
+    assert_eq!(pre_hdr["status"], "rejected");
+    assert_eq!(pre_hdr["diagnostics"][0]["fieldPointer"], "/dynamicRange");
+
+    // Video edit requires baseVideoSource and emits base_video.
+    let mut edit_host = Fixture::default();
+    let edit_p = video_payload(
+        "kling4-video-edit",
+        "kling-4.0-flash",
+        json!({
+            "inputMode": "video_edit",
+            "prompt": "把 @video_1 中的天气改为暴风雪",
+            "baseVideoSource": "https://cdn.example.com/source.mp4",
+            "audioMode": "original"
+        }),
+        json!([]),
+    );
+    video::submit(&mut edit_host, &invocation("submit", &edit_p), &edit_p).unwrap();
+    let edit_sent = edit_host.posted.unwrap();
+    assert_eq!(
+        edit_sent["contents"][1],
+        json!({"type": "base_video", "id": "video_1", "url": "https://cdn.example.com/source.mp4"})
+    );
+    assert_eq!(edit_sent["settings"]["audio"], "original");
 }
 
 #[test]
 fn large_reference_body_is_chunked_and_preserves_original_bytes() {
     let mut host = Fixture::default();
-    let p = payload(Mode::ReferenceImages);
-    submit(&mut host, &invocation("submit", &p), &p).unwrap();
+    let p = video_payload(
+        "kling4-video-multi-image",
+        "kling-4.0",
+        json!({
+            "inputMode": "multi_image_to_video",
+            "prompt": "参考 @image_1",
+            "durationSeconds": 5,
+            "resolution": "1080p",
+            "aspectRatio": "16:9",
+            "referenceImages": ["photo"]
+        }),
+        json!([{
+            "id": "photo",
+            "kind": "image",
+            "mime": "image/png",
+            "fileName": "source.png",
+            "handle": "image-handle",
+            "byteLength": "1100001"
+        }]),
+    );
+    video::submit(&mut host, &invocation("submit", &p), &p).unwrap();
     let sent = host.posted.unwrap();
     assert_eq!(sent["contents"][1]["id"], "image_1");
     assert_eq!(
         STANDARD
             .decode(sent["contents"][1]["url"].as_str().unwrap())
             .unwrap(),
-        alloc::vec![19u8;1100001]
+        alloc::vec![19u8; 1100001]
     );
     assert!(sent.get("model_name").is_none());
 }
@@ -220,9 +471,18 @@ fn missing_task_id_preserves_unknown_and_local_rejection_never_posts() {
         unknown_submit: true,
         ..Fixture::default()
     };
-    let mut p = payload(Mode::Text);
+    let mut p = video_payload(
+        "kling4-video-text",
+        "kling-4.0",
+        json!({
+            "inputMode": "text_to_video",
+            "prompt": "测试未知受理",
+            "durationSeconds": 5
+        }),
+        json!([]),
+    );
     assert_eq!(
-        submit(&mut host, &invocation("submit", &p), &p)
+        video::submit(&mut host, &invocation("submit", &p), &p)
             .unwrap_err()
             .code,
         "ACCEPTANCE_UNKNOWN"
@@ -231,7 +491,7 @@ fn missing_task_id_preserves_unknown_and_local_rejection_never_posts() {
     host.calls.clear();
     p["input"]["durationSeconds"] = json!(31);
     assert_eq!(
-        submit(&mut host, &invocation("submit", &p), &p)
+        video::submit(&mut host, &invocation("submit", &p), &p)
             .unwrap_err()
             .code,
         "INVALID_INPUT"

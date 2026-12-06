@@ -1,12 +1,22 @@
-use crate::{failure, http, invalid, malformed, port, Mode, Result};
-use alloc::{format, string::ToString, vec::Vec};
+use alloc::{
+    format,
+    string::{String, ToString},
+    vec::Vec,
+};
 use base64::{engine::general_purpose::STANDARD, Engine};
 use bgx_adapter_v2_sdk::{Host, Invocation};
 use serde_json::{json, Value};
 
-const CHUNK: usize = 48 * 1024; // Multiple of three, so only the final chunk is padded.
+use crate::{
+    authentication::is_allowed_download_url, failure, http, invalid, malformed, port, Result,
+};
 
-fn write(h: &mut dyn Host, handle: &str, bytes: &[u8]) -> Result<()> {
+// Multiple of 3 bytes so only the final block emits Base64 padding.
+const CHUNK: usize = 48 * 1024;
+pub(crate) const KLING4_IMAGE_MAX_BYTES: usize = 30_000_000;
+pub(crate) const CLASSIC_IMAGE_MAX_BYTES: usize = 10_000_000;
+
+pub(crate) fn write_media_bytes(h: &mut dyn Host, handle: &str, bytes: &[u8]) -> Result<()> {
     port(
         h,
         "host-media.write",
@@ -15,9 +25,43 @@ fn write(h: &mut dyn Host, handle: &str, bytes: &[u8]) -> Result<()> {
     Ok(())
 }
 
-fn image_length(stat: &Value) -> Result<usize> {
-    let invalid_image =
-        || invalid("参考图须为 JPEG 或 PNG，宽高至少 300 像素，比例 2:5 到 5:2，且不超过 30 MB");
+pub(crate) fn media_id_from_value(value: &Value) -> Option<&str> {
+    value
+        .as_str()
+        .or_else(|| value["mediaId"].as_str())
+        .filter(|id| !id.is_empty())
+}
+
+pub(crate) fn measured_image<'a>(
+    host: &mut dyn Host,
+    payload: &'a Value,
+    id: &str,
+    max_bytes: usize,
+) -> Result<(&'a str, usize)> {
+    let lease = payload["media"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .find(|media| media["id"] == id || media["mediaId"] == id)
+        .ok_or_else(|| invalid("可灵参考图租约缺失"))?;
+    let handle = lease["handle"]
+        .as_str()
+        .filter(|handle| !handle.is_empty())
+        .ok_or_else(|| invalid("可灵参考图句柄无效"))?;
+    let stat = port(host, "host-media.info", json!({"handle":handle}))?;
+    if stat["id"] != id
+        || stat["byteLength"] != lease["byteLength"]
+        || stat["mime"] != lease["mime"]
+    {
+        return Err(invalid("可灵参考图与冻结媒体租约不一致"));
+    }
+    let invalid_image = || {
+        if max_bytes <= CLASSIC_IMAGE_MAX_BYTES {
+            invalid("可灵参考图须为 JPEG 或 PNG，宽高至少 300 像素，画幅 2:5 到 5:2，且不超过 10 MB")
+        } else {
+            invalid("可灵参考图须为 JPEG 或 PNG，宽高至少 300 像素，画幅 2:5 到 5:2，且不超过 30 MB")
+        }
+    };
     let width = stat["width"]
         .as_u64()
         .filter(|n| (300..=u32::MAX as u64).contains(n))
@@ -33,125 +77,131 @@ fn image_length(stat: &Value) -> Result<usize> {
     {
         return Err(invalid_image());
     }
-    stat["byteLength"]
+    let length = stat["byteLength"]
         .as_str()
         .and_then(|s| s.parse::<usize>().ok())
-        .filter(|n| (1..=30_000_000).contains(n))
-        .ok_or_else(invalid_image)
+        .filter(|n| (1..=max_bytes).contains(n))
+        .ok_or_else(invalid_image)?;
+    Ok((handle, length))
 }
 
-pub fn body(h: &mut dyn Host, mode: Mode, payload: &Value, external_id: &str) -> Result<Value> {
-    let input = &payload["input"];
-    let prompt = json!({"type":"prompt","text":input["prompt"]});
-    let settings = json!({"duration":input["durationSeconds"],"resolution":input["resolution"],
-        "aspect_ratio":input["aspectRatio"],"audio":"native"});
-    let options = json!({"external_task_id":external_id,"watermark_info":{"enabled":false}});
-    if mode == Mode::Text {
-        return Ok(json!({"kind":"bytes","bytes":json!({
-            "contents":[prompt],"settings":settings,"options":options
-        }).to_string().into_bytes()}));
-    }
-    let references = input["referenceImages"]
-        .as_array()
-        .filter(|r| (1..=10).contains(&r.len()))
-        .ok_or_else(|| invalid("请选择 1 至 10 张参考图"))?;
-    let leases = payload["media"]
-        .as_array()
-        .ok_or_else(|| invalid("参考图租约缺失"))?;
-    let mut images = Vec::new();
-    for reference in references {
-        let id = reference["mediaId"]
-            .as_str()
-            .ok_or_else(|| invalid("参考图身份无效"))?;
-        let lease = leases
-            .iter()
-            .find(|media| media["mediaId"] == id || media["id"] == id)
-            .ok_or_else(|| invalid("参考图租约缺失"))?;
-        let handle = lease["handle"]
-            .as_str()
-            .filter(|s| !s.is_empty())
-            .ok_or_else(|| invalid("参考图句柄无效"))?;
-        let stat = port(h, "host-media.info", json!({"handle":handle}))?;
-        if stat["id"] != id
-            || stat["byteLength"] != lease["byteLength"]
-            || stat["mime"] != lease["mime"]
-        {
-            return Err(invalid("参考图与冻结媒体不一致"));
+pub(crate) fn append_base64(
+    host: &mut dyn Host,
+    target: &str,
+    source: &str,
+    length: usize,
+) -> Result<()> {
+    let mut offset = 0;
+    while offset < length {
+        let count = CHUNK.min(length - offset);
+        let bytes: Vec<u8> = serde_json::from_value(port(
+            host,
+            "host-media.read",
+            json!({"handle":source,"offset":offset.to_string(),"maxBytes":count}),
+        )?)
+        .map_err(|_| malformed())?;
+        if bytes.len() != count {
+            return Err(invalid("读取参考图时字节长度与冻结租约不一致"));
         }
-        images.push((handle, image_length(&stat)?));
+        write_media_bytes(host, target, STANDARD.encode(&bytes).as_bytes())?;
+        offset += count;
     }
+    Ok(())
+}
+
+/// Streams a Kling 4.0 `contents` JSON payload into a managed file handle so
+/// large images (up to 10 × 30 MB) never expand into a giant in-memory Vec.
+pub(crate) fn stream_kling4_contents_body(
+    host: &mut dyn Host,
+    payload: &Value,
+    prompt_text: &str,
+    image_items: &[(&str, &str, &str)], // (content_type, alias_id, media_id)
+    static_items: &[Value],
+    settings: &Value,
+    options: &Value,
+) -> Result<Value> {
+    if image_items.is_empty() {
+        let mut contents = Vec::with_capacity(1 + static_items.len());
+        contents.push(json!({"type":"prompt","text":prompt_text}));
+        contents.extend(static_items.iter().cloned());
+        let body = json!({"contents":contents,"settings":settings,"options":options});
+        return Ok(json!({"kind":"bytes","bytes":body.to_string().into_bytes()}));
+    }
+
+    let mut measured = Vec::with_capacity(image_items.len());
+    for &(content_type, alias_id, media_id) in image_items {
+        let (handle, size) = measured_image(host, payload, media_id, KLING4_IMAGE_MAX_BYTES)?;
+        measured.push((content_type, alias_id, handle, size));
+    }
+
     let handle = port(
-        h,
+        host,
         "host-media.create",
         json!({"kind":"file","mimeHint":"application/octet-stream"}),
     )?
     .as_str()
     .ok_or_else(malformed)?
     .to_string();
+
     let result = (|| {
-        write(h, &handle, format!("{{\"contents\":[{prompt}").as_bytes())?;
-        for (index, (image, size)) in images.into_iter().enumerate() {
-            write(
-                h,
+        let prompt_item = json!({"type":"prompt","text":prompt_text});
+        write_media_bytes(
+            host,
+            &handle,
+            format!("{{\"contents\":[{prompt_item}").as_bytes(),
+        )?;
+        for (content_type, alias_id, source, size) in measured {
+            let ct = serde_json::to_string(content_type).map_err(|_| malformed())?;
+            let id = serde_json::to_string(alias_id).map_err(|_| malformed())?;
+            write_media_bytes(
+                host,
                 &handle,
-                format!(
-                    ",{{\"type\":\"refer_image\",\"id\":\"image_{}\",\"url\":\"",
-                    index + 1
-                )
-                .as_bytes(),
+                format!(",{{\"type\":{ct},\"id\":{id},\"url\":\"").as_bytes(),
             )?;
-            let mut offset = 0;
-            while offset < size {
-                let count = CHUNK.min(size - offset);
-                let bytes: Vec<u8> = serde_json::from_value(port(
-                    h,
-                    "host-media.read",
-                    json!({"handle":image,"offset":offset.to_string(),"maxBytes":count}),
-                )?)
-                .map_err(|_| malformed())?;
-                if bytes.len() != count {
-                    return Err(invalid("读取参考图时字节长度发生变化"));
-                }
-                write(h, &handle, STANDARD.encode(bytes).as_bytes())?;
-                offset += count;
-            }
-            write(h, &handle, b"\"}")?;
+            append_base64(host, &handle, source, size)?;
+            write_media_bytes(host, &handle, b"\"}")?;
         }
-        write(
-            h,
+        for item in static_items {
+            write_media_bytes(host, &handle, format!(",{item}").as_bytes())?;
+        }
+        write_media_bytes(
+            host,
             &handle,
             format!("],\"settings\":{settings},\"options\":{options}}}").as_bytes(),
         )?;
-        port(h, "host-media.finish", json!({"handle":handle}))?;
+        port(host, "host-media.finish", json!({"handle":handle}))?;
         Ok(json!({"kind":"media","handle":handle}))
     })();
     if result.is_err() {
-        let _ = port(h, "host-media.release", json!({"handle":handle}));
+        let _ = port(host, "host-media.release", json!({"handle":handle}));
     }
     result
 }
 
-pub fn download(h: &mut dyn Host, r: &Invocation, task: &Value) -> Result<Value> {
+pub(crate) fn download_video(h: &mut dyn Host, r: &Invocation, task: &Value) -> Result<(Value, Option<String>)> {
     let mut videos = task["outputs"]
         .as_array()
         .ok_or_else(malformed)?
         .iter()
-        .filter(|row| row["type"] == "video");
+        .filter(|row| row["type"] == "video" || row["video"].is_object());
     let video = videos
         .next()
         .filter(|_| videos.next().is_none())
         .ok_or_else(malformed)?;
-    let url = video["url"].as_str().ok_or_else(malformed)?;
-    let origin = url
-        .strip_prefix("https://")
-        .and_then(|rest| rest.split('/').next());
-    if !matches!(
-        origin,
-        Some("api-beijing.klingai.com" | "p2-kling.klingai.com")
-    ) {
+    let url = video["url"]
+        .as_str()
+        .or_else(|| video["video"]["url"].as_str())
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .ok_or_else(malformed)?;
+    let duration = video["duration"]
+        .as_str()
+        .or_else(|| video["video"]["duration"].as_str())
+        .map(ToString::to_string);
+    if !is_allowed_download_url(url) {
         return Err(failure(
             "PERMISSION_DENIED",
-            "云端任务已完成，原片地址超出已核定的下载域名",
+            "云端任务已完成，原片地址超出已核定的可灵下载域名",
         ));
     }
     let response = http(h, r, "GET", url.into(), json!({"kind":"none"}), None)?;
@@ -182,8 +232,11 @@ pub fn download(h: &mut dyn Host, r: &Invocation, task: &Value) -> Result<Value>
     {
         return Err(failure("UPSTREAM_ERROR", "原片未通过 SDK 视频探测"));
     }
-    Ok(json!({"kind":"media","role":"video","media":{
-        "id":stat["id"],"kind":"video","handle":handle,"mime":stat["mime"],
-        "fileName":stat["fileName"],"byteLength":stat["byteLength"]
-    }}))
+    Ok((
+        json!({"kind":"media","role":"video","media":{
+            "id":stat["id"],"kind":"video","handle":handle,"mime":stat["mime"],
+            "fileName":stat["fileName"],"byteLength":stat["byteLength"]
+        }}),
+        duration,
+    ))
 }
