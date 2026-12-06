@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "lockSha256": "5c141f3b78d1120bc3b490e426a41c1deda76ad41750cb0482598ad7c7ed6225",
-  "archiveSha256": "b30ab1a84f3a74dac1b94d058cb18d7c01ff355237539aa1e65fa6902f1f0c61",
-  "archiveBytes": 9560912,
-  "fileCount": 333,
-  "files": 333,
-  "downloadUrl": "https://github.com/IM-DaXiong/bgxiong-third-party-adapters/releases/download/release-inputs-thinking-depth-5c141f3b78d1/third-party-frozen-resources-5c141f3b78d1.zip"
+  "lockSha256": "1ffb1be61ecdd371d19da9340e7eb1b2ca4b6e4b1ae8b069ec7a21664d8c151a",
+  "archiveSha256": "e192adb91a3995f7309cd3db9f4e2f9628fc41fd68e115c59b69fde15eddd398",
+  "archiveBytes": 9854061,
+  "fileCount": 340,
+  "files": 340,
+  "downloadUrl": "https://github.com/IM-DaXiong/bgxiong-third-party-adapters/releases/download/release-inputs-1ffb1be61ecd/third-party-frozen-resources-1ffb1be61ecd.zip"
 }
