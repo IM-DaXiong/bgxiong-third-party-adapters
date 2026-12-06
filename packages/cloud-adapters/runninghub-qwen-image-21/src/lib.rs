@@ -585,17 +585,28 @@ fn selected_images(p: &Value, w: Workflow) -> Result<Vec<&Value>> {
     Ok(result)
 }
 
+fn is_dns_resolution_failure(error: &Failure) -> bool {
+    error.code == "RESOURCE_UNAVAILABLE"
+        && error.message.contains("Outbound DNS resolution failed")
+}
+fn is_retryable_pre_submit(error: &Failure) -> bool {
+    matches!(error.code, "RESOURCE_UNAVAILABLE" | "TIMEOUT" | "RATE_LIMITED")
+}
 fn response(r: &Value) -> Result<Value> {
     let status = r["status"].as_u64().ok_or_else(malformed)?;
     if !(200..300).contains(&status) {
-        return Err(fail(
+        let mut err = fail(
             match status {
                 401 | 403 => "UNAUTHORIZED",
                 429 => "RATE_LIMITED",
                 _ => "UPSTREAM_ERROR",
             },
             format!("RunningHub HTTP {status}"),
-        ));
+        );
+        if status == 429 {
+            err.retryable = true;
+        }
+        return Err(err);
     }
     let bytes: Vec<u8> =
         serde_json::from_value(r["payload"]["bytes"].clone()).map_err(|_| malformed())?;
@@ -679,14 +690,23 @@ fn submit(h: &mut dyn Host, r: &Invocation, p: &Value) -> Result<Value> {
         match upload(h, r, c, m) {
             Ok(name) => images.push(name),
             Err(mut error) => {
+                let dns = is_dns_resolution_failure(&error);
+                if is_retryable_pre_submit(&error) {
+                    error.retryable = true;
+                }
+                let reason = if dns {
+                    "参考图上传前 DNS 解析失败，生成尚未提交"
+                } else {
+                    "参考图上传失败，生成尚未提交"
+                };
                 reject_before_submission(
                     h,
                     r,
-                    "参考图上传失败，生成尚未提交",
-                    json!({"phase":"media_upload","mediaId":m["id"],"errorCode":error.code}),
+                    reason,
+                    json!({"phase": if dns { "dns_resolve" } else { "media_upload" }, "mediaId": m["id"], "errorCode": error.code}),
                 )
                 .map_err(|_| fail("ACCEPTANCE_UNKNOWN", "参考图上传失败，未能保存提交状态"))?;
-                error.message = format!("参考图上传失败，生成尚未提交：{}", error.message);
+                error.message = format!("{reason}：{}", error.message);
                 return Err(error);
             }
         }
@@ -703,7 +723,7 @@ fn submit(h: &mut dyn Host, r: &Invocation, p: &Value) -> Result<Value> {
             "RunningHub 提交结果无法确认，请按任务记录核对",
         )
     };
-    let reply = http(
+    let reply = match http(
         h,
         r,
         c,
@@ -711,21 +731,45 @@ fn submit(h: &mut dyn Host, r: &Invocation, p: &Value) -> Result<Value> {
         format!("{API}/openapi/v2/run/workflow/{}", w.id),
         wire,
         false,
-    )
-    .map_err(|e| {
-        if e.code == "PERMISSION_DENIED" {
-            e
-        } else {
-            response_unknown()
+    ) {
+        Ok(reply) => reply,
+        Err(mut e) if is_dns_resolution_failure(&e) => {
+            reject_before_submission(
+                h,
+                r,
+                "厂商域名 DNS 解析失败，请求尚未发出",
+                json!({"phase": "dns_resolve", "errorCode": e.code}),
+            )
+            .map_err(|_| fail("ACCEPTANCE_UNKNOWN", "DNS 解析失败且未能保存未提交状态"))?;
+            e.retryable = true;
+            e.message = format!(
+                "厂商域名 DNS 解析失败，请求尚未发出，可直接重试：{}",
+                e.message
+            );
+            return Err(e);
         }
-    })?;
-    let v = response(&reply).map_err(|e| {
-        if matches!(e.code, "UNAUTHORIZED" | "RATE_LIMITED") {
-            e
-        } else {
-            response_unknown()
+        Err(e) if e.code == "PERMISSION_DENIED" => return Err(e),
+        Err(_) => return Err(response_unknown()),
+    };
+    let v = match response(&reply) {
+        Ok(v) => v,
+        Err(e) if matches!(e.code, "UNAUTHORIZED" | "RATE_LIMITED") => {
+            let reason = if e.code == "RATE_LIMITED" {
+                "RunningHub 限流拒绝，请求未受理"
+            } else {
+                "RunningHub 鉴权失败，请求未受理"
+            };
+            reject_before_submission(
+                h,
+                r,
+                reason,
+                json!({"phase": "workflow_submit", "errorCode": e.code}),
+            )
+            .map_err(|_| fail("ACCEPTANCE_UNKNOWN", "云端拒绝请求但未能保存未提交状态"))?;
+            return Err(e);
         }
-    })?;
+        Err(_) => return Err(response_unknown()),
+    };
     if v["status"] == "FAILED" && task_id(&v["taskId"]).is_none() {
         let mut e = fail("UPSTREAM_ERROR", "RunningHub 拒绝此工作流");
         e.vendor = vendor_code(&v["errorCode"]).map(ToString::to_string);
@@ -960,5 +1004,172 @@ mod tests {
             assert_eq!(graph["456"]["inputs"]["width"], width);
             assert_eq!(graph["456"]["inputs"]["height"], height);
         }
+    }
+
+    struct MockHost {
+        checkpoint: Value,
+        http_handler: alloc::boxed::Box<
+            dyn FnMut(&Value) -> core::result::Result<Value, host::HostError>,
+        >,
+        writes: Vec<Value>,
+    }
+
+    impl MockHost {
+        fn new(
+            http_handler: impl FnMut(&Value) -> core::result::Result<Value, host::HostError>
+                + 'static,
+        ) -> Self {
+            Self {
+                checkpoint: json!({
+                    "schemaVersion": 2,
+                    "requestId": "req-1",
+                    "revision": "1",
+                    "state": "acceptance_unknown",
+                    "package": {"pluginId": PLUGIN, "version": "0.1.7", "digest": "abc"},
+                    "bindingId": "b1",
+                    "requestDigest": "d1",
+                    "operationId": TEXT.operation(),
+                    "operationVersion": OPERATION_VERSION,
+                    "capabilityKey": "image.generate",
+                    "modelId": TEXT.model()
+                }),
+                http_handler: alloc::boxed::Box::new(http_handler),
+                writes: Vec::new(),
+            }
+        }
+    }
+
+    impl Host for MockHost {
+        fn call(
+            &mut self,
+            call: bgx_adapter_v2_sdk::HostPortCallV2,
+        ) -> core::result::Result<Value, host::HostError> {
+            let wire = serde_json::to_value(&call).unwrap();
+            match wire["method"].as_str().unwrap() {
+                "host-checkpoint.read" => Ok(json!({
+                    "revision": self.checkpoint["revision"],
+                    "valueJson": self.checkpoint.to_string(),
+                })),
+                "host-checkpoint.write" => {
+                    let next: Value =
+                        serde_json::from_str(wire["args"]["valueJson"].as_str().unwrap()).unwrap();
+                    self.writes.push(next.clone());
+                    self.checkpoint = next.clone();
+                    Ok(json!({"revision": next["revision"]}))
+                }
+                "host-media.info" => Ok(json!({
+                    "id": "m1",
+                    "kind": "image",
+                    "mime": "image/png",
+                    "fileName": "ref.png",
+                    "byteLength": "100",
+                    "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+                    "width": null,
+                    "height": null,
+                    "durationMs": null,
+                    "timestampsMs": null
+                })),
+                "host-http.execute" => (self.http_handler)(&wire["args"]),
+                other => panic!("unexpected port call: {other}"),
+            }
+        }
+    }
+
+    fn host_err(code: &str, message: &str) -> host::HostError {
+        serde_json::from_value(json!({"code": code, "message": message})).unwrap()
+    }
+
+    fn submit_invocation(workflow: Workflow) -> Invocation {
+        let mut payload = json!({
+            "schemaVersion": 2,
+            "modelId": workflow.model(),
+            "capabilityKey": "image.generate",
+            "operationId": workflow.operation(),
+            "operationVersion": OPERATION_VERSION,
+            "inputSchemaDigest": workflow.input_schema()["digest"],
+            "configuration": {"credentialRef": "cred-1"},
+            "input": {"prompt": "test prompt", "aspectRatio": "16:9", "megapixels": 1.0, "seed": 7},
+            "preparation": {"material": {"effectiveSeed": 7}},
+            "media": [],
+            "uploads": []
+        });
+        if workflow.edit {
+            payload["input"]["referenceImages"] = json!([{"mediaId": "m1"}]);
+            payload["media"] = json!([{"id":"m1","kind":"image","mime":"image/png","handle":"h1","fileName":"ref.png","byteLength":"100"}]);
+        }
+        serde_json::from_value(json!({
+            "protocolVersion": 2,
+            "negotiatedVersion": 2,
+            "enabledFeatures": [],
+            "operation": "submit",
+            "profileId": "profile-1",
+            "bindingId": "b1",
+            "capabilitySlot": if workflow.edit { "imageToImage" } else { "image" },
+            "requestId": "req-1",
+            "budgetMs": 30000,
+            "payloadJson": payload.to_string()
+        }))
+        .unwrap()
+    }
+
+    #[test]
+    fn workflow_submit_dns_failure_marks_rejected_and_retryable() {
+        let mut host = MockHost::new(|_| {
+            Err(host_err(
+                "RESOURCE_UNAVAILABLE",
+                "Outbound DNS resolution failed; test address: https://www.runninghub.cn/; system error: os error 11002",
+            ))
+        });
+        let resp = RunningHubQwen::invoke(submit_invocation(TEXT), &mut host);
+        let wire = serde_json::to_value(resp).unwrap();
+        assert_eq!(wire["error"]["code"], "RESOURCE_UNAVAILABLE");
+        assert_eq!(wire["error"]["retryable"], true);
+        assert!(wire["error"]["message"].as_str().unwrap().contains("DNS 解析失败"));
+        assert_eq!(host.writes.len(), 1);
+        assert_eq!(host.writes[0]["state"], "rejected");
+    }
+
+    #[test]
+    fn upload_dns_failure_marks_rejected_and_retryable() {
+        let mut host = MockHost::new(|_| {
+            Err(host_err(
+                "RESOURCE_UNAVAILABLE",
+                "Outbound DNS resolution failed; test address: https://www.runninghub.cn/; system error: os error 11002",
+            ))
+        });
+        let resp = RunningHubQwen::invoke(submit_invocation(EDIT), &mut host);
+        let wire = serde_json::to_value(resp).unwrap();
+        assert_eq!(wire["error"]["code"], "RESOURCE_UNAVAILABLE");
+        assert_eq!(wire["error"]["retryable"], true);
+        assert!(wire["error"]["message"].as_str().unwrap().contains("参考图上传前 DNS 解析失败"));
+        assert_eq!(host.writes.len(), 1);
+        assert_eq!(host.writes[0]["state"], "rejected");
+    }
+
+    #[test]
+    fn workflow_submit_post_send_timeout_stays_acceptance_unknown_and_non_retryable() {
+        let mut host = MockHost::new(|_| Err(host_err("TIMEOUT", "HTTP request deadline exhausted")));
+        let resp = RunningHubQwen::invoke(submit_invocation(TEXT), &mut host);
+        let wire = serde_json::to_value(resp).unwrap();
+        assert_eq!(wire["error"]["code"], "ACCEPTANCE_UNKNOWN");
+        assert_eq!(wire["error"]["retryable"], false);
+        assert!(host.writes.is_empty());
+    }
+
+    #[test]
+    fn workflow_submit_http_429_marks_rejected_and_retryable() {
+        let mut host = MockHost::new(|_| {
+            Ok(json!({
+                "status": 429,
+                "headers": [],
+                "payload": {"kind": "buffered", "bytes": []}
+            }))
+        });
+        let resp = RunningHubQwen::invoke(submit_invocation(TEXT), &mut host);
+        let wire = serde_json::to_value(resp).unwrap();
+        assert_eq!(wire["error"]["code"], "RATE_LIMITED");
+        assert_eq!(wire["error"]["retryable"], true);
+        assert_eq!(host.writes.len(), 1);
+        assert_eq!(host.writes[0]["state"], "rejected");
     }
 }
