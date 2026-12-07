@@ -292,7 +292,7 @@
     },
     {
       "pluginId": "local.thirdparty.runninghub-magi-2",
-      "version": "0.1.2",
+      "version": "0.1.3",
       "newInstall": true,
       "hostVersionRange": ">=0.6.1210",
       "upgradeFrom": [
@@ -303,9 +303,13 @@
         {
           "version": "0.1.1",
           "manifestSha256": "965fbb083520ad11143d605d36a1ea44127c79f2f44600525fe77d25bb0bebf6"
+        },
+        {
+          "version": "0.1.2",
+          "manifestSha256": "c42e1158dd3687281521ac8087a308feeec7ef300140298570140472f74ae5a5"
         }
       ],
-      "evidence": "release/evidence/20261207-runninghub-magi-2-0.1.2-online-authorization.json"
+      "evidence": "release/evidence/20261207-magi-0.1.3-online.json"
     },
     {
       "pluginId": "local.bgx.bailian-token-plan",

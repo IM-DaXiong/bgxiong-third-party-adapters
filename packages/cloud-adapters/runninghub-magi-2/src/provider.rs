@@ -332,11 +332,46 @@ fn task_id(payload: &Value) -> Result<&str> {
     Ok(id)
 }
 
+// Preserve decimal precision. RunningHub returns both JSON numbers and strings.
+fn amount(value: &Value) -> Option<String> {
+    let raw = match value {
+        Value::String(s) => s.trim().to_string(),
+        Value::Number(n) => n.to_string(),
+        _ => return None,
+    };
+    let raw = raw.strip_prefix('+').unwrap_or(&raw);
+    let (mantissa, exponent) = match raw.split_once(['e', 'E']) {
+        Some((digits, power)) => (digits, power.parse::<i32>().ok()?),
+        None => (raw, 0),
+    };
+    let (whole, fraction) = mantissa.split_once('.').unwrap_or((mantissa, ""));
+    if whole.is_empty() && fraction.is_empty() { return None; }
+    let digits = format!("{whole}{fraction}");
+    if !digits.bytes().all(|b| b.is_ascii_digit()) { return None; }
+    // Bound exponent expansion independently of the provider's response-size limit.
+    if exponent.unsigned_abs() > 1024 { return None; }
+    let point = i64::try_from(whole.len()).ok()? + i64::from(exponent);
+    let (integer, decimal) = if point <= 0 {
+        (String::from("0"), format!("{}{digits}", "0".repeat((-point) as usize)))
+    } else if point as usize >= digits.len() {
+        (format!("{digits}{}", "0".repeat(point as usize - digits.len())), String::new())
+    } else {
+        (digits[..point as usize].to_string(), digits[point as usize..].to_string())
+    };
+    let integer = integer.trim_start_matches('0');
+    let integer = if integer.is_empty() { "0" } else { integer };
+    Some(if decimal.is_empty() { integer.to_string() } else { format!("{integer}.{decimal}") })
+}
+
 fn usage(value: &Value) -> Value {
     let info = &value["usage"];
-    if info.is_null() || !info.is_object() {
-        return Value::Null;
-    }
+    // The task list may repeat the summary and may contain separately billed child tasks.
+    let detail = value["taskId"].as_str().and_then(|id| {
+        value["taskUsageList"].as_array()?.iter().find(|row| {
+            let task = &row["taskId"];
+            task.as_str() == Some(id) || task.as_u64().is_some_and(|n| n.to_string() == id)
+        })
+    });
     let mut measurements = Vec::new();
     for (field, metric, unit) in [
         ("taskCostTime", "task_cost_time", "seconds"),
@@ -345,7 +380,8 @@ fn usage(value: &Value) -> Value {
         ("thirdPartyConsumeMoney", "third_party_consume_money", "currency"),
         ("chargedPoint", "charged_point", "points"),
     ] {
-        if let Some(amount) = info[field].as_str().filter(|s| !s.is_empty()) {
+        if let Some(amount) = amount(&info[field]).or_else(|| amount(&detail?["usage"][field])) {
+            let unit = if unit == "seconds" { unit.to_string() } else { format!("{}/{unit}", crate::parameters::PLUGIN) };
             measurements.push(json!({
                 "metric": format!("local.thirdparty.runninghub-magi-2/{metric}"),
                 "unit": unit,

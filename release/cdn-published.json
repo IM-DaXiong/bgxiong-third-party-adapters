@@ -199,6 +199,10 @@
     "local.thirdparty.runninghub-qwen-image-21-0.1.7.zip": {
       "bytes": 240669,
       "sha256": "1e7fe6d1f919f1aec0b116f44a14a850be6170249243e2fa2d66cd5944c59a39"
+    },
+    "local.thirdparty.runninghub-magi-2-0.1.3.zip": {
+      "bytes": 238397,
+      "sha256": "ef3b54c65758ce9ecf239e24aaa0f7745d87ae4c515d822e66ae6e15cd193843"
     }
   },
   "schemaVersion": 1

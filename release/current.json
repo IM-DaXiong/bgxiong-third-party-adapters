@@ -1764,55 +1764,55 @@
     },
     {
       "pluginId": "local.thirdparty.runninghub-magi-2",
-      "version": "0.1.2",
+      "version": "0.1.3",
       "kind": "installable",
       "validation": "sdk_package_and_install_envelope_validated",
       "sourceManifest": "packages/cloud-adapters/runninghub-magi-2/manifest.json",
       "files": [
         {
           "path": "adapter-install.json",
-          "source": "artifacts/current/local.thirdparty.runninghub-magi-2/0.1.2/adapter-install.json",
-          "sha256": "cbb988a6376c11e42b37bf721c19805cf0a91ab92a0861c6857b57bcf744f12b"
+          "source": "artifacts/current/local.thirdparty.runninghub-magi-2/0.1.3/adapter-install.json",
+          "sha256": "2901fdf9295cf79281efe6926990b5e54a4973c4fea2f1b52d36482c424940e8"
         },
         {
           "path": "LICENSE",
-          "source": "artifacts/current/local.thirdparty.runninghub-magi-2/0.1.2/LICENSE",
+          "source": "artifacts/current/local.thirdparty.runninghub-magi-2/0.1.3/LICENSE",
           "sha256": "167618679a782bcde34af87d1f7c45afa2d11677d8c5d9f3ff540d4e5935a504"
         },
         {
           "path": "package/adapter.wasm",
-          "source": "artifacts/current/local.thirdparty.runninghub-magi-2/0.1.2/package/adapter.wasm",
-          "sha256": "dca0c59d9dcfe53022410fc24bc0df029838f66601b5a8210c86584709285182"
+          "source": "artifacts/current/local.thirdparty.runninghub-magi-2/0.1.3/package/adapter.wasm",
+          "sha256": "367581341776d197d27cf1f2143d722f9655b12d31d6e3bfbfcacc92fbeeedbe"
         },
         {
           "path": "package/manifest.json",
-          "source": "artifacts/current/local.thirdparty.runninghub-magi-2/0.1.2/package/manifest.json",
-          "sha256": "c42e1158dd3687281521ac8087a308feeec7ef300140298570140472f74ae5a5"
+          "source": "artifacts/current/local.thirdparty.runninghub-magi-2/0.1.3/package/manifest.json",
+          "sha256": "449df5e26558216620bc35cdf17dc69b2a48503c0e1b2cb2c73167ed14378b8e"
         },
         {
           "path": "package/manifest.sha256",
-          "source": "artifacts/current/local.thirdparty.runninghub-magi-2/0.1.2/package/manifest.sha256",
-          "sha256": "6407f657f6e36b0d653839b86c744a7fb80e33285a11efa6982ad8d5508eca97"
+          "source": "artifacts/current/local.thirdparty.runninghub-magi-2/0.1.3/package/manifest.sha256",
+          "sha256": "d7e598e7e28f651eac3de891294aa21ce9c5554538dd0174b1426201d40487ad"
         },
         {
           "path": "README.md",
-          "source": "artifacts/current/local.thirdparty.runninghub-magi-2/0.1.2/README.md",
+          "source": "artifacts/current/local.thirdparty.runninghub-magi-2/0.1.3/README.md",
           "sha256": "6ae7c02a03bb670cad96402a2e59953513a61e4b65d119b5e85855e683ff3a28"
         },
         {
           "path": "README.txt",
-          "source": "artifacts/current/local.thirdparty.runninghub-magi-2/0.1.2/README.txt",
-          "sha256": "4cef32aaf15736bd7c9b657154a5b57e6a7edb02235a2a32179085b7d5ec4133"
+          "source": "artifacts/current/local.thirdparty.runninghub-magi-2/0.1.3/README.txt",
+          "sha256": "e60466b422726d3e0a7b17b581f4b21a6ed04ce4aab18663af7e02059f065b29"
         },
         {
           "path": "SHA256SUMS",
-          "source": "artifacts/current/local.thirdparty.runninghub-magi-2/0.1.2/SHA256SUMS",
-          "sha256": "dd9b66187790070e44b5b19bf8b1ba8adb46b536f409d30034f30cc0043fd1c3"
+          "source": "artifacts/current/local.thirdparty.runninghub-magi-2/0.1.3/SHA256SUMS",
+          "sha256": "747dbb17efa5538af18905f2f8aafd4a911a1e728d64c7250c2a759c5475e9fc"
         },
         {
           "path": "安装说明.txt",
-          "source": "artifacts/current/local.thirdparty.runninghub-magi-2/0.1.2/安装说明.txt",
-          "sha256": "4e336b0733900ec0d3182cc5ab8d02eff4b4c9e8117a20f3c24536f7f8295889"
+          "source": "artifacts/current/local.thirdparty.runninghub-magi-2/0.1.3/安装说明.txt",
+          "sha256": "f4fa12211c3b304c25b145d412216fd49035580c3edc5f9137ab3aad7c906067"
         }
       ]
     },

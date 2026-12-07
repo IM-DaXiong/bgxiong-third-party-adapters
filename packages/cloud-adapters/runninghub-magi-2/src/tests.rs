@@ -251,9 +251,21 @@ fn submit_text_to_video_and_query_mp4() {
     let mut query_payload = body.clone();
     query_payload["vendorTaskId"] = json!("task-1");
     query_payload["resumeToken"] = accepted["resumeToken"].clone();
+    host.query["usage"] = json!({"taskCostTime":"0","thirdPartyConsumeMoney":" 13.2 ","consumeMoney":null,"chargedPoint":"pending"});
+    host.query["taskUsageList"] = json!([
+        {"taskId":"child","usage":{"consumeMoney":999}},
+        {"taskId":"task-1","usage":{"thirdPartyConsumeMoney":13.2,"consumeMoney":1.25,"consumeCoins":"1.5e-2"}}
+    ]);
     let queried = result_of(&invoke(&mut host, "query", &query_payload));
     assert_eq!(queried["status"], "succeeded");
     assert_eq!(queried["outputs"][0]["role"], "video");
+    let rows = queried["usage"]["measurements"].as_array().unwrap();
+    assert_eq!(rows.len(), 4);
+    assert_eq!(rows[0]["amount"], "0");
+    assert_eq!(rows[1]["amount"], "1.25");
+    assert_eq!(rows[2]["amount"], "0.015");
+    assert_eq!(rows[3]["amount"], "13.2");
+    assert_eq!(rows[3]["unit"], "local.thirdparty.runninghub-magi-2/currency");
 }
 
 #[test]
@@ -322,9 +334,21 @@ fn submit_reference_uploads_download_url_and_queries_mp4() {
     let mut query_payload = body.clone();
     query_payload["vendorTaskId"] = json!("task-1");
     query_payload["resumeToken"] = accepted["resumeToken"].clone();
+    host.query["usage"] = json!({"taskCostTime":"0","thirdPartyConsumeMoney":" 13.2 ","consumeMoney":null,"chargedPoint":"pending"});
+    host.query["taskUsageList"] = json!([
+        {"taskId":"child","usage":{"consumeMoney":999}},
+        {"taskId":"task-1","usage":{"thirdPartyConsumeMoney":13.2,"consumeMoney":1.25,"consumeCoins":"1.5e-2"}}
+    ]);
     let queried = result_of(&invoke(&mut host, "query", &query_payload));
     assert_eq!(queried["status"], "succeeded");
     assert_eq!(queried["outputs"][0]["role"], "video");
+    let rows = queried["usage"]["measurements"].as_array().unwrap();
+    assert_eq!(rows.len(), 4);
+    assert_eq!(rows[0]["amount"], "0");
+    assert_eq!(rows[1]["amount"], "1.25");
+    assert_eq!(rows[2]["amount"], "0.015");
+    assert_eq!(rows[3]["amount"], "13.2");
+    assert_eq!(rows[3]["unit"], "local.thirdparty.runninghub-magi-2/currency");
 }
 
 #[test]
