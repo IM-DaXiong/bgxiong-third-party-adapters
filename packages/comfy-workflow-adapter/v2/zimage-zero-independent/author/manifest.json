@@ -1,5 +1,5 @@
 {
-  "artifactSha256": "992c84a28d440fd382d1952c9b8f837c90b8b582287be40290f5249fd44bd287",
+  "artifactSha256": "45add792727c2355db73c7052211eede1b5bf17850f5645e58d8764c9ffbb2bd",
   "displayName": "Z-Image-Turbo",
   "entry": "adapter.wasm",
   "language": "rust",
@@ -33,5 +33,5 @@
   },
   "requiredFeatures": [],
   "schemaVersion": 2,
-  "version": "1.0.5"
+  "version": "1.1.0"
 }

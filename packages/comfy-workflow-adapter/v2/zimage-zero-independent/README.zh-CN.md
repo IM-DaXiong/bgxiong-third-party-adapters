@@ -1,3 +1,7 @@
+# Z-Image-Turbo 独立作者源码
+
+当前 `author/manifest.json` / Cargo 版本目标是 **1.1.0**：去重本机 Z-Image-Turbo 多份文生图工作流（turbo / 1080 / 4K / guagua / image_z_image_4k），统一为一个文生图操作；输入仍声明 width/height，但 uiSchema 不再暴露裸宽高数字框，由宿主按 Flux 同款提供画幅+清晰度。官方尚无多图参考与固定提示词写法，故不做多参考槽，也不做左侧 skill。
+
 # Z-Image零外部技术提示独立作者源码归档
 
 当前 `author/manifest.json` 版本是 **1.0.2**（`14c9d89` 从归档叙述中的 1.0.1 抬高）。这是 0.6.1028 验收过的 `local.zeroauthor.comfy-zimage-turbo` 作者源码；2026-10-24 归入时的文字仍按 1.0.1 描述，不以那一句覆盖 manifest。没有在本说明里把 1.0.2 写成一次新的 GPU 验收。
