@@ -131,11 +131,19 @@
     },
     "class_type": "CreateVideo"
   },
+  "115": {
+    "inputs": {
+      "aspect_ratio": "16:9 (Widescreen)",
+      "megapixels": 0.4,
+      "multiple": 32
+    },
+    "class_type": "ResolutionSelector"
+  },
   "136": {
     "inputs": {
       "prompt": "",
-      "width": 864,
-      "height": 480,
+      "width": ["115", 0],
+      "height": ["115", 1],
       "length": 22,
       "ref_image_size": "match",
       "clip": [

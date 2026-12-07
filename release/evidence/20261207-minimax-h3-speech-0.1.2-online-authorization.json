@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "kind": "ownerAuthorizedBeforeOnlineAcceptance",
+  "authorization": "用户于 2026-12-07 明确要求把 MiniMax-H3 原声数字人 0.1.2 发布到生产 CDN，供已安装 0.1.0 与 0.1.1 的客户端在线更新。该版改为使用与视频生成相同的 ResolutionSelector。",
+  "packages": [
+    {
+      "pluginId": "local.bgx.minimax-h3-speech",
+      "version": "0.1.2",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1208",
+      "upgradeFrom": [
+        {
+          "version": "0.1.0",
+          "manifestSha256": "6259614862f0697c4801c3d0ba85ada956a4d64d7e00b8aa2b530a26c3995a14"
+        },
+        {
+          "version": "0.1.1",
+          "manifestSha256": "8bb63dba5e7eac26d3f3249893e6591d72440c806b9e8b15435b852df3880664"
+        }
+      ],
+      "targetZipBytes": 213442,
+      "targetZipSha256": "70f8438be28c6d272e6caef6059ca0782dcd8dfb899d49bdddb9d9b01b698e86"
+    }
+  ],
+  "sourceLock": "release/evidence/20261207-minimax-h3-speech-0.1.2-upgrade-source.json"
+}

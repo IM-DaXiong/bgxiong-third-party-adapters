@@ -1,5 +1,5 @@
 {
-  "artifactSha256": "b0065711f139b045ad50410d6424c55a8d0c6bea1230aa48f45d4418600c61ea",
+  "artifactSha256": "81a39e9f3a5caf7238f4a929d4b46fb1f02493d145159639e2c530dbbac8aec4",
   "displayName": "MiniMax-H3 原声数字人",
   "entry": "adapter.wasm",
   "language": "rust",
@@ -41,5 +41,5 @@
     "operation-preflight-v1"
   ],
   "schemaVersion": 2,
-  "version": "0.1.1"
+  "version": "0.1.2"
 }

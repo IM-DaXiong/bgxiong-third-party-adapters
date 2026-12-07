@@ -84,37 +84,82 @@ fn receipt(input: &Value) -> Value {
     json!({"portraitMediaId":input["portrait"][0]["mediaId"],"drivingAudioMediaId":input["drivingAudio"][0]["mediaId"],
         "drivingAudioSha256":input["audio"]["sha256"],"drivingAudioDurationMs":input["audio"]["durationMs"],"audioPolicy":"preserve_driving_audio"})
 }
+fn aspect_combo(ratio: &str) -> Result<&'static str, Failure> {
+    match ratio {
+        "1:1" => Ok("1:1 (Square)"),
+        "2:3" => Ok("2:3 (Portrait Photo)"),
+        "3:2" => Ok("3:2 (Photo)"),
+        "3:4" => Ok("3:4 (Portrait Standard)"),
+        "4:3" => Ok("4:3 (Standard)"),
+        "9:16" => Ok("9:16 (Portrait Widescreen)"),
+        "16:9" => Ok("16:9 (Widescreen)"),
+        "21:9" => Ok("21:9 (Ultrawide)"),
+        _ => Err(invalid("请选择支持的画幅")),
+    }
+}
+fn megapixels(parameters: &Value) -> Result<f64, Failure> {
+    parameters["megapixels"]
+        .as_f64()
+        .filter(|v| (0.1..=16.0).contains(v))
+        .ok_or_else(|| invalid("分辨率范围为 0.1 至 16 百万像素"))
+}
+/// Same arithmetic as ComfyUI `ResolutionSelector.execute`.
+/// Source: `projects/runninghub-h3-author-20261027/materials/official-20261028/nodes_resolution.py`.
+/// `total_pixels = megapixels * 1024 * 1024`, then each axis is the nearest `multiple`.
+fn selector_size(combo: &str, megapixels: f64) -> Result<(u64, u64), Failure> {
+    let (width_ratio, height_ratio) = match combo {
+        "1:1 (Square)" => (1.0, 1.0),
+        "2:3 (Portrait Photo)" => (2.0, 3.0),
+        "3:2 (Photo)" => (3.0, 2.0),
+        "3:4 (Portrait Standard)" => (3.0, 4.0),
+        "4:3 (Standard)" => (4.0, 3.0),
+        "9:16 (Portrait Widescreen)" => (9.0, 16.0),
+        "16:9 (Widescreen)" => (16.0, 9.0),
+        "21:9 (Ultrawide)" => (21.0, 9.0),
+        _ => return Err(invalid("请选择支持的画幅")),
+    };
+    let scale = sqrt_positive(megapixels * 1024.0 * 1024.0 / (width_ratio * height_ratio));
+    // Python round is half-to-even. The node uses that, not half-away-from-zero.
+    let nearest = |ratio: f64| {
+        let steps = ratio * scale / 32.0;
+        let floor = floor_positive(steps);
+        let fraction = steps - floor;
+        let chosen = if fraction > 0.5 {
+            floor + 1.0
+        } else if fraction < 0.5 {
+            floor
+        } else if (floor as i64) % 2 == 0 {
+            floor
+        } else {
+            floor + 1.0
+        };
+        (chosen * 32.0) as u64
+    };
+    Ok((nearest(width_ratio), nearest(height_ratio)))
+}
+fn sqrt_positive(value: f64) -> f64 {
+    if value <= 0.0 {
+        return 0.0;
+    }
+    let mut guess = value;
+    for _ in 0..24 {
+        guess = (guess + value / guess) * 0.5;
+    }
+    guess
+}
+fn floor_positive(value: f64) -> f64 {
+    if value <= 0.0 {
+        return 0.0;
+    }
+    let whole = value as u64 as f64;
+    if whole > value { whole - 1.0 } else { whole }
+}
 fn output_dimensions(parameters: &Value) -> Result<(u64, u64), Failure> {
     if parameters["fps"] != FPS {
         return Err(invalid("MiniMax-H3 语音驱动使用 24 fps"));
     }
-    let ratio: f64 = match parameters["aspectRatio"].as_str() {
-        Some("1:1") => 1.0,
-        Some("4:3") => 4.0 / 3.0,
-        Some("3:4") => 3.0 / 4.0,
-        Some("3:2") => 1.5,
-        Some("2:3") => 2.0 / 3.0,
-        Some("16:9") => 16.0 / 9.0,
-        Some("9:16") => 9.0 / 16.0,
-        Some("21:9") => 21.0 / 9.0,
-        _ => return Err(invalid("请选择支持的画幅")),
-    };
-    let mp = parameters["megapixels"]
-        .as_f64()
-        .filter(|v| (0.1..=16.0).contains(v))
-        .ok_or_else(|| invalid("分辨率范围为 0.1 至 16 百万像素"))?;
-    // Round each axis to the nearest native 32-pixel block without libm on WASI.
-    fn axis(square_pixels: f64) -> u64 {
-        let mut blocks = 1;
-        while (32 * blocks + 16) as f64 * ((32 * blocks + 16) as f64) <= square_pixels {
-            blocks += 1;
-        }
-        blocks * 32
-    }
-    Ok((
-        axis(mp * 1_000_000.0 * ratio),
-        axis(mp * 1_000_000.0 / ratio),
-    ))
+    let combo = aspect_combo(parameters["aspectRatio"].as_str().unwrap_or(""))?;
+    selector_size(combo, megapixels(parameters)?)
 }
 fn graph(input: &Value, image: &str, audio: &str) -> Result<Value, Failure> {
     let duration = input["audio"]["durationMs"]
@@ -122,7 +167,8 @@ fn graph(input: &Value, image: &str, audio: &str) -> Result<Value, Failure> {
         .ok_or_else(|| invalid("缺少音频时长"))?;
     let (frames, model_frames) = timing(duration)?;
     let params = &input["parameters"];
-    let (width, height) = output_dimensions(params)?;
+    let combo = aspect_combo(params["aspectRatio"].as_str().unwrap_or(""))?;
+    let megapixels = megapixels(params)?;
     let seed = params["seed"]
         .as_u64()
         .filter(|v| *v <= 4294967045)
@@ -140,9 +186,11 @@ fn graph(input: &Value, image: &str, audio: &str) -> Result<Value, Failure> {
     };
     let mut g: Value =
         serde_json::from_str(include_str!("../workflows/api.json")).expect("frozen graph");
+    let selector = &mut g["115"]["inputs"];
+    selector["aspect_ratio"] = json!(combo);
+    selector["megapixels"] = json!(megapixels);
+    selector["multiple"] = json!(32);
     let condition = &mut g["136"]["inputs"];
-    condition["width"] = json!(width);
-    condition["height"] = json!(height);
     condition["length"] = json!(model_frames);
     condition["prompt"] = json!(prompt);
     g["129"]["inputs"]["noise_seed"] = json!(seed);
@@ -403,8 +451,14 @@ mod tests {
         assert_eq!(graph["141"]["inputs"]["audio"], "s6_speech.wav");
         assert_eq!(graph["136"]["inputs"]["length"], 56);
         assert_eq!(graph["142"]["inputs"]["length"], 48);
-        assert_eq!(graph["136"]["inputs"]["width"], 480);
-        assert_eq!(graph["136"]["inputs"]["height"], 832);
+        assert_eq!(graph["115"]["inputs"]["aspect_ratio"], "9:16 (Portrait Widescreen)");
+        assert_eq!(graph["115"]["inputs"]["megapixels"], 0.4);
+        assert_eq!(graph["115"]["inputs"]["multiple"], 32);
+        assert_eq!(graph["136"]["inputs"]["width"], json!(["115", 0]));
+        assert_eq!(graph["136"]["inputs"]["height"], json!(["115", 1]));
+        assert_eq!(selector_size("9:16 (Portrait Widescreen)", 0.4).unwrap(), (480, 864));
+        assert_eq!(selector_size("3:4 (Portrait Standard)", 0.92).unwrap(), (864, 1120));
+        assert_eq!(selector_size("16:9 (Widescreen)", 0.4).unwrap(), (864, 480));
         let prompt = graph["136"]["inputs"]["prompt"].as_str().unwrap();
         let soundtrack = "Use <Picture 1> as a reference frame and <Audio 1> exactly as it is.";
         let framing = "Keep the framing, crop, camera height, and background of <Picture 1>. Do not zoom in or raise the camera.";
