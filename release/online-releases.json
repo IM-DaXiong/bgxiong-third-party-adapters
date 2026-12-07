@@ -86,11 +86,11 @@
     },
     {
       "pluginId": "local.zeroauthor.comfy-zimage-turbo",
-      "version": "1.0.4",
+      "version": "1.0.5",
       "newInstall": true,
       "hostVersionRange": ">=0.6.1125",
       "upgradeFrom": [],
-      "evidence": "release/evidence/20261123-current-adapters-host-range-authorization.json"
+      "evidence": "release/evidence/20261207-zimage-turbo-1.0.5-credentialref-online-authorization.json"
     },
     {
       "pluginId": "local.bgx.wan22-s2v",

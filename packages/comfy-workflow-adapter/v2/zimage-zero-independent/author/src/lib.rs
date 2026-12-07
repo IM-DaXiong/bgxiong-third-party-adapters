@@ -21,7 +21,7 @@ const MAX_PROMPT: usize = 8000;
 const MAX_SEED: u64 = 9007199254740991;
 const INPUT_SCHEMA: &str = include_str!("../schemas/input.json");
 const OUTPUT_SCHEMA: &str = r#"{"type":"object","properties":{"description":{"type":"string"}},"required":["description"],"additionalProperties":false}"#;
-const CONFIG_SCHEMA: &str = r#"{"type":"object","properties":{"endpointBaseUrl":{"type":"string","minLength":1}},"required":["endpointBaseUrl"],"additionalProperties":false}"#;
+const CONFIG_SCHEMA: &str = r#"{"type":"object","properties":{"endpointBaseUrl":{"type":"string","minLength":1},"credentialRef":{"type":["string","null"]}},"required":["endpointBaseUrl","credentialRef"],"additionalProperties":false}"#;
 const RESUME_SCHEMA: &str = include_str!("../schemas/resume.json");
 
 type Outcome<T> = Result<T, Failure>;
