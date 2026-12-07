@@ -225,7 +225,44 @@ fn graph(input: &Value, image: &str, audio: &str) -> Result<Value, Failure> {
     g["144"]["inputs"]["length"] = json!(frames);
     g["137"]["inputs"]["image"] = json!(image);
     g["143"]["inputs"]["audio"] = json!(audio);
+    // Frozen api.json keeps length 5 / 1 as placeholders. Soundtrack templates also
+    // default to a 5-second (124-frame) grid. Refuse any graph that still carries
+    // those defaults when the driving audio is a different length.
+    ensure_audio_length_written(&g, duration, frames, model_frames)?;
     Ok(g)
+}
+/// Soundtrack Float(Duration)=5 becomes 124 frames. The frozen speech graph keeps
+/// length 5 on node 136 until this package overwrites it from durationMs.
+const PLACEHOLDER_MODEL_FRAMES: u64 = 5;
+const SOUNDTRACK_DEFAULT_MODEL_FRAMES: u64 = 124;
+fn ensure_audio_length_written(
+    graph: &Value,
+    duration_ms: u64,
+    frames: u64,
+    model_frames: u64,
+) -> Result<(), Failure> {
+    let written_model = graph["136"]["inputs"]["length"]
+        .as_u64()
+        .ok_or_else(|| invalid("生成图缺少参考生视频帧数"))?;
+    let written_delivery = graph["144"]["inputs"]["length"]
+        .as_u64()
+        .ok_or_else(|| invalid("生成图缺少交付裁帧数"))?;
+    let (expected_frames, expected_model) = timing(duration_ms)?;
+    if frames != expected_frames || model_frames != expected_model {
+        return Err(invalid("参考音时长与生成图帧数不一致"));
+    }
+    if written_model != model_frames || written_delivery != frames {
+        if written_model == PLACEHOLDER_MODEL_FRAMES {
+            return Err(invalid("参考音时长没有写入生成图，仍是占位帧数"));
+        }
+        if written_model == SOUNDTRACK_DEFAULT_MODEL_FRAMES {
+            return Err(invalid(
+                "参考音时长没有写入生成图，仍是音轨模板默认的五秒帧数",
+            ));
+        }
+        return Err(invalid("参考音时长没有写入生成图的视频帧数"));
+    }
+    Ok(())
 }
 fn unavailable_node(class: &str) -> Failure {
     Failure::new(
@@ -551,6 +588,9 @@ mod tests {
         assert_eq!(timing(2000).unwrap(), (48, 56));
         assert_eq!(timing(2333).unwrap(), (56, 56));
         assert_eq!(timing(2334).unwrap(), (57, 73));
+        assert_eq!(timing(5000).unwrap(), (120, 124));
+        assert_eq!(timing(8000).unwrap(), (192, 192));
+        assert_eq!(timing(8290).unwrap(), (199, 209));
         assert_eq!(timing(149666).unwrap(), (3592, 3592));
         for ms in 1..=149_666 {
             let (frames, request) = timing(ms).unwrap();
@@ -562,6 +602,25 @@ mod tests {
         assert!(timing(149_667).unwrap_err().message.contains("3600"));
         assert!(timing(150_000).unwrap_err().message.contains("3600"));
         assert!(timing(150_001).unwrap_err().message.contains("150"));
+    }
+    #[test]
+    fn eight_second_audio_overwrites_placeholder_and_five_second_defaults() {
+        let input = json!({"instruction":"Look into the camera","audio":{"durationMs":8000},
+            "parameters":{"fps":24,"seed":20,"aspectRatio":"9:16","megapixels":0.4}});
+        let graph = graph(&input, "face.png", "speech.wav").unwrap();
+        assert_eq!(graph["136"]["inputs"]["length"], 192);
+        assert_eq!(graph["144"]["inputs"]["length"], 192);
+        assert_ne!(graph["136"]["inputs"]["length"], PLACEHOLDER_MODEL_FRAMES);
+        assert_ne!(graph["136"]["inputs"]["length"], SOUNDTRACK_DEFAULT_MODEL_FRAMES);
+        let mut leftover = serde_json::from_str::<Value>(include_str!("../workflows/api.json")).unwrap();
+        leftover["144"]["inputs"]["length"] = json!(1);
+        let err = ensure_audio_length_written(&leftover, 8000, 192, 192).unwrap_err();
+        assert!(err.message.contains("占位"));
+        leftover["136"]["inputs"]["length"] = json!(SOUNDTRACK_DEFAULT_MODEL_FRAMES);
+        leftover["144"]["inputs"]["length"] = json!(120);
+        let err = ensure_audio_length_written(&leftover, 8000, 192, 192).unwrap_err();
+        assert!(err.message.contains("五秒"));
+        ensure_audio_length_written(&graph, 8000, 192, 192).unwrap();
     }
     #[test]
     fn missing_turbo_resources_name_the_absent_item() {
