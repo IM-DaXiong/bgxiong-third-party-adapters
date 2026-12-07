@@ -180,6 +180,10 @@
       "bytes": 212903,
       "sha256": "979f8c7cf9e7d502ea95bbe4d5192f9894c14e7cdfc4c53b4e23ed76eacd6eb8"
     },
+    "local.bgx.minimax-h3-speech-0.1.1.zip": {
+      "bytes": 211509,
+      "sha256": "4d5ce49fc09e778581be815ea315d3a36def52c694086b814f41191f140c9487"
+    },
     "local.thirdparty.kling4-omni-1.0.0.zip": {
       "bytes": 292429,
       "sha256": "57fcac987e8c54a02f77c532cb765a072293c9ad8b164f16a971b1ce803924b3"

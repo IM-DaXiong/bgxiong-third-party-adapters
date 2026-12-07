@@ -458,11 +458,16 @@
     },
     {
       "pluginId": "local.bgx.minimax-h3-speech",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "newInstall": true,
       "hostVersionRange": ">=0.6.1208",
-      "upgradeFrom": [],
-      "evidence": "release/evidence/20261205-minimax-h3-speech-0.1.0-online-authorization.json"
+      "upgradeFrom": [
+        {
+          "version": "0.1.0",
+          "manifestSha256": "6259614862f0697c4801c3d0ba85ada956a4d64d7e00b8aa2b530a26c3995a14"
+        }
+      ],
+      "evidence": "release/evidence/20261207-minimax-h3-speech-0.1.1-online-authorization.json"
     },
     {
       "pluginId": "local.thirdparty.kling4-omni",

@@ -1,5 +1,5 @@
 {
-  "artifactSha256": "891dab86b1d7517e633d763a2f5f24db004804fa478da03fdc174345b5808d79",
+  "artifactSha256": "b0065711f139b045ad50410d6424c55a8d0c6bea1230aa48f45d4418600c61ea",
   "displayName": "MiniMax-H3 原声数字人",
   "entry": "adapter.wasm",
   "language": "rust",
