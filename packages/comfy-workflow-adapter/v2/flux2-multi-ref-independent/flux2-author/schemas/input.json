@@ -60,8 +60,8 @@
     },
     "referenceImages": {
       "type": "array",
-      "minItems": 2,
-      "maxItems": 2,
+      "minItems": 1,
+      "maxItems": 8,
       "items": {
         "type": "object",
         "properties": {
@@ -75,7 +75,7 @@
         ],
         "additionalProperties": false
       },
-      "title": "有序双参考原图：图1、图2"
+      "title": "有序参考图（1～8 张）"
     }
   },
   "required": [
