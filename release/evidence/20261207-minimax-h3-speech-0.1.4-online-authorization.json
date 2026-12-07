@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "kind": "ownerAuthorizedBeforeOnlineAcceptance",
+  "authorization": "用户于 2026-12-07 明确要求用 CDN 发布工具把 MiniMax-H3 原声数字人 0.1.4 推上生产 CDN，供已安装 0.1.0、0.1.1 与 0.1.2 的客户端在线更新。该版改为 R2V Turbo 6 步单图原声。",
+  "packages": [
+    {
+      "pluginId": "local.bgx.minimax-h3-speech",
+      "version": "0.1.4",
+      "hostVersionRange": ">=0.6.1208",
+      "targetZipBytes": 214487,
+      "targetZipSha256": "99f177b8121bc8f862eb9a85c9fde6ff47512e471d7a9fa37b296523d62348cf",
+      "newInstall": true,
+      "upgradeFrom": [
+        {
+          "version": "0.1.0",
+          "manifestSha256": "6259614862f0697c4801c3d0ba85ada956a4d64d7e00b8aa2b530a26c3995a14"
+        },
+        {
+          "version": "0.1.1",
+          "manifestSha256": "8bb63dba5e7eac26d3f3249893e6591d72440c806b9e8b15435b852df3880664"
+        },
+        {
+          "version": "0.1.2",
+          "manifestSha256": "2c5d0834a94ff3f28d868c6887c86bff1c9e1fac9d6c9f25aac8c74f96a4c133"
+        }
+      ]
+    }
+  ],
+  "sourceLock": "release/evidence/20261207-minimax-h3-speech-0.1.4-upgrade-source.json"
+}

@@ -203,6 +203,10 @@
     "local.thirdparty.runninghub-magi-2-0.1.3.zip": {
       "bytes": 238397,
       "sha256": "ef3b54c65758ce9ecf239e24aaa0f7745d87ae4c515d822e66ae6e15cd193843"
+    },
+    "local.bgx.minimax-h3-speech-0.1.4.zip": {
+      "bytes": 214487,
+      "sha256": "99f177b8121bc8f862eb9a85c9fde6ff47512e471d7a9fa37b296523d62348cf"
     }
   },
   "schemaVersion": 1

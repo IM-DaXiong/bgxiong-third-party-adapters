@@ -1926,40 +1926,40 @@
     },
     {
       "pluginId": "local.bgx.minimax-h3-speech",
-      "version": "0.1.2",
+      "version": "0.1.4",
       "kind": "installable",
       "validation": "sdk_package_and_install_envelope_validated",
       "sourceManifest": "packages/workflow-adapters/minimax-h3-speech/manifest.json",
       "files": [
         {
           "path": "LICENSE",
-          "source": "artifacts/current/local.bgx.minimax-h3-speech/0.1.2/LICENSE",
+          "source": "artifacts/current/local.bgx.minimax-h3-speech/0.1.4/LICENSE",
           "sha256": "19c5bb9eefcd9effaed5737f36107c43865ebe9ee0b2ece412339d0d5003dceb"
         },
         {
           "path": "README.txt",
-          "source": "artifacts/current/local.bgx.minimax-h3-speech/0.1.2/README.txt",
-          "sha256": "83f1969b50b26535082cc9d29df03bc0ddf37271d29ea2628921cb1181e740a5"
+          "source": "artifacts/current/local.bgx.minimax-h3-speech/0.1.4/README.txt",
+          "sha256": "f6069b6e60bf98991f074ef9f104d6d17beb09e08e819b47b8ee6da64642df92"
         },
         {
           "path": "adapter-install.json",
-          "source": "artifacts/current/local.bgx.minimax-h3-speech/0.1.2/adapter-install.json",
-          "sha256": "328ad7c417e37d540fd2624fdf7b815caeba6593f3a7830e1d15f632aa2dba6d"
+          "source": "artifacts/current/local.bgx.minimax-h3-speech/0.1.4/adapter-install.json",
+          "sha256": "87bb0d0d193618f61b2d17bcb0c55e7018400330233780825840d6f82345c531"
         },
         {
           "path": "package/adapter.wasm",
-          "source": "artifacts/current/local.bgx.minimax-h3-speech/0.1.2/package/adapter.wasm",
-          "sha256": "81a39e9f3a5caf7238f4a929d4b46fb1f02493d145159639e2c530dbbac8aec4"
+          "source": "artifacts/current/local.bgx.minimax-h3-speech/0.1.4/package/adapter.wasm",
+          "sha256": "0bef117e41d663273aa6691dd86d83e4bbec243893aa8d6d032e2e5abcff4a9d"
         },
         {
           "path": "package/manifest.json",
-          "source": "artifacts/current/local.bgx.minimax-h3-speech/0.1.2/package/manifest.json",
-          "sha256": "2c5d0834a94ff3f28d868c6887c86bff1c9e1fac9d6c9f25aac8c74f96a4c133"
+          "source": "artifacts/current/local.bgx.minimax-h3-speech/0.1.4/package/manifest.json",
+          "sha256": "0202d0feb5b942225c6b943296d5631d7676420374a547a6ed85533e66874a75"
         },
         {
           "path": "package/manifest.sha256",
-          "source": "artifacts/current/local.bgx.minimax-h3-speech/0.1.2/package/manifest.sha256",
-          "sha256": "6586565b6d8258dbf8771c9c79f437eeae7aeabd5636a9891b20deea9fdfa4fd"
+          "source": "artifacts/current/local.bgx.minimax-h3-speech/0.1.4/package/manifest.sha256",
+          "sha256": "81aefe6771becd65bd983643a74920307be4342224eb0688acd4b47cf76854ce"
         }
       ]
     },

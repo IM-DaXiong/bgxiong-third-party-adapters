@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "kind": "ownerAuthorizedBeforeOnlineAcceptance",
+  "authorization": "Owner requested pushing the fee parsing fix to git and the production CDN for immediate online update on 2026-12-07. Adapter query regression, exact package build and SDK package checks passed. Production client online acceptance follows publication.",
+  "packages": [
+    {
+      "pluginId": "local.thirdparty.runninghub-magi-2",
+      "version": "0.1.3",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1210",
+      "upgradeFrom": [
+        {
+          "version": "0.1.0",
+          "manifestSha256": "364330279e0240d33666e0435a31acdd5b0589d4999424455bb1a2a5e90f911d"
+        },
+        {
+          "version": "0.1.1",
+          "manifestSha256": "965fbb083520ad11143d605d36a1ea44127c79f2f44600525fe77d25bb0bebf6"
+        },
+        {
+          "version": "0.1.2",
+          "manifestSha256": "c42e1158dd3687281521ac8087a308feeec7ef300140298570140472f74ae5a5"
+        }
+      ],
+      "targetZipBytes": 238397,
+      "targetZipSha256": "ef3b54c65758ce9ecf239e24aaa0f7745d87ae4c515d822e66ae6e15cd193843"
+    }
+  ],
+  "sourceLock": "release/evidence/20261207-magi-fees-upgrade-sources.json"
+}
