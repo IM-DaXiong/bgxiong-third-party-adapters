@@ -130,13 +130,21 @@ fn graph(input: &Value, image: &str, audio: &str) -> Result<Value, Failure> {
     let instruction = input["instruction"]
         .as_str()
         .ok_or_else(|| invalid("动作要求应为文本"))?;
+    let motion = instruction.trim();
+    let soundtrack = "Use <Picture 1> as a reference frame and <Audio 1> exactly as it is.";
+    let framing = "Keep the framing, crop, camera height, and background of <Picture 1>. Do not zoom in or raise the camera.";
+    let prompt = if motion.is_empty() {
+        format!("{soundtrack} {framing}")
+    } else {
+        format!("{soundtrack} {motion} {framing}")
+    };
     let mut g: Value =
         serde_json::from_str(include_str!("../workflows/api.json")).expect("frozen graph");
     let condition = &mut g["136"]["inputs"];
     condition["width"] = json!(width);
     condition["height"] = json!(height);
     condition["length"] = json!(model_frames);
-    condition["prompt"]=json!(format!("The person in <Picture 1> speaks the words of <Audio 1>, matching the timing and pauses of the recording. {instruction}"));
+    condition["prompt"] = json!(prompt);
     g["129"]["inputs"]["noise_seed"] = json!(seed);
     g["142"]["inputs"]["length"] = json!(frames);
     g["137"]["inputs"]["image"] = json!(image);
@@ -381,6 +389,12 @@ mod tests {
     fn h3_uses_one_original_audio_for_conditioning_and_mux() {
         let input = json!({"instruction":"Look into the camera","audio":{"durationMs":2000},
             "parameters":{"fps":24,"seed":20,"aspectRatio":"9:16","megapixels":0.4}});
+        let blank = json!({"instruction":"  ","audio":{"durationMs":2000},
+            "parameters":{"fps":24,"seed":20,"aspectRatio":"9:16","megapixels":0.4}});
+        let blank_prompt = graph(&blank, "s6_face.png", "s6_speech.wav").unwrap()["136"]["inputs"]["prompt"]
+            .as_str()
+            .unwrap()
+            .to_string();
         let graph = graph(&input, "s6_face.png", "s6_speech.wav").unwrap();
         assert_eq!(
             graph["136"]["inputs"]["ref_audios.ref_audio_0"],
@@ -391,6 +405,17 @@ mod tests {
         assert_eq!(graph["142"]["inputs"]["length"], 48);
         assert_eq!(graph["136"]["inputs"]["width"], 480);
         assert_eq!(graph["136"]["inputs"]["height"], 832);
+        let prompt = graph["136"]["inputs"]["prompt"].as_str().unwrap();
+        let soundtrack = "Use <Picture 1> as a reference frame and <Audio 1> exactly as it is.";
+        let framing = "Keep the framing, crop, camera height, and background of <Picture 1>. Do not zoom in or raise the camera.";
+        let motion_at = prompt.find("Look into the camera").unwrap();
+        assert!(prompt.starts_with(soundtrack));
+        assert!(prompt.ends_with(framing));
+        assert!(soundtrack.len() < motion_at);
+        assert!(motion_at + "Look into the camera".len() < prompt.len() - framing.len());
+        assert!(!prompt.contains("speaks the words of"));
+        assert_eq!(blank_prompt, format!("{soundtrack} {framing}"));
+        assert!(!blank_prompt.contains("  "));
         if let Ok(path) = std::env::var("BGX_H3_GRAPH_FIXTURE") {
             std::fs::write(path, serde_json::to_vec(&graph).unwrap()).unwrap();
         }
