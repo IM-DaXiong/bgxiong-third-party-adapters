@@ -483,8 +483,12 @@ fn submit(h: &mut dyn Host, request: &Invocation, p: &Value) -> Outcome<Value> {
         let borrowed: Vec<&str> = pending_names.iter().map(String::as_str).collect();
         build_graph(&p["input"], &borrowed)?
     };
-    if p["preparation"]["material"] != preparation_material(&p["input"], &graph) {
-        return Err(fail("INVALID_INPUT", "FLUX.2 input differs from its frozen preparation"));
+    // Hosts that negotiated operation-input-preflight-v2 freeze material after probe.
+    // CLI/dev submits without preparation still build the graph from the live input.
+    if let Some(material) = p.get("preparation").and_then(|value| value.get("material")) {
+        if material != &preparation_material(&p["input"], &graph) {
+            return Err(fail("INVALID_INPUT", "FLUX.2 input differs from its frozen preparation"));
+        }
     }
     if !t2i {
         let ids = reference_ids(&p["input"])?;
