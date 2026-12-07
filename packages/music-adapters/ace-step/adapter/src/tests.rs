@@ -127,3 +127,18 @@ fn audio_roles_and_track_operations_translate_explicitly() {
             .any(|part| part["name"] == "src_audio" && part["handle"] == "source-handle"));
     }
 }
+
+#[test]
+fn time_signature_converts_generic_notation_and_rejects_vendor_digits() {
+    for (notation, code) in [("2/4", 2), ("3/4", 3), ("4/4", 4), ("6/8", 6)] {
+        let payload = json!({"modelId":"acestep-v15-turbo","operationId":"std/music.generate",
+            "input":{"timeSignature":notation}});
+        let fields = request_fields(&payload).unwrap();
+        assert_eq!(fields["time_signature"], code);
+    }
+    for notation in ["5/4", "4"] {
+        let payload = json!({"modelId":"acestep-v15-turbo","operationId":"std/music.generate",
+            "input":{"timeSignature":notation}});
+        assert_eq!(request_fields(&payload).unwrap_err().0, "INVALID_INPUT");
+    }
+}

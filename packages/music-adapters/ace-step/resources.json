@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "packageId": "local.music.acestep",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "resources": [
     {
       "id": "ace-wheelhouse-cu128",

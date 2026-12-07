@@ -120,6 +120,17 @@ fn tracks_instruction(operation: &str, input: &Value) -> Result<String> {
     }
 }
 
+fn ace_time_signature(value: &Value) -> Result<Value> {
+    let code = match value.as_str() {
+        Some("2/4") => 2,
+        Some("3/4") => 3,
+        Some("4/4") => 4,
+        Some("6/8") => 6,
+        _ => return Err(INVALID),
+    };
+    Ok(json!(code))
+}
+
 fn request_fields(payload: &Value) -> Result<Map<String, Value>> {
     let input = &payload["input"];
     let operation = text(payload, "operationId", INVALID)?
@@ -157,7 +168,6 @@ fn request_fields(payload: &Value) -> Result<Map<String, Value>> {
         ("durationSec", "audio_duration"),
         ("bpm", "bpm"),
         ("key", "key_scale"),
-        ("timeSignature", "time_signature"),
         ("language", "vocal_language"),
         ("startSec", "repainting_start"),
         ("endSec", "repainting_end"),
@@ -168,6 +178,9 @@ fn request_fields(payload: &Value) -> Result<Map<String, Value>> {
             }
             fields.insert(vendor.into(), value.clone());
         }
+    }
+    if let Some(value) = input.get("timeSignature") {
+        fields.insert("time_signature".into(), ace_time_signature(value)?);
     }
     if input["instrumental"] == true {
         if stem_operation || input.get("lyrics").is_some() {
