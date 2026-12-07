@@ -59,11 +59,9 @@ fn capabilities() -> Value {
             "inputSchema":{"id":"input","digest":input["digest"]},"outputSchema":{"id":"output","digest":output["digest"]},
             "resumeSchema":{"id":"resume","digest":resume["digest"]},
             "uiSchema":{"controls":[
-                {"fieldPointer":"/prompt","widget":"multiline","label":"Prompt","description":"","group":"Input"},
-                {"fieldPointer":"/seed","widget":"number","label":"Seed","description":"","group":"Input"},
-                {"fieldPointer":"/width","widget":"number","label":"Width","description":"","group":"Input"},
-                {"fieldPointer":"/height","widget":"number","label":"Height","description":"","group":"Input"},
-                {"fieldPointer":"/advanced/steps","widget":"number","label":"Steps","description":"","group":"Advanced"}]},
+                {"fieldPointer":"/prompt","widget":"multiline","label":"提示词","description":"","group":"Input"},
+                {"fieldPointer":"/seed","widget":"integer","label":"随机种子","description":"","group":"Input"},
+                {"fieldPointer":"/advanced/steps","widget":"integer","label":"采样步数","description":"Turbo 常用 8；本机 4K 变体曾用 25","group":"Advanced"}]},
             "mediaSlots":[],
             "execution":{"mode":"asynchronous","streaming":false,"cancellation":"unsupported","resumable":true,"remoteIdempotency":false},
             "outputSlots":[{"role":"artifact","kind":"image","minCount":1,"maxCount":1}]}],
@@ -291,6 +289,27 @@ mod tests {
             let mut bad=input();bad[key]=value;assert!(build_graph(&bad).is_err(),"{key}");
         }
         let mut bad=input();bad["unknown"]=json!(1);assert!(build_graph(&bad).is_err());
+    }
+    #[test]
+    fn ui_schema_omits_raw_width_height_for_host_aspect_clarity() {
+        let caps = capabilities();
+        let controls = caps["capabilityContracts"][0]["operations"][0]["uiSchema"]["controls"].as_array().unwrap();
+        let pointers: Vec<&str> = controls.iter().filter_map(|c| c["fieldPointer"].as_str()).collect();
+        assert!(pointers.contains(&"/prompt"));
+        assert!(pointers.contains(&"/seed"));
+        assert!(pointers.contains(&"/advanced/steps"));
+        assert!(!pointers.iter().any(|p| *p == "/width" || *p == "/height"));
+    }
+    #[test]
+    fn accepts_local_workflow_size_extremes() {
+        for (w,h) in [(1024u64,1024),(1920,1088),(3840,2160),(720,1280)] {
+            let mut ok = input();
+            ok["width"] = json!(w);
+            ok["height"] = json!(h);
+            let g = build_graph(&ok).ok().expect("size should map");
+            assert_eq!(g["57:13"]["inputs"]["width"], w);
+            assert_eq!(g["57:13"]["inputs"]["height"], h);
+        }
     }
     #[test]
     fn png_header_matches_real_dimensions() {
