@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 1,
+  "packages": [
+    {
+      "pluginId": "local.thirdparty.runninghub-qwen-image-21",
+      "version": "0.1.5",
+      "kind": "installable",
+      "validation": "sdk_package_and_install_envelope_validated",
+      "sourceManifest": "packages/cloud-adapters/runninghub-qwen-image-21/manifest.json",
+      "files": [
+        {
+          "path": "adapter-install.json",
+          "source": "artifacts/current/local.thirdparty.runninghub-qwen-image-21/0.1.5/adapter-install.json",
+          "sha256": "ec3eba9951b2cf44f378413fe963ae980a560b9acf8306ec6933ae454b995850"
+        },
+        {
+          "path": "LICENSE",
+          "source": "artifacts/current/local.thirdparty.runninghub-qwen-image-21/0.1.5/LICENSE",
+          "sha256": "167618679a782bcde34af87d1f7c45afa2d11677d8c5d9f3ff540d4e5935a504"
+        },
+        {
+          "path": "package/adapter.wasm",
+          "source": "artifacts/current/local.thirdparty.runninghub-qwen-image-21/0.1.5/package/adapter.wasm",
+          "sha256": "cc12be6a831f067a953b43d9a00dfc39e5d843c4c1ff536d0fdc4619344ed0c3"
+        },
+        {
+          "path": "package/manifest.json",
+          "source": "artifacts/current/local.thirdparty.runninghub-qwen-image-21/0.1.5/package/manifest.json",
+          "sha256": "ab33bd8f14d5d65a00bb9b32cf3acaf7447a026e6080e592b627dfc06007dcc8"
+        },
+        {
+          "path": "package/manifest.sha256",
+          "source": "artifacts/current/local.thirdparty.runninghub-qwen-image-21/0.1.5/package/manifest.sha256",
+          "sha256": "2b722b2295cb9f0f088dde0dfd05b9d794fff982e8b5cb7d5c06d85eba5504df"
+        },
+        {
+          "path": "README.md",
+          "source": "artifacts/current/local.thirdparty.runninghub-qwen-image-21/0.1.5/README.md",
+          "sha256": "a3829574f4bb9ff11bef2275f9b1a7e77e35de33b8616fc863db3140eec3ce49"
+        },
+        {
+          "path": "README.txt",
+          "source": "artifacts/current/local.thirdparty.runninghub-qwen-image-21/0.1.5/README.txt",
+          "sha256": "d23410bb24631f9053e265f44dee2c64c3636146af315175963af1b3d8390426"
+        },
+        {
+          "path": "SHA256SUMS",
+          "source": "artifacts/current/local.thirdparty.runninghub-qwen-image-21/0.1.5/SHA256SUMS",
+          "sha256": "d094947ced7e242d2c580090c8756e12292cf77132b9700daf2c3afdadb380fd"
+        },
+        {
+          "path": "安装说明.txt",
+          "source": "artifacts/current/local.thirdparty.runninghub-qwen-image-21/0.1.5/安装说明.txt",
+          "sha256": "9c521f59741391c70334dc0a503847c11f7395427166e410daf44b076dfa9068"
+        }
+      ]
+    },
+    {
+      "pluginId": "local.thirdparty.runninghub-qwen-image-21",
+      "version": "0.1.6",
+      "kind": "installable",
+      "validation": "sdk_package_and_install_envelope_validated",
+      "sourceManifest": "packages/cloud-adapters/runninghub-qwen-image-21/manifest.json",
+      "files": [
+        {
+          "path": "adapter-install.json",
+          "source": "artifacts/current/local.thirdparty.runninghub-qwen-image-21/0.1.6/adapter-install.json",
+          "sha256": "5b2fa80eefd46ebfe593b6ee20bee92af96980ba1505f88bb9a2a53338902474"
+        },
+        {
+          "path": "LICENSE",
+          "source": "artifacts/current/local.thirdparty.runninghub-qwen-image-21/0.1.6/LICENSE",
+          "sha256": "167618679a782bcde34af87d1f7c45afa2d11677d8c5d9f3ff540d4e5935a504"
+        },
+        {
+          "path": "package/adapter.wasm",
+          "source": "artifacts/current/local.thirdparty.runninghub-qwen-image-21/0.1.6/package/adapter.wasm",
+          "sha256": "1ac7c6eea1d537055485daa9f3e8cfca70b1501c8a98e4fc9cc5789be0540996"
+        },
+        {
+          "path": "package/manifest.json",
+          "source": "artifacts/current/local.thirdparty.runninghub-qwen-image-21/0.1.6/package/manifest.json",
+          "sha256": "4bdd9ace1d7cdabff48838bca3a6a2a66f9732ce33582af53efc8695fd49ce2a"
+        },
+        {
+          "path": "package/manifest.sha256",
+          "source": "artifacts/current/local.thirdparty.runninghub-qwen-image-21/0.1.6/package/manifest.sha256",
+          "sha256": "ceb6e6fc60987a2c62dae982e02e804c58faf6caf6944f4fddef6d9c24c317c0"
+        },
+        {
+          "path": "README.md",
+          "source": "artifacts/current/local.thirdparty.runninghub-qwen-image-21/0.1.6/README.md",
+          "sha256": "a3829574f4bb9ff11bef2275f9b1a7e77e35de33b8616fc863db3140eec3ce49"
+        },
+        {
+          "path": "README.txt",
+          "source": "artifacts/current/local.thirdparty.runninghub-qwen-image-21/0.1.6/README.txt",
+          "sha256": "dcd70c0c8be6c10049d28b0be4c807eeeecf73f88d18d7e0d6f0240af353a9f3"
+        },
+        {
+          "path": "SHA256SUMS",
+          "source": "artifacts/current/local.thirdparty.runninghub-qwen-image-21/0.1.6/SHA256SUMS",
+          "sha256": "f06935c3441091c1e3ee32d2e832c27db278da70c167ce53fa8ff06307b31221"
+        },
+        {
+          "path": "安装说明.txt",
+          "source": "artifacts/current/local.thirdparty.runninghub-qwen-image-21/0.1.6/安装说明.txt",
+          "sha256": "de36af824219a861812c13cdd9cdb14c01ddbaab7a48b598bec413350a278622"
+        }
+      ]
+    }
+  ]
+}

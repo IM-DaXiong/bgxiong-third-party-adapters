@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "kind": "ownerAuthorizedBeforeOnlineAcceptance",
+  "authorization": "用户于 2026-12-07 明确要求把 RunningHub Qwen Image 2.1 (local.thirdparty.runninghub-qwen-image-21) 0.1.7 发布到生产 CDN，供已安装 0.1.5 与 0.1.6 的客户端在线更新。该版将提交前的网络/DNS/上传失败与上游 429 明确标记为 retryable=true，避免误判为云端已受理。",
+  "packages": [
+    {
+      "pluginId": "local.thirdparty.runninghub-qwen-image-21",
+      "version": "0.1.7",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1125",
+      "upgradeFrom": [
+        {
+          "version": "0.1.5",
+          "manifestSha256": "ab33bd8f14d5d65a00bb9b32cf3acaf7447a026e6080e592b627dfc06007dcc8"
+        },
+        {
+          "version": "0.1.6",
+          "manifestSha256": "4bdd9ace1d7cdabff48838bca3a6a2a66f9732ce33582af53efc8695fd49ce2a"
+        }
+      ],
+      "targetZipBytes": 240669,
+      "targetZipSha256": "1e7fe6d1f919f1aec0b116f44a14a850be6170249243e2fa2d66cd5944c59a39"
+    }
+  ],
+  "sourceLock": "release/evidence/20261207-runninghub-qwen-image-21-0.1.7-upgrade-source.json"
+}

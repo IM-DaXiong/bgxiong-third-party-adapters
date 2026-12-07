@@ -191,6 +191,10 @@
     "local.thirdparty.kling4-omni-1.0.0.zip": {
       "bytes": 292429,
       "sha256": "57fcac987e8c54a02f77c532cb765a072293c9ad8b164f16a971b1ce803924b3"
+    },
+    "local.thirdparty.runninghub-qwen-image-21-0.1.7.zip": {
+      "bytes": 240669,
+      "sha256": "1e7fe6d1f919f1aec0b116f44a14a850be6170249243e2fa2d66cd5944c59a39"
     }
   },
   "schemaVersion": 1
