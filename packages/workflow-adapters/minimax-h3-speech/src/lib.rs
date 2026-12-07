@@ -1,5 +1,16 @@
 #![cfg_attr(target_arch = "wasm32", no_std)]
-//! MiniMax-H3 single-portrait speech with the original driving track.
+//! MiniMax-H3 single-portrait speech on the R2V Turbo soundtrack graph.
+//!
+//! Frozen `workflows/api.json` is the certified canvas
+//! `video_minimax_h3_r2v_turbo_soundtrack.json`
+//! (SHA-256 330c7c13f1f65e4a592feb01eb03ebd3e29fdae85179b4061106621d6f4a3e5a)
+//! after the importer baseline prompt, with the speech-only differences below.
+//! Nodes 132 and 131 round a duration in seconds onto the H3 grid. This package
+//! does not use them: delivery frames are `ceil(durationMs * 24 / 1000)`, and
+//! node 136 receives the smallest `5 + 17n` grid that covers those frames.
+//! Node 144 then keeps that many decoded frames. Node 139 and the second
+//! reference slot are absent. Node 141 is Turbo LoRA and node 142 is the Turbo
+//! sampler; audio is written only to LoadAudio 143.
 extern crate alloc;
 #[path = "../../wan22-s2v/src/comfy.rs"]
 mod comfy;
@@ -70,15 +81,24 @@ pub fn capabilities() -> Value {
 
 const FPS: u64 = 24;
 const MAX_AUDIO_MS: u64 = 150_000;
+const MAX_MODEL_FRAMES: u64 = 3600;
+const TURBO_LORA: &str = "minimax_h3_turbo_v4_step600_ema.safetensors";
 
 fn timing(duration_ms: u64) -> Result<(u64, u64), Failure> {
     if !(1..=MAX_AUDIO_MS).contains(&duration_ms) {
         return Err(invalid("请选择 150 秒以内的有效驱动音频"));
     }
     let output_frames = (duration_ms * FPS).div_ceil(1000);
-    // Native H3 frame grid is 5 + 17n. Trim decoded frames to the full recording.
+    // Native H3 frame grid is 5 + 17n. The soundtrack template reaches it by
+    // rounding seconds on nodes 132/131. Speech uses the delivery frame count
+    // as the lower bound, then trims the decoded grid with node 144.
     let model_frames = 5 + output_frames.saturating_sub(5).div_ceil(17) * 17;
-    Ok((output_frames, model_frames.min(3600)))
+    if model_frames > MAX_MODEL_FRAMES {
+        return Err(invalid(
+            "这段录音按 24 帧网格会超过 3600 帧，请缩短后再生成",
+        ));
+    }
+    Ok((output_frames, model_frames))
 }
 fn receipt(input: &Value) -> Value {
     json!({"portraitMediaId":input["portrait"][0]["mediaId"],"drivingAudioMediaId":input["drivingAudio"][0]["mediaId"],
@@ -186,18 +206,38 @@ fn graph(input: &Value, image: &str, audio: &str) -> Result<Value, Failure> {
     };
     let mut g: Value =
         serde_json::from_str(include_str!("../workflows/api.json")).expect("frozen graph");
+    if g["141"]["class_type"] != "MiniMaxH3TurboLoRA"
+        || g["141"]["inputs"]["lora_name"] != TURBO_LORA
+        || g["142"]["class_type"] != "MiniMaxH3TurboSampler"
+        || g["143"]["class_type"] != "LoadAudio"
+        || g["144"]["class_type"] != "ImageFromBatch"
+        || g["138"]["class_type"] != "PrimitiveStringMultiline"
+    {
+        return Err(invalid("安装包里的生成图和 Turbo 注入位置不一致"));
+    }
     let selector = &mut g["115"]["inputs"];
     selector["aspect_ratio"] = json!(combo);
     selector["megapixels"] = json!(megapixels);
     selector["multiple"] = json!(32);
-    let condition = &mut g["136"]["inputs"];
-    condition["length"] = json!(model_frames);
-    condition["prompt"] = json!(prompt);
+    g["136"]["inputs"]["length"] = json!(model_frames);
     g["129"]["inputs"]["noise_seed"] = json!(seed);
-    g["142"]["inputs"]["length"] = json!(frames);
+    g["138"]["inputs"]["value"] = json!(prompt);
+    g["144"]["inputs"]["length"] = json!(frames);
     g["137"]["inputs"]["image"] = json!(image);
-    g["141"]["inputs"]["audio"] = json!(audio);
+    g["143"]["inputs"]["audio"] = json!(audio);
     Ok(g)
+}
+fn unavailable_node(class: &str) -> Failure {
+    Failure::new(
+        "RESOURCE_UNAVAILABLE",
+        format!("ComfyUI 缺少节点 {class}"),
+    )
+}
+fn unavailable_model(class: &str, field: &str, expected: &str) -> Failure {
+    Failure::new(
+        "RESOURCE_UNAVAILABLE",
+        format!("ComfyUI 缺少 {class} 的 {field}：{expected}"),
+    )
 }
 fn preflight(p: &Value) -> Result<Value, Failure> {
     let digest = &p["requestDigest"];
@@ -344,10 +384,7 @@ fn connectivity(host: &mut dyn Host, ctx: &comfy::Ctx) -> Result<(), Failure> {
             false,
         )?;
         if info.get(class).is_none() {
-            return Err(Failure::new(
-                "RESOURCE_UNAVAILABLE",
-                format!("Required node {class} is unavailable"),
-            ));
+            return Err(unavailable_node(class));
         }
         for field in [
             "unet_name",
@@ -364,10 +401,8 @@ fn connectivity(host: &mut dyn Host, ctx: &comfy::Ctx) -> Result<(), Failure> {
                     &spec[1]["options"]
                 };
                 if !options.as_array().is_some_and(|a| a.contains(expected)) {
-                    return Err(Failure::new(
-                        "RESOURCE_UNAVAILABLE",
-                        format!("Required model for {field} is unavailable"),
-                    ));
+                    let name = expected.as_str().unwrap_or("");
+                    return Err(unavailable_model(class, field, name));
                 }
             }
         }
@@ -439,18 +474,50 @@ mod tests {
             "parameters":{"fps":24,"seed":20,"aspectRatio":"9:16","megapixels":0.4}});
         let blank = json!({"instruction":"  ","audio":{"durationMs":2000},
             "parameters":{"fps":24,"seed":20,"aspectRatio":"9:16","megapixels":0.4}});
-        let blank_prompt = graph(&blank, "s6_face.png", "s6_speech.wav").unwrap()["136"]["inputs"]["prompt"]
+        let blank_prompt = graph(&blank, "s6_face.png", "s6_speech.wav").unwrap()["138"]["inputs"]["value"]
             .as_str()
             .unwrap()
             .to_string();
         let graph = graph(&input, "s6_face.png", "s6_speech.wav").unwrap();
+        assert_eq!(graph["141"]["class_type"], "MiniMaxH3TurboLoRA");
+        assert_eq!(graph["142"]["class_type"], "MiniMaxH3TurboSampler");
+        assert_eq!(graph["143"]["class_type"], "LoadAudio");
+        assert_eq!(graph["144"]["class_type"], "ImageFromBatch");
+        assert_eq!(graph["141"]["inputs"]["lora_name"], TURBO_LORA);
+        assert_eq!(graph["141"]["inputs"]["strength"], 1);
+        assert_eq!(graph["141"]["inputs"]["low_vram"], false);
+        assert_eq!(graph["141"]["inputs"]["model"], json!(["127", 0]));
+        assert!(graph["141"]["inputs"].get("audio").is_none());
+        assert!(graph["142"]["inputs"].get("length").is_none());
+        assert_eq!(graph["126"]["inputs"]["model"], json!(["141", 0]));
+        assert_eq!(graph["124"]["inputs"]["model"], json!(["141", 0]));
+        assert_eq!(graph["124"]["inputs"]["steps"], 6);
+        assert_eq!(graph["124"]["inputs"]["scheduler"], "simple");
+        assert_eq!(graph["124"]["inputs"]["denoise"], json!(1));
+        assert_eq!(graph["125"]["inputs"]["sampler"], json!(["142", 0]));
+        assert!(graph.get("123").is_none());
+        assert!(graph.get("131").is_none());
+        assert!(graph.get("132").is_none());
+        assert!(graph.get("139").is_none());
+        assert!(graph["136"]["inputs"].get("ref_images.ref_image_1").is_none());
+        assert_eq!(graph["136"]["inputs"]["ref_images.ref_image_0"], json!(["137", 0]));
+        assert_eq!(graph["137"]["inputs"]["image"], "s6_face.png");
+        assert_eq!(graph["137"]["class_type"], "LoadImage");
         assert_eq!(
             graph["136"]["inputs"]["ref_audios.ref_audio_0"],
             graph["130"]["inputs"]["audio"]
         );
-        assert_eq!(graph["141"]["inputs"]["audio"], "s6_speech.wav");
+        assert_eq!(graph["136"]["inputs"]["ref_audios.ref_audio_0"], json!(["143", 0]));
+        assert_eq!(graph["143"]["inputs"]["audio"], "s6_speech.wav");
+        assert_eq!(graph["136"]["inputs"]["prompt"], json!(["138", 0]));
         assert_eq!(graph["136"]["inputs"]["length"], 56);
-        assert_eq!(graph["142"]["inputs"]["length"], 48);
+        assert_eq!(graph["144"]["inputs"]["length"], 48);
+        assert_eq!(graph["144"]["inputs"]["batch_index"], 0);
+        assert_eq!(graph["144"]["inputs"]["image"], json!(["122", 0]));
+        assert_eq!(graph["130"]["inputs"]["images"], json!(["144", 0]));
+        assert_eq!(graph["130"]["inputs"]["fps"], 24);
+        assert_eq!(graph["92"]["inputs"]["filename_prefix"], "video/minimax-h3-speech");
+        assert_eq!(graph["129"]["inputs"]["noise_seed"], 20);
         assert_eq!(graph["115"]["inputs"]["aspect_ratio"], "9:16 (Portrait Widescreen)");
         assert_eq!(graph["115"]["inputs"]["megapixels"], 0.4);
         assert_eq!(graph["115"]["inputs"]["multiple"], 32);
@@ -459,8 +526,14 @@ mod tests {
         assert_eq!(selector_size("9:16 (Portrait Widescreen)", 0.4).unwrap(), (480, 864));
         assert_eq!(selector_size("3:4 (Portrait Standard)", 0.92).unwrap(), (864, 1120));
         assert_eq!(selector_size("16:9 (Widescreen)", 0.4).unwrap(), (864, 480));
-        let prompt = graph["136"]["inputs"]["prompt"].as_str().unwrap();
+        let prompt = graph["138"]["inputs"]["value"].as_str().unwrap();
         let soundtrack = "Use <Picture 1> as a reference frame and <Audio 1> exactly as it is.";
+        let dumped = serde_json::to_string(&graph).unwrap();
+        assert_eq!(dumped.matches(soundtrack).count(), 1);
+        assert!(!dumped.contains("Picture 2"));
+        assert!(!dumped.contains("GET READY"));
+        assert!(!dumped.contains("mecha_dragon"));
+        assert!(!dumped.contains("res_multistep"));
         let motion_at = prompt.find("Look into the camera").unwrap();
         assert!(prompt.starts_with(soundtrack));
         assert!(soundtrack.len() < motion_at);
@@ -474,12 +547,30 @@ mod tests {
     }
     #[test]
     fn bounded_h3_request_covers_each_output_frame() {
-        for ms in 1..=MAX_AUDIO_MS {
+        assert_eq!(timing(1).unwrap(), (1, 5));
+        assert_eq!(timing(2000).unwrap(), (48, 56));
+        assert_eq!(timing(2333).unwrap(), (56, 56));
+        assert_eq!(timing(2334).unwrap(), (57, 73));
+        assert_eq!(timing(149666).unwrap(), (3592, 3592));
+        for ms in 1..=149_666 {
             let (frames, request) = timing(ms).unwrap();
-            let aligned = 5 + request.saturating_sub(5).div_ceil(17) * 17;
-            assert!(request <= 3600 && aligned >= frames);
+            assert!(request <= MAX_MODEL_FRAMES && request >= frames);
+            assert_eq!(request, 5 + (request - 5) / 17 * 17);
             assert!((frames * 1000).div_ceil(FPS) - ms <= 42);
         }
-        assert!(timing(0).is_err() && timing(150001).is_err());
+        assert!(timing(0).is_err());
+        assert!(timing(149_667).unwrap_err().message.contains("3600"));
+        assert!(timing(150_000).unwrap_err().message.contains("3600"));
+        assert!(timing(150_001).unwrap_err().message.contains("150"));
+    }
+    #[test]
+    fn missing_turbo_resources_name_the_absent_item() {
+        let node = unavailable_node("MiniMaxH3TurboSampler");
+        assert_eq!(node.code, "RESOURCE_UNAVAILABLE");
+        assert!(node.message.contains("MiniMaxH3TurboSampler"));
+        let model = unavailable_model("MiniMaxH3TurboLoRA", "lora_name", TURBO_LORA);
+        assert!(model.message.contains("MiniMaxH3TurboLoRA"));
+        assert!(model.message.contains("lora_name"));
+        assert!(model.message.contains(TURBO_LORA));
     }
 }

@@ -12,6 +12,14 @@
     },
     "class_type": "SaveVideo"
   },
+  "115": {
+    "inputs": {
+      "aspect_ratio": "16:9 (Widescreen)",
+      "megapixels": 0.4,
+      "multiple": 32
+    },
+    "class_type": "ResolutionSelector"
+  },
   "119": {
     "inputs": {
       "vae_name": "minimax_h3_video_vae_fp16.safetensors"
@@ -37,19 +45,13 @@
     },
     "class_type": "VAEDecode"
   },
-  "123": {
-    "inputs": {
-      "sampler_name": "res_multistep"
-    },
-    "class_type": "KSamplerSelect"
-  },
   "124": {
     "inputs": {
       "scheduler": "simple",
-      "steps": 20,
+      "steps": 6,
       "denoise": 1,
       "model": [
-        "127",
+        "141",
         0
       ]
     },
@@ -66,7 +68,7 @@
         0
       ],
       "sampler": [
-        "123",
+        "142",
         0
       ],
       "sigmas": [
@@ -83,7 +85,7 @@
   "126": {
     "inputs": {
       "model": [
-        "127",
+        "141",
         0
       ],
       "conditioning": [
@@ -121,30 +123,31 @@
       "color_space": "sRGB",
       "codec": "none",
       "images": [
-        "142",
+        "144",
         0
       ],
       "audio": [
-        "141",
+        "143",
         0
       ]
     },
     "class_type": "CreateVideo"
   },
-  "115": {
-    "inputs": {
-      "aspect_ratio": "16:9 (Widescreen)",
-      "megapixels": 0.4,
-      "multiple": 32
-    },
-    "class_type": "ResolutionSelector"
-  },
   "136": {
     "inputs": {
-      "prompt": "",
-      "width": ["115", 0],
-      "height": ["115", 1],
-      "length": 22,
+      "prompt": [
+        "138",
+        0
+      ],
+      "width": [
+        "115",
+        0
+      ],
+      "height": [
+        "115",
+        1
+      ],
+      "length": 5,
       "ref_image_size": "match",
       "clip": [
         "128",
@@ -163,7 +166,7 @@
         0
       ],
       "ref_audios.ref_audio_0": [
-        "141",
+        "143",
         0
       ]
     },
@@ -175,14 +178,35 @@
     },
     "class_type": "LoadImage"
   },
+  "138": {
+    "inputs": {
+      "value": ""
+    },
+    "class_type": "PrimitiveStringMultiline"
+  },
   "141": {
+    "inputs": {
+      "model": [
+        "127",
+        0
+      ],
+      "lora_name": "minimax_h3_turbo_v4_step600_ema.safetensors",
+      "strength": 1,
+      "low_vram": false
+    },
+    "class_type": "MiniMaxH3TurboLoRA"
+  },
+  "142": {
+    "inputs": {},
+    "class_type": "MiniMaxH3TurboSampler"
+  },
+  "143": {
     "inputs": {
       "audio": ""
     },
     "class_type": "LoadAudio"
   },
-  "142": {
-    "class_type": "ImageFromBatch",
+  "144": {
     "inputs": {
       "image": [
         "122",
@@ -190,6 +214,7 @@
       ],
       "batch_index": 0,
       "length": 1
-    }
+    },
+    "class_type": "ImageFromBatch"
   }
 }
