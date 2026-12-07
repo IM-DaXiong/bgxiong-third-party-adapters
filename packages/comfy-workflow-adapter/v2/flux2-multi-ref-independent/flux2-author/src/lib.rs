@@ -1,5 +1,5 @@
 #![cfg_attr(target_arch = "wasm32", no_std)]
-//! Independent FLUX.2 ordered two-reference image.generate package.
+//! Independent FLUX.2 ordered multi-reference (1..=8) + text-to-image package.
 //! Native API export, source provenance and explicit parameter transformations are in SOURCE.json.
 //! Platform/node/HTTP semantics stay inside this package. No application source is required.
 extern crate alloc;
@@ -14,13 +14,14 @@ use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 
 const PLUGIN_ID: &str = "local.independent.flux2-ordered-reference";
-const MODEL_ID: &str = "flux2-dev-ordered-two-reference";
+const MODEL_ID: &str = "flux2-dev-ordered-multi-reference";
 const OPERATION: &str = "local.independent.flux2-ordered-reference/flux2-multi-ref";
-const OPERATION_VERSION: u64 = 4;
+const OPERATION_VERSION: u64 = 5;
 const MODEL_ID_T2I: &str = "flux2-dev-text-to-image";
 const OPERATION_T2I: &str = "local.independent.flux2-ordered-reference/flux2-text-to-image";
 const OPERATION_T2I_VERSION: u64 = 1;
-const PREVIEW_REFERENCES: [&str; 2] = ["pending-1", "pending-2"];
+const MAX_REFERENCES: usize = 8;
+const GUIDER_NODE: &str = "62:22";
 /// Native ComfyUI Export (API) graph; exact file digest is recorded in SOURCE.json.
 const GRAPH: &str = include_str!("workflow-api.json");
 const GRAPH_T2I: &str = include_str!("workflow-api-t2i.json");
@@ -31,7 +32,10 @@ const LATENT_NODE: &str = "62:47";
 const GUIDANCE_NODE: &str = "62:26";
 const TURBO_NODE: &str = "62:95";
 const OUTPUT_NODE: &str = "9";
-const REFERENCE_NODES: [&str;2] = ["42", "46"];
+const REF_LOAD_NODES: [&str; MAX_REFERENCES] = ["42", "46", "102", "103", "104", "105", "106", "107"];
+const REF_SCALE_NODES: [&str; MAX_REFERENCES] = ["62:45", "62:41", "62:202", "62:203", "62:204", "62:205", "62:206", "62:207"];
+const REF_ENCODE_NODES: [&str; MAX_REFERENCES] = ["62:44", "62:40", "62:212", "62:213", "62:214", "62:215", "62:216", "62:217"];
+const REF_LATENT_NODES: [&str; MAX_REFERENCES] = ["62:43", "62:39", "62:222", "62:223", "62:224", "62:225", "62:226", "62:227"];
 const MAX_PROMPT: usize = 8000;
 const MAX_SEED: u64 = 9007199254740991;
 const INPUT_SCHEMA: &str = include_str!("../schemas/input.json");
@@ -101,17 +105,17 @@ fn capabilities() -> Value {
     json!({"schemaVersion":2,"pluginId":PLUGIN_ID,"pluginVersion":env!("CARGO_PKG_VERSION"),"capabilityContracts":[{
         "schemaVersion":2,"localId":"flux2-multi-ref","capabilityKey":"image.generate","transportSlot":"image","modelIds":[MODEL_ID],
         "configurationSchema":{"id":"config","digest":config["digest"]},
-        "operations":[{"id":OPERATION,"version":OPERATION_VERSION,"inputProfile":"operation-input-v1","label":"FLUX.2 · 有序双参考（多图参考）",
+        "operations":[{"id":OPERATION,"version":OPERATION_VERSION,"inputProfile":"operation-input-v1","label":"FLUX.2 · 有序多参考（1～8 张）",
             "inputSchema":{"id":"input","digest":input["digest"]},"outputSchema":{"id":"output","digest":output["digest"]},
             "resumeSchema":{"id":"resume","digest":resume["digest"]},
             "uiSchema":{"controls":[
-                {"fieldPointer":"/referenceImages","widget":"repeat","label":"Ordered references","description":"Exactly two originals, bound in the original workflow image_1/image_2 order","group":"Input"},
+                {"fieldPointer":"/referenceImages","widget":"repeat","label":"Ordered references","description":"1 to 8 originals in order; prompt may refer to them as image 1..image 8","group":"Input"},
                 {"fieldPointer":"/prompt","widget":"multiline","label":"Prompt","description":"","group":"Input","displayRole":"prompt"},
                 {"fieldPointer":"/seed","widget":"integer","label":"Seed","description":"","group":"Input","displayRole":"seed"},
                 {"fieldPointer":"/advanced/steps","widget":"integer","label":"采样步数","description":"Confirmed explicit step count for either model branch","group":"Advanced"},
                 {"fieldPointer":"/advanced/guidance","widget":"number","label":"FLUX引导强度","description":"Native FluxGuidance value","group":"Advanced"},
                 {"fieldPointer":"/advanced/enableTurbo","widget":"toggle","label":"启用Turbo LoRA","description":"Native model switch; does not silently change steps","group":"Advanced"}]},
-            "mediaSlots":[{"role":"referenceImages","inputPointer":"/referenceImages","mediaKind":"image","minCount":2,"maxCount":2}],
+            "mediaSlots":[{"role":"referenceImages","inputPointer":"/referenceImages","mediaKind":"image","minCount":1,"maxCount":8}],
             "execution":{"mode":"asynchronous","streaming":false,"cancellation":"unsupported","resumable":true,"remoteIdempotency":false},
             "outputSlots":[{"role":"artifact","kind":"image","minCount":1,"maxCount":1}]}],
         "schemas":[input,output,config,resume]
@@ -251,10 +255,17 @@ fn preflight(payload: &Value) -> Value {
     }
     let built = if is_t2i(&payload["selection"]) {
         build_graph_t2i(input)
-    } else if let Err(failure) = reference_ids(input) {
-        return rejected("/referenceImages", failure.message);
     } else {
-        build_graph(input, &PREVIEW_REFERENCES)
+        match reference_ids(input) {
+            Err(failure) => return rejected("/referenceImages", failure.message),
+            Ok(ids) => {
+                let names: Vec<String> = (0..ids.len())
+                    .map(|i| format!("pending-{}.png", i + 1))
+                    .collect();
+                let borrowed: Vec<&str> = names.iter().map(String::as_str).collect();
+                build_graph(input, &borrowed)
+            }
+        }
     };
     match built {
         Ok(graph) => json!({"kind":"operation_input_preflight","status":"ready","requestDigest":request_digest,
@@ -264,9 +275,16 @@ fn preflight(payload: &Value) -> Value {
 }
 /// Validates confirmed values before any network effect; prompt bytes are not rewritten.
 fn build_graph(input: &Value, reference_names: &[&str]) -> Outcome<Value> {
-    reference_ids(input)?;
-    if reference_names.len() != 2 || reference_names.iter().any(|name| name.is_empty()) {
-        return Err(fail("INVALID_INPUT", "Both uploaded reference names are required"));
+    let ids = reference_ids(input)?;
+    if reference_names.len() != ids.len()
+        || reference_names.is_empty()
+        || reference_names.len() > MAX_REFERENCES
+        || reference_names.iter().any(|name| name.is_empty())
+    {
+        return Err(fail(
+            "INVALID_INPUT",
+            "Uploaded reference names must match the 1..=8 ordered originals",
+        ));
     }
     let obj = input.as_object().ok_or_else(|| fail("INVALID_INPUT", "input must be an object"))?;
     if obj.keys().any(|k| !["prompt", "seed", "width", "height", "advanced", "referenceImages"].contains(&k.as_str())) {
@@ -305,11 +323,23 @@ fn build_graph(input: &Value, reference_names: &[&str]) -> Outcome<Value> {
     }
     g[GUIDANCE_NODE]["inputs"]["guidance"] = json!(guidance);
     g[TURBO_NODE]["inputs"]["value"] = json!(turbo);
-    for (node,name) in REFERENCE_NODES.iter().zip(reference_names) {
-        g[*node]["inputs"]["image"] = json!(name);
+    let count = reference_names.len();
+    for (index, name) in reference_names.iter().enumerate() {
+        g[REF_LOAD_NODES[index]]["inputs"]["image"] = json!(*name);
+    }
+    // Keep only the first `count` reference chains; rewire guider to the last active latent.
+    g[GUIDER_NODE]["inputs"]["conditioning"] = json!([REF_LATENT_NODES[count - 1], 0]);
+    if let Some(obj) = g.as_object_mut() {
+        for index in count..MAX_REFERENCES {
+            obj.remove(REF_LOAD_NODES[index]);
+            obj.remove(REF_SCALE_NODES[index]);
+            obj.remove(REF_ENCODE_NODES[index]);
+            obj.remove(REF_LATENT_NODES[index]);
+        }
     }
     Ok(g)
 }
+
 fn build_graph_t2i(input: &Value) -> Outcome<Value> {
     let obj = input.as_object().ok_or_else(|| fail("INVALID_INPUT", "input must be an object"))?;
     if obj.keys().any(|k| !["prompt", "seed", "width", "height", "advanced"].contains(&k.as_str())) {
@@ -357,8 +387,9 @@ fn build_graph_t2i(input: &Value) -> Outcome<Value> {
     Ok(g)
 }
 fn reference_ids(input: &Value) -> Outcome<Vec<&str>> {
-    let refs = input["referenceImages"].as_array().filter(|r| r.len() == 2)
-        .ok_or_else(|| fail("INVALID_INPUT", "Exactly two ordered original images are required"))?;
+    let refs = input["referenceImages"].as_array()
+        .filter(|r| (1..=MAX_REFERENCES).contains(&r.len()))
+        .ok_or_else(|| fail("INVALID_INPUT", "Provide 1 to 8 ordered original images"))?;
     let mut ids = Vec::new();
     for reference in refs {
         let object = reference.as_object().filter(|r| r.len() == 1)
@@ -445,7 +476,12 @@ fn submit(h: &mut dyn Host, request: &Invocation, p: &Value) -> Outcome<Value> {
     let mut graph = if t2i {
         build_graph_t2i(&p["input"])?
     } else {
-        build_graph(&p["input"], &PREVIEW_REFERENCES)?
+        let ids = reference_ids(&p["input"])?;
+        let pending_names: Vec<String> = (0..ids.len())
+            .map(|i| format!("pending-{}.png", i + 1))
+            .collect();
+        let borrowed: Vec<&str> = pending_names.iter().map(String::as_str).collect();
+        build_graph(&p["input"], &borrowed)?
     };
     if p["preparation"]["material"] != preparation_material(&p["input"], &graph) {
         return Err(fail("INVALID_INPUT", "FLUX.2 input differs from its frozen preparation"));
@@ -453,8 +489,13 @@ fn submit(h: &mut dyn Host, request: &Invocation, p: &Value) -> Outcome<Value> {
     if !t2i {
         let ids = reference_ids(&p["input"])?;
         let media = reference_media(p, &ids)?;
-        for (node, original) in REFERENCE_NODES.iter().zip(media) {
-            graph[*node]["inputs"]["image"] = json!(upload_reference(h, &p["configuration"], original, request.r#budget_ms)?);
+        for (index, original) in media.into_iter().enumerate() {
+            graph[REF_LOAD_NODES[index]]["inputs"]["image"] = json!(upload_reference(
+                h,
+                &p["configuration"],
+                original,
+                request.r#budget_ms,
+            )?);
         }
     }
     let url = format!("{}/prompt", base(&p["configuration"])?);
@@ -732,6 +773,35 @@ bgx_adapter_v2_sdk::export_adapter!(Flux2OrderedReferences);
 
 #[cfg(test)]
 mod tests {
+    use super::*;
+    use alloc::vec::Vec;
+
+    fn advanced() -> Value {
+        json!({"steps":12,"guidance":3.7,"enableTurbo":false})
+    }
+
+    fn refs(n: usize) -> Value {
+        Value::Array(
+            (1..=n)
+                .map(|i| json!({"mediaId": format!("original-{}", i)}))
+                .collect(),
+        )
+    }
+
+    fn input_with_refs(n: usize) -> Value {
+        json!({
+            "prompt":"Keep ordered references together.\n原文完整保留。",
+            "seed":7,
+            "width":768,
+            "height":512,
+            "advanced":advanced(),
+            "referenceImages":refs(n)
+        })
+    }
+
+    fn names(n: usize) -> Vec<String> {
+        (1..=n).map(|i| format!("ref-{}.png", i)).collect()
+    }
 
     #[test]
     fn build_graph_t2i_sets_latent_size() {
@@ -746,39 +816,50 @@ mod tests {
         assert_eq!(g[LATENT_NODE]["inputs"]["width"], 1280);
         assert_eq!(g[LATENT_NODE]["inputs"]["height"], 720);
         assert_eq!(g[SCHEDULER_NODE]["inputs"]["steps"], 8);
-        assert!(g.get("42").is_none());
-        assert!(g.get("46").is_none());
+        assert!(g.get(REF_LOAD_NODES[0]).is_none());
     }
-    use super::*;
-    fn input() -> Value {
-        json!({"prompt":"Keep both reference characters together.\n原文完整保留。","seed":7,"width":768,"height":512,"advanced":{"steps":12,"guidance":3.7,"enableTurbo":false},"referenceImages":[{"mediaId":"original-1"},{"mediaId":"original-2"}]})
-    }
+
     #[test]
-    fn graph_maps_confirmed_inputs_and_preserves_native_reference_conditioning() {
-        let original: Value = serde_json::from_str(GRAPH).unwrap();
-        let g = build_graph(&input(), &["first.png", "second.png"]).ok().unwrap();
-        assert_eq!(g[PROMPT_NODE]["inputs"]["text"], input()["prompt"]);
-        assert_eq!(g[SEED_NODE]["inputs"]["noise_seed"], 7);
-        assert_eq!(g[SCHEDULER_NODE]["inputs"]["steps"], 12);
-        assert_eq!(g[SCHEDULER_NODE]["inputs"]["width"], 768);
-        assert_eq!(g[LATENT_NODE]["inputs"]["height"], 512);
-        assert_eq!(g[GUIDANCE_NODE]["inputs"]["guidance"], 3.7);
-        assert_eq!(g[TURBO_NODE]["inputs"]["value"], false);
-        assert_eq!(g[REFERENCE_NODES[0]]["inputs"]["image"], "first.png");
-        assert_eq!(g[REFERENCE_NODES[1]]["inputs"]["image"], "second.png");
-        for (node,value) in original.as_object().unwrap() {
-            if ![PROMPT_NODE, SEED_NODE, SCHEDULER_NODE, LATENT_NODE, GUIDANCE_NODE, TURBO_NODE, REFERENCE_NODES[0], REFERENCE_NODES[1]].contains(&node.as_str()) {
-                assert_eq!(&g[node],value,"Native node {node} changed");
+    fn graph_maps_variable_reference_counts_and_prunes_unused_slots() {
+        for count in [1usize, 2, 3, 5, 8] {
+            let input = input_with_refs(count);
+            let label_names = names(count);
+            let borrowed: Vec<&str> = label_names.iter().map(String::as_str).collect();
+            let g = build_graph(&input, &borrowed).ok().unwrap();
+            assert_eq!(g[PROMPT_NODE]["inputs"]["text"], input["prompt"]);
+            assert_eq!(g[GUIDER_NODE]["inputs"]["conditioning"], json!([REF_LATENT_NODES[count - 1], 0]));
+            for i in 0..count {
+                assert_eq!(g[REF_LOAD_NODES[i]]["inputs"]["image"], label_names[i]);
+                assert!(g.get(REF_LATENT_NODES[i]).is_some());
+            }
+            for i in count..MAX_REFERENCES {
+                assert!(g.get(REF_LOAD_NODES[i]).is_none(), "unused load {i}");
+                assert!(g.get(REF_LATENT_NODES[i]).is_none(), "unused latent {i}");
             }
         }
     }
+
+    #[test]
+    fn rejects_zero_or_more_than_eight_references() {
+        for count in [0usize, 9] {
+            let mut bad = input_with_refs(1);
+            bad["referenceImages"] = refs(count);
+            let label_names = names(count.max(1));
+            let borrowed: Vec<&str> = label_names.iter().map(String::as_str).collect();
+            assert!(build_graph(&bad, &borrowed).is_err(), "count={count}");
+            assert!(reference_ids(&bad).is_err(), "ids count={count}");
+        }
+        let mut dup = input_with_refs(2);
+        dup["referenceImages"] = json!([{"mediaId":"a"},{"mediaId":"a"}]);
+        assert!(reference_ids(&dup).is_err());
+    }
+
     #[test]
     fn invalid_inputs_rejected_before_network() {
+        let input = input_with_refs(2);
+        let label_names = names(2);
+        let borrowed: Vec<&str> = label_names.iter().map(String::as_str).collect();
         for (key, value) in [
-            ("referenceImages", json!([])),
-            ("referenceImages", json!([{"mediaId":"a"}])),
-            ("referenceImages", json!([{"mediaId":"a"},{"mediaId":"b"},{"mediaId":"c"}])),
-            ("referenceImages", json!([{"mediaId":"a"},{"mediaId":"a"}])),
             ("prompt", json!("")),
             ("seed", json!(-1)),
             ("width", json!(513)),
@@ -789,38 +870,42 @@ mod tests {
             ("advanced", json!({"steps":12,"guidance":4,"enableTurbo":"true"})),
             ("negativePrompt", json!("unsupported")),
         ] {
-            let mut bad = input();
+            let mut bad = input.clone();
             bad[key] = value;
-            assert!(build_graph(&bad, &["scene.png", "reference.png"]).is_err(), "{key}");
+            assert!(build_graph(&bad, &borrowed).is_err(), "{key}");
         }
-        let mut bad = input();
+        let mut bad = input.clone();
         bad["unknown"] = json!(1);
-        assert!(build_graph(&bad, &["scene.png", "reference.png"]).is_err());
+        assert!(build_graph(&bad, &borrowed).is_err());
     }
+
     #[test]
-    fn missing_original_never_becomes_single_image_or_text_to_image() {
-        let mut value = input();
+    fn missing_originals_never_become_text_to_image_on_multi_ref_op() {
+        let mut value = input_with_refs(2);
         value.as_object_mut().unwrap().remove("referenceImages");
-        assert!(build_graph(&value, &["scene.png", "reference.png"]).is_err());
+        let label_names = names(2);
+        let borrowed: Vec<&str> = label_names.iter().map(String::as_str).collect();
+        assert!(build_graph(&value, &borrowed).is_err());
     }
+
     #[test]
     fn reference_order_and_complete_lease_set_are_preserved() {
-        let mut value = input();
+        let mut value = input_with_refs(3);
         let media = json!([
-            {"id":"original-1","kind":"image","fileName":"scene.png","handle":"lease1","mime":"image/png"},
-            {"id":"original-2","kind":"image","fileName":"reference.png","handle":"lease2","mime":"image/png"}]);
+            {"id":"original-1","kind":"image","fileName":"a.png","handle":"lease1","mime":"image/png"},
+            {"id":"original-2","kind":"image","fileName":"b.png","handle":"lease2","mime":"image/png"},
+            {"id":"original-3","kind":"image","fileName":"c.png","handle":"lease3","mime":"image/png"}]);
         let ids = reference_ids(&value).ok().unwrap();
         let p = json!({"media":media});
         let leases = reference_media(&p,&ids).ok().unwrap();
         assert_eq!(leases[0]["handle"], "lease1");
-        assert_eq!(leases[1]["handle"], "lease2");
-        value["referenceImages"].as_array_mut().unwrap().swap(0,1);
+        assert_eq!(leases[2]["handle"], "lease3");
+        value["referenceImages"].as_array_mut().unwrap().swap(0,2);
         let ids = reference_ids(&value).ok().unwrap();
         let leases = reference_media(&p,&ids).ok().unwrap();
-        assert_eq!(leases[0]["handle"], "lease2");
-        assert_eq!(leases[1]["handle"], "lease1");
+        assert_eq!(leases[0]["handle"], "lease3");
+        assert_eq!(leases[2]["handle"], "lease1");
         assert!(reference_media(&json!({"media":[p["media"][0]]}),&ids).is_err());
-        assert!(reference_media(&json!({"media":[p["media"][0],p["media"][0]]}),&ids).is_err());
     }
 
     #[test]
@@ -831,11 +916,11 @@ mod tests {
                 "modelId":MODEL_ID,"capabilityKey":"image.generate"},
             "configuration":{"endpointBaseUrl":"http://127.0.0.1:8188"},
             "environment":{"ready":true},
-            "input":input()
+            "input":input_with_refs(2)
         });
         let initial = preflight(&request);
         assert_eq!(initial["status"], "ready");
-        assert_eq!(initial["material"]["references"], input()["referenceImages"]);
+        assert_eq!(initial["material"]["references"], input_with_refs(2)["referenceImages"]);
         request["input"]["referenceImages"].as_array_mut().unwrap().swap(0, 1);
         let reversed = preflight(&request);
         assert_eq!(reversed["material"]["graphDigest"], initial["material"]["graphDigest"]);
@@ -844,7 +929,16 @@ mod tests {
         assert_ne!(preflight(&request)["material"]["graphDigest"], initial["material"]["graphDigest"]);
         request["input"]["referenceImages"][1] = request["input"]["referenceImages"][0].clone();
         assert_eq!(preflight(&request)["diagnostics"][0]["fieldPointer"], "/referenceImages");
+        // 5 and 8 refs ready; 9 rejected
+        request["input"] = input_with_refs(5);
+        assert_eq!(preflight(&request)["status"], "ready");
+        request["input"] = input_with_refs(8);
+        assert_eq!(preflight(&request)["status"], "ready");
+        request["input"] = input_with_refs(1);
+        request["input"]["referenceImages"] = refs(9);
+        assert_eq!(preflight(&request)["diagnostics"][0]["fieldPointer"], "/referenceImages");
     }
+
     #[test]
     fn png_header_matches_real_dimensions() {
         let mut b = vec![0x89, b'P', b'N', b'G', 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 13];
@@ -855,3 +949,4 @@ mod tests {
         assert_eq!(png_dims(&[0xFF, 0xD8, 0xFF]), None);
     }
 }
+

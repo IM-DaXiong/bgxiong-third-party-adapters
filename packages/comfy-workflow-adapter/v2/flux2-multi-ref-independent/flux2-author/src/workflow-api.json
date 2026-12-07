@@ -57,7 +57,7 @@
         0
       ],
       "conditioning": [
-        "62:39",
+        "62:227",
         0
       ]
     },
@@ -386,6 +386,342 @@
     "class_type": "PrimitiveBoolean",
     "_meta": {
       "title": "Enable 8steps LoRA"
+    }
+  },
+  "102": {
+    "inputs": {
+      "image": "flux2_ref_3.png"
+    },
+    "class_type": "LoadImage",
+    "_meta": {
+      "title": "Load Image 3"
+    }
+  },
+  "62:202": {
+    "inputs": {
+      "upscale_method": "area",
+      "megapixels": 1,
+      "resolution_steps": 1,
+      "image": [
+        "102",
+        0
+      ]
+    },
+    "class_type": "ImageScaleToTotalPixels",
+    "_meta": {
+      "title": "Scale 3"
+    }
+  },
+  "62:212": {
+    "inputs": {
+      "pixels": [
+        "62:202",
+        0
+      ],
+      "vae": [
+        "62:10",
+        0
+      ]
+    },
+    "class_type": "VAEEncode",
+    "_meta": {
+      "title": "Encode 3"
+    }
+  },
+  "62:222": {
+    "inputs": {
+      "conditioning": [
+        "62:39",
+        0
+      ],
+      "latent": [
+        "62:212",
+        0
+      ]
+    },
+    "class_type": "ReferenceLatent",
+    "_meta": {
+      "title": "ReferenceLatent 3"
+    }
+  },
+  "103": {
+    "inputs": {
+      "image": "flux2_ref_4.png"
+    },
+    "class_type": "LoadImage",
+    "_meta": {
+      "title": "Load Image 4"
+    }
+  },
+  "62:203": {
+    "inputs": {
+      "upscale_method": "area",
+      "megapixels": 1,
+      "resolution_steps": 1,
+      "image": [
+        "103",
+        0
+      ]
+    },
+    "class_type": "ImageScaleToTotalPixels",
+    "_meta": {
+      "title": "Scale 4"
+    }
+  },
+  "62:213": {
+    "inputs": {
+      "pixels": [
+        "62:203",
+        0
+      ],
+      "vae": [
+        "62:10",
+        0
+      ]
+    },
+    "class_type": "VAEEncode",
+    "_meta": {
+      "title": "Encode 4"
+    }
+  },
+  "62:223": {
+    "inputs": {
+      "conditioning": [
+        "62:222",
+        0
+      ],
+      "latent": [
+        "62:213",
+        0
+      ]
+    },
+    "class_type": "ReferenceLatent",
+    "_meta": {
+      "title": "ReferenceLatent 4"
+    }
+  },
+  "104": {
+    "inputs": {
+      "image": "flux2_ref_5.png"
+    },
+    "class_type": "LoadImage",
+    "_meta": {
+      "title": "Load Image 5"
+    }
+  },
+  "62:204": {
+    "inputs": {
+      "upscale_method": "area",
+      "megapixels": 1,
+      "resolution_steps": 1,
+      "image": [
+        "104",
+        0
+      ]
+    },
+    "class_type": "ImageScaleToTotalPixels",
+    "_meta": {
+      "title": "Scale 5"
+    }
+  },
+  "62:214": {
+    "inputs": {
+      "pixels": [
+        "62:204",
+        0
+      ],
+      "vae": [
+        "62:10",
+        0
+      ]
+    },
+    "class_type": "VAEEncode",
+    "_meta": {
+      "title": "Encode 5"
+    }
+  },
+  "62:224": {
+    "inputs": {
+      "conditioning": [
+        "62:223",
+        0
+      ],
+      "latent": [
+        "62:214",
+        0
+      ]
+    },
+    "class_type": "ReferenceLatent",
+    "_meta": {
+      "title": "ReferenceLatent 5"
+    }
+  },
+  "105": {
+    "inputs": {
+      "image": "flux2_ref_6.png"
+    },
+    "class_type": "LoadImage",
+    "_meta": {
+      "title": "Load Image 6"
+    }
+  },
+  "62:205": {
+    "inputs": {
+      "upscale_method": "area",
+      "megapixels": 1,
+      "resolution_steps": 1,
+      "image": [
+        "105",
+        0
+      ]
+    },
+    "class_type": "ImageScaleToTotalPixels",
+    "_meta": {
+      "title": "Scale 6"
+    }
+  },
+  "62:215": {
+    "inputs": {
+      "pixels": [
+        "62:205",
+        0
+      ],
+      "vae": [
+        "62:10",
+        0
+      ]
+    },
+    "class_type": "VAEEncode",
+    "_meta": {
+      "title": "Encode 6"
+    }
+  },
+  "62:225": {
+    "inputs": {
+      "conditioning": [
+        "62:224",
+        0
+      ],
+      "latent": [
+        "62:215",
+        0
+      ]
+    },
+    "class_type": "ReferenceLatent",
+    "_meta": {
+      "title": "ReferenceLatent 6"
+    }
+  },
+  "106": {
+    "inputs": {
+      "image": "flux2_ref_7.png"
+    },
+    "class_type": "LoadImage",
+    "_meta": {
+      "title": "Load Image 7"
+    }
+  },
+  "62:206": {
+    "inputs": {
+      "upscale_method": "area",
+      "megapixels": 1,
+      "resolution_steps": 1,
+      "image": [
+        "106",
+        0
+      ]
+    },
+    "class_type": "ImageScaleToTotalPixels",
+    "_meta": {
+      "title": "Scale 7"
+    }
+  },
+  "62:216": {
+    "inputs": {
+      "pixels": [
+        "62:206",
+        0
+      ],
+      "vae": [
+        "62:10",
+        0
+      ]
+    },
+    "class_type": "VAEEncode",
+    "_meta": {
+      "title": "Encode 7"
+    }
+  },
+  "62:226": {
+    "inputs": {
+      "conditioning": [
+        "62:225",
+        0
+      ],
+      "latent": [
+        "62:216",
+        0
+      ]
+    },
+    "class_type": "ReferenceLatent",
+    "_meta": {
+      "title": "ReferenceLatent 7"
+    }
+  },
+  "107": {
+    "inputs": {
+      "image": "flux2_ref_8.png"
+    },
+    "class_type": "LoadImage",
+    "_meta": {
+      "title": "Load Image 8"
+    }
+  },
+  "62:207": {
+    "inputs": {
+      "upscale_method": "area",
+      "megapixels": 1,
+      "resolution_steps": 1,
+      "image": [
+        "107",
+        0
+      ]
+    },
+    "class_type": "ImageScaleToTotalPixels",
+    "_meta": {
+      "title": "Scale 8"
+    }
+  },
+  "62:217": {
+    "inputs": {
+      "pixels": [
+        "62:207",
+        0
+      ],
+      "vae": [
+        "62:10",
+        0
+      ]
+    },
+    "class_type": "VAEEncode",
+    "_meta": {
+      "title": "Encode 8"
+    }
+  },
+  "62:227": {
+    "inputs": {
+      "conditioning": [
+        "62:226",
+        0
+      ],
+      "latent": [
+        "62:217",
+        0
+      ]
+    },
+    "class_type": "ReferenceLatent",
+    "_meta": {
+      "title": "ReferenceLatent 8"
     }
   }
 }
