@@ -1,5 +1,5 @@
 {
-  "artifactSha256": "926cf9d1f332fbb6ad1d506e4f58c5fde1f1ef0c9ee4913b4a7ae038abffe76f",
+  "artifactSha256": "11194f5b44d0de54327d66a0e56b66c24e270dd340ed29ab5edc4c929f7a63b8",
   "displayName": "FLUX.2",
   "entry": "adapter.wasm",
   "language": "rust",

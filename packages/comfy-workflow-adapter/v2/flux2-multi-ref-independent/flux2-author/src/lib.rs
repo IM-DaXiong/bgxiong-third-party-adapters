@@ -105,7 +105,7 @@ fn capabilities() -> Value {
     json!({"schemaVersion":2,"pluginId":PLUGIN_ID,"pluginVersion":env!("CARGO_PKG_VERSION"),"capabilityContracts":[{
         "schemaVersion":2,"localId":"flux2-multi-ref","capabilityKey":"image.generate","transportSlot":"image","modelIds":[MODEL_ID],
         "configurationSchema":{"id":"config","digest":config["digest"]},
-        "operations":[{"id":OPERATION,"version":OPERATION_VERSION,"inputProfile":"operation-input-v1","label":"FLUX.2 · 有序多参考（1～8 张）",
+        "operations":[{"id":OPERATION,"version":OPERATION_VERSION,"label":"FLUX.2 · 有序多参考（1～8 张）",
             "inputSchema":{"id":"input","digest":input["digest"]},"outputSchema":{"id":"output","digest":output["digest"]},
             "resumeSchema":{"id":"resume","digest":resume["digest"]},
             "uiSchema":{"controls":[
@@ -122,7 +122,7 @@ fn capabilities() -> Value {
     },{
         "schemaVersion":2,"localId":"flux2-text-to-image","capabilityKey":"image.generate","transportSlot":"image","modelIds":[MODEL_ID_T2I],
         "configurationSchema":{"id":"config","digest":config["digest"]},
-        "operations":[{"id":OPERATION_T2I,"version":OPERATION_T2I_VERSION,"inputProfile":"operation-input-v1","label":"FLUX.2 · 文生图",
+        "operations":[{"id":OPERATION_T2I,"version":OPERATION_T2I_VERSION,"label":"FLUX.2 · 文生图",
             "inputSchema":{"id":"input-t2i","digest":input_t2i["digest"]},"outputSchema":{"id":"output","digest":output["digest"]},
             "resumeSchema":{"id":"resume","digest":resume["digest"]},
             "uiSchema":{"controls":[
