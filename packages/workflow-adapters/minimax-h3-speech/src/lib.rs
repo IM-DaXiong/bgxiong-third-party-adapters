@@ -178,11 +178,11 @@ fn graph(input: &Value, image: &str, audio: &str) -> Result<Value, Failure> {
         .ok_or_else(|| invalid("动作要求应为文本"))?;
     let motion = instruction.trim();
     let soundtrack = "Use <Picture 1> as a reference frame and <Audio 1> exactly as it is.";
-    let framing = "Keep the framing, crop, camera height, and background of <Picture 1>. Do not zoom in or raise the camera.";
+    // Framing constraints live in the host's external rule file and arrive inside instruction.
     let prompt = if motion.is_empty() {
-        format!("{soundtrack} {framing}")
+        soundtrack.to_string()
     } else {
-        format!("{soundtrack} {motion} {framing}")
+        format!("{soundtrack} {motion}")
     };
     let mut g: Value =
         serde_json::from_str(include_str!("../workflows/api.json")).expect("frozen graph");
@@ -461,14 +461,12 @@ mod tests {
         assert_eq!(selector_size("16:9 (Widescreen)", 0.4).unwrap(), (864, 480));
         let prompt = graph["136"]["inputs"]["prompt"].as_str().unwrap();
         let soundtrack = "Use <Picture 1> as a reference frame and <Audio 1> exactly as it is.";
-        let framing = "Keep the framing, crop, camera height, and background of <Picture 1>. Do not zoom in or raise the camera.";
         let motion_at = prompt.find("Look into the camera").unwrap();
         assert!(prompt.starts_with(soundtrack));
-        assert!(prompt.ends_with(framing));
         assert!(soundtrack.len() < motion_at);
-        assert!(motion_at + "Look into the camera".len() < prompt.len() - framing.len());
+        assert!(!prompt.contains("Keep the framing"));
         assert!(!prompt.contains("speaks the words of"));
-        assert_eq!(blank_prompt, format!("{soundtrack} {framing}"));
+        assert_eq!(blank_prompt, soundtrack);
         assert!(!blank_prompt.contains("  "));
         if let Ok(path) = std::env::var("BGX_H3_GRAPH_FIXTURE") {
             std::fs::write(path, serde_json::to_vec(&graph).unwrap()).unwrap();
