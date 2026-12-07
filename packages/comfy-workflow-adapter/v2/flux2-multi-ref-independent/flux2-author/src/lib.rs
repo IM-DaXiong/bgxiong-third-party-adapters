@@ -16,10 +16,14 @@ use sha2::{Digest, Sha256};
 const PLUGIN_ID: &str = "local.independent.flux2-ordered-reference";
 const MODEL_ID: &str = "flux2-dev-ordered-two-reference";
 const OPERATION: &str = "local.independent.flux2-ordered-reference/flux2-multi-ref";
-const OPERATION_VERSION: u64 = 3;
+const OPERATION_VERSION: u64 = 4;
+const MODEL_ID_T2I: &str = "flux2-dev-text-to-image";
+const OPERATION_T2I: &str = "local.independent.flux2-ordered-reference/flux2-text-to-image";
+const OPERATION_T2I_VERSION: u64 = 1;
 const PREVIEW_REFERENCES: [&str; 2] = ["pending-1", "pending-2"];
 /// Native ComfyUI Export (API) graph; exact file digest is recorded in SOURCE.json.
 const GRAPH: &str = include_str!("workflow-api.json");
+const GRAPH_T2I: &str = include_str!("workflow-api-t2i.json");
 const PROMPT_NODE: &str = "62:6";
 const SEED_NODE: &str = "62:25";
 const SCHEDULER_NODE: &str = "62:48";
@@ -31,6 +35,7 @@ const REFERENCE_NODES: [&str;2] = ["42", "46"];
 const MAX_PROMPT: usize = 8000;
 const MAX_SEED: u64 = 9007199254740991;
 const INPUT_SCHEMA: &str = include_str!("../schemas/input.json");
+const INPUT_SCHEMA_T2I: &str = include_str!("../schemas/input-t2i.json");
 const OUTPUT_SCHEMA: &str = r#"{"type":"object","properties":{"description":{"type":"string"},"width":{"type":"integer","minimum":1},"height":{"type":"integer","minimum":1}},"required":["description"],"additionalProperties":false}"#;
 const CONFIG_SCHEMA: &str = r#"{"type":"object","properties":{"endpointBaseUrl":{"type":"string","minLength":1}},"required":["endpointBaseUrl"],"additionalProperties":false}"#;
 const RESUME_SCHEMA: &str = include_str!("../schemas/resume.json");
@@ -89,21 +94,20 @@ fn schema(id: &str, source: &str) -> Value {
 }
 fn capabilities() -> Value {
     let input = schema("input", INPUT_SCHEMA);
+    let input_t2i = schema("input-t2i", INPUT_SCHEMA_T2I);
     let output = schema("output", OUTPUT_SCHEMA);
     let config = schema("config", CONFIG_SCHEMA);
     let resume = schema("resume", RESUME_SCHEMA);
     json!({"schemaVersion":2,"pluginId":PLUGIN_ID,"pluginVersion":env!("CARGO_PKG_VERSION"),"capabilityContracts":[{
         "schemaVersion":2,"localId":"flux2-multi-ref","capabilityKey":"image.generate","transportSlot":"image","modelIds":[MODEL_ID],
         "configurationSchema":{"id":"config","digest":config["digest"]},
-        "operations":[{"id":OPERATION,"version":OPERATION_VERSION,"inputProfile":"operation-input-v1","label":"FLUX.2 有序双参考图",
+        "operations":[{"id":OPERATION,"version":OPERATION_VERSION,"inputProfile":"operation-input-v1","label":"FLUX.2 · 有序双参考（多图参考）",
             "inputSchema":{"id":"input","digest":input["digest"]},"outputSchema":{"id":"output","digest":output["digest"]},
             "resumeSchema":{"id":"resume","digest":resume["digest"]},
             "uiSchema":{"controls":[
                 {"fieldPointer":"/referenceImages","widget":"repeat","label":"Ordered references","description":"Exactly two originals, bound in the original workflow image_1/image_2 order","group":"Input"},
                 {"fieldPointer":"/prompt","widget":"multiline","label":"Prompt","description":"","group":"Input","displayRole":"prompt"},
                 {"fieldPointer":"/seed","widget":"integer","label":"Seed","description":"","group":"Input","displayRole":"seed"},
-                {"fieldPointer":"/width","widget":"number","label":"Width","description":"","group":"Input"},
-                {"fieldPointer":"/height","widget":"number","label":"Height","description":"","group":"Input"},
                 {"fieldPointer":"/advanced/steps","widget":"integer","label":"采样步数","description":"Confirmed explicit step count for either model branch","group":"Advanced"},
                 {"fieldPointer":"/advanced/guidance","widget":"number","label":"FLUX引导强度","description":"Native FluxGuidance value","group":"Advanced"},
                 {"fieldPointer":"/advanced/enableTurbo","widget":"toggle","label":"启用Turbo LoRA","description":"Native model switch; does not silently change steps","group":"Advanced"}]},
@@ -111,6 +115,22 @@ fn capabilities() -> Value {
             "execution":{"mode":"asynchronous","streaming":false,"cancellation":"unsupported","resumable":true,"remoteIdempotency":false},
             "outputSlots":[{"role":"artifact","kind":"image","minCount":1,"maxCount":1}]}],
         "schemas":[input,output,config,resume]
+    },{
+        "schemaVersion":2,"localId":"flux2-text-to-image","capabilityKey":"image.generate","transportSlot":"image","modelIds":[MODEL_ID_T2I],
+        "configurationSchema":{"id":"config","digest":config["digest"]},
+        "operations":[{"id":OPERATION_T2I,"version":OPERATION_T2I_VERSION,"inputProfile":"operation-input-v1","label":"FLUX.2 · 文生图",
+            "inputSchema":{"id":"input-t2i","digest":input_t2i["digest"]},"outputSchema":{"id":"output","digest":output["digest"]},
+            "resumeSchema":{"id":"resume","digest":resume["digest"]},
+            "uiSchema":{"controls":[
+                {"fieldPointer":"/prompt","widget":"multiline","label":"Prompt","description":"","group":"Input","displayRole":"prompt"},
+                {"fieldPointer":"/seed","widget":"integer","label":"Seed","description":"","group":"Input","displayRole":"seed"},
+                {"fieldPointer":"/advanced/steps","widget":"integer","label":"采样步数","description":"Confirmed explicit step count for either model branch","group":"Advanced"},
+                {"fieldPointer":"/advanced/guidance","widget":"number","label":"FLUX引导强度","description":"Native FluxGuidance value","group":"Advanced"},
+                {"fieldPointer":"/advanced/enableTurbo","widget":"toggle","label":"启用Turbo LoRA","description":"Native model switch; does not silently change steps","group":"Advanced"}]},
+            "mediaSlots":[],
+            "execution":{"mode":"asynchronous","streaming":false,"cancellation":"unsupported","resumable":true,"remoteIdempotency":false},
+            "outputSlots":[{"role":"artifact","kind":"image","minCount":1,"maxCount":1}]}],
+        "schemas":[input_t2i,output,config,resume]
     }]})
 }
 fn base(config: &Value) -> Outcome<String> {
@@ -194,10 +214,16 @@ fn probe(h: &mut dyn Host, p: &Value, budget: u64) -> Outcome<Value> {
 }
 
 fn selected_operation(selection: &Value) -> bool {
-    selection["operationId"] == OPERATION
-        && selection["operationVersion"] == OPERATION_VERSION
-        && selection["capabilityKey"] == "image.generate"
-        && selection["modelId"] == MODEL_ID
+    selection["capabilityKey"] == "image.generate"
+        && ((selection["operationId"] == OPERATION
+            && selection["operationVersion"] == OPERATION_VERSION
+            && selection["modelId"] == MODEL_ID)
+            || (selection["operationId"] == OPERATION_T2I
+                && selection["operationVersion"] == OPERATION_T2I_VERSION
+                && selection["modelId"] == MODEL_ID_T2I))
+}
+fn is_t2i(selection: &Value) -> bool {
+    selection["operationId"] == OPERATION_T2I
 }
 
 fn preparation_material(input: &Value, graph: &Value) -> Value {
@@ -223,10 +249,14 @@ fn preflight(payload: &Value) -> Value {
     if let Err(failure) = base(&payload["configuration"]) {
         return rejected("", failure.message);
     }
-    if let Err(failure) = reference_ids(input) {
+    let built = if is_t2i(&payload["selection"]) {
+        build_graph_t2i(input)
+    } else if let Err(failure) = reference_ids(input) {
         return rejected("/referenceImages", failure.message);
-    }
-    match build_graph(input, &PREVIEW_REFERENCES) {
+    } else {
+        build_graph(input, &PREVIEW_REFERENCES)
+    };
+    match built {
         Ok(graph) => json!({"kind":"operation_input_preflight","status":"ready","requestDigest":request_digest,
             "material":preparation_material(input, &graph)}),
         Err(failure) => rejected("", failure.message),
@@ -278,6 +308,52 @@ fn build_graph(input: &Value, reference_names: &[&str]) -> Outcome<Value> {
     for (node,name) in REFERENCE_NODES.iter().zip(reference_names) {
         g[*node]["inputs"]["image"] = json!(name);
     }
+    Ok(g)
+}
+fn build_graph_t2i(input: &Value) -> Outcome<Value> {
+    let obj = input.as_object().ok_or_else(|| fail("INVALID_INPUT", "input must be an object"))?;
+    if obj.keys().any(|k| !["prompt", "seed", "width", "height", "advanced"].contains(&k.as_str())) {
+        return Err(fail("INVALID_INPUT", "Unknown image input"));
+    }
+    let prompt = obj.get("prompt").and_then(Value::as_str)
+        .ok_or_else(|| fail("INVALID_INPUT", "prompt must be a string"))?;
+    if prompt.is_empty() || prompt.chars().count() > MAX_PROMPT {
+        return Err(fail("INVALID_INPUT", "prompt must be 1..8000 characters"));
+    }
+    let seed = obj.get("seed").and_then(Value::as_u64)
+        .ok_or_else(|| fail("INVALID_INPUT", "seed must be an integer"))?;
+    if seed > MAX_SEED {
+        return Err(fail("INVALID_INPUT", "seed out of range"));
+    }
+    let width = number(input, "width")?;
+    let height = number(input, "height")?;
+    if width < 256 || width > 4096 || width % 16 != 0 || height < 256 || height > 4096 || height % 16 != 0 {
+        return Err(fail("INVALID_INPUT", "width/height must be 256..4096 and multiples of 16"));
+    }
+    let advanced = input.get("advanced").and_then(Value::as_object)
+        .ok_or_else(|| fail("INVALID_INPUT", "advanced must be an object"))?;
+    let steps = advanced.get("steps").and_then(Value::as_u64)
+        .ok_or_else(|| fail("INVALID_INPUT", "advanced.steps must be an integer"))?;
+    if !(1..=50).contains(&steps) {
+        return Err(fail("INVALID_INPUT", "advanced.steps must be 1..50"));
+    }
+    let guidance = advanced.get("guidance").and_then(Value::as_f64)
+        .ok_or_else(|| fail("INVALID_INPUT", "advanced.guidance must be a number"))?;
+    if !(0.0..=100.0).contains(&guidance) {
+        return Err(fail("INVALID_INPUT", "advanced.guidance must be 0..100"));
+    }
+    let enable_turbo = advanced.get("enableTurbo").and_then(Value::as_bool)
+        .ok_or_else(|| fail("INVALID_INPUT", "advanced.enableTurbo must be a boolean"))?;
+    let mut g: Value = serde_json::from_str(GRAPH_T2I).map_err(|_| malformed())?;
+    g[PROMPT_NODE]["inputs"]["text"] = json!(prompt);
+    g[SEED_NODE]["inputs"]["noise_seed"] = json!(seed);
+    g[LATENT_NODE]["inputs"]["width"] = json!(width);
+    g[LATENT_NODE]["inputs"]["height"] = json!(height);
+    g[SCHEDULER_NODE]["inputs"]["width"] = json!(width);
+    g[SCHEDULER_NODE]["inputs"]["height"] = json!(height);
+    g[SCHEDULER_NODE]["inputs"]["steps"] = json!(steps);
+    g[GUIDANCE_NODE]["inputs"]["guidance"] = json!(guidance);
+    g[TURBO_NODE]["inputs"]["value"] = json!(enable_turbo);
     Ok(g)
 }
 fn reference_ids(input: &Value) -> Outcome<Vec<&str>> {
@@ -362,17 +438,24 @@ fn persist_accepted(h: &mut dyn Host, request: &Invocation, accepted: &Value) ->
     Ok(())
 }
 fn submit(h: &mut dyn Host, request: &Invocation, p: &Value) -> Outcome<Value> {
-    if !selected_operation(p) {
+    if !(selected_operation(p) || selected_operation(&p["selection"])) {
         return Err(fail("INVALID_INPUT", "Unknown operation or model"));
     }
-    let mut graph = build_graph(&p["input"], &PREVIEW_REFERENCES)?;
+    let t2i = is_t2i(p) || is_t2i(&p["selection"]);
+    let mut graph = if t2i {
+        build_graph_t2i(&p["input"])?
+    } else {
+        build_graph(&p["input"], &PREVIEW_REFERENCES)?
+    };
     if p["preparation"]["material"] != preparation_material(&p["input"], &graph) {
         return Err(fail("INVALID_INPUT", "FLUX.2 input differs from its frozen preparation"));
     }
-    let ids = reference_ids(&p["input"])?;
-    let media = reference_media(p, &ids)?;
-    for (node, original) in REFERENCE_NODES.iter().zip(media) {
-        graph[*node]["inputs"]["image"] = json!(upload_reference(h, &p["configuration"], original, request.r#budget_ms)?);
+    if !t2i {
+        let ids = reference_ids(&p["input"])?;
+        let media = reference_media(p, &ids)?;
+        for (node, original) in REFERENCE_NODES.iter().zip(media) {
+            graph[*node]["inputs"]["image"] = json!(upload_reference(h, &p["configuration"], original, request.r#budget_ms)?);
+        }
     }
     let url = format!("{}/prompt", base(&p["configuration"])?);
     let body = json!({"prompt":graph,"client_id":request.r#request_id});
@@ -649,6 +732,23 @@ bgx_adapter_v2_sdk::export_adapter!(Flux2OrderedReferences);
 
 #[cfg(test)]
 mod tests {
+
+    #[test]
+    fn build_graph_t2i_sets_latent_size() {
+        let input = json!({
+            "prompt":"a fox in snow",
+            "seed":7u64,
+            "width":1280,
+            "height":720,
+            "advanced":{"steps":8,"guidance":4.0,"enableTurbo":true}
+        });
+        let g = build_graph_t2i(&input).ok().expect("t2i graph");
+        assert_eq!(g[LATENT_NODE]["inputs"]["width"], 1280);
+        assert_eq!(g[LATENT_NODE]["inputs"]["height"], 720);
+        assert_eq!(g[SCHEDULER_NODE]["inputs"]["steps"], 8);
+        assert!(g.get("42").is_none());
+        assert!(g.get("46").is_none());
+    }
     use super::*;
     fn input() -> Value {
         json!({"prompt":"Keep both reference characters together.\n原文完整保留。","seed":7,"width":768,"height":512,"advanced":{"steps":12,"guidance":3.7,"enableTurbo":false},"referenceImages":[{"mediaId":"original-1"},{"mediaId":"original-2"}]})
