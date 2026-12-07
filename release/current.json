@@ -614,49 +614,49 @@
     },
     {
       "pluginId": "local.zeroauthor.comfy-zimage-turbo",
-      "version": "1.0.5",
+      "version": "1.0.6",
       "kind": "installable",
       "validation": "sdk_package_validated",
       "sourceManifest": "packages/comfy-workflow-adapter/v2/zimage-zero-independent/author/manifest.json",
       "files": [
         {
           "path": "adapter-install.json",
-          "source": "artifacts/current/local.zeroauthor.comfy-zimage-turbo/1.0.5/adapter-install.json",
-          "sha256": "a27ac5a761341c56c195fc35499d232ef3c46ddf3deb004b752b240cc9fe32d6"
+          "source": "artifacts/current/local.zeroauthor.comfy-zimage-turbo/1.0.6/adapter-install.json",
+          "sha256": "270e6a0945fa0f2c3c58def9d91f15c7a0eb11051d90bc1d28a43e51c73203ba"
         },
         {
           "path": "LICENSE",
-          "source": "artifacts/current/local.zeroauthor.comfy-zimage-turbo/1.0.5/LICENSE",
+          "source": "artifacts/current/local.zeroauthor.comfy-zimage-turbo/1.0.6/LICENSE",
           "sha256": "167618679a782bcde34af87d1f7c45afa2d11677d8c5d9f3ff540d4e5935a504"
         },
         {
           "path": "package/adapter.wasm",
-          "source": "artifacts/current/local.zeroauthor.comfy-zimage-turbo/1.0.5/package/adapter.wasm",
+          "source": "artifacts/current/local.zeroauthor.comfy-zimage-turbo/1.0.6/package/adapter.wasm",
           "sha256": "992c84a28d440fd382d1952c9b8f837c90b8b582287be40290f5249fd44bd287"
         },
         {
           "path": "package/manifest.json",
-          "source": "artifacts/current/local.zeroauthor.comfy-zimage-turbo/1.0.5/package/manifest.json",
-          "sha256": "c55f05d0fd4a9fa1679b8b69b327e4d7a8685df050aa846c1f221859835e1860"
+          "source": "artifacts/current/local.zeroauthor.comfy-zimage-turbo/1.0.6/package/manifest.json",
+          "sha256": "9a72f16c27bf34f1d4ae3feebdba40530fb3d20ffff9b220193aff0c521687d3"
         },
         {
           "path": "package/manifest.sha256",
-          "source": "artifacts/current/local.zeroauthor.comfy-zimage-turbo/1.0.5/package/manifest.sha256",
-          "sha256": "ae3f702e7fdd867576a3208b76c889c76fc6262345a930102fe8703fba125250"
+          "source": "artifacts/current/local.zeroauthor.comfy-zimage-turbo/1.0.6/package/manifest.sha256",
+          "sha256": "a7e8792735b26fd8ead686503646886330889cc0be8a2bf1c9212097ba9a3dc5"
         },
         {
           "path": "README.txt",
-          "source": "artifacts/current/local.zeroauthor.comfy-zimage-turbo/1.0.5/README.txt",
+          "source": "artifacts/current/local.zeroauthor.comfy-zimage-turbo/1.0.6/README.txt",
           "sha256": "e8f25764f0b0568f7588ac8b756d8350cc60c1dcdca8187af39777637e402d42"
         },
         {
           "path": "workflow-templates.json",
-          "source": "artifacts/current/local.zeroauthor.comfy-zimage-turbo/1.0.5/workflow-templates.json",
+          "source": "artifacts/current/local.zeroauthor.comfy-zimage-turbo/1.0.6/workflow-templates.json",
           "sha256": "4dca73d7bdb36b406b5e5946c08b0e32f2e40bf0cdbd8fe6212a820173db487e"
         },
         {
           "path": "安装说明.txt",
-          "source": "artifacts/current/local.zeroauthor.comfy-zimage-turbo/1.0.5/安装说明.txt",
+          "source": "artifacts/current/local.zeroauthor.comfy-zimage-turbo/1.0.6/安装说明.txt",
           "sha256": "2e36019c4c38dea2d906637eefbae4fc92ceb04fde2858c90f5014d32acdd2e2"
         }
       ]
