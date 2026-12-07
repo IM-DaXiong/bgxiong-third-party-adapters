@@ -61,7 +61,8 @@
         "origins": [
           "https://www.runninghub.cn"
         ],
-        "customHeader": null
+        "customHeader": null,
+        "accountName": "RunningHub[企业]"
       }
     ]
   },

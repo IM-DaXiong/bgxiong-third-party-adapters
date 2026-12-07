@@ -1,5 +1,5 @@
 {
-  "artifactSha256": "00e9f2dbf40b61226aa6a7e00d2e315a458557d5aad6f52a1c6ebe1d859dbbdd",
+  "artifactSha256": "dca0c59d9dcfe53022410fc24bc0df029838f66601b5a8210c86584709285182",
   "displayName": "RunningHub-MAGI-2",
   "entry": "adapter.wasm",
   "language": "rust",
@@ -38,5 +38,5 @@
     "operation-input-preflight-v2"
   ],
   "schemaVersion": 2,
-  "version": "0.1.1"
+  "version": "0.1.2"
 }

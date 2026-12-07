@@ -1764,55 +1764,55 @@
     },
     {
       "pluginId": "local.thirdparty.runninghub-magi-2",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "kind": "installable",
       "validation": "sdk_package_and_install_envelope_validated",
       "sourceManifest": "packages/cloud-adapters/runninghub-magi-2/manifest.json",
       "files": [
         {
           "path": "adapter-install.json",
-          "source": "artifacts/current/local.thirdparty.runninghub-magi-2/0.1.1/adapter-install.json",
-          "sha256": "23662a0f8d680dee1b20f4ea654f25a01acf2702cb6040d6ecc9d028874c29b3"
+          "source": "artifacts/current/local.thirdparty.runninghub-magi-2/0.1.2/adapter-install.json",
+          "sha256": "cbb988a6376c11e42b37bf721c19805cf0a91ab92a0861c6857b57bcf744f12b"
         },
         {
           "path": "LICENSE",
-          "source": "artifacts/current/local.thirdparty.runninghub-magi-2/0.1.1/LICENSE",
+          "source": "artifacts/current/local.thirdparty.runninghub-magi-2/0.1.2/LICENSE",
           "sha256": "167618679a782bcde34af87d1f7c45afa2d11677d8c5d9f3ff540d4e5935a504"
         },
         {
           "path": "package/adapter.wasm",
-          "source": "artifacts/current/local.thirdparty.runninghub-magi-2/0.1.1/package/adapter.wasm",
-          "sha256": "00e9f2dbf40b61226aa6a7e00d2e315a458557d5aad6f52a1c6ebe1d859dbbdd"
+          "source": "artifacts/current/local.thirdparty.runninghub-magi-2/0.1.2/package/adapter.wasm",
+          "sha256": "dca0c59d9dcfe53022410fc24bc0df029838f66601b5a8210c86584709285182"
         },
         {
           "path": "package/manifest.json",
-          "source": "artifacts/current/local.thirdparty.runninghub-magi-2/0.1.1/package/manifest.json",
-          "sha256": "965fbb083520ad11143d605d36a1ea44127c79f2f44600525fe77d25bb0bebf6"
+          "source": "artifacts/current/local.thirdparty.runninghub-magi-2/0.1.2/package/manifest.json",
+          "sha256": "c42e1158dd3687281521ac8087a308feeec7ef300140298570140472f74ae5a5"
         },
         {
           "path": "package/manifest.sha256",
-          "source": "artifacts/current/local.thirdparty.runninghub-magi-2/0.1.1/package/manifest.sha256",
-          "sha256": "4bfc6d7ab568fbb236772b05d2fc837f6b9ac579fcacb413bc17458cc8379561"
+          "source": "artifacts/current/local.thirdparty.runninghub-magi-2/0.1.2/package/manifest.sha256",
+          "sha256": "6407f657f6e36b0d653839b86c744a7fb80e33285a11efa6982ad8d5508eca97"
         },
         {
           "path": "README.md",
-          "source": "artifacts/current/local.thirdparty.runninghub-magi-2/0.1.1/README.md",
-          "sha256": "2535e8b268c676e9ec1aefeb032645119af99e4ca43ba021fde103c55745a614"
+          "source": "artifacts/current/local.thirdparty.runninghub-magi-2/0.1.2/README.md",
+          "sha256": "6ae7c02a03bb670cad96402a2e59953513a61e4b65d119b5e85855e683ff3a28"
         },
         {
           "path": "README.txt",
-          "source": "artifacts/current/local.thirdparty.runninghub-magi-2/0.1.1/README.txt",
-          "sha256": "466dc7e6a95c3479bc6ab42947f33f019ab26f3f49932b253af251142b708238"
+          "source": "artifacts/current/local.thirdparty.runninghub-magi-2/0.1.2/README.txt",
+          "sha256": "4cef32aaf15736bd7c9b657154a5b57e6a7edb02235a2a32179085b7d5ec4133"
         },
         {
           "path": "SHA256SUMS",
-          "source": "artifacts/current/local.thirdparty.runninghub-magi-2/0.1.1/SHA256SUMS",
-          "sha256": "ef56fcdad3e66e6cc18eb4aad60bb92df04febbce5f72ef9d77bf0ae928d7757"
+          "source": "artifacts/current/local.thirdparty.runninghub-magi-2/0.1.2/SHA256SUMS",
+          "sha256": "dd9b66187790070e44b5b19bf8b1ba8adb46b536f409d30034f30cc0043fd1c3"
         },
         {
           "path": "安装说明.txt",
-          "source": "artifacts/current/local.thirdparty.runninghub-magi-2/0.1.1/安装说明.txt",
-          "sha256": "f655a2d16fbe8b6355874c27064414c02c60ad75eae1ad5c4bc5be77bfb43685"
+          "source": "artifacts/current/local.thirdparty.runninghub-magi-2/0.1.2/安装说明.txt",
+          "sha256": "4e336b0733900ec0d3182cc5ab8d02eff4b4c9e8117a20f3c24536f7f8295889"
         }
       ]
     },

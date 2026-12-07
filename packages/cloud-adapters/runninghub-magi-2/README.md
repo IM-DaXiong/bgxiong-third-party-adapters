@@ -7,7 +7,7 @@
 ## 安装与密钥
 
 1. 在比格熊打开 **设置 → 第三方适配器**，检查在线更新并安装「RunningHub-MAGI-2」。也可以选择同时包含 `adapter-install.json` 和 `package/` 的本地安装目录。
-2. 绑定 **企业级-共享** RunningHub API Key。模型 API 不能使用消费级会员 Key，否则会返回错误码 1014。如果已经为 H3 绑定过消费级 Key，需要另建企业级-共享 Key（可在同一 RunningHub 账户下）。已有企业级-共享 Key 可在安装本包时再次填写使用。
+2. 绑定 **企业级-共享** RunningHub API Key。模型 API 不能使用消费级会员 Key，否则会返回错误码 1014。本包会把新填写的密钥记到独立账号「RunningHub[企业]」，不会改掉已经绑定的消费级 RunningHub 账号。已有同名企业级账号且密钥相同会直接复用。
 3. 在视频工作台选择「RunningHub-MAGI-2」下的具体操作：文生视频、首帧生视频、首尾帧生视频、参考生视频。
 
 请到 [RunningHub](https://www.runninghub.cn/) 控制台申请企业级-共享 API Key。不要把密钥写进源码或安装包。
