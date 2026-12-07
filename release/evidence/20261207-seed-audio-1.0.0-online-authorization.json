@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "kind": "ownerAuthorizedWithoutFirstInstall",
+  "authorization": "用户于 2026-12-07 明确要求把豆包 Seed Audio 1.5（以及计划中的独立第三方 1.0 包）接到语音模块适配器在线更新并推上生产 CDN。开发版 EXE 与在线更新此前看不到安装包，是因为生产 latest.json sequence 47 未收录 seed-audio。本批按既有签名/打包/上传流程开放首装，宿主范围 >=0.6.1208，供用户在语音模块在线更新安装并人工验证。",
+  "packages": [
+    {
+      "pluginId": "local.bgx.seed-audio-15",
+      "version": "1.0.0",
+      "hostVersionRange": ">=0.6.1208",
+      "targetZipBytes": 217219,
+      "targetZipSha256": "c9708463f2634e2bcf2349ab9dd72bc3cbc75df32ec1bb583f15ac392491714e"
+    },
+    {
+      "pluginId": "local.bgx.seed-audio-10",
+      "version": "1.0.0",
+      "hostVersionRange": ">=0.6.1208",
+      "targetZipBytes": 215664,
+      "targetZipSha256": "50de9c3c6e52b55bf1afe38de7792571f64396e53756d9303f9801de452bc272"
+    }
+  ]
+}

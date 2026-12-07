@@ -483,7 +483,7 @@
     },
     {
       "pluginId": "local.bgx.minimax-h3-speech",
-      "version": "0.1.4",
+      "version": "0.1.5",
       "newInstall": true,
       "hostVersionRange": ">=0.6.1208",
       "upgradeFrom": [
@@ -498,9 +498,13 @@
         {
           "version": "0.1.2",
           "manifestSha256": "2c5d0834a94ff3f28d868c6887c86bff1c9e1fac9d6c9f25aac8c74f96a4c133"
+        },
+        {
+          "version": "0.1.4",
+          "manifestSha256": "0202d0feb5b942225c6b943296d5631d7676420374a547a6ed85533e66874a75"
         }
       ],
-      "evidence": "release/evidence/20261207-minimax-h3-speech-0.1.4-online-authorization.json"
+      "evidence": "release/evidence/20261207-minimax-h3-speech-0.1.5-online-authorization.json"
     },
     {
       "pluginId": "local.thirdparty.kling4-omni",
@@ -509,6 +513,22 @@
       "hostVersionRange": ">=0.6.1208",
       "upgradeFrom": [],
       "evidence": "release/evidence/20261206-kling4-omni-1.0.0-online-authorization.json"
+    },
+    {
+      "pluginId": "local.bgx.seed-audio-15",
+      "version": "1.0.0",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1208",
+      "upgradeFrom": [],
+      "evidence": "release/evidence/20261207-seed-audio-1.0.0-online-authorization.json"
+    },
+    {
+      "pluginId": "local.bgx.seed-audio-10",
+      "version": "1.0.0",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1208",
+      "upgradeFrom": [],
+      "evidence": "release/evidence/20261207-seed-audio-1.0.0-online-authorization.json"
     }
   ]
 }
