@@ -41,7 +41,7 @@ const MAX_SEED: u64 = 9007199254740991;
 const INPUT_SCHEMA: &str = include_str!("../schemas/input.json");
 const INPUT_SCHEMA_T2I: &str = include_str!("../schemas/input-t2i.json");
 const OUTPUT_SCHEMA: &str = r#"{"type":"object","properties":{"description":{"type":"string"},"width":{"type":"integer","minimum":1},"height":{"type":"integer","minimum":1}},"required":["description"],"additionalProperties":false}"#;
-const CONFIG_SCHEMA: &str = r#"{"type":"object","properties":{"endpointBaseUrl":{"type":"string","minLength":1}},"required":["endpointBaseUrl"],"additionalProperties":false}"#;
+const CONFIG_SCHEMA: &str = r#"{"type":"object","properties":{"endpointBaseUrl":{"type":"string","minLength":1},"credentialRef":{"type":["string","null"]}},"required":["endpointBaseUrl","credentialRef"],"additionalProperties":false}"#;
 const RESUME_SCHEMA: &str = include_str!("../schemas/resume.json");
 
 type Outcome<T> = Result<T, Failure>;
@@ -805,6 +805,16 @@ mod tests {
 
     fn names(n: usize) -> Vec<String> {
         (1..=n).map(|i| format!("ref-{}.png", i)).collect()
+    }
+
+    #[test]
+    fn config_schema_accepts_host_null_credential_ref() {
+        let caps = capabilities();
+        let schemas = caps["capabilityContracts"][0]["schemas"].as_array().unwrap();
+        let config = schemas.iter().find(|s| s["id"] == "config").unwrap();
+        let schema: serde_json::Value = serde_json::from_str(config["schemaJson"].as_str().unwrap()).unwrap();
+        assert_eq!(schema["properties"]["credentialRef"]["type"], serde_json::json!(["string", "null"]));
+        assert!(schema["required"].as_array().unwrap().iter().any(|v| v == "credentialRef"));
     }
 
     #[test]
