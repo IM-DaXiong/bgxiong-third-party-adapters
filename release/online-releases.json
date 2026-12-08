@@ -529,6 +529,14 @@
       "hostVersionRange": ">=0.6.1208",
       "upgradeFrom": [],
       "evidence": "release/evidence/20261207-seed-audio-1.0.0-online-authorization.json"
+    },
+    {
+      "pluginId": "local.bgx.dashscope-media",
+      "version": "1.2.0",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1125",
+      "upgradeFrom": [],
+      "evidence": "release/evidence/20261208-dashscope-media-1.2.0-online-authorization.json"
     }
   ]
 }

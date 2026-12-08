@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "kind": "ownerAuthorizedWithoutFirstInstall",
+  "authorization": "用户于 2026-12-08 明确要求把 HappyWan（已并入 local.bgx.dashscope-media 1.2.0，源 commit 15dc991）推到生产 CDN。该包此前从未进入在线索引，本批为首装开放。本机 cargo test 9 通过、wasm32-wasip2 release 构建、SDK check VALIDATED；付费真实出片与 GUI 验收未跑，用户选择以开发版在线更新自测代替。宿主范围沿用 operation-input-preflight-v2 包的 >=0.6.1125。",
+  "packages": [
+    {
+      "pluginId": "local.bgx.dashscope-media",
+      "version": "1.2.0",
+      "hostVersionRange": ">=0.6.1125",
+      "targetZipBytes": 256795,
+      "targetZipSha256": "66dc91023424bfd8a6b5e6938b3cb1c678b47ea04fbf91f4f939753190e279ba"
+    }
+  ]
+}

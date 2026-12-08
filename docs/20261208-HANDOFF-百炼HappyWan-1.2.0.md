@@ -6,7 +6,7 @@
 
 - HappyWan **有**正式百炼视频生成 API；已并入既有包 `local.bgx.dashscope-media` **1.2.0**（展示名仍「百炼-万相」），与万相 3.0 共用工作空间账号。
 - 本机：`cargo test` 9 通过；`wasm32-wasip2` release 构建；SDK `check` **VALIDATED**。
-- **未做 CDN 上架**。安装树已在 `artifacts/current/local.bgx.dashscope-media/1.2.0/`，可开发版导入验收。建议用户验收通过后再发 CDN。
+- **已上生产 CDN**（用户 2026-12-08 明确要求推 CDN）：在线索引 **sequence 54**，`local.bgx.dashscope-media` 1.2.0 首次进入在线索引。
 
 ## 文档存档（改 bug 依据）
 
@@ -40,13 +40,38 @@
 3. 能力映射选 `happywan` 或 `happywan-prime`，操作「HappyWan 文生视频」→ 自由画布试跑；再试「HappyWan 首帧」。
 4. 失败对照 GUIDE 映射表与官方 `code`/`message`。
 
+## CDN 上架记录（2026-12-08 11:27 Asia/Shanghai）
+
+| 项 | 值 |
+|---|---|
+| 在线索引 sequence | **54**（上一版 53，payloadSha256 `6ed0b8d7…acea305`） |
+| 索引 payloadSha256 | `f147afaa40bdfec848cd68f31d939f66eede84a6728742aedc3f6512989c35aa` |
+| 索引 publishedAt | 2026-12-08T11:26:55+08:00 |
+| 索引 URL | https://r.bgxiong.com/client/ai-story/bgxiong-third-party-adapters/latest.json |
+| 包 URL | https://r.bgxiong.com/client/ai-story/bgxiong-third-party-adapters/local.bgx.dashscope-media-1.2.0.zip |
+| 包大小 / SHA256 | 256795 字节 / `66dc91023424bfd8a6b5e6938b3cb1c678b47ea04fbf91f4f939753190e279ba`（公网 GET 200，摘要一致） |
+| 索引资格 | `newInstall: true`，`hostVersionRange: >=0.6.1125`，`upgradeFrom: []` |
+| 授权证据 | `release/evidence/20261208-dashscope-media-1.2.0-online-authorization.json`（ownerAuthorizedWithoutFirstInstall） |
+| 官方上传回执 | `../bgxiong-00-release/deploy-bgxiong-cdn-publisher/receipts/adapters/6c55a58da016426ebc188d6bac22751d.json`，status `completed`，四阶段 persist / origin_write / public_verify / commit_receipt 全部完成 |
+
+流程：登记 `release/current.json` + `release/online-releases.json` → `scripts/sign-online-index-interactive.ps1 -Preflight` → 正式签名并归集到 `../bgxiong-00-release/cdn-bgxiong-third-party-adapters` → 主仓 `scripts/upload-cdn.py adapters --mode incremental --apply`。
+
+### 安装信封 network.origins 为空
+
+`adapter-install.json` 的 `hostConfig.network.origins` 为 `[]`，认证字段带 `accountOriginHostSuffix: maas.aliyuncs.com`（运行时由所选账号的工作空间源站补入）。对照已上架同类：百炼 ASR `bailian-paraformer-v2` / `bailian-fun-asr` 1.0.4 另列了 `https://dashscope-result-bj.oss-cn-beijing.aliyuncs.com`，而 `bailian-qwen3-asr-flash` 1.0.4、`qwen-38-max` 1.3.1 同样为空；HappyWan 文档未记录已批准的成果下载域名。因此本次**保持与安装树一致、未擅自补域名**。若开发版试跑出现「成果下载未完成」类错误，再按 `Build-InstallCandidate.ps1 -ResultOrigins <已批准成果源站>` 重建信封、升版本重新上架。
+
+### 开发版在线升级步骤
+
+1. 开发版不用关，打开「设置 → 第三方适配器」或在线更新入口刷新列表。
+2. 找到「百炼-万相」`local.bgx.dashscope-media` 1.2.0，安装/升级。
+3. 绑定账号中心已有百炼工作空间账号，能力映射选 `happywan` 或 `happywan-prime`，自由画布试跑文生 / 首帧。
+
 ## 未做项
 
-- CDN / 在线索引上架
 - 取消任务、seed、提示词改写
 - 本地视频/音频租约直传（参考类仅 HTTPS/OSS URL）
 - 付费真实出片（需用户配额）
 
-## 是否建议立刻 CDN 上架
+## 验收状态
 
-**暂不建议。** 等开发版导入 + 文生/首帧真人验收通过后，再按 BAS-3 签索引上架。代码与文档已可 push。
+已按用户要求上架生产 CDN（sequence 54）。付费真实出片与 GUI 验收仍未跑，由用户在开发版在线更新后自测。
