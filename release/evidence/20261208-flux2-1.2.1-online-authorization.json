@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "kind": "ownerAuthorizedWithoutFirstInstall",
+  "authorization": "用户于 2026-12-08 明确要求把已测好的 Flux（以及需要的 Z-Image）直接推到 CDN，供开发版在线更新后自测。Flux 1.2.1 修复 config schema 接受宿主 credentialRef:null（与 Z-Image 1.0.5 同类）；定向单测与 pack/check 已通过。GUI 矩阵 V01–V10 未跑，用户接受以在线更新自测代替。Z-Image-Turbo 1.1.0 本批未改包，保持公网现有版本。宿主范围沿用 >=0.6.1125。",
+  "packages": [
+    {
+      "pluginId": "local.independent.flux2-ordered-reference",
+      "version": "1.2.1",
+      "hostVersionRange": ">=0.6.1125",
+      "targetZipBytes": 232934,
+      "targetZipSha256": "4081b7c43e1879c4a90dc62becbf7c28b9e0283407a567b5d8e8d0a652bbd9fb"
+    }
+  ]
+}

@@ -1485,55 +1485,55 @@
     },
     {
       "pluginId": "local.independent.flux2-ordered-reference",
-      "version": "1.2.0",
+      "version": "1.2.1",
       "kind": "installable",
       "validation": "sdk_package_and_install_envelope_validated",
       "sourceManifest": "packages/comfy-workflow-adapter/v2/flux2-multi-ref-independent/flux2-author/manifest.json",
       "files": [
         {
           "path": "LICENSE",
-          "source": "artifacts/current/local.independent.flux2-ordered-reference/1.2.0/LICENSE",
+          "source": "artifacts/current/local.independent.flux2-ordered-reference/1.2.1/LICENSE",
           "sha256": "167618679a782bcde34af87d1f7c45afa2d11677d8c5d9f3ff540d4e5935a504"
         },
         {
           "path": "README.txt",
-          "source": "artifacts/current/local.independent.flux2-ordered-reference/1.2.0/README.txt",
-          "sha256": "e0c2e648cb14b6bbb0a675cbc5e15e1dce9ddcfc0f11ebf6ebc3f067e7d19d50"
+          "source": "artifacts/current/local.independent.flux2-ordered-reference/1.2.1/README.txt",
+          "sha256": "bab02bf3e4a23e5603ccbe87830bb30194647f24e40dca246f7d42dc7e9a402a"
         },
         {
           "path": "adapter-install.json",
-          "source": "artifacts/current/local.independent.flux2-ordered-reference/1.2.0/adapter-install.json",
-          "sha256": "8b4eb67b5056dbea432d3ba2e159b7830a187ca70586dd9d4e8d412afd56175e"
+          "source": "artifacts/current/local.independent.flux2-ordered-reference/1.2.1/adapter-install.json",
+          "sha256": "a5e7d1b4dd68d7652080c8cdfb83222b5d121bc12ff5a330a7789e15e539e21e"
         },
         {
           "path": "host-config.example.json",
-          "source": "artifacts/current/local.independent.flux2-ordered-reference/1.2.0/host-config.example.json",
-          "sha256": "36650e1fe435051a7d6888e84063afb3b1de48abcde8ec17bfa4aa2eb6ec8ad7"
+          "source": "artifacts/current/local.independent.flux2-ordered-reference/1.2.1/host-config.example.json",
+          "sha256": "cd8e0bdbac69870e599051ec956b0a65dd65ea65e60f540f7e44301536225de4"
         },
         {
           "path": "package/adapter.wasm",
-          "source": "artifacts/current/local.independent.flux2-ordered-reference/1.2.0/package/adapter.wasm",
-          "sha256": "ab79c81d53ec0c48a51100e32f425222b8f04da4d4b81b17b9ea8f1d0cefba60"
+          "source": "artifacts/current/local.independent.flux2-ordered-reference/1.2.1/package/adapter.wasm",
+          "sha256": "0ec97e1f3ed9a7e71d1ce543aab33eee0f3f29940ac7727eaeadbf63940f9c0e"
         },
         {
           "path": "package/manifest.json",
-          "source": "artifacts/current/local.independent.flux2-ordered-reference/1.2.0/package/manifest.json",
-          "sha256": "e8c0beb9dc915003e49064102e29f77e73b7fd989544e45837f61b0292816844"
+          "source": "artifacts/current/local.independent.flux2-ordered-reference/1.2.1/package/manifest.json",
+          "sha256": "07489f21ebbcdb469b78de081af2a7c8d70bce81f740c39a9fde41bc37a6b248"
         },
         {
           "path": "package/manifest.sha256",
-          "source": "artifacts/current/local.independent.flux2-ordered-reference/1.2.0/package/manifest.sha256",
-          "sha256": "660bdcb03e68b9d3f3df4094d192fa2ac4472048534d40d5ad3dcc9f9091dc6e"
+          "source": "artifacts/current/local.independent.flux2-ordered-reference/1.2.1/package/manifest.sha256",
+          "sha256": "e84b1bda1caac14c76b329c2a0ff08e88e45677ff0b1ddf8a3d1384ddb560bd4"
         },
         {
           "path": "workflow-templates.json",
-          "source": "artifacts/current/local.independent.flux2-ordered-reference/1.2.0/workflow-templates.json",
-          "sha256": "471d9829f3896b5e8d5806387784370788a050b9f6a4c401bedb79bc3afbd376"
+          "source": "artifacts/current/local.independent.flux2-ordered-reference/1.2.1/workflow-templates.json",
+          "sha256": "29623f29f4d909509e1ca6e140fcb6ce0eaeec8cd6d8f7069399b9f9c644d832"
         },
         {
           "path": "安装说明.txt",
-          "source": "artifacts/current/local.independent.flux2-ordered-reference/1.2.0/安装说明.txt",
-          "sha256": "82620dd21de5f04d8b2a9c1d2c8007ff3109f7638b9ca19a385a291a7963e67c"
+          "source": "artifacts/current/local.independent.flux2-ordered-reference/1.2.1/安装说明.txt",
+          "sha256": "498c686f583e6adb9c7060e96e46c608768fdbe9faa4b58645db4dad225f2b50"
         }
       ]
     },

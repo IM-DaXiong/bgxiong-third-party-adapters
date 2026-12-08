@@ -185,11 +185,11 @@
     },
     {
       "pluginId": "local.independent.flux2-ordered-reference",
-      "version": "1.2.0",
+      "version": "1.2.1",
       "newInstall": true,
       "hostVersionRange": ">=0.6.1125",
       "upgradeFrom": [],
-      "evidence": "release/evidence/20261208-flux2-1.2.0-online-authorization.json"
+      "evidence": "release/evidence/20261208-flux2-1.2.1-online-authorization.json"
     },
     {
       "pluginId": "local.thirdparty.runninghub-h3-all",
