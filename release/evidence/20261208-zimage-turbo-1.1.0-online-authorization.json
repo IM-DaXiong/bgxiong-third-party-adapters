@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "kind": "ownerAuthorizedWithoutFirstInstall",
+  "authorization": "用户于 2026-12-08 明确要求把已做好的三方适配器同步到 CDN 供在线更新。Z-Image-Turbo 1.1.0 去重本机多份文生图并用画幅+清晰度替代裸宽高，真机出图验收已通过。宿主范围沿用 >=0.6.1125。",
+  "packages": [
+    {
+      "pluginId": "local.zeroauthor.comfy-zimage-turbo",
+      "version": "1.1.0",
+      "hostVersionRange": ">=0.6.1125",
+      "targetZipBytes": 205248,
+      "targetZipSha256": "2d1f61103079837b6b4db7e98398a5ccf4a95615fe9b8c2420319a2dc2388ab1"
+    }
+  ]
+}

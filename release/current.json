@@ -614,50 +614,50 @@
     },
     {
       "pluginId": "local.zeroauthor.comfy-zimage-turbo",
-      "version": "1.0.6",
+      "version": "1.1.0",
       "kind": "installable",
       "validation": "sdk_package_validated",
       "sourceManifest": "packages/comfy-workflow-adapter/v2/zimage-zero-independent/author/manifest.json",
       "files": [
         {
           "path": "adapter-install.json",
-          "source": "artifacts/current/local.zeroauthor.comfy-zimage-turbo/1.0.6/adapter-install.json",
-          "sha256": "270e6a0945fa0f2c3c58def9d91f15c7a0eb11051d90bc1d28a43e51c73203ba"
+          "source": "artifacts/current/local.zeroauthor.comfy-zimage-turbo/1.1.0/adapter-install.json",
+          "sha256": "b55a7a6f86186869c1ae2af4636687cd04b3917e3afd7a1bffb8a9d932e5bdf7"
         },
         {
           "path": "LICENSE",
-          "source": "artifacts/current/local.zeroauthor.comfy-zimage-turbo/1.0.6/LICENSE",
+          "source": "artifacts/current/local.zeroauthor.comfy-zimage-turbo/1.1.0/LICENSE",
           "sha256": "167618679a782bcde34af87d1f7c45afa2d11677d8c5d9f3ff540d4e5935a504"
         },
         {
           "path": "package/adapter.wasm",
-          "source": "artifacts/current/local.zeroauthor.comfy-zimage-turbo/1.0.6/package/adapter.wasm",
-          "sha256": "992c84a28d440fd382d1952c9b8f837c90b8b582287be40290f5249fd44bd287"
+          "source": "artifacts/current/local.zeroauthor.comfy-zimage-turbo/1.1.0/package/adapter.wasm",
+          "sha256": "45add792727c2355db73c7052211eede1b5bf17850f5645e58d8764c9ffbb2bd"
         },
         {
           "path": "package/manifest.json",
-          "source": "artifacts/current/local.zeroauthor.comfy-zimage-turbo/1.0.6/package/manifest.json",
-          "sha256": "9a72f16c27bf34f1d4ae3feebdba40530fb3d20ffff9b220193aff0c521687d3"
+          "source": "artifacts/current/local.zeroauthor.comfy-zimage-turbo/1.1.0/package/manifest.json",
+          "sha256": "cd139d4d3df82d6d120fa10e419f022c1c81b5a3a196a4d43d0baef62ce054cd"
         },
         {
           "path": "package/manifest.sha256",
-          "source": "artifacts/current/local.zeroauthor.comfy-zimage-turbo/1.0.6/package/manifest.sha256",
-          "sha256": "a7e8792735b26fd8ead686503646886330889cc0be8a2bf1c9212097ba9a3dc5"
+          "source": "artifacts/current/local.zeroauthor.comfy-zimage-turbo/1.1.0/package/manifest.sha256",
+          "sha256": "54ce22f7b234158f816f648949437ae6faedbb5fc243e6e1a2ec5a37714e29ab"
         },
         {
           "path": "README.txt",
-          "source": "artifacts/current/local.zeroauthor.comfy-zimage-turbo/1.0.6/README.txt",
-          "sha256": "e8f25764f0b0568f7588ac8b756d8350cc60c1dcdca8187af39777637e402d42"
+          "source": "artifacts/current/local.zeroauthor.comfy-zimage-turbo/1.1.0/README.txt",
+          "sha256": "8e7040c3cbdd3b6e28dff8b05863415c6f3f7fbcbcfaf081906efea8f6333ebe"
         },
         {
           "path": "workflow-templates.json",
-          "source": "artifacts/current/local.zeroauthor.comfy-zimage-turbo/1.0.6/workflow-templates.json",
+          "source": "artifacts/current/local.zeroauthor.comfy-zimage-turbo/1.1.0/workflow-templates.json",
           "sha256": "4dca73d7bdb36b406b5e5946c08b0e32f2e40bf0cdbd8fe6212a820173db487e"
         },
         {
           "path": "安装说明.txt",
-          "source": "artifacts/current/local.zeroauthor.comfy-zimage-turbo/1.0.6/安装说明.txt",
-          "sha256": "2e36019c4c38dea2d906637eefbae4fc92ceb04fde2858c90f5014d32acdd2e2"
+          "source": "artifacts/current/local.zeroauthor.comfy-zimage-turbo/1.1.0/安装说明.txt",
+          "sha256": "bf020b398aac829f70f0fb0905a9f55f082270e3e3d0235bf60615d5b23cf307"
         }
       ]
     },
@@ -1485,55 +1485,55 @@
     },
     {
       "pluginId": "local.independent.flux2-ordered-reference",
-      "version": "1.0.5",
+      "version": "1.2.0",
       "kind": "installable",
       "validation": "sdk_package_and_install_envelope_validated",
       "sourceManifest": "packages/comfy-workflow-adapter/v2/flux2-multi-ref-independent/flux2-author/manifest.json",
       "files": [
         {
           "path": "LICENSE",
-          "source": "artifacts/current/local.independent.flux2-ordered-reference/1.0.5/LICENSE",
+          "source": "artifacts/current/local.independent.flux2-ordered-reference/1.2.0/LICENSE",
           "sha256": "167618679a782bcde34af87d1f7c45afa2d11677d8c5d9f3ff540d4e5935a504"
         },
         {
           "path": "README.txt",
-          "source": "artifacts/current/local.independent.flux2-ordered-reference/1.0.5/README.txt",
-          "sha256": "201252f3c820c14dc535d6d73ebfe0a60000131941caed6db11b54acc49bbbf2"
+          "source": "artifacts/current/local.independent.flux2-ordered-reference/1.2.0/README.txt",
+          "sha256": "e0c2e648cb14b6bbb0a675cbc5e15e1dce9ddcfc0f11ebf6ebc3f067e7d19d50"
         },
         {
           "path": "adapter-install.json",
-          "source": "artifacts/current/local.independent.flux2-ordered-reference/1.0.5/adapter-install.json",
-          "sha256": "84076e7d7077b8d7b5c9bd9976d2bb443698a1fa5f96bcd42ca5fd3d24d4bb48"
+          "source": "artifacts/current/local.independent.flux2-ordered-reference/1.2.0/adapter-install.json",
+          "sha256": "8b4eb67b5056dbea432d3ba2e159b7830a187ca70586dd9d4e8d412afd56175e"
         },
         {
           "path": "host-config.example.json",
-          "source": "artifacts/current/local.independent.flux2-ordered-reference/1.0.5/host-config.example.json",
+          "source": "artifacts/current/local.independent.flux2-ordered-reference/1.2.0/host-config.example.json",
           "sha256": "36650e1fe435051a7d6888e84063afb3b1de48abcde8ec17bfa4aa2eb6ec8ad7"
         },
         {
           "path": "package/adapter.wasm",
-          "source": "artifacts/current/local.independent.flux2-ordered-reference/1.0.5/package/adapter.wasm",
-          "sha256": "38b24cb09ecc5f2dbe2532ba24f532b142706b1c4d545a45afdc53fb4bc8dd4b"
+          "source": "artifacts/current/local.independent.flux2-ordered-reference/1.2.0/package/adapter.wasm",
+          "sha256": "ab79c81d53ec0c48a51100e32f425222b8f04da4d4b81b17b9ea8f1d0cefba60"
         },
         {
           "path": "package/manifest.json",
-          "source": "artifacts/current/local.independent.flux2-ordered-reference/1.0.5/package/manifest.json",
-          "sha256": "312bdc6f1c12ddc21a6c419ad233c9200e984031ce47d39c2f4a06631e86a895"
+          "source": "artifacts/current/local.independent.flux2-ordered-reference/1.2.0/package/manifest.json",
+          "sha256": "e8c0beb9dc915003e49064102e29f77e73b7fd989544e45837f61b0292816844"
         },
         {
           "path": "package/manifest.sha256",
-          "source": "artifacts/current/local.independent.flux2-ordered-reference/1.0.5/package/manifest.sha256",
-          "sha256": "707f8c640103e37579a6d70cc04b6ebe911517fcb6ea222871d830fc9bea39a2"
+          "source": "artifacts/current/local.independent.flux2-ordered-reference/1.2.0/package/manifest.sha256",
+          "sha256": "660bdcb03e68b9d3f3df4094d192fa2ac4472048534d40d5ad3dcc9f9091dc6e"
         },
         {
           "path": "workflow-templates.json",
-          "source": "artifacts/current/local.independent.flux2-ordered-reference/1.0.5/workflow-templates.json",
+          "source": "artifacts/current/local.independent.flux2-ordered-reference/1.2.0/workflow-templates.json",
           "sha256": "471d9829f3896b5e8d5806387784370788a050b9f6a4c401bedb79bc3afbd376"
         },
         {
           "path": "安装说明.txt",
-          "source": "artifacts/current/local.independent.flux2-ordered-reference/1.0.5/安装说明.txt",
-          "sha256": "77addc77d8e04404ff7c83f4cf33686b57561c245aec0a725322a9cddd48e4f8"
+          "source": "artifacts/current/local.independent.flux2-ordered-reference/1.2.0/安装说明.txt",
+          "sha256": "82620dd21de5f04d8b2a9c1d2c8007ff3109f7638b9ca19a385a291a7963e67c"
         }
       ]
     },

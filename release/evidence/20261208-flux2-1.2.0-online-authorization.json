@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "kind": "ownerAuthorizedWithoutFirstInstall",
+  "authorization": "用户于 2026-12-08 明确要求把已做好的三方适配器同步到 CDN 供在线更新。Flux2 1.2.0 修复 wasm 内嵌版本与冻结准备问题后，真机出图验收已通过（文生图 1280x720、1 参考、3 参考），包内 wasm sha256 ab79c81d53ec0c48a51100e32f425222b8f04da4d4b81b17b9ea8f1d0cefba60。宿主范围沿用 >=0.6.1125。",
+  "packages": [
+    {
+      "pluginId": "local.independent.flux2-ordered-reference",
+      "version": "1.2.0",
+      "hostVersionRange": ">=0.6.1125",
+      "targetZipBytes": 227519,
+      "targetZipSha256": "9827e0907d6117609d133dff65609852062c8a98397ba28b9e5381e05f26456b"
+    }
+  ]
+}

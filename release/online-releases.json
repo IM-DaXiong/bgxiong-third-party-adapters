@@ -86,11 +86,11 @@
     },
     {
       "pluginId": "local.zeroauthor.comfy-zimage-turbo",
-      "version": "1.0.6",
+      "version": "1.1.0",
       "newInstall": true,
       "hostVersionRange": ">=0.6.1125",
       "upgradeFrom": [],
-      "evidence": "release/evidence/20261207-zimage-turbo-1.0.6-envelope-online-authorization.json"
+      "evidence": "release/evidence/20261208-zimage-turbo-1.1.0-online-authorization.json"
     },
     {
       "pluginId": "local.bgx.wan22-s2v",
@@ -185,11 +185,11 @@
     },
     {
       "pluginId": "local.independent.flux2-ordered-reference",
-      "version": "1.0.5",
+      "version": "1.2.0",
       "newInstall": true,
       "hostVersionRange": ">=0.6.1125",
       "upgradeFrom": [],
-      "evidence": "release/evidence/20261123-current-adapters-host-range-authorization.json"
+      "evidence": "release/evidence/20261208-flux2-1.2.0-online-authorization.json"
     },
     {
       "pluginId": "local.thirdparty.runninghub-h3-all",
