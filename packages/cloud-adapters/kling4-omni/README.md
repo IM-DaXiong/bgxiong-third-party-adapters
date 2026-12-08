@@ -2,7 +2,7 @@
 
 本适配器在同一包内完整接入可灵 4.0 全系列视频与图像能力，并保留兼容可灵 V3 / Omni 经典图像能力，全部操作复用账号中心同一个可灵账号。
 
-## 已接入能力清单（7 模型 · 13 操作）
+## 已接入能力清单（7 模型 · 18 操作）
 
 ### 视频生成（`video.generate`，支持 `kling-4.0` 与 `kling-4.0-flash`）
 1. **可灵 4.0 文生视频**（`text_to_video`）
@@ -12,7 +12,9 @@
 5. **可灵 4.0 全能参考生视频**（`reference_to_video`，支持首帧、尾帧、最多 10 张参考图、最多 5 条 HTTPS 特征参考视频、最多 7 个已有主体 ID、最多 3 个已有音色 ID，全部参考素材合计 ≤15 个；支持 `native` 原生音频 / `original` 保留视频原声）
 6. **可灵 4.0 视频编辑**（`video_edit`，`base_video` HTTPS 源视频 + 可选参考图/特征视频/主体/音色 + 音轨模式）
 
-- **通用视频参数**：支持 3–30 秒显式时长或 `-1` 智能时长；720p / 1080p / 4K 清晰度；SDR / 10-bit HDR（1080p/4K 可用）；`adaptive` / `21:9` / `16:9` / `9:16` / `1:1` 画幅；输出水印开关。
+- **可灵 4.0**支持上述六种操作，3–30 秒或智能时长，720p / 1080p / 4K，HDR 可用于 1080p 和 4K。
+- **可灵 4.0 Flash**支持文生、首帧、多图参考、全能参考和视频编辑，3–20 秒或智能时长，720p SDR。全能参考接受首帧、参考图、参考视频和主体。
+- 两种型号的 Omni 接口均支持 `adaptive` / `21:9` / `16:9` / `9:16` / `1:1` / `4:3` / `3:4` 和水印。智能时长按接口约定省略 `settings.duration`。[可灵 4.0 API](https://kling.ai/document-api/api/video/4-0) · [Flash API](https://kling.ai/document-api/api/video/4-0-flash)
 - **接口路径**：`kling-4.0` 走 `/omni-video/kling-4.0`，`kling-4.0-flash` 走 `/omni-video/kling-4.0-flash`，统一通过 `GET /tasks?task_ids=...` 续查并回收原片与用量。
 
 ### 图像生成（`image.generate`）

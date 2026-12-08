@@ -70,7 +70,7 @@ if ((Get-FileHash -LiteralPath (Join-Path $installPackage 'adapter.wasm') -Algor
     throw 'Copied Wasm bytes differ.'
 }
 $license = Join-Path $PSScriptRoot '../../../LICENSE'
-Copy-Item -LiteralPath $license,(Join-Path $PSScriptRoot 'README.md') -Destination $OutputDirectory
+Copy-Item -LiteralPath $license,(Join-Path $PSScriptRoot 'README.md'),(Join-Path $PSScriptRoot 'model-presentation.json') -Destination $OutputDirectory
 $json = ($envelope | ConvertTo-Json -Depth 30) -replace "`r`n", "`n"
 [IO.File]::WriteAllText((Join-Path $OutputDirectory 'adapter-install.json'), $json + "`n", [Text.UTF8Encoding]::new($false))
 ConvertTo-Json -Compress -InputObject @{directory = $OutputDirectory; pluginId = $manifest.pluginId; version = $manifest.version; wasmSha256 = $wasmSha256; binding = $binding}

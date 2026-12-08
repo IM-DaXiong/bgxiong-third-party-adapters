@@ -7,7 +7,7 @@
 ## HappyWan（1.2.0）
 
 - 操作：文生、首帧、尾帧、首尾帧、多模态参考、视频编辑、视频延长
-- 时长 2–45 秒或智能时长；分辨率 480P/720P/1080P；可选返回尾帧图与 mp4/mov
+- 时长 2–45 秒，默认智能时长；分辨率 480P/720P/1080P；可选返回尾帧图与 mp4/mov。视频编辑固定智能时长，编辑与延长固定自适应画幅。
 - 标准版与优速版通过能力映射选择模型 ID，无需第二套密钥
 - 官方文档：[HappyWan API](https://help.aliyun.com/zh/model-studio/happywan-video-generation-api-reference)
 

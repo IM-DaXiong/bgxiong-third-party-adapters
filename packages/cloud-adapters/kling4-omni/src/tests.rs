@@ -214,15 +214,15 @@ impl Host for Fixture {
 }
 
 #[test]
-fn capabilities_declare_all_thirteen_video_and_image_operations() {
+fn capabilities_declare_model_specific_video_and_image_operations() {
     let caps = contracts::capabilities();
     let list = caps["capabilityContracts"].as_array().unwrap();
-    assert_eq!(list.len(), 13);
+    assert_eq!(list.len(), 18);
     assert_eq!(
         list.iter()
             .filter(|c| c["capabilityKey"] == "video.generate")
             .count(),
-        6
+        11
     );
     assert_eq!(
         list.iter()
@@ -233,6 +233,7 @@ fn capabilities_declare_all_thirteen_video_and_image_operations() {
     assert!(list
         .iter()
         .all(|c| c["operations"][0]["inputProfile"] == "operation-input-v1"));
+    assert!(!list.iter().any(|c| c["localId"] == "kling4-video-first-last-frame-flash"));
 }
 
 #[test]
@@ -283,24 +284,47 @@ fn submit_and_query_use_frozen_task_and_never_send_key_to_media_origin() {
 }
 
 #[test]
+fn flash_sends_its_own_specs_and_accepts_an_old_frozen_query() {
+    let mut host = Fixture { nested_video_output: true, ..Fixture::default() };
+    let mut payload = video_payload("kling4-video-text-flash", "kling-4.0-flash", json!({
+        "inputMode": "text_to_video", "prompt": "测试可灵 Flash", "durationSeconds": 20,
+        "aspectRatio": "3:4"
+    }), json!([]));
+    let accepted = video::submit(&mut host, &invocation("submit", &payload), &payload).unwrap();
+    assert_eq!(host.posted.as_ref().unwrap()["settings"], json!({
+        "resolution":"720p", "aspect_ratio":"3:4", "duration":20, "audio":"native"
+    }));
+    payload["input"]["durationSeconds"] = json!(21);
+    assert_eq!(video::material(&payload, &payload["input"]).unwrap_err().0, "/durationSeconds");
+    payload["input"]["durationSeconds"] = json!(20);
+    payload["input"]["resolution"] = json!("1080p");
+    assert_eq!(video::material(&payload, &payload["input"]).unwrap_err().0, "/resolution");
+    let mut token = accepted["resumeToken"].clone();
+    let original = video_contract("kling4-video-text");
+    payload["operationId"] = original["operations"][0]["id"].clone();
+    token["operationId"] = payload["operationId"].clone();
+    payload["resumeToken"] = token;
+    payload["vendorTaskId"] = accepted["vendorTaskId"].clone();
+    assert_eq!(video::query(&mut host, &invocation("query", &payload), &payload).unwrap()["status"], "succeeded");
+}
+
+#[test]
 fn flash_model_and_singapore_endpoint_and_jwt_mode_work_cleanly() {
     let mut host = Fixture::default();
     let mut p = video_payload(
-        "kling4-video-first-last-frame",
+        "kling4-video-first-frame-flash",
         "kling-4.0-flash",
         json!({
-            "inputMode": "first_last_frame",
-            "prompt": "从 @image_1 平滑过渡到 @image_2",
+            "inputMode": "image_to_video",
+            "prompt": "从 @image_1 开始推进镜头",
             "durationSeconds": 8,
-            "resolution": "1080p",
+            "resolution": "720p",
             "dynamicRange": "sdr",
             "aspectRatio": "adaptive",
-            "firstFrame": ["first"],
-            "lastFrame": ["last"]
+            "firstFrame": ["first"]
         }),
         json!([
-            {"id": "first", "kind": "image", "mime": "image/png", "handle": "first-handle", "byteLength": "3"},
-            {"id": "last", "kind": "image", "mime": "image/jpeg", "handle": "last-handle", "byteLength": "3"}
+            {"id": "first", "kind": "image", "mime": "image/png", "handle": "first-handle", "byteLength": "3"}
         ]),
     );
     p["configuration"]["endpointBaseUrl"] = json!("https://api-singapore.klingai.com");
@@ -314,8 +338,7 @@ fn flash_model_and_singapore_endpoint_and_jwt_mode_work_cleanly() {
     let sent = host.posted.as_ref().unwrap();
     assert_eq!(sent["contents"][1]["type"], "first_frame");
     assert_eq!(sent["contents"][1]["id"], "image_1");
-    assert_eq!(sent["contents"][2]["type"], "last_frame");
-    assert_eq!(sent["contents"][2]["id"], "image_2");
+    assert_eq!(sent["contents"].as_array().unwrap().len(), 2);
     assert_eq!(sent["settings"]["duration"], 8);
     assert!(sent["settings"].get("dynamic_range").is_none());
 
@@ -411,7 +434,7 @@ fn omni_and_edit_assemble_multimodal_assets_and_enforce_official_rules() {
     // Video edit requires baseVideoSource and emits base_video.
     let mut edit_host = Fixture::default();
     let edit_p = video_payload(
-        "kling4-video-edit",
+        "kling4-video-edit-flash",
         "kling-4.0-flash",
         json!({
             "inputMode": "video_edit",

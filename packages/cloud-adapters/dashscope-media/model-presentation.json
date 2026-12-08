@@ -1,0 +1,22 @@
+{
+  "wan3.0-video": {
+    "displayName": "万相 3.0",
+    "vendor": "阿里百炼",
+    "summary": "工作空间视频生成模型，支持 480P、720P、1080P 和智能时长。"
+  },
+  "wan3.0-video-prime": {
+    "displayName": "万相 3.0 Prime",
+    "vendor": "阿里百炼",
+    "summary": "万相 3.0 Prime，支持 480P、720P、1080P 和智能时长。"
+  },
+  "happywan": {
+    "displayName": "HappyWan",
+    "vendor": "阿里百炼",
+    "summary": "全能参考视频模型，支持 480P、720P、1080P 和智能时长。"
+  },
+  "happywan-prime": {
+    "displayName": "HappyWan Prime",
+    "vendor": "阿里百炼",
+    "summary": "HappyWan Prime，支持 480P、720P、1080P 和智能时长。"
+  }
+}

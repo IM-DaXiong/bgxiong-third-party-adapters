@@ -18,7 +18,7 @@ use crate::{
 mod modes;
 
 pub(crate) use modes::capabilities;
-use modes::{selected_mode, VideoMode};
+use modes::{output_specs, resume_token, selected_mode, VideoMode, ASPECT_RATIOS, FLASH};
 
 const MAX_TOTAL_IMAGES: usize = 10;
 const MAX_TOTAL_VIDEOS: usize = 5;
@@ -43,13 +43,15 @@ pub(crate) fn material(
         return Err(("/prompt", "提示词超出可灵 4.0 长度限制"));
     }
 
+    let flash = selection["modelId"] == FLASH;
+    let (max_seconds, resolutions, default_resolution) = output_specs(flash);
     let duration = input["durationSeconds"].as_i64().unwrap_or(5);
-    if duration != -1 && !(3..=30).contains(&duration) {
-        return Err(("/durationSeconds", "可灵 4.0 视频时长须为 3–30 秒或 -1（智能时长）"));
+    if duration != -1 && !(3..=max_seconds).contains(&duration) {
+        return Err(("/durationSeconds", "视频时长超出所选可灵型号支持的范围"));
     }
-    let resolution = input["resolution"].as_str().unwrap_or("1080p");
-    if !matches!(resolution, "720p" | "1080p" | "4k") {
-        return Err(("/resolution", "可灵 4.0 清晰度须为 720p、1080p 或 4k"));
+    let resolution = input["resolution"].as_str().unwrap_or(default_resolution);
+    if !resolutions.contains(&resolution) {
+        return Err(("/resolution", "分辨率超出所选可灵型号支持的范围"));
     }
     let dynamic_range = input["dynamicRange"].as_str().unwrap_or("sdr");
     if !matches!(dynamic_range, "sdr" | "hdr") {
@@ -59,14 +61,17 @@ pub(crate) fn material(
         return Err(("/dynamicRange", "可灵 4.0 HDR 仅支持 1080p 或 4k 清晰度"));
     }
     let aspect_ratio = input["aspectRatio"].as_str().unwrap_or("adaptive");
-    if !matches!(aspect_ratio, "adaptive" | "21:9" | "16:9" | "9:16" | "1:1") {
+    if !ASPECT_RATIOS.contains(&aspect_ratio) {
         return Err(("/aspectRatio", "可灵 4.0 画幅超出官方声明范围"));
+    }
+    if flash && ["lastFrame", "voiceIds"].into_iter().any(|field| input.get(field).is_some()) {
+        return Err(("/inputMode", "可灵 4.0 Flash 不接收尾帧或音色引用"));
     }
     let watermark = input["watermarkEnabled"].as_bool().unwrap_or(false);
 
     let mut seen_ids = BTreeSet::new();
     let mut images = Vec::new();
-    for slot in mode.image_slots() {
+    for slot in mode.image_slots(flash) {
         let items = input
             .pointer(slot.pointer)
             .and_then(Value::as_array)
@@ -235,7 +240,7 @@ pub(crate) fn preflight(payload: &Value) -> Value {
 
 pub(crate) fn submit(h: &mut dyn Host, r: &Invocation, p: &Value) -> Result<Value> {
     let prepare = (|| {
-        let (mode, path) =
+        let (_, path) =
             selected_mode(p, true).ok_or_else(|| invalid("可灵视频模型、操作或参数合同已改变"))?;
         let mat = material(p, &p["input"]).map_err(|(_, message)| invalid(message))?;
         if p.get("preparation").is_some_and(|prep| !prep.is_null())
@@ -268,10 +273,9 @@ pub(crate) fn submit(h: &mut dyn Host, r: &Invocation, p: &Value) -> Result<Valu
             &mat["settings"],
             &options,
         )?;
-        let model_id = p["modelId"].as_str().ok_or_else(malformed)?.to_string();
-        Ok((mode, path, model_id, auth, body))
+        Ok((path, auth, body))
     })();
-    let (mode, path, model_id, auth, body) = match prepare {
+    let (path, auth, body) = match prepare {
         Ok(prepared) => prepared,
         Err(error) => {
             reject_before_submit(h, r, &error)?;
@@ -327,7 +331,7 @@ pub(crate) fn submit(h: &mut dyn Host, r: &Invocation, p: &Value) -> Result<Valu
         .as_str()
         .filter(|s| !s.is_empty())
         .ok_or_else(unknown)?;
-    let resume_token = mode.resume_token(&model_id, id);
+    let resume_token = resume_token(p, id);
     let result = json!({
         "kind": "accepted",
         "vendorTaskId": id,
@@ -364,14 +368,12 @@ pub(crate) fn encode_query_id(id: &str) -> String {
 }
 
 pub(crate) fn query(h: &mut dyn Host, r: &Invocation, p: &Value) -> Result<Value> {
-    let (mode, _path) =
-        selected_mode(p, false).ok_or_else(|| invalid("可灵视频查询操作身份不匹配"))?;
-    let model_id = p["modelId"].as_str().ok_or_else(malformed)?;
+    selected_mode(p, false).ok_or_else(|| invalid("可灵视频查询操作身份不匹配"))?;
     let id = p["vendorTaskId"]
         .as_str()
         .filter(|s| !s.is_empty())
         .ok_or_else(malformed)?;
-    if p["resumeToken"] != mode.resume_token(model_id, id) {
+    if p["resumeToken"] != resume_token(p, id) {
         return Err(invalid("可灵视频续查任务身份不匹配"));
     }
     let encoded = encode_query_id(id);

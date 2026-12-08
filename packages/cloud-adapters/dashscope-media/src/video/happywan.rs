@@ -131,6 +131,10 @@ fn capability(op: Op) -> Value {
             "watermark":{"type":"boolean","default":false}
         }
     });
+    input_schema["properties"]["durationSeconds"]["default"] = json!(-1);
+    if op.kind == Kind::Edit {
+        input_schema["properties"]["durationSeconds"] = json!({"type":"integer","const":-1,"default":-1});
+    }
     let mut controls: Vec<_> = [
         ("/inputMode", "select", "生成方式", Some("inputMode")),
         ("/prompt", "multiline", "提示词", Some("prompt")),
@@ -327,7 +331,7 @@ pub(crate) fn material(
     if adaptive_only(op.kind) && ratio != "adaptive" {
         return Err(("/aspectRatio", "HappyWan 编辑/延长需要自适应画幅"));
     }
-    let duration = input["durationSeconds"].as_i64().unwrap_or(5);
+    let duration = input["durationSeconds"].as_i64().unwrap_or(-1);
     if op.kind == Kind::Edit && duration != -1 {
         return Err(("/durationSeconds", "HappyWan 视频编辑须使用智能时长 -1"));
     }

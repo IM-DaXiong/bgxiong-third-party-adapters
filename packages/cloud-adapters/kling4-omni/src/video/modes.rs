@@ -11,7 +11,13 @@ use crate::{
     PLUGIN,
 };
 
-pub(super) const VIDEO_MODELS: &[&str] = &["kling-4.0", "kling-4.0-flash"];
+pub(super) const STANDARD: &str = "kling-4.0";
+pub(super) const FLASH: &str = "kling-4.0-flash";
+pub(super) const ASPECT_RATIOS: [&str; 7] = ["adaptive", "21:9", "16:9", "9:16", "1:1", "4:3", "3:4"];
+
+pub(super) fn output_specs(flash: bool) -> (i64, &'static [&'static str], &'static str) {
+    if flash { (20, &["720p"], "720p") } else { (30, &["720p", "1080p", "4k"], "1080p") }
+}
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) struct ImageSlot {
@@ -115,8 +121,13 @@ impl VideoMode {
         }
     }
 
-    pub(super) fn operation(self) -> String {
-        format!("{PLUGIN}/{}", self.local_id())
+    fn capability_id(self, flash: bool) -> String {
+        let suffix = if flash { "-flash" } else { "" };
+        format!("{}{suffix}", self.local_id())
+    }
+
+    fn operation(self, flash: bool) -> String {
+        format!("{PLUGIN}/{}", self.capability_id(flash))
     }
 
     pub(super) fn input_mode(self) -> &'static str {
@@ -130,24 +141,28 @@ impl VideoMode {
         }
     }
 
-    fn label(self) -> &'static str {
+    fn label(self, flash: bool) -> String {
+        let model = if flash { "可灵 4.0 Flash" } else { "可灵 4.0" };
+        let action =
         match self {
-            Self::Text => "可灵 4.0 文生视频",
-            Self::FirstFrame => "可灵 4.0 首帧生视频",
-            Self::FirstLastFrame => "可灵 4.0 首尾帧生视频",
-            Self::MultiImage => "可灵 4.0 多图参考生视频",
-            Self::Omni => "可灵 4.0 全能参考生视频",
-            Self::Edit => "可灵 4.0 视频编辑",
-        }
+            Self::Text => "文生视频",
+            Self::FirstFrame => "首帧生视频",
+            Self::FirstLastFrame => "首尾帧生视频",
+            Self::MultiImage => "多图参考生视频",
+            Self::Omni => "全能参考生视频",
+            Self::Edit => "视频编辑",
+        };
+        format!("{model} {action}")
     }
 
-    pub(super) fn image_slots(self) -> &'static [ImageSlot] {
+    pub(super) fn image_slots(self, flash: bool) -> &'static [ImageSlot] {
         match self {
             Self::Text => &[],
             Self::FirstFrame => &[FIRST_REQUIRED],
             Self::FirstLastFrame => &[FIRST_REQUIRED, LAST_REQUIRED],
             Self::MultiImage => &[REF_IMAGES_REQUIRED],
             // Ordered per official K05 rule: first_frame first, refer_image middle, last_frame last.
+            Self::Omni if flash => &[FIRST_OPTIONAL, REF_IMAGES_OPTIONAL],
             Self::Omni => &[FIRST_OPTIONAL, REF_IMAGES_OPTIONAL, LAST_OPTIONAL],
             Self::Edit => &[REF_IMAGES_OPTIONAL],
         }
@@ -161,7 +176,9 @@ impl VideoMode {
         self == Self::Edit
     }
 
-    pub(super) fn input_schema(self) -> Value {
+    fn input_schema(self, flash: bool) -> Value {
+        let (max_seconds, resolutions, default_resolution) = output_specs(flash);
+        let dynamic_ranges: &[&str] = if flash { &["sdr"] } else { &["sdr", "hdr"] };
         let mut required = vec![json!("inputMode"), json!("prompt")];
         let mut properties = json!({
             "inputMode": {
@@ -179,23 +196,23 @@ impl VideoMode {
                 "type": "integer",
                 "anyOf": [
                     {"const": -1},
-                    {"minimum": 3, "maximum": 30}
+                    {"minimum": 3, "maximum": max_seconds}
                 ],
                 "default": 5
             },
             "resolution": {
                 "type": "string",
-                "enum": ["720p", "1080p", "4k"],
-                "default": "1080p"
+                "enum": resolutions,
+                "default": default_resolution
             },
             "dynamicRange": {
                 "type": "string",
-                "enum": ["sdr", "hdr"],
+                "enum": dynamic_ranges,
                 "default": "sdr"
             },
             "aspectRatio": {
                 "type": "string",
-                "enum": ["adaptive", "21:9", "16:9", "9:16", "1:1"],
+                "enum": ASPECT_RATIOS,
                 "default": "adaptive"
             },
             "watermarkEnabled": {
@@ -204,7 +221,7 @@ impl VideoMode {
             }
         });
         let map = properties.as_object_mut().expect("video properties");
-        for slot in self.image_slots() {
+        for slot in self.image_slots(flash) {
             map.insert(
                 slot.field.into(),
                 json!({
@@ -234,10 +251,9 @@ impl VideoMode {
                 "elementIds".into(),
                 json!({"type": "string", "maxLength": 4096}),
             );
-            map.insert(
-                "voiceIds".into(),
-                json!({"type": "string", "maxLength": 2048}),
-            );
+            if !flash {
+                map.insert("voiceIds".into(), json!({"type": "string", "maxLength": 2048}));
+            }
             map.insert(
                 "audioMode".into(),
                 json!({"type": "string", "enum": ["native", "original"], "default": "native"}),
@@ -252,7 +268,7 @@ impl VideoMode {
         schema("input", &raw.to_string())
     }
 
-    pub(super) fn controls(self) -> Vec<Value> {
+    fn controls(self, flash: bool) -> Vec<Value> {
         let mut controls = vec![
             control("/inputMode", "select", "生成方式", Some("inputMode")),
             control("/prompt", "multiline", "提示词", Some("prompt")),
@@ -265,7 +281,7 @@ impl VideoMode {
             controls.push(control("/audioMode", "select", "音轨模式", None));
         }
         controls.push(control("/watermarkEnabled", "toggle", "输出水印", None));
-        for slot in self.image_slots() {
+        for slot in self.image_slots(flash) {
             controls.push(control(slot.pointer, "media", slot.label, None));
         }
         if self.requires_base_video() {
@@ -284,29 +300,26 @@ impl VideoMode {
                 "已有主体 ID（每行一条 ID 或 别名=ID）",
                 None,
             ));
-            controls.push(control(
+            if !flash { controls.push(control(
                 "/voiceIds",
                 "multiline",
                 "已有音色 ID（每行一条 ID 或 别名=ID）",
                 None,
-            ));
+            )); }
         }
         controls
     }
 
-    pub(super) fn resume_token(self, model: &str, task_id: &str) -> Value {
-        json!({
-            "taskId": task_id,
-            "modelId": model,
-            "operationId": self.operation()
-        })
-    }
+}
+
+pub(super) fn resume_token(selection: &Value, task_id: &str) -> Value {
+    json!({"taskId": task_id, "modelId": selection["modelId"], "operationId": selection["operationId"]})
 }
 
 pub(super) fn endpoint_path(model: &str) -> Option<&'static str> {
     match model {
-        "kling-4.0" => Some("/omni-video/kling-4.0"),
-        "kling-4.0-flash" => Some("/omni-video/kling-4.0-flash"),
+        STANDARD => Some("/omni-video/kling-4.0"),
+        FLASH => Some("/omni-video/kling-4.0-flash"),
         _ => None,
     }
 }
@@ -317,19 +330,30 @@ pub(super) fn selected_mode(selection: &Value, include_input: bool) -> Option<(V
     }
     let model = selection["modelId"].as_str()?;
     let path = endpoint_path(model)?;
+    let flash = model == FLASH;
     let mode = VIDEO_MODES.into_iter().find(|mode| {
-        selection["operationId"] == mode.operation()
-            && (!include_input || selection["inputSchemaDigest"] == mode.input_schema()["digest"])
+        if include_input {
+            (!flash || *mode != VideoMode::FirstLastFrame)
+                && selection["operationId"] == mode.operation(flash)
+                && selection["inputSchemaDigest"] == mode.input_schema(flash)["digest"]
+        } else {
+            // Queries for already accepted 1.0.0 Flash tasks still carry the original operation id.
+            selection["operationId"] == mode.operation(flash)
+                || (flash && selection["operationId"] == mode.operation(false))
+        }
     })?;
     Some((mode, path))
 }
 
 pub(crate) fn capabilities() -> Vec<Value> {
-    VIDEO_MODES.into_iter().map(contract).collect()
+    VIDEO_MODES.into_iter().flat_map(|mode| {
+        [Some(contract(mode, false)), (mode != VideoMode::FirstLastFrame).then(|| contract(mode, true))]
+            .into_iter().flatten()
+    }).collect()
 }
 
-fn contract(mode: VideoMode) -> Value {
-    let input = mode.input_schema();
+fn contract(mode: VideoMode, flash: bool) -> Value {
+    let input = mode.input_schema(flash);
     let output = schema("output", include_str!("../../schemas/output.json"));
     let config = schema(
         "configuration",
@@ -337,7 +361,7 @@ fn contract(mode: VideoMode) -> Value {
     );
     let resume = schema("resume", include_str!("../../schemas/resume.json"));
     let slots: Vec<Value> = mode
-        .image_slots()
+        .image_slots(flash)
         .iter()
         .map(|slot| {
             json!({
@@ -351,21 +375,21 @@ fn contract(mode: VideoMode) -> Value {
         .collect();
     json!({
         "schemaVersion": 2,
-        "localId": mode.local_id(),
+        "localId": mode.capability_id(flash),
         "capabilityKey": "video.generate",
         "transportSlot": "video",
-        "modelIds": VIDEO_MODELS,
+        "modelIds": [if flash { FLASH } else { STANDARD }],
         "configurationSchema": {"id": "configuration", "digest": config["digest"]},
         "schemas": [input, output, config, resume],
         "operations": [{
-            "id": mode.operation(),
+            "id": mode.operation(flash),
             "version": 1,
-            "label": mode.label(),
+            "label": mode.label(flash),
             "inputProfile": "operation-input-v1",
             "inputSchema": {"id": "input", "digest": input["digest"]},
             "outputSchema": {"id": "output", "digest": output["digest"]},
             "resumeSchema": {"id": "resume", "digest": resume["digest"]},
-            "uiSchema": {"controls": mode.controls()},
+            "uiSchema": {"controls": mode.controls(flash)},
             "mediaSlots": slots,
             "outputSlots": [{"role": "video", "kind": "video", "minCount": 1, "maxCount": 1}],
             "execution": {
