@@ -1,4 +1,4 @@
-use alloc::{format, string::String, vec::Vec};
+﻿use alloc::{format, string::String, vec::Vec};
 use base64::{engine::general_purpose::STANDARD, Engine};
 use bgx_adapter_v2_sdk::{host, Host};
 use serde_json::{json, Value};
@@ -13,7 +13,7 @@ const DOCUMENT_SOURCE: &str = "/referenceDocumentSource";
 const PAGE_SOURCE: &str = "/referencePageSource";
 
 #[derive(Clone, Copy, PartialEq, Eq)]
-pub(super) struct Operation {
+pub(crate) struct Operation {
     pub local_id: &'static str,
     pub id: &'static str,
     pub mode: &'static str,
@@ -61,7 +61,7 @@ const REFERENCE_IMAGES: ImageSlot = ImageSlot {
     max: 10,
 };
 
-pub(super) const OPERATIONS: &[Operation] = &[
+pub(crate) const OPERATIONS: &[Operation] = &[
     Operation {
         local_id: "wan3-text",
         id: "local.bgx.dashscope-media/wan3-text",
@@ -113,7 +113,7 @@ pub(super) const OPERATIONS: &[Operation] = &[
 ];
 
 impl Operation {
-    pub(super) fn requires_prompt(self) -> bool {
+    pub(crate) fn requires_prompt(self) -> bool {
         self.local_id == "wan3-text"
             || matches!(
                 self.sources,
@@ -121,11 +121,11 @@ impl Operation {
             )
     }
 
-    pub(super) fn adaptive_only(self) -> bool {
+    pub(crate) fn adaptive_only(self) -> bool {
         self.sources == SourcePolicy::VideoExtend
     }
 
-    pub(super) fn description(self, schema: &mut Value, controls: &mut Vec<Value>) -> Vec<Value> {
+    pub(crate) fn description(self, schema: &mut Value, controls: &mut Vec<Value>) -> Vec<Value> {
         let mut slots = Vec::new();
         for slot in self.slots {
             let name = &slot.field[1..];
@@ -151,7 +151,7 @@ impl Operation {
         slots
     }
 
-    pub(super) fn material(
+    pub(crate) fn material(
         self,
         input: &Value,
     ) -> Result<Vec<Value>, (&'static str, &'static str)> {
@@ -222,7 +222,7 @@ impl Operation {
     }
 }
 
-pub(super) fn control(pointer: &str, widget: &str, label: &str, role: Option<&str>) -> Value {
+pub(crate) fn control(pointer: &str, widget: &str, label: &str, role: Option<&str>) -> Value {
     let mut item =
         json!({"fieldPointer":pointer,"widget":widget,"label":label,"group":"","description":""});
     if let Some(role) = role {
@@ -306,7 +306,7 @@ fn approved_source(url: &str, allow_oss: bool) -> bool {
             .all(|c| c.is_ascii_alphanumeric() || matches!(c, b'.' | b'-'))
 }
 
-pub(super) fn convert(
+pub(crate) fn convert(
     host: &mut dyn Host,
     request: &mut Value,
     media: &Value,

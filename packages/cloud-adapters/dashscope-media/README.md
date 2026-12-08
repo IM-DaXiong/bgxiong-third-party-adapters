@@ -1,8 +1,15 @@
-# 百炼图像与万相视频适配包
+# 百炼图像、万相与 HappyWan 适配包
 
-包以独立操作声明百炼图像和万相视频。图像覆盖现行设置中的千问图像 3.0、千问图像编辑 Plus、Z-Image Turbo。视频使用万相 3.0 的工作空间端点。图像同步响应保留供应商返回的原件，视频按已受理原任务号查询并下载。
+包以独立操作声明百炼图像、万相 3.0 视频和 HappyWan 全能参考视频。图像覆盖千问图像 3.0、千问图像编辑 Plus、Z-Image Turbo。视频使用工作空间端点异步提交与查询：万相 3.0（`wan3.0-video` / `wan3.0-video-prime`）与 HappyWan（`happywan` / `happywan-prime`）共用同一百炼工作空间账号与 `credentialRef`。
 
 使用阿里云百炼以 `https://<WorkspaceId>.<Region>.maas.aliyuncs.com` 为源站的绑定。API Key 的授权范围是工作空间 API 源站。保存成果所需的对象存储源站单独授予只读下载，使用 SDK 的受管网络与媒体租约。
+
+## HappyWan（1.2.0）
+
+- 操作：文生、首帧、尾帧、首尾帧、多模态参考、视频编辑、视频延长
+- 时长 2–45 秒或智能时长；分辨率 480P/720P/1080P；可选返回尾帧图与 mp4/mov
+- 标准版与优速版通过能力映射选择模型 ID，无需第二套密钥
+- 官方文档：[HappyWan API](https://help.aliyun.com/zh/model-studio/happywan-video-generation-api-reference)
 
 ## 工作空间安装候选
 
@@ -14,6 +21,6 @@
   -ResultOrigins <approved-https-result-origin> -OutputDirectory <new-absolute-directory>
 ```
 
-在「设置 → 第三方适配器」导入目录，选择带工作空间地址和 API Key 的百炼账号。支持账号源站绑定的主程序会使用该账号的 HTTPS 工作空间源站。面向固定工作空间的本机候选可显式传入 `-ApiOrigin`，再选对应账号。结果下载不带 API Key。文件型视频与音频上传的对象存储配置属于独立能力。
+在「设置 → 第三方适配器」导入目录，选择带工作空间地址和 API Key 的百炼账号。支持账号源站绑定的主程序会使用该账号的 HTTPS 工作空间源站。面向固定工作空间的本机候选可显式传入 `-ApiOrigin`，再选对应账号。结果下载不带 API Key。
 
-[万相 3.0 视频接口](https://help.aliyun.com/zh/model-studio/wan3-video-generation-api-reference) · [百炼图像接口](https://help.aliyun.com/zh/model-studio/qwen-image-generation-and-editing-api-reference)
+[万相 3.0 视频接口](https://help.aliyun.com/zh/model-studio/wan3-video-generation-api-reference) · [HappyWan 视频接口](https://help.aliyun.com/zh/model-studio/happywan-video-generation-api-reference) · [百炼图像接口](https://help.aliyun.com/zh/model-studio/qwen-image-generation-and-editing-api-reference)

@@ -6,6 +6,7 @@ use super::{download, exchange, schema, Failure, CONFIG};
 use media_inputs::{control, Operation, OPERATIONS};
 
 mod media_inputs;
+mod happywan;
 
 const MODELS: [&str; 2] = ["wan3.0-video", "wan3.0-video-prime"];
 const QUERY: &str = "/api/v1/tasks";
@@ -13,7 +14,12 @@ const SUBMIT: &str = "/api/v1/services/aigc/video-generation/video-synthesis";
 const TASK_SCHEMA: &str = r#"{"type":"object","additionalProperties":false,"properties":{"taskId":{"type":"string","minLength":1}},"required":["taskId"]}"#;
 
 pub(crate) fn capabilities() -> Vec<Value> {
-    OPERATIONS.iter().copied().map(capability).collect()
+    OPERATIONS
+        .iter()
+        .copied()
+        .map(capability)
+        .chain(happywan::capabilities())
+        .collect()
 }
 
 fn capability(operation: Operation) -> Value {
@@ -87,6 +93,9 @@ pub(crate) fn material(
     selection: &Value,
     input: &Value,
 ) -> Result<Value, (&'static str, &'static str)> {
+    if happywan::owns(selection) {
+        return happywan::material(selection, input);
+    }
     let (model, operation) =
         selected_operation(selection).ok_or(("/inputMode", "万相视频操作身份无效"))?;
     if input["inputMode"] != operation.mode {
@@ -143,6 +152,9 @@ fn task_id(value: &Value) -> Option<&str> {
 }
 
 pub(crate) fn submit(host: &mut dyn Host, payload: &Value, budget: u64) -> Result<Value, Failure> {
+    if happywan::owns(payload) {
+        return happywan::submit(host, payload, budget);
+    }
     let mut request = material(payload, &payload["input"])
         .map_err(|(_, message)| Failure::new("INVALID_INPUT", message))?;
     if payload["preparation"]["material"] != request {
@@ -205,6 +217,9 @@ fn usage(response: &Value) -> Value {
 }
 
 pub(crate) fn query(host: &mut dyn Host, payload: &Value, budget: u64) -> Result<Value, Failure> {
+    if happywan::owns(payload) {
+        return happywan::query(host, payload, budget);
+    }
     if selected_operation(payload).is_none() {
         return Err(Failure::new("INVALID_INPUT", "万相续办操作身份无效"));
     }

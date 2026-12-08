@@ -32,3 +32,11 @@ python scripts/check-doc-links.py
 产品仓 bgxiong-ai-story 本次不能读取（GitHub API 404）。宿主计划、修复和验收记录没有迁进本仓库，也没有编造正文。包说明里保留迁入时已经写明的公开结论，并注明宿主原文未核验。
 
 SDK V2 仍以 `contract/v2/release-lock.json` 的 `sdkReady: false` 为预览，不写成已封存发行。
+
+## 百炼 HappyWan（2026-12-08）
+
+- [API 摘录](./20261208-REF-阿里百炼HappyWan视频生成API.md)
+- [开发计划](./20261208-PLAN-百炼HappyWan并入dashscope-media.md)
+- [字段映射与实现说明](./20261208-GUIDE-百炼HappyWan字段映射与实现说明.md)
+- [1.2.0 交接](./20261208-HANDOFF-百炼HappyWan-1.2.0.md)
+
