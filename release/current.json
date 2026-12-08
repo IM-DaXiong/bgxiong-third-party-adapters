@@ -2117,40 +2117,40 @@
     },
     {
       "pluginId": "local.bgx.dashscope-media",
-      "version": "1.2.0",
+      "version": "1.2.1",
       "kind": "installable",
       "validation": "sdk_package_and_install_envelope_validated",
       "sourceManifest": "packages/cloud-adapters/dashscope-media/manifest.json",
       "files": [
         {
           "path": "adapter-install.json",
-          "source": "artifacts/current/local.bgx.dashscope-media/1.2.0/adapter-install.json",
-          "sha256": "ff493344c26b3282419ce1990fb05f1b122054f6d0963bc76f9a9ba4bac9fc71"
+          "source": "artifacts/current/local.bgx.dashscope-media/1.2.1/adapter-install.json",
+          "sha256": "55021672260c4946d0127ddcab983322bf82b2f3a0ace8c2a55941e8a8c1d3c6"
         },
         {
           "path": "LICENSE",
-          "source": "artifacts/current/local.bgx.dashscope-media/1.2.0/LICENSE",
+          "source": "artifacts/current/local.bgx.dashscope-media/1.2.1/LICENSE",
           "sha256": "167618679a782bcde34af87d1f7c45afa2d11677d8c5d9f3ff540d4e5935a504"
         },
         {
           "path": "README.md",
-          "source": "artifacts/current/local.bgx.dashscope-media/1.2.0/README.md",
-          "sha256": "643c21c72f7d99ce7b430947206eb13f3a3868da31066467a6cd57843914164d"
+          "source": "artifacts/current/local.bgx.dashscope-media/1.2.1/README.md",
+          "sha256": "a9bcea535cf3826fed915429055ba52407c8f23d336e1c4b2934a5aade36a171"
         },
         {
           "path": "package/adapter.wasm",
-          "source": "artifacts/current/local.bgx.dashscope-media/1.2.0/package/adapter.wasm",
-          "sha256": "3e3a49f86094b647a2e1a462ebbc57119b90aee8884d386a753f2a3b2fc4f8d5"
+          "source": "artifacts/current/local.bgx.dashscope-media/1.2.1/package/adapter.wasm",
+          "sha256": "3a96ab9f69a9e48b8479a12049d4fe8c2cbaf4418b12166f508cf94860fcc462"
         },
         {
           "path": "package/manifest.json",
-          "source": "artifacts/current/local.bgx.dashscope-media/1.2.0/package/manifest.json",
-          "sha256": "e72591a9dae3e45363dbd8d074aec1a6c2299758083d8b2c713d1d8eb5dd1407"
+          "source": "artifacts/current/local.bgx.dashscope-media/1.2.1/package/manifest.json",
+          "sha256": "b7fb71ba17e1d02e85a37e96967d8fbce5583da5e3b8cb7e8c518e0dd0ef5634"
         },
         {
           "path": "package/manifest.sha256",
-          "source": "artifacts/current/local.bgx.dashscope-media/1.2.0/package/manifest.sha256",
-          "sha256": "c5cb0342e6d6771969738755902adc8f45f828ab1ef6895397d5e018f73185c4"
+          "source": "artifacts/current/local.bgx.dashscope-media/1.2.1/package/manifest.sha256",
+          "sha256": "87802c79c9f2868d5e439821d2a236ef53f704307e056d8b4c74fe7f966eaf4f"
         }
       ]
     }

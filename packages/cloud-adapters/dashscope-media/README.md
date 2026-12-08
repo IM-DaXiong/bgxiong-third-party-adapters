@@ -11,6 +11,12 @@
 - 标准版与优速版通过能力映射选择模型 ID，无需第二套密钥
 - 官方文档：[HappyWan API](https://help.aliyun.com/zh/model-studio/happywan-video-generation-api-reference)
 
+## 展示名 1.2.1（2026-12-08）
+
+- 包级展示名由「百炼-万相」改为「阿里百炼[按量]」，安装信封凭证字段标签由「百炼 API Key」改为「阿里百炼[按量] API Key」。
+- 依据：账号中心的两张百炼账号卡来自第三方适配器注册账号「阿里百炼[按量]」（`local.bgx.qwen-38-max`）与「阿里百炼[TokenPlan]」（`local.bgx.bailian-token-plan`）。本包走百炼工作空间源站 `https://<WorkspaceId>.<Region>.maas.aliyuncs.com` 与按量 `sk-` API Key（`credentialRef: dashscope-wan-key`，`accountOriginHostSuffix: maas.aliyuncs.com`），与按量账号一致；TokenPlan 使用独立订阅源站 `https://token-plan.cn-beijing.maas.aliyuncs.com` 与 `sk-sp-` 专属 Key，本包不绑定它。
+- 仅改展示文案与版本号，操作、参数、鉴权逻辑不变。
+
 ## 工作空间安装候选
 
 作者用 `Build-InstallCandidate.ps1` 配合已有 SDK 包、冻结 SDK 和精确 Wasm SHA256 生成完整候选。脚本需要已批准的 HTTPS 结果下载源站。生成的目录含 SDK 包、安装信封、仓库许可证和本说明。

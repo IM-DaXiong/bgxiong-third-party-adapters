@@ -6,7 +6,7 @@
 
 | 项 | 约定 |
 |---|---|
-| 包身份 | 升级既有 `local.bgx.dashscope-media`（展示名仍「百炼-万相」），版本 `1.1.0` → `1.2.0` |
+| 包身份 | 升级既有 `local.bgx.dashscope-media`（1.2.0 展示名「百炼-万相」，1.2.1 起改为「阿里百炼[按量]」），版本 `1.1.0` → `1.2.0` |
 | 为何不新建 pluginId | 与万相 3.0 同 Workspace MaaS 域名、同 Bearer 百炼 Key、同 video-synthesis/tasks 路径；DEVELOPING「账号中心与多模型」要求同鉴权合包 |
 | 凭证 | 继续 `credentialRef` + 安装信封 `dashscope-wan-key` / 账号中心百炼工作空间账号；`endpointBaseUrl` 为 `https://{WorkspaceId}.{region}.maas.aliyuncs.com` |
 | prime 暴露 | 同一组 HappyWan 操作上声明 `modelIds: ["happywan","happywan-prime"]`，用户在能力映射选模型；不做第二套配置开关 |

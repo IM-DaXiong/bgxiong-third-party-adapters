@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "kind": "ownerAuthorizedBeforeOnlineAcceptance",
+  "authorization": "用户于 2026-12-08 指出 local.bgx.dashscope-media 展示名「百炼-万相」不行，要求改成与账号中心一致的阿里百炼名称，并推到 CDN。核对账号中心两张百炼卡为适配器注册账号「阿里百炼[按量]」(local.bgx.qwen-38-max) 与「阿里百炼[TokenPlan]」(local.bgx.bailian-token-plan)；本包使用百炼工作空间源站与按量 sk- API Key，属按量体系，故 1.2.1 展示名改为「阿里百炼[按量]」，凭证标签改为「阿里百炼[按量] API Key」。仅改展示文案与版本号；cargo test 9 通过，SDK check VALIDATED。GUI 与付费真实出片未跑，用户以开发版在线更新自测代替。",
+  "packages": [
+    {
+      "pluginId": "local.bgx.dashscope-media",
+      "version": "1.2.1",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1125",
+      "upgradeFrom": [
+        {
+          "version": "1.2.0",
+          "manifestSha256": "e72591a9dae3e45363dbd8d074aec1a6c2299758083d8b2c713d1d8eb5dd1407"
+        }
+      ],
+      "targetZipBytes": 257293,
+      "targetZipSha256": "ed22b55b30361463969a93db55088bc27d1dc29b146b3a897bcc7abd2a9309d8"
+    }
+  ],
+  "sourceLock": "release/evidence/20261208-dashscope-media-1.2.1-upgrade-sources.json"
+}

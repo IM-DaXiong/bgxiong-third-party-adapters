@@ -532,11 +532,16 @@
     },
     {
       "pluginId": "local.bgx.dashscope-media",
-      "version": "1.2.0",
+      "version": "1.2.1",
       "newInstall": true,
       "hostVersionRange": ">=0.6.1125",
-      "upgradeFrom": [],
-      "evidence": "release/evidence/20261208-dashscope-media-1.2.0-online-authorization.json"
+      "upgradeFrom": [
+        {
+          "version": "1.2.0",
+          "manifestSha256": "e72591a9dae3e45363dbd8d074aec1a6c2299758083d8b2c713d1d8eb5dd1407"
+        }
+      ],
+      "evidence": "release/evidence/20261208-dashscope-media-1.2.1-online-authorization.json"
     }
   ]
 }

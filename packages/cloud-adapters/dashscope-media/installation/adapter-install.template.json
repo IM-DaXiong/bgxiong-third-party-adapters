@@ -47,7 +47,7 @@
     "fields": [
       {
         "reference": "dashscope-wan-key",
-        "label": "百炼 API Key",
+        "label": "阿里百炼[按量] API Key",
         "mode": "bearer",
         "origins": [],
         "customHeader": null,

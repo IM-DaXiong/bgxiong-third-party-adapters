@@ -9,7 +9,7 @@
 | 取舍 | 决定 | 理由 |
 |---|---|---|
 | 独立新 pluginId vs 并入现有包 | **并入** `local.bgx.dashscope-media` | 同 Workspace MaaS、同 Bearer、同 video-synthesis/tasks；DEVELOPING「账号中心与多模型」要求同鉴权合包 |
-| 展示名 | 仍「百炼-万相」 | 包级品牌不变；HappyWan 用操作 label / modelId 区分 |
+| 展示名 | 1.2.0「百炼-万相」→ 1.2.1「阿里百炼[按量]」（2026-12-08 改名） | 与账号中心「阿里百炼[按量]」卡对齐；非 TokenPlan。HappyWan 用操作 label / modelId 区分 |
 | prime 暴露 | `modelIds: ["happywan","happywan-prime"]` 同一组操作 | 与万相 `wan3.0-video`/`wan3.0-video-prime` 一致；用户在能力映射选模型，不另配开关 |
 | 凭证 | 复用 `credentialRef` + 信封 `dashscope-wan-key` | 不要求第二套密钥 |
 | 提示词改写 / seed | **不暴露** | 官方 HappyWan 参数表无 `prompt_extend`；无 `seed` |

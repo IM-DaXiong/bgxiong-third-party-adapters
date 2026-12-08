@@ -4,7 +4,7 @@
 
 ## 结论
 
-- HappyWan **有**正式百炼视频生成 API；已并入既有包 `local.bgx.dashscope-media` **1.2.0**（展示名仍「百炼-万相」），与万相 3.0 共用工作空间账号。
+- HappyWan **有**正式百炼视频生成 API；已并入既有包 `local.bgx.dashscope-media` **1.2.0**（1.2.0 展示名「百炼-万相」；1.2.1 改为「阿里百炼[按量]」，见下文「1.2.1 展示名更正」），与万相 3.0 共用工作空间账号。
 - 本机：`cargo test` 9 通过；`wasm32-wasip2` release 构建；SDK `check` **VALIDATED**。
 - **已上生产 CDN**（用户 2026-12-08 明确要求推 CDN）：在线索引 **sequence 54**，`local.bgx.dashscope-media` 1.2.0 首次进入在线索引。
 
@@ -63,8 +63,30 @@
 ### 开发版在线升级步骤
 
 1. 开发版不用关，打开「设置 → 第三方适配器」或在线更新入口刷新列表。
-2. 找到「百炼-万相」`local.bgx.dashscope-media` 1.2.0，安装/升级。
+2. 找到「阿里百炼[按量]」`local.bgx.dashscope-media` 1.2.1（1.2.0 在线列表显示旧名「百炼-万相」），安装/升级。
 3. 绑定账号中心已有百炼工作空间账号，能力映射选 `happywan` 或 `happywan-prime`，自由画布试跑文生 / 首帧。
+
+## 1.2.1 展示名更正与 CDN 上架记录（2026-12-08 11:50 Asia/Shanghai）
+
+用户 2026-12-08 指出展示名「百炼-万相」不行，要求改成与账号中心一致的阿里百炼名称。
+
+| 项 | 值 |
+|---|---|
+| 展示名 | 「百炼-万相」→ **「阿里百炼[按量]」** |
+| 凭证字段标签 | 「百炼 API Key」→ 「阿里百炼[按量] API Key」 |
+| 命名依据 | 账号中心两张百炼卡来自适配器注册账号「阿里百炼[按量]」（`local.bgx.qwen-38-max`）与「阿里百炼[TokenPlan]」（`local.bgx.bailian-token-plan`）；仓内没有不带后缀的「阿里百炼」先例。本包走工作空间源站 `https://{WorkspaceId}.{region}.maas.aliyuncs.com` + 按量 `sk-` Key（`credentialRef: dashscope-wan-key`，suffix `maas.aliyuncs.com`），与按量一致。TokenPlan 用独立源站 `https://token-plan.cn-beijing.maas.aliyuncs.com` + `sk-sp-` Key，本包不绑定；若要支持 TokenPlan 需另开包/另升能力。 |
+| 版本 | `1.2.0` → `1.2.1`（Cargo.toml/Cargo.lock/manifest 同步；wasm 内 pluginVersion 1.2.1） |
+| 本机验证 | `cargo test` 9 通过；SDK `check` VALIDATED |
+| wasm SHA256 | `3a96ab9f69a9e48b8479a12049d4fe8c2cbaf4418b12166f508cf94860fcc462` |
+| manifest SHA256 | `b7fb71ba17e1d02e85a37e96967d8fbce5583da5e3b8cb7e8c518e0dd0ef5634` |
+| 在线索引 sequence | **55**（上一版 54，payloadSha256 `f147afaa…c35aa`） |
+| 索引 payloadSha256 | `f491e4c643b14eedf0df03d8c63fc4ee579485af0f277d369e6730a065a3263d` |
+| 索引 publishedAt | 2026-12-08T11:50:05+08:00 |
+| 包 URL | https://r.bgxiong.com/client/ai-story/bgxiong-third-party-adapters/local.bgx.dashscope-media-1.2.1.zip |
+| 包大小 / SHA256 | 257293 字节 / `ed22b55b30361463969a93db55088bc27d1dc29b146b3a897bcc7abd2a9309d8`（公网 GET 200，摘要一致） |
+| 索引资格 | `newInstall: true`，`hostVersionRange: >=0.6.1125`，`upgradeFrom: [1.2.0 / e72591a9…1407]` |
+| 授权证据 | `release/evidence/20261208-dashscope-media-1.2.1-online-authorization.json`（ownerAuthorizedBeforeOnlineAcceptance）+ 源锁 `release/evidence/20261208-dashscope-media-1.2.1-upgrade-sources.json` |
+| 官方上传回执 | `../bgxiong-00-release/deploy-bgxiong-cdn-publisher/receipts/adapters/af408831b15d45318dac4154ee9b9005.json`，status `completed`，四阶段 persist / origin_write / public_verify / commit_receipt 全部完成；增量仅上传 1.2.1 zip、SHA256SUMS.txt、latest.json |
 
 ## 未做项
 
@@ -74,4 +96,4 @@
 
 ## 验收状态
 
-已按用户要求上架生产 CDN（sequence 54）。付费真实出片与 GUI 验收仍未跑，由用户在开发版在线更新后自测。
+已按用户要求上架生产 CDN：1.2.0 在 sequence 54，改名后的 1.2.1「阿里百炼[按量]」在 sequence 55。付费真实出片与 GUI 验收仍未跑，由用户在开发版在线更新后自测。

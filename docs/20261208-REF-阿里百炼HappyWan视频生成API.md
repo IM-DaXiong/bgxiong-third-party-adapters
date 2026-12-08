@@ -19,7 +19,7 @@
 | Endpoint | `POST https://{WorkspaceId}.{region}.maas.aliyuncs.com/api/v1/services/aigc/video-generation/video-synthesis` |
 | 查询 | `GET https://{WorkspaceId}.{region}.maas.aliyuncs.com/api/v1/tasks/{task_id}`，有效期约 24h |
 | 必填头 | `Content-Type: application/json`、`Authorization`、`X-DashScope-Async: enable` |
-| 与现有包关系 | 与仓内 `local.bgx.dashscope-media`（百炼-万相 / Wan 3.0）同工作空间域名、同鉴权、同异步路径；按 DEVELOPING「账号中心与多模型」并入该包，不新建 pluginId |
+| 与现有包关系 | 与仓内 `local.bgx.dashscope-media`（1.2.0 展示名「百炼-万相」，1.2.1 起「阿里百炼[按量]」/ Wan 3.0）同工作空间域名、同鉴权、同异步路径；按 DEVELOPING「账号中心与多模型」并入该包，不新建 pluginId |
 
 ## 2. 能力与素材
 
