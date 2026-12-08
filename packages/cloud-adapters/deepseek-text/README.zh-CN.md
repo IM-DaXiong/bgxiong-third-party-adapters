@@ -18,6 +18,8 @@
 
 官方核对2026-10-25：[Chat Completions API](https://api-docs.deepseek.com/api/create-chat-completion/)、[Thinking Mode](https://api-docs.deepseek.com/guides/thinking_mode/)。请求配置的精确baseUrl加`/chat/completions`，现有项目账号为`https://api.deepseek.com`。工具循环、多模态和流式未在此操作接通，不能从本轮文本结果推导它们已验。
 
+1.3.2 在工具/agent 路径的非 2xx 回执中保留厂商错误体摘要（type / message / request_id），写入 `errorMessage` 供日志与任务证据定责；用户界面仍用人话。
+
 1.3.1 为 DeepSeek Flash 和 V4 Pro 提供 `low`、`high`、`max` 三档思考深度，推荐 `high`。普通聊天请求通过 `reasoning_effort` 发送明确选择的档位。[DeepSeek 思考模式](https://api-docs.deepseek.com/guides/thinking_mode/)
 
 构建与校验使用公开`bgx-adapter-v2 build/check/pack`，与其他独立包相同。实际账号验证使用同目录上级的通用`verify_configured_text.py`，显式指定provider-kind、model-id及本包目录；该脚本只用provider-kind查找已配置账号，不承担厂商HTTP转换。Key经受控临时凭证提供，不能放进本包。

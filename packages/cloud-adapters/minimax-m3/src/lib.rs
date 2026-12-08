@@ -37,6 +37,52 @@ impl Failure {
 }
 fn invalid(message: &str) -> Failure { Failure::new("INVALID_INPUT", message) }
 fn malformed() -> Failure { Failure::new("UPSTREAM_ERROR", "MiniMax returned an invalid structured response; no retry attempted") }
+
+fn clip_ascii_field(value: &str, max_bytes: usize) -> String {
+    if value.len() <= max_bytes {
+        return value.to_string();
+    }
+    let mut end = max_bytes;
+    while end > 0 && !value.is_char_boundary(end) {
+        end -= 1;
+    }
+    format!("{}...", &value[..end])
+}
+
+/// Short vendor body summary for agent/tool HTTP failures (logs / evidence; not UI toast).
+fn http_error_summary(status: u64, body: &Value) -> String {
+    let mut parts = vec![format!("MiniMax HTTP {status}")];
+    let kind = body["error"]["type"]
+        .as_str()
+        .or_else(|| body["error"]["code"].as_str())
+        .map(str::to_string)
+        .or_else(|| body["base_resp"]["status_code"].as_i64().map(|v| v.to_string()))
+        .or_else(|| body["base_resp"]["status_code"].as_str().map(str::to_string));
+    if let Some(kind) = kind.filter(|s| !s.is_empty()) {
+        parts.push(format!("type={kind}"));
+    }
+    if let Some(message) = body["error"]["message"]
+        .as_str()
+        .or_else(|| body["base_resp"]["status_msg"].as_str())
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+    {
+        parts.push(format!("message={}", clip_ascii_field(message, 240)));
+    }
+    if let Some(request_id) = body["request_id"]
+        .as_str()
+        .or_else(|| body["id"].as_str())
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+    {
+        parts.push(format!("request_id={request_id}"));
+    }
+    if parts.len() == 1 {
+        format!("MiniMax HTTP {status}; empty error body")
+    } else {
+        parts.join("; ")
+    }
+}
 fn text_field<'a>(value: &'a Value, field: &str) -> Result<&'a str, Failure> {
     value[field].as_str().ok_or_else(malformed)
 }
@@ -411,12 +457,22 @@ fn submit(h: &mut dyn Host, request: &Invocation, payload: &Value) -> Result<Val
     })?;
     let status = reply.status;
     if !(200..300).contains(&status) {
-        if turn.is_some() { return Ok(agent::http_error(status, &reply.headers, "MiniMax HTTP request failed")); }
+        let summary = http_error_summary(status, &reply.body);
+        if turn.is_some() {
+            return Ok(agent::http_error(status, &reply.headers, &summary));
+        }
         let value = &reply.body;
-        let mut failure = Failure::new(match status {401|403=>"UNAUTHORIZED",429=>"RATE_LIMITED",_=>"UPSTREAM_ERROR"}, format!("MiniMax HTTP {status}; no retry attempted"));
+        let mut failure = Failure::new(
+            match status {
+                401 | 403 => "UNAUTHORIZED",
+                429 => "RATE_LIMITED",
+                _ => "UPSTREAM_ERROR",
+            },
+            format!("{summary}; no retry attempted"),
+        );
         failure.vendor = value["error"]["type"].as_str().or_else(|| value["error"]["code"].as_str()).map(str::to_string)
             .or_else(|| value["base_resp"]["status_code"].as_i64().map(|v| v.to_string()));
-        failure.request = value["id"].as_str().map(str::to_string);
+        failure.request = value["request_id"].as_str().or_else(|| value["id"].as_str()).map(str::to_string);
         return Err(failure);
     }
     let value = reply.body;
@@ -562,5 +618,26 @@ mod tests {
         assert_eq!(base64_encode(b"f"), "Zg==");
         assert_eq!(base64_encode(b"fo"), "Zm8=");
         assert_eq!(base64_encode(b"foo"), "Zm9v");
+    }
+
+    #[test]
+    fn agent_http_error_keeps_vendor_body_fields() {
+        let body = json!({
+            "type": "error",
+            "error": {"type": "overloaded_error", "message": "The server is overloaded"},
+            "request_id": "req-abc-123"
+        });
+        let message = http_error_summary(500, &body);
+        assert!(message.contains("overloaded_error"), "{message}");
+        assert!(message.contains("The server is overloaded"), "{message}");
+        assert!(message.contains("req-abc-123"), "{message}");
+        assert_ne!(message, "MiniMax HTTP request failed");
+        let envelope = agent::http_error(500, &json!([]), &message);
+        assert_eq!(envelope["data"]["httpStatus"], 500);
+        assert_eq!(envelope["data"]["errorMessage"], message);
+        let base_resp = json!({"base_resp": {"status_code": 1008, "status_msg": "rate limited"}});
+        let base_message = http_error_summary(429, &base_resp);
+        assert!(base_message.contains("1008"), "{base_message}");
+        assert!(base_message.contains("rate limited"), "{base_message}");
     }
 }

@@ -1,5 +1,5 @@
 {
-  "artifactSha256": "72c35aa71aabc587cc2c66f35f38089a19efd2f02c99c128c15c59bfb258df29",
+  "artifactSha256": "604abfe6f1e848e934f40d6b1da646be5777f53cf1308c1edbadb9de236e93b4",
   "displayName": "DeepSeek",
   "entry": "adapter.wasm",
   "language": "rust",
@@ -38,5 +38,5 @@
     "stream-events-v1"
   ],
   "schemaVersion": 2,
-  "version": "1.3.1"
+  "version": "1.3.2"
 }

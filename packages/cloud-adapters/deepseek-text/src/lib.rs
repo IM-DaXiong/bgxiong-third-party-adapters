@@ -1,7 +1,7 @@
 #![cfg_attr(target_arch = "wasm32", no_std)]
 //! DeepSeek HTTP semantics live only in this independent author package.
 extern crate alloc;
-use alloc::{format, string::{String, ToString}, vec::Vec};
+use alloc::{format, string::{String, ToString}, vec, vec::Vec};
 use base64::{engine::general_purpose::STANDARD, Engine};
 use bgx_adapter_v2_sdk::{text_stream, text_tools::Wire, guest, host, Adapter, Host, Invocation, Response};
 #[path = "../../text-tools-v1/adapter.rs"]
@@ -33,6 +33,50 @@ impl Failure {
 }
 fn invalid(message: &str) -> Failure { Failure::new("INVALID_INPUT", message) }
 fn malformed() -> Failure { Failure::new("UPSTREAM_ERROR", "DeepSeek returned an invalid structured response; no retry attempted") }
+
+fn clip_ascii_field(value: &str, max_bytes: usize) -> String {
+    if value.len() <= max_bytes {
+        return value.to_string();
+    }
+    let mut end = max_bytes;
+    while end > 0 && !value.is_char_boundary(end) {
+        end -= 1;
+    }
+    format!("{}...", &value[..end])
+}
+
+/// Short vendor body summary for agent/tool HTTP failures (logs / evidence; not UI toast).
+fn http_error_summary(status: u64, body: &Value) -> String {
+    let mut parts = vec![format!("DeepSeek HTTP {status}")];
+    let kind = body["error"]["type"]
+        .as_str()
+        .or_else(|| body["error"]["code"].as_str())
+        .map(str::to_string)
+        .or_else(|| body["error"]["code"].as_i64().map(|v| v.to_string()));
+    if let Some(kind) = kind.filter(|s| !s.is_empty()) {
+        parts.push(format!("type={kind}"));
+    }
+    if let Some(message) = body["error"]["message"]
+        .as_str()
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+    {
+        parts.push(format!("message={}", clip_ascii_field(message, 240)));
+    }
+    if let Some(request_id) = body["id"]
+        .as_str()
+        .or_else(|| body["request_id"].as_str())
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+    {
+        parts.push(format!("request_id={request_id}"));
+    }
+    if parts.len() == 1 {
+        format!("DeepSeek HTTP {status}; empty error body")
+    } else {
+        parts.join("; ")
+    }
+}
 fn text<'a>(value: &'a Value, field: &str) -> Result<&'a str, Failure> {
     value[field].as_str().ok_or_else(malformed)
 }
@@ -265,11 +309,23 @@ fn submit(h: &mut dyn Host, request: &Invocation, payload: &Value) -> Result<Val
     })?;
     let status = reply.status;
     if !(200..300).contains(&status) {
-        if turn.is_some() { return Ok(agent::http_error(status, &reply.headers, "DeepSeek HTTP request failed")); }
+        let summary = http_error_summary(status, &reply.body);
+        if turn.is_some() {
+            return Ok(agent::http_error(status, &reply.headers, &summary));
+        }
         let value = &reply.body;
-        let mut failure = Failure::new(match status {401|403=>"UNAUTHORIZED",429=>"RATE_LIMITED",_=>"UPSTREAM_ERROR"}, format!("DeepSeek HTTP {status}; no retry attempted"));
-        failure.vendor = value["error"]["code"].as_str().map(str::to_string).or_else(|| value["error"]["code"].as_i64().map(|v|v.to_string()));
-        failure.request = value["id"].as_str().map(str::to_string);
+        let mut failure = Failure::new(
+            match status {
+                401 | 403 => "UNAUTHORIZED",
+                429 => "RATE_LIMITED",
+                _ => "UPSTREAM_ERROR",
+            },
+            format!("{summary}; no retry attempted"),
+        );
+        failure.vendor = value["error"]["code"].as_str().map(str::to_string)
+            .or_else(|| value["error"]["type"].as_str().map(str::to_string))
+            .or_else(|| value["error"]["code"].as_i64().map(|v| v.to_string()));
+        failure.request = value["id"].as_str().or_else(|| value["request_id"].as_str()).map(str::to_string);
         return Err(failure);
     }
     let value = reply.body;
@@ -348,6 +404,22 @@ mod tests {
         assert_eq!(result["usage"]["measurements"][3],json!({"metric":"local.bgx.deepseek-text/cache_hit_input_tokens","unit":"tokens","amount":"0","source":"reported"}));
         assert!(complete(&response,"deepseek-v4-pro").is_err());
         let mut absent=response;absent.as_object_mut().unwrap().remove("usage");assert!(complete(&absent,"deepseek-flash").unwrap()["usage"].is_null());
+    }
+
+    #[test]
+    fn agent_http_error_keeps_vendor_body_fields() {
+        let body = json!({
+            "error": {"message": "Insufficient Balance", "type": "insufficient_balance", "code": "invalid_request_error"},
+            "id": "ds-req-9"
+        });
+        let message = http_error_summary(402, &body);
+        assert!(message.contains("insufficient_balance") || message.contains("invalid_request_error"), "{message}");
+        assert!(message.contains("Insufficient Balance"), "{message}");
+        assert!(message.contains("ds-req-9"), "{message}");
+        assert_ne!(message, "DeepSeek HTTP request failed");
+        let envelope = agent::http_error(402, &json!([]), &message);
+        assert_eq!(envelope["data"]["httpStatus"], 402);
+        assert_eq!(envelope["data"]["errorMessage"], message);
     }
 }
 
