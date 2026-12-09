@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "kind": "ownerAuthorizedBeforeOnlineAcceptance",
+  "authorization": "用户于 2026-12-09 明确确认下架 local.thirdparty.runninghub-h3-all 中与动态多图参考（RH-H3-多图· Turbo（1–9图））功能重叠的 4 条固定图数参考操作（RH-H3-1图/2图/3图/4图参考 · Turbo），仅保留 3 条动态多图参考与 2 条首帧生视频共 5 个入口，并同步推到适配器 CDN。cargo test 20 通过，SDK build/check/pack VALIDATED。",
+  "packages": [
+    {
+      "pluginId": "local.thirdparty.runninghub-h3-all",
+      "version": "1.0.9",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1125",
+      "upgradeFrom": [
+        {
+          "version": "1.0.8",
+          "manifestSha256": "f6b6cf26ece075e435431a09df375e07c496146bec0c8ff8500b39cf681a7fe5"
+        }
+      ],
+      "targetZipBytes": 305952,
+      "targetZipSha256": "008c8bc347953509cf97192000a843496d22f65c03f0b4b7fae0a658eb517bd6"
+    }
+  ],
+  "sourceLock": "release/evidence/20261209-runninghub-h3-all-1.0.9-upgrade-sources.json"
+}

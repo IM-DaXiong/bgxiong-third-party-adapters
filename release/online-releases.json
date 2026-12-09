@@ -193,16 +193,16 @@
     },
     {
       "pluginId": "local.thirdparty.runninghub-h3-all",
-      "version": "1.0.8",
+      "version": "1.0.9",
       "newInstall": true,
       "hostVersionRange": ">=0.6.1125",
       "upgradeFrom": [
         {
-          "version": "1.0.7",
-          "manifestSha256": "5d13bc5135be539b648eda3751a688b748108dda40e87f9c81d7351eb1f41ba1"
+          "version": "1.0.8",
+          "manifestSha256": "f6b6cf26ece075e435431a09df375e07c496146bec0c8ff8500b39cf681a7fe5"
         }
       ],
-      "evidence": "release/evidence/20261126-runninghub-h3-all-1.0.8.json"
+      "evidence": "release/evidence/20261209-runninghub-h3-all-1.0.9-online-authorization.json"
     },
     {
       "pluginId": "local.bgx.ltx25",

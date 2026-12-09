@@ -84,11 +84,7 @@ fn schema(id: &str, s: &str) -> Value {
 mod config;
 mod mapping;
 use mapping::ModelKind;
-const MODELS: [ModelKind; 6] = [
-    ModelKind::Ref1,
-    ModelKind::Slot2,
-    ModelKind::Slot3,
-    ModelKind::Slot4,
+const MODELS: [ModelKind; 2] = [
     ModelKind::Fl2va,
     ModelKind::I2vTurbo,
 ];

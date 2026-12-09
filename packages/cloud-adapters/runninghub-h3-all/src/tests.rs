@@ -1,11 +1,12 @@
 use super::*;
 use std::collections::BTreeSet;
 #[test]
-fn unified_catalog_has_nine_unique_closed_routes() {
+fn unified_catalog_has_five_unique_closed_routes() {
     let c = capabilities();
     assert_eq!(c["pluginId"], PLUGIN);
     let rows = c["capabilityContracts"].as_array().unwrap();
-    assert_eq!(rows.len(), 9);
+    assert_eq!(rows.len(), 5);
+    assert!(rows.iter().all(|row| !matches!(row["localId"].as_str(), Some("ref1" | "slot2" | "slot3" | "slot4"))));
     assert!(rows.iter().all(|row| row["localId"] != "r2v-spectrum"));
     assert!(rows.iter().all(|row| row["localId"] != "soundtrack"));
     assert!(rows.iter().any(|row| row["localId"] == "r2v-soundtrack"));
