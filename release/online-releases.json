@@ -692,6 +692,82 @@
         }
       ],
       "evidence": "release/evidence/20261210-adapter-bytes-online-authorization.json"
+    },
+    {
+      "pluginId": "local.bgx.minimax-m3",
+      "version": "1.2.5",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1211",
+      "upgradeFrom": [
+        {
+          "version": "1.1.0",
+          "manifestSha256": "25f95c1a7504da74655bb9d8bbd5235cdf1434569bdaf92cf4bf49a5f235b26e"
+        },
+        {
+          "version": "1.2.1",
+          "manifestSha256": "d950a079bf48db7df18ccaa3f58f2ace03e0b16f59492d0b0b0215afde795e00"
+        },
+        {
+          "version": "1.2.4",
+          "manifestSha256": "3a1a39ded67ae125ae53dcf9554dbeab449e65d03c8a44a7c84efe106cf7729c"
+        }
+      ],
+      "evidence": "release/evidence/20261211-text-adapters-output-online-authorization.json"
+    },
+    {
+      "pluginId": "local.bgx.deepseek-text",
+      "version": "1.3.5",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1211",
+      "upgradeFrom": [
+        {
+          "version": "1.2.0",
+          "manifestSha256": "f236d46f1e45f3f859fce4628bc125be10e1c6b43903c92a13cfaaa0c337c55b"
+        },
+        {
+          "version": "1.3.1",
+          "manifestSha256": "49b0ffac64d5e49362d2bd85c9ebfe33f4507c4850c2674dfe74c98cc0b14073"
+        },
+        {
+          "version": "1.3.4",
+          "manifestSha256": "06a7b5a8e4f22b1441b3f704ae4c82289c933a3cf54235270ed6a2f21932c50e"
+        }
+      ],
+      "evidence": "release/evidence/20261211-text-adapters-output-online-authorization.json"
+    },
+    {
+      "pluginId": "local.bgx.qwen-38-max",
+      "version": "1.3.5",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1211",
+      "upgradeFrom": [
+        {
+          "version": "1.2.0",
+          "manifestSha256": "7d5db3a1c102ab7ff3239a6db3f017972c56090663352a61d04dd51ba175df1d"
+        },
+        {
+          "version": "1.3.4",
+          "manifestSha256": "0bf3f9ddcfb266f3f3493caf196dac4ca22ab346bdb62e182fcd17026b412e5e"
+        }
+      ],
+      "evidence": "release/evidence/20261211-text-adapters-output-online-authorization.json"
+    },
+    {
+      "pluginId": "local.bgx.bailian-token-plan",
+      "version": "1.2.5",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1211",
+      "upgradeFrom": [
+        {
+          "version": "1.1.0",
+          "manifestSha256": "a8d0c460eee1ea849664f65fc5312adc883826821f6b282827563fa5053126fd"
+        },
+        {
+          "version": "1.2.4",
+          "manifestSha256": "6c3c77b6202afe98b55e66a8287956a2d0833e712cea793abd3c171d77fd7e0d"
+        }
+      ],
+      "evidence": "release/evidence/20261211-text-adapters-output-online-authorization.json"
     }
   ]
 }

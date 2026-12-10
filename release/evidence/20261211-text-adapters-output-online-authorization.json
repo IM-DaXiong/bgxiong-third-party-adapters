@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "kind": "ownerAuthorizedBeforeOnlineAcceptance",
+  "authorization": "用户于 2026-12-11 明确要求将本批最新版适配器推到 CDN，供开发版在线更新。已经完成本地构建和定向验收，公开在线更新实机待验。",
+  "packages": [
+    {
+      "pluginId": "local.bgx.minimax-m3",
+      "version": "1.2.5",
+      "hostVersionRange": ">=0.6.1211",
+      "targetZipBytes": 325324,
+      "targetZipSha256": "b07a21bad24b40dc9482ec58fe451d01125b01d057617843deb1deab9e67fda4",
+      "newInstall": true,
+      "upgradeFrom": [
+        {
+          "version": "1.1.0",
+          "manifestSha256": "25f95c1a7504da74655bb9d8bbd5235cdf1434569bdaf92cf4bf49a5f235b26e"
+        },
+        {
+          "version": "1.2.1",
+          "manifestSha256": "d950a079bf48db7df18ccaa3f58f2ace03e0b16f59492d0b0b0215afde795e00"
+        },
+        {
+          "version": "1.2.4",
+          "manifestSha256": "3a1a39ded67ae125ae53dcf9554dbeab449e65d03c8a44a7c84efe106cf7729c"
+        }
+      ]
+    },
+    {
+      "pluginId": "local.bgx.deepseek-text",
+      "version": "1.3.5",
+      "hostVersionRange": ">=0.6.1211",
+      "targetZipBytes": 321984,
+      "targetZipSha256": "7080dd5a4ff6b98fe627178f4616f7df346a1416f58abb092326de02ce35bf47",
+      "newInstall": true,
+      "upgradeFrom": [
+        {
+          "version": "1.2.0",
+          "manifestSha256": "f236d46f1e45f3f859fce4628bc125be10e1c6b43903c92a13cfaaa0c337c55b"
+        },
+        {
+          "version": "1.3.1",
+          "manifestSha256": "49b0ffac64d5e49362d2bd85c9ebfe33f4507c4850c2674dfe74c98cc0b14073"
+        },
+        {
+          "version": "1.3.4",
+          "manifestSha256": "06a7b5a8e4f22b1441b3f704ae4c82289c933a3cf54235270ed6a2f21932c50e"
+        }
+      ]
+    },
+    {
+      "pluginId": "local.bgx.qwen-38-max",
+      "version": "1.3.5",
+      "hostVersionRange": ">=0.6.1211",
+      "targetZipBytes": 316331,
+      "targetZipSha256": "ac149032d8069efc6543a808a1b6a52df668e4793fd558b4b8e67166ce9c0614",
+      "newInstall": true,
+      "upgradeFrom": [
+        {
+          "version": "1.2.0",
+          "manifestSha256": "7d5db3a1c102ab7ff3239a6db3f017972c56090663352a61d04dd51ba175df1d"
+        },
+        {
+          "version": "1.3.4",
+          "manifestSha256": "0bf3f9ddcfb266f3f3493caf196dac4ca22ab346bdb62e182fcd17026b412e5e"
+        }
+      ]
+    },
+    {
+      "pluginId": "local.bgx.bailian-token-plan",
+      "version": "1.2.5",
+      "hostVersionRange": ">=0.6.1211",
+      "targetZipBytes": 317957,
+      "targetZipSha256": "31dc1a873bef9693f2152ea2e1a4b1f8d74f931375929c0358179846a48412d6",
+      "newInstall": true,
+      "upgradeFrom": [
+        {
+          "version": "1.1.0",
+          "manifestSha256": "a8d0c460eee1ea849664f65fc5312adc883826821f6b282827563fa5053126fd"
+        },
+        {
+          "version": "1.2.4",
+          "manifestSha256": "6c3c77b6202afe98b55e66a8287956a2d0833e712cea793abd3c171d77fd7e0d"
+        }
+      ]
+    }
+  ],
+  "sourceLock": "release/evidence/20261211-text-adapters-output-upgrade-sources.json"
+}
