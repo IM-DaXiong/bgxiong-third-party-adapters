@@ -985,7 +985,7 @@
       "version": "1.0.4",
       "kind": "speechManaged",
       "validation": "sdk_managed_speech_installation_validated",
-      "sourceManifest": "packages/tts-adapters/breeze/adapter/manifest.json",
+      "sourceManifest": "artifacts/current/local.tts.breeze/1.0.4/adapter-pack/manifest.json",
       "files": [
         {
           "path": "adapter-pack/adapter.wasm",
