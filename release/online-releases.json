@@ -488,7 +488,7 @@
     },
     {
       "pluginId": "local.bgx.bailian-token-plan",
-      "version": "1.2.3",
+      "version": "1.2.4",
       "newInstall": true,
       "hostVersionRange": ">=0.6.1207",
       "upgradeFrom": [
@@ -511,13 +511,17 @@
         {
           "version": "1.2.2",
           "manifestSha256": "25bd58d8b8b4858a7358786ed0917813b7ce2a1614e2a60aeea7532eee4dd7ae"
+        },
+        {
+          "version": "1.2.3",
+          "manifestSha256": "da3df7544f348eb1cc7bb112446600a8c9412498017fd5583d7b2b63d9c189ba"
         }
       ],
-      "evidence": "release/evidence/20261210-bailian-display-name-online-authorization.json"
+      "evidence": "release/evidence/20261210-bailian-capability-identity-online-authorization.json"
     },
     {
       "pluginId": "local.bgx.qwen-38-max",
-      "version": "1.3.3",
+      "version": "1.3.4",
       "newInstall": true,
       "hostVersionRange": ">=0.6.1207",
       "upgradeFrom": [
@@ -540,9 +544,13 @@
         {
           "version": "1.3.2",
           "manifestSha256": "619787abf43e1dbca17f6aaabdaf7dd9661e0a185cb4d7202e5ac59f53e836f7"
+        },
+        {
+          "version": "1.3.3",
+          "manifestSha256": "ed71fe471bef3eae42d4899afe2bb56142e8193da418835078e9bbf19ece07ac"
         }
       ],
-      "evidence": "release/evidence/20261210-bailian-display-name-online-authorization.json"
+      "evidence": "release/evidence/20261210-bailian-capability-identity-online-authorization.json"
     },
     {
       "pluginId": "local.bgx.minimax-h3-speech",

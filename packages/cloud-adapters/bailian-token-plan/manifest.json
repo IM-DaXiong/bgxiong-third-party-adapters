@@ -1,5 +1,5 @@
 {
-  "artifactSha256": "ab3dee8ff15acb6c248dec494b5b506ae02486325ed5e7fe4777962255ec2d81",
+  "artifactSha256": "57b42b9c689027e2d6823f0139a4f05f839749687f48ac48cac742c88df09a9a",
   "displayName": "阿里百炼[TokenPlan]",
   "entry": "adapter.wasm",
   "language": "rust",
@@ -38,5 +38,5 @@
     "stream-events-v1"
   ],
   "schemaVersion": 2,
-  "version": "1.2.3"
+  "version": "1.2.4"
 }
