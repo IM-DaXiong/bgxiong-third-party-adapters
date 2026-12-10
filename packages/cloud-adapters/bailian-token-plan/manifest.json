@@ -1,12 +1,12 @@
 {
-  "artifactSha256": "57b42b9c689027e2d6823f0139a4f05f839749687f48ac48cac742c88df09a9a",
+  "artifactSha256": "67700ccbde912bb50ce22f6710e6bf5ce622e93bcf8ef3dd91d124e5dd20bb1e",
   "displayName": "阿里百炼[TokenPlan]",
   "entry": "adapter.wasm",
   "language": "rust",
   "limits": {
     "fuel": 20000000000,
     "memoryBytes": 268435456,
-    "outputBytes": 1048576,
+    "outputBytes": 8388608,
     "wallMs": 180000
   },
   "optionalFeatures": [],
@@ -38,5 +38,5 @@
     "stream-events-v1"
   ],
   "schemaVersion": 2,
-  "version": "1.2.4"
+  "version": "1.2.5"
 }

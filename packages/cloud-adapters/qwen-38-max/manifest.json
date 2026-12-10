@@ -1,12 +1,12 @@
 {
-  "artifactSha256": "b279a685e171e70812318c648a2690b197bf21bb179869039a7015f88d880cc7",
+  "artifactSha256": "00df9e2c1a87f14e330e71489d4866fc33c0b5b8361f3f33cfd4b76fd79cb928",
   "displayName": "阿里百炼[按量]",
   "entry": "adapter.wasm",
   "language": "rust",
   "limits": {
     "fuel": 20000000000,
     "memoryBytes": 268435456,
-    "outputBytes": 1048576,
+    "outputBytes": 8388608,
     "wallMs": 180000
   },
   "optionalFeatures": [],
@@ -38,5 +38,5 @@
     "stream-events-v1"
   ],
   "schemaVersion": 2,
-  "version": "1.3.4"
+  "version": "1.3.5"
 }

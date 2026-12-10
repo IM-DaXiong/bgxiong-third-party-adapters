@@ -1,12 +1,12 @@
 {
-  "artifactSha256": "2e82ab2adb74c06019fcfe3ba3441a140fdf7bd870b68b7494d3cc02eb356116",
+  "artifactSha256": "e45a50e2587e235fa4aa034068450fc9c30a61ceefa8850a692bd58b36101227",
   "displayName": "MiniMax",
   "entry": "adapter.wasm",
   "language": "rust",
   "limits": {
     "fuel": 20000000000,
     "memoryBytes": 268435456,
-    "outputBytes": 1048576,
+    "outputBytes": 8388608,
     "wallMs": 900000
   },
   "optionalFeatures": [],
@@ -39,5 +39,5 @@
     "stream-events-v1"
   ],
   "schemaVersion": 2,
-  "version": "1.2.4"
+  "version": "1.2.5"
 }

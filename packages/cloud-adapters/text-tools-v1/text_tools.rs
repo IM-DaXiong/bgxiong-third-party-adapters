@@ -200,13 +200,6 @@ pub fn request(wire: Wire, model: &str, turn: &Value) -> Result<Value, String> {
             Wire::OpenAi => json!("auto"),
         };
     }
-    if let Some(limit) = turn.get("maxTokens") {
-        let n = limit
-            .as_u64()
-            .filter(|n| *n > 0)
-            .ok_or("invalid maxTokens")?;
-        body["max_tokens"] = json!(n);
-    }
     Ok(body)
 }
 
@@ -331,7 +324,7 @@ pub fn decode_turn(record: &Value) -> Result<Value, String> {
         .ok_or("turnJson must encode an object")?;
     if !payload
         .keys()
-        .all(|k| matches!(k.as_str(), "system" | "messages" | "tools" | "maxTokens"))
+        .all(|k| matches!(k.as_str(), "system" | "messages" | "tools"))
     {
         return Err("unexpected turnJson field".into());
     }

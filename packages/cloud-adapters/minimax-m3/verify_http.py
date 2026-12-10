@@ -27,6 +27,7 @@ def main():
     scenario = {"name": "normal"}
     calls = []
     original = "中文原文\n\n保留空行与 emoji 🐻"
+    long_answer = "片段正文与 emoji 🐻。\n" * 49_152
     success = {
         "id": "fixture-response",
         "model": "MiniMax-M4",
@@ -68,6 +69,9 @@ def main():
             wire = b"not-json" if name in {"unauthorized", "malformed"} else json.dumps(value, ensure_ascii=False).encode()
             if status == 200 and name != "malformed":
                 assert body["stream"] is True
+                if name == "agent-long":
+                    value["content"] = [{"type": "text", "text": long_answer[i:i+8192]}
+                                        for i in range(0, len(long_answer), 8192)]
                 wire = stream_response(value)
             self.send_response(status)
             self.send_header("Content-Type", "text/event-stream" if status == 200 else "application/json")
@@ -137,7 +141,8 @@ def main():
         assert set(operations) == set(expected)
         operation = operations["local.bgx.minimax-m3/m4"]
         payload = {"schemaVersion": 2, "modelId": "MiniMax-M4", "capabilityKey": "text.generate", "operationId": operation["id"], "operationVersion": operation["version"], "inputSchemaDigest": operation["inputSchema"]["digest"], "input": {"messages": [{"role": "system", "content": "保持原文"}, {"role": "user", "content": original}], "parameters": {"effort": "low", "maxTokens": 32}}, "media": [], "configuration": config["configuration"], "uploads": []}
-        cases = [("normal", None), ("no-usage", None), ("unauthorized", "UNAUTHORIZED"), ("rate-limit", "RATE_LIMITED"), ("wrong-model", "UPSTREAM_ERROR"), ("malformed", "ACCEPTANCE_UNKNOWN"), ("unsupported-temperature", "INVALID_INPUT"), ("disabled-thinking", "INVALID_INPUT"), ("m3-effort", "INVALID_INPUT"), ("m3-default", None), ("m3-thinking-on", None), ("m3-thinking-off", None)]
+        cases = [("normal", None), ("no-usage", None), ("unauthorized", "UNAUTHORIZED"), ("rate-limit", "RATE_LIMITED"), ("wrong-model", "UPSTREAM_ERROR"), ("malformed", "UPSTREAM_ERROR"), ("unsupported-temperature", "INVALID_INPUT"), ("disabled-thinking", "INVALID_INPUT"), ("m3-effort", "INVALID_INPUT"), ("m3-default", None), ("m3-thinking-on", None), ("m3-thinking-off", None)]
+        cases.append(("agent-long", None))
         if args.recorded_response:
             cases = [("recorded-vendor-response", None)]
         for name, expected_error in cases:
@@ -159,6 +164,10 @@ def main():
                 if name in {"m3-thinking-on", "m3-thinking-off"}:
                     parameters["thinking"] = name == "m3-thinking-on"
                 p["input"]["parameters"] = parameters
+            if name == "agent-long":
+                p["input"] = {"agentTurn": {"profile": "text-tools-v1", "action": "invoke",
+                    "turnJson": json.dumps({"system": "保持原文", "tools": [],
+                        "messages": [{"role": "user", "content": [{"type": "text", "text": original}]}]})}}
             before = len(calls)
             run, response, command = invoke("submit", p, name)
             delta = len(calls) - before
@@ -172,26 +181,32 @@ def main():
             else:
                 assert run.returncode == 0 and response and "dataJson" in response, (name, run.returncode, run.stderr)
                 result = json.loads(response["dataJson"])
-                assert result["outputs"][0]["text"] == success["content"][1]["text"]
-                reasoning = None if name == "m3-thinking-off" else success["content"][0]["thinking"]
-                assert result["data"]["reasoningContent"] == reasoning
-                if name == "no-usage":
-                    assert result["usage"] is None
+                if name == "agent-long":
+                    vendor = json.loads(result["data"]["agentTurnJson"])
+                    assert "".join(block["text"] for block in vendor["content"]) == long_answer
                 else:
-                    assert result["usage"]["measurements"][0]["amount"] == str(success["usage"]["input_tokens"])
+                    assert result["outputs"][0]["text"] == success["content"][1]["text"]
+                    reasoning = None if name == "m3-thinking-off" else success["content"][0]["thinking"]
+                    assert result["data"]["reasoningContent"] == reasoning
+                    if name == "no-usage":
+                        assert result["usage"] is None
+                    else:
+                        assert result["usage"]["measurements"][0]["amount"] == str(success["usage"]["input_tokens"])
                 assert delta == 1
             records.append({"case": name, "exitCode": run.returncode, "expectedError": expected_error, "httpCalls": delta, "command": command})
             (args.output / "cases.json").write_text(json.dumps(records, indent=2), encoding="utf-8")
         for call in calls:
             assert call["path"] == "/anthropic/v1/messages" and call["credentialMatched"]
-            assert call["body"]["thinking"]["type"] == ("disabled" if call["scenario"] == "m3-thinking-off" else "adaptive")
+            if call["scenario"] != "agent-long":
+                assert call["body"]["thinking"]["type"] == ("disabled" if call["scenario"] == "m3-thinking-off" else "adaptive")
             if call["scenario"].startswith("m3-"):
                 assert call["body"]["model"] == "MiniMax-M3"
                 assert "output_config" not in call["body"]
             else:
                 assert call["body"]["model"] == "MiniMax-M4"
-                assert call["body"]["output_config"]["effort"] == "low"
-            assert call["body"]["max_tokens"] == 32
+                if call["scenario"] != "agent-long":
+                    assert call["body"]["output_config"]["effort"] == "low"
+            assert call["body"]["max_tokens"] == (262144 if call["scenario"] == "agent-long" else 32)
             assert call["body"]["system"] == "保持原文"
             assert call["body"]["messages"][0]["content"][0]["text"] == original
         (args.output / "http-calls.json").write_text(json.dumps(calls, ensure_ascii=False, indent=2), encoding="utf-8")

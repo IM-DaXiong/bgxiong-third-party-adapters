@@ -20,8 +20,6 @@ const INPUT_EFFORT: &str = include_str!("../schemas/input-effort.schema.json");
 const CONFIG: &str = include_str!("../schemas/config.schema.json");
 const OUTPUT: &str = include_str!("../schemas/output.schema.json");
 const EFFORTS: &[&str] = &["low", "medium", "high", "xhigh", "max"];
-const MAX_TOKENS: u64 = 1_000_000;
-const DEFAULT_MAX_TOKENS: u64 = 4096;
 const MAX_IMAGES: usize = 200;
 const MAX_VIDEOS: usize = 20;
 const MAX_IMAGE_BYTES: usize = 10 * 1024 * 1024;
@@ -91,12 +89,12 @@ fn schema(id: &str, source: &str) -> Value {
     json!({"id":id,"digest":digest,"schemaJson":source})
 }
 
-struct ModelSpec { id: &'static str, local_id: &'static str, operation: &'static str, label: &'static str, effort: bool }
+struct ModelSpec { id: &'static str, local_id: &'static str, operation: &'static str, label: &'static str, effort: bool, max_output_tokens: u64 }
 
 const MODELS: [ModelSpec; 3] = [
-    ModelSpec { id: MODEL_M3, local_id: "chat", operation: OP_M3, label: "M3", effort: false },
-    ModelSpec { id: MODEL_M4, local_id: "m4", operation: OP_M4, label: "M4", effort: true },
-    ModelSpec { id: MODEL_FLASH, local_id: "m31-flash", operation: OP_FLASH, label: "M3.1-Flash", effort: true },
+    ModelSpec { id: MODEL_M3, local_id: "chat", operation: OP_M3, label: "M3", effort: false, max_output_tokens: 524_288 },
+    ModelSpec { id: MODEL_M4, local_id: "m4", operation: OP_M4, label: "M4", effort: true, max_output_tokens: 262_144 },
+    ModelSpec { id: MODEL_FLASH, local_id: "m31-flash", operation: OP_FLASH, label: "M3.1-Flash", effort: true, max_output_tokens: 524_288 },
 ];
 
 fn spec_for(model: &str, operation: &str) -> Result<&'static ModelSpec, Failure> {
@@ -139,15 +137,14 @@ fn capability_contract(spec: &ModelSpec, input: &Value, config: &Value, output: 
 }
 
 pub fn capabilities() -> Value {
-    let input_m3 = schema("input", &agent::input_schema(INPUT_M3, 1_000_000, MAX_IMAGES, MAX_IMAGE_BYTES));
-    let input_effort = schema("input-effort", &agent::input_schema(INPUT_EFFORT, 1_000_000, MAX_IMAGES, MAX_IMAGE_BYTES));
     let config = schema("config", CONFIG);
     let output = schema("output", &agent::output_schema(OUTPUT));
-    json!({"schemaVersion":2,"pluginId":PLUGIN,"pluginVersion":env!("CARGO_PKG_VERSION"),"capabilityContracts":[
-        capability_contract(&MODELS[0], &input_m3, &config, &output),
-        capability_contract(&MODELS[1], &input_effort, &config, &output),
-        capability_contract(&MODELS[2], &input_effort, &config, &output)
-    ]})
+    let contracts: Vec<_> = MODELS.iter().map(|spec| {
+        let (id, authored) = if spec.effort { ("input-effort", INPUT_EFFORT) } else { ("input", INPUT_M3) };
+        let input = schema(id, &agent::input_schema(authored, spec.max_output_tokens, MAX_IMAGES, MAX_IMAGE_BYTES));
+        capability_contract(spec, &input, &config, &output)
+    }).collect();
+    json!({"schemaVersion":2,"pluginId":PLUGIN,"pluginVersion":env!("CARGO_PKG_VERSION"),"capabilityContracts":contracts})
 }
 
 fn base64_encode(data: &[u8]) -> String {
@@ -330,8 +327,8 @@ fn request_body(host: &mut dyn Host, payload: &Value) -> Result<Value, Failure> 
     };
     let mut body = json!({"model":spec.id,"messages":projected,"stream":false,"thinking":{"type":if thinking {"adaptive"} else {"disabled"}}});
     let max_tokens = match parameters.get("maxTokens") {
-        Some(max) => max.as_u64().filter(|value| (1..=MAX_TOKENS).contains(value)).ok_or_else(|| invalid("maxTokens is outside the documented range"))?,
-        None => DEFAULT_MAX_TOKENS,
+        Some(max) => max.as_u64().filter(|value| (1..=spec.max_output_tokens).contains(value)).ok_or_else(|| invalid("maxTokens is outside the documented range"))?,
+        None => spec.max_output_tokens,
     };
     body["max_tokens"] = json!(max_tokens);
     if !system_parts.is_empty() { body["system"] = json!(system_parts.join("\n")); }
@@ -439,14 +436,14 @@ fn submit(h: &mut dyn Host, request: &Invocation, payload: &Value) -> Result<Val
     let mut body = if let Some(turn) = turn {
         let model = payload["modelId"].as_str().ok_or_else(|| invalid("Missing model"))?;
         let operation = payload["operationId"].as_str().ok_or_else(|| invalid("Missing operation"))?;
-        spec_for(model, operation)?;
+        let spec = spec_for(model, operation)?;
         let mut turn = agent::decode_turn(turn).map_err(|message| invalid(&message))?;
         agent::check_media(&turn,(MAX_IMAGES,MAX_IMAGE_BYTES),(MAX_VIDEOS,MAX_VIDEO_BYTES)).map_err(|msg| invalid(&msg))?;
         agent::resolve_media(&mut turn, |kind,id| {
             let (mime, bytes) = read_lease(h, &payload["media"], id, kind, if kind == "image" { MAX_IMAGE_BYTES } else { MAX_VIDEO_BYTES }).map_err(|e| e.message)?;
             Ok(json!({"type":"base64","media_type":mime,"data":base64_encode(&bytes)}))
         }).map_err(|message| invalid(&message))?;
-        let mut body = agent::request(agent::Wire::Anthropic, model, &turn, 1000000)
+        let mut body = agent::request(agent::Wire::Anthropic, model, &turn, spec.max_output_tokens)
             .map_err(|message| invalid(&message))?;
         if model == MODEL_M3 { body["thinking"] = json!({"type":"disabled"}); }
         text_stream::configure(STREAM_WIRE, &mut body);
@@ -554,6 +551,19 @@ mod tests {
 
 
     #[test]
+    fn agent_wire_and_capabilities_share_the_model_output_limit() {
+        let caps = capabilities();
+        for (index, spec) in MODELS.iter().enumerate() {
+            let turn = json!({"profile":"text-tools-v1","action":"prepare","system":"","tools":[],"messages":[{"role":"user","content":[{"type":"text","text":"test"}]}]});
+            let body = agent::request(agent::Wire::Anthropic, spec.id, &turn, spec.max_output_tokens).unwrap();
+            let input: Value = serde_json::from_str(caps["capabilityContracts"][index]["schemas"][0]["schemaJson"].as_str().unwrap()).unwrap();
+            let limits = &input["$defs"]["agentLimits"]["properties"];
+            assert_eq!(body["max_tokens"], limits["maxOutputTokens"]["const"]);
+            assert!(limits.get("defaultOutputTokens").is_none());
+        }
+    }
+
+    #[test]
     fn tool_markup_in_plain_text_is_preserved_and_rejected() {
         let reply = json!({"model":MODEL_M3,"role":"assistant","content":[{"type":"text","text":"]<]minimax[>[<tool_call>"}],"stop_reason":"end_turn","usage":{"output_tokens":11}});
         let result = agent_reply(reply, MODEL_M3, 200).unwrap();
@@ -599,7 +609,7 @@ mod tests {
         assert_eq!(body["thinking"]["type"], "adaptive");
         assert!(body.get("output_config").is_none());
         let missing = request_body(&mut host, &payload(MODEL_M4, OP_M4, json!({}))).unwrap();
-        assert_eq!(missing["max_tokens"], 4096);
+        assert_eq!(missing["max_tokens"], MODELS[1].max_output_tokens);
         assert_eq!(request_body(&mut host, &payload(MODEL_M4, OP_M4, json!({"effort":"low"}))).unwrap()["output_config"]["effort"], "low");
         assert!(request_body(&mut host, &payload(MODEL_M4, OP_M4, json!({"effort":"none"}))).is_err());
         for (enabled, kind) in [(true, "adaptive"), (false, "disabled")] {

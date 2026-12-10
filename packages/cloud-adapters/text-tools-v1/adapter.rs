@@ -62,12 +62,9 @@ pub fn check_media(
 }
 
 pub fn request(wire: Wire, model: &str, turn: &Value, maximum: u64) -> Result<Value, String> {
-    if turn["maxTokens"].as_u64().is_some_and(|n| n > maximum) {
-        return Err("Requested output exceeds model maximum".into());
-    }
     let mut body = text_tools::request(wire, model, turn)?;
-    if wire == Wire::Anthropic && turn.get("maxTokens").is_none() {
-        body["max_tokens"] = json!(32768);
+    if wire == Wire::Anthropic {
+        body["max_tokens"] = json!(maximum);
     }
     Ok(body)
 }
@@ -118,7 +115,7 @@ pub fn input_schema(
         {"required":["agentTurn"],"not":{"anyOf":[{"required":["messages"]},{"required":["parameters"]}]}}
     ]);
     input["$defs"]["agentLimits"] = json!({"properties":{
-        "maxOutputTokens":{"const":tokens},"defaultOutputTokens":{"const":32768},"contextWindowTokens":{"const":1000000}, "maxImageBytes":{"const":max_image_bytes},"maxImages":{"const":max_images}
+        "maxOutputTokens":{"const":tokens},"contextWindowTokens":{"const":1000000}, "maxImageBytes":{"const":max_image_bytes},"maxImages":{"const":max_images}
     }});
     input.to_string()
 }

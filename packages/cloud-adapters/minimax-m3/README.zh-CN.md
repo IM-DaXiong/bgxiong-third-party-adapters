@@ -18,7 +18,7 @@
 
 本包改用官方推荐的 Anthropic Messages 兼容协议：默认服务 origin 为 `https://api.minimax.cn`，`endpointBaseUrl` 配 `https://api.minimax.cn/anthropic`，精确请求路径为 `/v1/messages`。国际区应按该账户官方 Anthropic 兼容地址显式配置，不自动轮换地区。OpenAI 兼容路径不再由本包发送。
 
-参数 `maxTokens` 映射官方 `max_tokens`（1～1,000,000，省略时按 4096 发送，因该字段为接口必填）。思考 token 计入该上限。M3 普通文本操作的 `thinking` 为布尔值，`true` 或省略时发送 `thinking.type=adaptive`，`false` 时发送 `thinking.type=disabled`。M3 的工具调用沿用关闭思考。`MiniMax-M4` 与 `MiniMax-M3.1-Flash` 始终开启思考，可通过 `effort` 映射 `output_config.effort`（`low`、`medium`、`high`、`xhigh`、`max`），省略时使用官方默认值 `max`。温度固定为 1。M3 收到 `effort`、M4 或 M3.1-Flash 收到 `thinking`、或任一模型收到其他未声明参数时，适配器会在本地拒绝请求。
+普通操作的显式 `maxTokens` 映射官方 `max_tokens`。省略时及工具调用均取对应模型的最大输出能力。思考 token 计入该上限。M3 普通文本操作的 `thinking` 为布尔值，`true` 或省略时发送 `thinking.type=adaptive`，`false` 时发送 `thinking.type=disabled`。M3 的工具调用沿用关闭思考。`MiniMax-M4` 与 `MiniMax-M3.1-Flash` 始终开启思考，可通过 `effort` 映射 `output_config.effort`（`low`、`medium`、`high`、`xhigh`、`max`），省略时使用官方默认值 `max`。温度固定为 1。M3 收到 `effort`、M4 或 M3.1-Flash 收到 `thinking`、或任一模型收到其他未声明参数时，适配器会在本地拒绝请求。
 
 图片与视频按 Anthropic Messages 合同转换为 `image` / `video` 内容块。本地附件经 SDK 素材租约读取后以 base64 发送；外部地址使用 `url`。本包实际支持：图片 JPEG/PNG/GIF/WEBP，单张最大 10 MB，累计最多 200 张；视频 MP4/AVI/MOV/MKV，单个最大 50 MB，累计最多 20 个，时长不超过 30 分钟，fps 为 0.2～5。不实现 Files API，因此不接受超过 50 MB 的本地或 URL 视频。
 
