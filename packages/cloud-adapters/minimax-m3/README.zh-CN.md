@@ -1,3 +1,5 @@
+1.2.3 在流式 Managed HTTP 失败时保留宿主 code 与 diagnostic（超时/残流/权限分类），不再吞成空壳 ACCEPTANCE_UNKNOWN；wallMs 与宿主 submit 预算对齐为 900000。
+
 # MiniMax
 
 1.2.2 在工具/agent 路径的非 2xx 回执中保留厂商错误体摘要（type / message / request_id），写入 `errorMessage` 供日志与任务证据定责；用户界面仍用人话。

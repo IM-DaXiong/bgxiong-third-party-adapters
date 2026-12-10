@@ -1,5 +1,5 @@
 {
-  "artifactSha256": "604abfe6f1e848e934f40d6b1da646be5777f53cf1308c1edbadb9de236e93b4",
+  "artifactSha256": "b5a3663b2b15e06db6420358d1b0dfe63340f1b3895236118010ead569f36bca",
   "displayName": "DeepSeek",
   "entry": "adapter.wasm",
   "language": "rust",
@@ -7,7 +7,7 @@
     "fuel": 20000000000,
     "memoryBytes": 268435456,
     "outputBytes": 1048576,
-    "wallMs": 180000
+    "wallMs": 900000
   },
   "optionalFeatures": [],
   "pluginId": "local.bgx.deepseek-text",
@@ -38,5 +38,5 @@
     "stream-events-v1"
   ],
   "schemaVersion": 2,
-  "version": "1.3.2"
+  "version": "1.3.3"
 }

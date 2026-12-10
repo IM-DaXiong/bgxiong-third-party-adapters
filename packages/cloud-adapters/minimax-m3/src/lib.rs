@@ -403,6 +403,37 @@ fn complete(response: &Value, model: &str) -> Result<Value, Failure> {
 
 const STREAM_WIRE: Wire = Wire::Anthropic;
 
+
+fn managed_http_stream_failure(error: &host::HostError) -> Failure {
+    let value = serde_json::to_value(error).expect("host error");
+    let code = value["code"].as_str().unwrap_or("");
+    let diagnostic = host::diagnostic(error);
+    match code {
+        "PERMISSION_DENIED" => Failure::new(
+            "PERMISSION_DENIED",
+            format!("Managed HTTP denied: {diagnostic}; no retry attempted"),
+        ),
+        "TIMEOUT" => Failure::new(
+            "TIMEOUT",
+            format!("Managed HTTP deadline exhausted: {diagnostic}; no retry attempted"),
+        ),
+        "CANCELLED" => Failure::new(
+            "CANCELLED",
+            format!("Managed HTTP cancelled: {diagnostic}; no retry attempted"),
+        ),
+        "INVALID_INPUT" => Failure::new(
+            "UPSTREAM_ERROR",
+            format!("Managed HTTP stream incomplete: {diagnostic}; no retry attempted"),
+        ),
+        other => Failure::new(
+            "ACCEPTANCE_UNKNOWN",
+            format!(
+                "Managed HTTP did not return a complete response ({other}): {diagnostic}; no retry attempted"
+            ),
+        ),
+    }
+}
+
 fn submit(h: &mut dyn Host, request: &Invocation, payload: &Value) -> Result<Value, Failure> {
     let turn = payload["input"].get("agentTurn");
     let mut body = if let Some(turn) = turn {
@@ -448,13 +479,8 @@ fn submit(h: &mut dyn Host, request: &Invocation, payload: &Value) -> Result<Val
         "generatedHeaders":[{"kind":"bearer","name":"Authorization","targetField":"Authorization"}],
         "body":request_body,
         "sink":{"kind":"buffer","maxBytes":policy["limits"]["maxBufferedHttpBytes"]},"timeoutMs":request.r#budget_ms},"credential":credential});
-    let reply = text_stream::receive(STREAM_WIRE, h, request,&args).map_err(|error| {
-        let value = serde_json::to_value(&error).expect("host error");
-        let denied = value["code"]=="PERMISSION_DENIED";
-        let message = if denied {format!("Managed HTTP denied: {}; no retry attempted",host::diagnostic(&error))}
-            else {"Managed HTTP did not return a complete response; no retry attempted".into()};
-        Failure::new(if denied {"PERMISSION_DENIED"} else {"ACCEPTANCE_UNKNOWN"}, message)
-    })?;
+    let reply = text_stream::receive(STREAM_WIRE, h, request,&args)
+        .map_err(|error| managed_http_stream_failure(&error))?;
     let status = reply.status;
     if !(200..300).contains(&status) {
         let summary = http_error_summary(status, &reply.body);
@@ -640,4 +666,24 @@ mod tests {
         assert!(base_message.contains("1008"), "{base_message}");
         assert!(base_message.contains("rate limited"), "{base_message}");
     }
+    #[test]
+    fn managed_http_stream_failure_keeps_host_diagnostic_and_classifies_timeout() {
+        let err: host::HostError = serde_json::from_value(serde_json::json!({
+            "code": "TIMEOUT",
+            "message": "HTTP request deadline exhausted"
+        })).expect("host error shape");
+        let failure = managed_http_stream_failure(&err);
+        assert_eq!(failure.code, "TIMEOUT");
+        assert!(failure.message.contains("HTTP request deadline exhausted"));
+        assert!(failure.message.contains("no retry attempted"));
+
+        let incomplete: host::HostError = serde_json::from_value(serde_json::json!({
+            "code": "INVALID_INPUT",
+            "message": "Incomplete or malformed upstream text stream"
+        })).expect("host error shape");
+        let failure = managed_http_stream_failure(&incomplete);
+        assert_eq!(failure.code, "UPSTREAM_ERROR");
+        assert!(failure.message.contains("Incomplete or malformed upstream text stream"));
+    }
+
 }

@@ -1,5 +1,5 @@
 {
-  "artifactSha256": "e56cf1a100fc37b703b6b7943e392d2ba6221c066cc4b69d3d815244cc62336a",
+  "artifactSha256": "ac6704549ca327dd8714f1de91f6ff6e5db53ef705a8fd2f645ff09eb8f1a029",
   "displayName": "MiniMax",
   "entry": "adapter.wasm",
   "language": "rust",
@@ -7,7 +7,7 @@
     "fuel": 20000000000,
     "memoryBytes": 268435456,
     "outputBytes": 1048576,
-    "wallMs": 180000
+    "wallMs": 900000
   },
   "optionalFeatures": [],
   "pluginId": "local.bgx.minimax-m3",
@@ -39,5 +39,5 @@
     "stream-events-v1"
   ],
   "schemaVersion": 2,
-  "version": "1.2.2"
+  "version": "1.2.3"
 }
