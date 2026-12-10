@@ -88,8 +88,8 @@ fn schema(id: &str, source: &str) -> Value {
 }
 fn capabilities() -> Value {
     let contracts: Vec<Value> = [
-        (TEXT_OPERATION, TEXT_MODEL, "text-to-image", "MiniMax-H3-Image · 文生图", TEXT_SCHEMA, vec![]),
-        (EDIT_OPERATION, EDIT_MODEL, "reference-edit", "MiniMax-H3-Image · 参考图编辑", EDIT_SCHEMA,
+        (TEXT_OPERATION, TEXT_MODEL, "text-to-image", "MiniMax-H3-Image-NVFP4 · 文生图", TEXT_SCHEMA, vec![]),
+        (EDIT_OPERATION, EDIT_MODEL, "reference-edit", "MiniMax-H3-Image-NVFP4 · 参考图编辑", EDIT_SCHEMA,
             vec![json!({"role":"referenceImages","inputPointer":"/referenceImages","mediaKind":"image","minCount":1,"maxCount":MAX_REFERENCES})]),
     ].into_iter().map(|(operation, model, local, label, input_schema, slots)| {
         let input = schema("input", input_schema);

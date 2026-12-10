@@ -1,0 +1,37 @@
+{
+  "artifactSha256": "f392ed47af24ae3e3f260aaeb86c647f00caba2875f7bef98db6a2932b986211",
+  "displayName": "ComfyUI-MiniMax-H3-Image-INT8",
+  "entry": "adapter.wasm",
+  "language": "rust",
+  "limits": {
+    "fuel": 2000000000,
+    "memoryBytes": 134217728,
+    "outputBytes": 1048576,
+    "wallMs": 120000
+  },
+  "optionalFeatures": [],
+  "pluginId": "local.bgx.minimax-h3-image-comfy-int8",
+  "protocolRange": {
+    "max": 2,
+    "min": 2
+  },
+  "publisherId": null,
+  "publisherKeyId": null,
+  "requestedCapabilities": {
+    "allowPrivateNetwork": true,
+    "auth": [],
+    "embeddedHeaders": [],
+    "endpointPolicy": [
+      "userConfigurable",
+      "allowPrivateNetwork"
+    ],
+    "mediaSlots": [
+      "image"
+    ],
+    "networkHosts": [],
+    "stateBytes": 0
+  },
+  "requiredFeatures": [],
+  "schemaVersion": 2,
+  "version": "1.0.0"
+}

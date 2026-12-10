@@ -117,16 +117,16 @@
     },
     {
       "pluginId": "local.bgx.minimax-h3-image-comfy",
-      "version": "1.0.4",
+      "version": "1.0.5",
       "newInstall": true,
       "hostVersionRange": ">=0.6.1125",
       "upgradeFrom": [
         {
-          "version": "1.0.3",
-          "manifestSha256": "6cb45540ac030dc874eb4443e39775c7eec73e3e369f1da060448a1daeda2e6c"
+          "version": "1.0.4",
+          "manifestSha256": "d0cba42daa853fa50053969b99284dff51e92fa908c1780b4576f139479c94c7"
         }
       ],
-      "evidence": "release/evidence/20261210-adapter-bytes-online-authorization.json"
+      "evidence": "release/evidence/20261211-h3-qwen-precision-adapters-online-authorization.json"
     },
     {
       "pluginId": "local.thirdparty.comfy-panorama-image",
@@ -768,6 +768,22 @@
         }
       ],
       "evidence": "release/evidence/20261211-text-adapters-output-online-authorization.json"
+    },
+    {
+      "pluginId": "local.bgx.minimax-h3-image-comfy-int8",
+      "version": "1.0.0",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1125",
+      "upgradeFrom": [],
+      "evidence": "release/evidence/20261211-h3-qwen-precision-adapters-online-authorization.json"
+    },
+    {
+      "pluginId": "local.bgx.comfy-qwen-image-21-i2i-bf16",
+      "version": "1.0.0",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1125",
+      "upgradeFrom": [],
+      "evidence": "release/evidence/20261211-h3-qwen-precision-adapters-online-authorization.json"
     }
   ]
 }
