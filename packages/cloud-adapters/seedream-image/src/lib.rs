@@ -61,13 +61,22 @@ fn read(h:&mut dyn Host,handle:&str)->Result<Vec<u8>,Failure>{
     let s=port(h,"host-media.info",json!({"handle":handle}))?;let n=text(&s,"byteLength")?.parse::<usize>().map_err(|_|malformed())?;
     if n>MAX_OBJECT{return Err(fail("BUDGET_EXCEEDED","Object exceeds the declared 32 MiB preview limit"));}
     let mut bytes=Vec::with_capacity(n);while bytes.len()<n{
-        let part:Vec<u8>=serde_json::from_value(port(h,"host-media.read",json!({"handle":handle,"offset":bytes.len().to_string(),"maxBytes":CHUNK.min(n-bytes.len())}))?).map_err(|_|malformed())?;
+        let count=CHUNK.min(n-bytes.len()) as u32;
+        let part=h.read_media(handle,bytes.len() as u64,count).map_err(|e|{
+            let denied=serde_json::to_value(&e).ok().is_some_and(|v|v["code"]=="PERMISSION_DENIED");
+            fail(if denied{"PERMISSION_DENIED"}else{"UPSTREAM_ERROR"},format!("Managed port host-media.read: {}; no retry attempted",host::diagnostic(&e)))
+        })?;
         if part.is_empty(){return Err(malformed());}bytes.extend_from_slice(&part);
     }Ok(bytes)
 }
 fn write(h:&mut dyn Host,kind:&str,mime:&str,bytes:&[u8])->Result<String,Failure>{
     let handle=port(h,"host-media.create",json!({"kind":kind,"mimeHint":mime}))?.as_str().ok_or_else(malformed)?.to_string();
-    for p in bytes.chunks(CHUNK){port(h,"host-media.write",json!({"handle":handle,"bytes":p}))?;}
+    for p in bytes.chunks(CHUNK){
+        h.write_media(&handle,p).map_err(|e|{
+            let denied=serde_json::to_value(&e).ok().is_some_and(|v|v["code"]=="PERMISSION_DENIED");
+            fail(if denied{"PERMISSION_DENIED"}else{"UPSTREAM_ERROR"},format!("Managed port host-media.write: {}; no retry attempted",host::diagnostic(&e)))
+        })?;
+    }
     port(h,"host-media.finish",json!({"handle":handle}))?;Ok(handle)
 }
 fn image_mime(b:&[u8])->Result<&'static str,Failure>{

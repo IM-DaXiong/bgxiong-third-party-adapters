@@ -1,5 +1,5 @@
 {
-  "artifactSha256": "9d6cc470fd48ec889eaa2a4be6c0798bab323499bf10dc0821888c95242f06d8",
+  "artifactSha256": "6d0e6b47fb39c00d2998bce59f0a3997d8039561c158e8baecfe65c4251561b7",
   "displayName": "Seedream 5.0 Pro",
   "entry": "adapter.wasm",
   "language": "rust",
@@ -39,5 +39,5 @@
     "operation-input-preflight-v2"
   ],
   "schemaVersion": 2,
-  "version": "1.0.8"
+  "version": "1.0.9"
 }

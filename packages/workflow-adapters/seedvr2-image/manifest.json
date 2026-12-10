@@ -1,5 +1,5 @@
 {
-  "artifactSha256": "ef7ac537825b3132fa281fbb22650f260b132930b0a5a210735af7923082d33e",
+  "artifactSha256": "31ac22c9c76fb7261091ebf5f9f6ff1ad91cfc72a4f0dbecab1cc9207ab1d431",
   "displayName": "SeedVR2 单张图片高清放大",
   "entry": "adapter.wasm",
   "language": "rust",
@@ -37,5 +37,5 @@
     "operation-input-preflight-v2"
   ],
   "schemaVersion": 2,
-  "version": "1.0.4"
+  "version": "1.0.5"
 }

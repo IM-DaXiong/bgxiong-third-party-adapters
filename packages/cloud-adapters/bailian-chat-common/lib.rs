@@ -106,9 +106,8 @@ fn attachment(h: &mut dyn Host, payload: &Value, id: &str, kind: &str) -> Result
     let mut bytes = Vec::with_capacity(size);
     while bytes.len() < size {
         let count = CHUNK.min(size - bytes.len());
-        let next: Vec<u8> = host::call(h, "host-media.read", &json!({
-            "handle":handle,"offset":bytes.len().to_string(),"maxBytes":count
-        })).map_err(|_| invalid("Could not read the selected attachment"))?;
+        let next = h.read_media(handle, bytes.len() as u64, count as u32)
+            .map_err(|_| invalid("Could not read the selected attachment"))?;
         if next.is_empty() || next.len() > count {
             return Err(invalid("Incomplete attachment"));
         }
@@ -213,8 +212,8 @@ fn request_bytes(h: &mut dyn Host, body: Value, has_media: bool) -> Result<Value
     }
     let handle: String = host::call(h,"host-media.create",&json!({"kind":"file","mimeHint":"application/octet-stream"}))
         .map_err(|_| invalid("Could not stage request body"))?;
-    for bytes in bytes.chunks(CHUNK) {
-        let _: Value = host::call(h,"host-media.write",&json!({"handle":handle,"bytes":bytes}))
+    for chunk in bytes.chunks(CHUNK) {
+        h.write_media(&handle, chunk)
             .map_err(|_| invalid("Could not write request body"))?;
     }
     let _: Value = host::call(h,"host-media.finish",&json!({"handle":handle}))

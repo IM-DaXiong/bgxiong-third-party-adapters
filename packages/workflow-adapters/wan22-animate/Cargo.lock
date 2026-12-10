@@ -120,7 +120,7 @@ dependencies = [
 
 [[package]]
 name = "bgx-adapter-v2-reference-host"
-version = "2.4.0"
+version = "2.5.0"
 dependencies = [
  "base64 0.22.1",
  "bgx-adapter-v2-media",
@@ -173,7 +173,7 @@ dependencies = [
 
 [[package]]
 name = "bgx-adapter-v2-validator"
-version = "2.4.0"
+version = "2.5.0"
 dependencies = [
  "bgx-adapter-v2-sdk",
  "hex",
@@ -188,7 +188,7 @@ dependencies = [
 
 [[package]]
 name = "bgx-wan22-animate"
-version = "0.2.15"
+version = "0.2.16"
 dependencies = [
  "bgx-adapter-v2-reference-host",
  "bgx-adapter-v2-sdk",

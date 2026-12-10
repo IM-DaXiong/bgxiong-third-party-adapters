@@ -28,7 +28,7 @@ dependencies = [
 
 [[package]]
 name = "bgx-seedream-image"
-version = "1.0.8"
+version = "1.0.9"
 dependencies = [
  "base64",
  "bgx-adapter-v2-sdk",

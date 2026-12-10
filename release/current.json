@@ -48,231 +48,231 @@
     },
     {
       "pluginId": "local.bgx.wan-animate2",
-      "version": "0.1.4",
+      "version": "0.1.5",
       "kind": "installable",
       "validation": "sdk_package_and_install_envelope_validated",
       "sourceManifest": "packages/workflow-adapters/wan-animate2/manifest.json",
       "files": [
         {
           "path": "adapter-install.json",
-          "source": "artifacts/current/local.bgx.wan-animate2/0.1.4/adapter-install.json",
-          "sha256": "51b52a9707895f3b6dd370f2661a013b9e4e8c3e9e0b8ef700e99a497e578c0c"
+          "source": "artifacts/current/local.bgx.wan-animate2/0.1.5/adapter-install.json",
+          "sha256": "5cf2f1395739635c789a8314ae2570733d7af0234cf5f9f90f2f6346feddc4f9"
         },
         {
           "path": "LICENSE",
-          "source": "artifacts/current/local.bgx.wan-animate2/0.1.4/LICENSE",
+          "source": "artifacts/current/local.bgx.wan-animate2/0.1.5/LICENSE",
           "sha256": "167618679a782bcde34af87d1f7c45afa2d11677d8c5d9f3ff540d4e5935a504"
         },
         {
           "path": "package/adapter.wasm",
-          "source": "artifacts/current/local.bgx.wan-animate2/0.1.4/package/adapter.wasm",
-          "sha256": "8b88b232a4da49b4b22f351677a175ce0cf9be856b849d2a88a196aa72eb6545"
+          "source": "artifacts/current/local.bgx.wan-animate2/0.1.5/package/adapter.wasm",
+          "sha256": "66cedd51601aa4675e13dfffb28327f395fb9e358f49959b2428e21d04c9f468"
         },
         {
           "path": "package/manifest.json",
-          "source": "artifacts/current/local.bgx.wan-animate2/0.1.4/package/manifest.json",
-          "sha256": "657abec446848f35956b72516a140c752eee0f9703226226a444f8b31246a6f6"
+          "source": "artifacts/current/local.bgx.wan-animate2/0.1.5/package/manifest.json",
+          "sha256": "492bd95994360529c22169351dad7568725f6409112833777d4c150918fad9ad"
         },
         {
           "path": "package/manifest.sha256",
-          "source": "artifacts/current/local.bgx.wan-animate2/0.1.4/package/manifest.sha256",
-          "sha256": "830cba4c77ad3ff59531be5ab16d2f44b4a0c9e3c849f82f29021fca9d2dbe23"
+          "source": "artifacts/current/local.bgx.wan-animate2/0.1.5/package/manifest.sha256",
+          "sha256": "14d1b7c74e3a52069b9bab35e8ba2131bb61aa625da79add1aa52cd09bdef0ca"
         },
         {
           "path": "README.txt",
-          "source": "artifacts/current/local.bgx.wan-animate2/0.1.4/README.txt",
+          "source": "artifacts/current/local.bgx.wan-animate2/0.1.5/README.txt",
           "sha256": "c4dc71151936ef305363645b779a54977aa4c718aeef83b9dedcad1f3991069e"
         },
         {
           "path": "workflow-templates.json",
-          "source": "artifacts/current/local.bgx.wan-animate2/0.1.4/workflow-templates.json",
+          "source": "artifacts/current/local.bgx.wan-animate2/0.1.5/workflow-templates.json",
           "sha256": "b13be2dc6e20194a56be70cb6c8fc737084cfc6ea78a73a52ec46bc11479a237"
         },
         {
           "path": "安装说明.txt",
-          "source": "artifacts/current/local.bgx.wan-animate2/0.1.4/安装说明.txt",
+          "source": "artifacts/current/local.bgx.wan-animate2/0.1.5/安装说明.txt",
           "sha256": "35b7e3b0bcde310ed899d5274cd377cb95b0ca4e624ddd1a342ab997b72b94a9"
         }
       ]
     },
     {
       "pluginId": "local.bgx.wan22-animate",
-      "version": "0.2.15",
+      "version": "0.2.16",
       "kind": "installable",
       "validation": "sdk_package_and_install_envelope_validated",
       "sourceManifest": "packages/workflow-adapters/wan22-animate/manifest.json",
       "files": [
         {
           "path": "adapter-install.json",
-          "source": "artifacts/current/local.bgx.wan22-animate/0.2.15/adapter-install.json",
-          "sha256": "6b2f92ec3b45e4c8b5f58a3c86d1b974364b19971f0179714f0ea8878595a97a"
+          "source": "artifacts/current/local.bgx.wan22-animate/0.2.16/adapter-install.json",
+          "sha256": "86bb5c2f2a2ff1945eecf479c4e5dc1abeb4e63d0b5c3555bffbcb316800d3ad"
         },
         {
           "path": "ASSETS.zh-CN.md",
-          "source": "artifacts/current/local.bgx.wan22-animate/0.2.15/ASSETS.zh-CN.md",
+          "source": "artifacts/current/local.bgx.wan22-animate/0.2.16/ASSETS.zh-CN.md",
           "sha256": "dee7c97c41b5233b598befd284c0a48bd93826e24a491f99bdec6929428c74b1"
         },
         {
           "path": "comfy-nodes/BGXAnimateTracking/__init__.py",
-          "source": "artifacts/current/local.bgx.wan22-animate/0.2.15/comfy-nodes/BGXAnimateTracking/__init__.py",
+          "source": "artifacts/current/local.bgx.wan22-animate/0.2.16/comfy-nodes/BGXAnimateTracking/__init__.py",
           "sha256": "dfb9106fb7febf6af0cae884a1717a8d92ab2b666c52c337841bcd31e62a3995"
         },
         {
           "path": "comfy-nodes/BGXAnimateTracking/reference.py",
-          "source": "artifacts/current/local.bgx.wan22-animate/0.2.15/comfy-nodes/BGXAnimateTracking/reference.py",
+          "source": "artifacts/current/local.bgx.wan22-animate/0.2.16/comfy-nodes/BGXAnimateTracking/reference.py",
           "sha256": "88d620f7e388d7ae0eb535cdb2ea9e1a66a089518133baf876e4ba3c7fc43e63"
         },
         {
           "path": "comfy-nodes/BGXAnimateTracking/sequence.py",
-          "source": "artifacts/current/local.bgx.wan22-animate/0.2.15/comfy-nodes/BGXAnimateTracking/sequence.py",
+          "source": "artifacts/current/local.bgx.wan22-animate/0.2.16/comfy-nodes/BGXAnimateTracking/sequence.py",
           "sha256": "28d5d768c843eb9ca9dd130f7691de9e88b1c286169fba28f1b0b256e9b39ccf"
         },
         {
           "path": "comfy-nodes/BGXAnimateTracking/tracking.py",
-          "source": "artifacts/current/local.bgx.wan22-animate/0.2.15/comfy-nodes/BGXAnimateTracking/tracking.py",
+          "source": "artifacts/current/local.bgx.wan22-animate/0.2.16/comfy-nodes/BGXAnimateTracking/tracking.py",
           "sha256": "dac4faf0e7138fca496a9685c0215f1fb47001d2f97126d191914642a7a59587"
         },
         {
           "path": "comfy-nodes/BGXAnimateTracking/tracking_artifacts.py",
-          "source": "artifacts/current/local.bgx.wan22-animate/0.2.15/comfy-nodes/BGXAnimateTracking/tracking_artifacts.py",
+          "source": "artifacts/current/local.bgx.wan22-animate/0.2.16/comfy-nodes/BGXAnimateTracking/tracking_artifacts.py",
           "sha256": "e6254f4b43758a42f7c31a364a15287238ed9f24d52834e6aeff66fe17d38c6e"
         },
         {
           "path": "LICENSE",
-          "source": "artifacts/current/local.bgx.wan22-animate/0.2.15/LICENSE",
+          "source": "artifacts/current/local.bgx.wan22-animate/0.2.16/LICENSE",
           "sha256": "167618679a782bcde34af87d1f7c45afa2d11677d8c5d9f3ff540d4e5935a504"
         },
         {
           "path": "package/adapter.wasm",
-          "source": "artifacts/current/local.bgx.wan22-animate/0.2.15/package/adapter.wasm",
-          "sha256": "2c6cb8d68616751ddfc68849adb3b6d55657382a8a795ce336b06d0420e8fb38"
+          "source": "artifacts/current/local.bgx.wan22-animate/0.2.16/package/adapter.wasm",
+          "sha256": "5ee39dcaa6a5d778a7b20ab727a1ddfda826893ae447a428fa62b05e37915d8b"
         },
         {
           "path": "package/manifest.json",
-          "source": "artifacts/current/local.bgx.wan22-animate/0.2.15/package/manifest.json",
-          "sha256": "258bb89ab7ac72a4ba29a691273b9e64ff03bb93a2f22b6fd314aefaefc71ac7"
+          "source": "artifacts/current/local.bgx.wan22-animate/0.2.16/package/manifest.json",
+          "sha256": "ec12b83a5321a96feac0dca2a1bc1240f82e7f3b74df2cd8c96fadd97ec457c1"
         },
         {
           "path": "package/manifest.sha256",
-          "source": "artifacts/current/local.bgx.wan22-animate/0.2.15/package/manifest.sha256",
-          "sha256": "d34e3c3cc18722d05b0bda6cc729eba39406ef3c07d9f368faeb2fb9b8e800e0"
+          "source": "artifacts/current/local.bgx.wan22-animate/0.2.16/package/manifest.sha256",
+          "sha256": "89b02705e7e4e527a1681b8510e311fe16e3ec1a5bab6521fc3aef4b73c68c99"
         },
         {
           "path": "README.zh-CN.md",
-          "source": "artifacts/current/local.bgx.wan22-animate/0.2.15/README.zh-CN.md",
+          "source": "artifacts/current/local.bgx.wan22-animate/0.2.16/README.zh-CN.md",
           "sha256": "a5a5f932907392a458150befe66761b0a666b2260e91fbbdb8b8e3425e280ce8"
         },
         {
           "path": "SHA256SUMS.txt",
-          "source": "artifacts/current/local.bgx.wan22-animate/0.2.15/SHA256SUMS.txt",
+          "source": "artifacts/current/local.bgx.wan22-animate/0.2.16/SHA256SUMS.txt",
           "sha256": "9fc46bf42f62a8140be9b70685d2d6cf5b567290252276604c0ae09497ca727e"
         }
       ]
     },
     {
       "pluginId": "local.bgx.deepseek-text",
-      "version": "1.3.2",
+      "version": "1.3.4",
       "kind": "installable",
       "validation": "sdk_package_and_install_envelope_validated",
       "sourceManifest": "packages/cloud-adapters/deepseek-text/manifest.json",
       "files": [
         {
           "path": "adapter-install.json",
-          "source": "artifacts/current/local.bgx.deepseek-text/1.3.2/adapter-install.json",
-          "sha256": "546798969c64404a8cd72bbdd0bcf3f4a2aa1dd6c2e0f7a9053fc2a010267496"
+          "source": "artifacts/current/local.bgx.deepseek-text/1.3.4/adapter-install.json",
+          "sha256": "e3e4ce2769d67c0ae7f3de74caafdcce0325235e8f8e0dbe95544e94cffe5018"
         },
         {
           "path": "LICENSE",
-          "source": "artifacts/current/local.bgx.deepseek-text/1.3.2/LICENSE",
+          "source": "artifacts/current/local.bgx.deepseek-text/1.3.4/LICENSE",
           "sha256": "167618679a782bcde34af87d1f7c45afa2d11677d8c5d9f3ff540d4e5935a504"
         },
         {
           "path": "LICENSE-SDK.txt",
-          "source": "artifacts/current/local.bgx.deepseek-text/1.3.2/LICENSE-SDK.txt",
+          "source": "artifacts/current/local.bgx.deepseek-text/1.3.4/LICENSE-SDK.txt",
           "sha256": "9b4522d4cbbed5a1a7e9f0935745c625951c8bf540fe4e469bfcce52f548b9b8"
         },
         {
           "path": "model-presentation.json",
-          "source": "artifacts/current/local.bgx.deepseek-text/1.3.2/model-presentation.json",
+          "source": "artifacts/current/local.bgx.deepseek-text/1.3.4/model-presentation.json",
           "sha256": "c77236d9d6f9592b22fb902df07646d4f2db8170cefbde2de1f0dfe1edf8018a"
         },
         {
           "path": "package/adapter.wasm",
-          "source": "artifacts/current/local.bgx.deepseek-text/1.3.2/package/adapter.wasm",
-          "sha256": "604abfe6f1e848e934f40d6b1da646be5777f53cf1308c1edbadb9de236e93b4"
+          "source": "artifacts/current/local.bgx.deepseek-text/1.3.4/package/adapter.wasm",
+          "sha256": "895f1de290d1c49610955bbc03141c678773fd6942b946cfee336ade22da3770"
         },
         {
           "path": "package/manifest.json",
-          "source": "artifacts/current/local.bgx.deepseek-text/1.3.2/package/manifest.json",
-          "sha256": "fb09339eacc37615096a57fc4f7ce7c95576a52739d39173b90ee1118f561904"
+          "source": "artifacts/current/local.bgx.deepseek-text/1.3.4/package/manifest.json",
+          "sha256": "06a7b5a8e4f22b1441b3f704ae4c82289c933a3cf54235270ed6a2f21932c50e"
         },
         {
           "path": "package/manifest.sha256",
-          "source": "artifacts/current/local.bgx.deepseek-text/1.3.2/package/manifest.sha256",
-          "sha256": "388170908c865354611dc61a8e543a8e679c74260467a8c3af1537e299586859"
+          "source": "artifacts/current/local.bgx.deepseek-text/1.3.4/package/manifest.sha256",
+          "sha256": "1a702e5c57852385e0ff507d1e7afdde0f0272f88934be11da1c15e8d2b34050"
         },
         {
           "path": "README.txt",
-          "source": "artifacts/current/local.bgx.deepseek-text/1.3.2/README.txt",
+          "source": "artifacts/current/local.bgx.deepseek-text/1.3.4/README.txt",
           "sha256": "f6739a388c32a37d03a0747d72ded00a59159fc679e0eef1d58bf2fd1638325c"
         },
         {
           "path": "安装说明.txt",
-          "source": "artifacts/current/local.bgx.deepseek-text/1.3.2/安装说明.txt",
+          "source": "artifacts/current/local.bgx.deepseek-text/1.3.4/安装说明.txt",
           "sha256": "16a526d18b742422d970d8fbd127080369f437426cb37dfb2629512d7cf95e6c"
         }
       ]
     },
     {
       "pluginId": "local.bgx.minimax-m3",
-      "version": "1.2.2",
+      "version": "1.2.4",
       "kind": "installable",
       "validation": "sdk_package_and_install_envelope_validated",
       "sourceManifest": "packages/cloud-adapters/minimax-m3/manifest.json",
       "files": [
         {
           "path": "adapter-install.json",
-          "source": "artifacts/current/local.bgx.minimax-m3/1.2.2/adapter-install.json",
-          "sha256": "7f72854f56df22e82ded2f7a236b05d77669d62da7e78a7e6820cbc2b7f54d26"
+          "source": "artifacts/current/local.bgx.minimax-m3/1.2.4/adapter-install.json",
+          "sha256": "8c1c6f823db59bde1ba0da98525245435343d769860ae9cc88d229f08ee82be9"
         },
         {
           "path": "LICENSE",
-          "source": "artifacts/current/local.bgx.minimax-m3/1.2.2/LICENSE",
+          "source": "artifacts/current/local.bgx.minimax-m3/1.2.4/LICENSE",
           "sha256": "167618679a782bcde34af87d1f7c45afa2d11677d8c5d9f3ff540d4e5935a504"
         },
         {
           "path": "LICENSE-SDK.txt",
-          "source": "artifacts/current/local.bgx.minimax-m3/1.2.2/LICENSE-SDK.txt",
+          "source": "artifacts/current/local.bgx.minimax-m3/1.2.4/LICENSE-SDK.txt",
           "sha256": "9b4522d4cbbed5a1a7e9f0935745c625951c8bf540fe4e469bfcce52f548b9b8"
         },
         {
           "path": "model-presentation.json",
-          "source": "artifacts/current/local.bgx.minimax-m3/1.2.2/model-presentation.json",
+          "source": "artifacts/current/local.bgx.minimax-m3/1.2.4/model-presentation.json",
           "sha256": "6a743dd7aa289d640d058ffbae0b789b07262f544f8bb1135e9f0f5377fe8f45"
         },
         {
           "path": "package/adapter.wasm",
-          "source": "artifacts/current/local.bgx.minimax-m3/1.2.2/package/adapter.wasm",
-          "sha256": "e56cf1a100fc37b703b6b7943e392d2ba6221c066cc4b69d3d815244cc62336a"
+          "source": "artifacts/current/local.bgx.minimax-m3/1.2.4/package/adapter.wasm",
+          "sha256": "2e82ab2adb74c06019fcfe3ba3441a140fdf7bd870b68b7494d3cc02eb356116"
         },
         {
           "path": "package/manifest.json",
-          "source": "artifacts/current/local.bgx.minimax-m3/1.2.2/package/manifest.json",
-          "sha256": "5209ef4259a0cbd4df433c311212a48d1bcbe3f0e3a0b8c7e60ea2106158e62a"
+          "source": "artifacts/current/local.bgx.minimax-m3/1.2.4/package/manifest.json",
+          "sha256": "3a1a39ded67ae125ae53dcf9554dbeab449e65d03c8a44a7c84efe106cf7729c"
         },
         {
           "path": "package/manifest.sha256",
-          "source": "artifacts/current/local.bgx.minimax-m3/1.2.2/package/manifest.sha256",
-          "sha256": "8f288fa1f899cc818a2d42b89f5cfd54211dba864430e5e2b6ae526a61c16d88"
+          "source": "artifacts/current/local.bgx.minimax-m3/1.2.4/package/manifest.sha256",
+          "sha256": "64bc44a83bd747b071d47e08cd333cb7967879a10eaee0ea1f0d0d2b39acf10c"
         },
         {
           "path": "README.txt",
-          "source": "artifacts/current/local.bgx.minimax-m3/1.2.2/README.txt",
+          "source": "artifacts/current/local.bgx.minimax-m3/1.2.4/README.txt",
           "sha256": "2c6c36a986755c74a91dfabbdc73a34aaa4ce87a34344710b9941a4cb99f01c7"
         },
         {
           "path": "安装说明.txt",
-          "source": "artifacts/current/local.bgx.minimax-m3/1.2.2/安装说明.txt",
+          "source": "artifacts/current/local.bgx.minimax-m3/1.2.4/安装说明.txt",
           "sha256": "f4e440ad1480d151b44cf4f9789dbb46a7739f2fb59db699d1ab94bc0f920dba"
         }
       ]
@@ -663,275 +663,275 @@
     },
     {
       "pluginId": "local.bgx.wan22-s2v",
-      "version": "0.1.8",
+      "version": "0.1.9",
       "kind": "installable",
       "validation": "sdk_package_validated",
       "sourceManifest": "packages/workflow-adapters/wan22-s2v/manifest.json",
       "files": [
         {
           "path": "adapter-install.json",
-          "source": "artifacts/current/local.bgx.wan22-s2v/0.1.8/adapter-install.json",
-          "sha256": "5113901f53db3e2d48e6e9a6c46540774054b16948c5129aa1089e2d08e06833"
+          "source": "artifacts/current/local.bgx.wan22-s2v/0.1.9/adapter-install.json",
+          "sha256": "04fa593fe0a69096e643932eef7ba6a93aebacb885001b80fdd4a8a47db60db8"
         },
         {
           "path": "LICENSE",
-          "source": "artifacts/current/local.bgx.wan22-s2v/0.1.8/LICENSE",
+          "source": "artifacts/current/local.bgx.wan22-s2v/0.1.9/LICENSE",
           "sha256": "167618679a782bcde34af87d1f7c45afa2d11677d8c5d9f3ff540d4e5935a504"
         },
         {
           "path": "package/adapter.wasm",
-          "source": "artifacts/current/local.bgx.wan22-s2v/0.1.8/package/adapter.wasm",
-          "sha256": "073ff942e6a05a22e2ad23f94088ae6514bdb7fdd9d4d5d032f61f65957052c4"
+          "source": "artifacts/current/local.bgx.wan22-s2v/0.1.9/package/adapter.wasm",
+          "sha256": "87ed79f90d56d28e6297b08490d2327fcb402e8d6e4771b6f4d3633835970da2"
         },
         {
           "path": "package/manifest.json",
-          "source": "artifacts/current/local.bgx.wan22-s2v/0.1.8/package/manifest.json",
-          "sha256": "6fb7bfd72a3c193c4b3b001a314b2ee856b3ab63194b42d20ca15289e998c36e"
+          "source": "artifacts/current/local.bgx.wan22-s2v/0.1.9/package/manifest.json",
+          "sha256": "edca7746b9cade657c10bfc286dde4ecb8e0b9873a72c89a1d5e9747e13b527b"
         },
         {
           "path": "package/manifest.sha256",
-          "source": "artifacts/current/local.bgx.wan22-s2v/0.1.8/package/manifest.sha256",
-          "sha256": "7c9149cdc35281675e8472f35ea04fb4ceb146b9877c82f3ca994361258d1525"
+          "source": "artifacts/current/local.bgx.wan22-s2v/0.1.9/package/manifest.sha256",
+          "sha256": "fbade73742cb1fe6043818163a8e5dcf6cea25f7e721b47f11c5a5465c51a9f8"
         },
         {
           "path": "README.txt",
-          "source": "artifacts/current/local.bgx.wan22-s2v/0.1.8/README.txt",
+          "source": "artifacts/current/local.bgx.wan22-s2v/0.1.9/README.txt",
           "sha256": "ca0cb51d83a0963610353aa97d305401b3926a55832573bb934e8e3b577ba12f"
         }
       ]
     },
     {
       "pluginId": "local.bgx.minimax-h3-image-comfy",
-      "version": "1.0.3",
+      "version": "1.0.4",
       "kind": "installable",
       "validation": "sdk_9_tests_application_install_and_four_reference_gpu_verified",
       "sourceManifest": "packages/comfy-workflow-adapter/v2/minimax-h3-image/author/manifest.json",
       "files": [
         {
           "path": "adapter-install.json",
-          "source": "artifacts/current/local.bgx.minimax-h3-image-comfy/1.0.3/adapter-install.json",
-          "sha256": "67b44904d5990c4a43f2def8f1d5dfdfadbce2152e9b0951c363ae6e0c09e46c"
+          "source": "artifacts/current/local.bgx.minimax-h3-image-comfy/1.0.4/adapter-install.json",
+          "sha256": "23cc92d83debac7409dde713c61cf7051094d54e26a1ea6ee927b4c740062bc9"
         },
         {
           "path": "companion/SOURCE.json",
-          "source": "artifacts/current/local.bgx.minimax-h3-image-comfy/1.0.3/companion/SOURCE.json",
+          "source": "artifacts/current/local.bgx.minimax-h3-image-comfy/1.0.4/companion/SOURCE.json",
           "sha256": "d93dad78404545bce334b841bab66081b35ca558d60e0ba3329894cfb32d78b0"
         },
         {
           "path": "companion/workflows/minimax_h3_image_edit.json",
-          "source": "artifacts/current/local.bgx.minimax-h3-image-comfy/1.0.3/companion/workflows/minimax_h3_image_edit.json",
+          "source": "artifacts/current/local.bgx.minimax-h3-image-comfy/1.0.4/companion/workflows/minimax_h3_image_edit.json",
           "sha256": "8e75e3287123d9b49d2e3d937147b239b9698aeda1191531923dbc08e293dc2c"
         },
         {
           "path": "companion/workflows/minimax_h3_image_t2i.json",
-          "source": "artifacts/current/local.bgx.minimax-h3-image-comfy/1.0.3/companion/workflows/minimax_h3_image_t2i.json",
+          "source": "artifacts/current/local.bgx.minimax-h3-image-comfy/1.0.4/companion/workflows/minimax_h3_image_t2i.json",
           "sha256": "14a080b28ee539e215d110991a5f6bed023e8d6e7c45daaf3510cc0f2e435bf2"
         },
         {
           "path": "LICENSE",
-          "source": "artifacts/current/local.bgx.minimax-h3-image-comfy/1.0.3/LICENSE",
+          "source": "artifacts/current/local.bgx.minimax-h3-image-comfy/1.0.4/LICENSE",
           "sha256": "167618679a782bcde34af87d1f7c45afa2d11677d8c5d9f3ff540d4e5935a504"
         },
         {
           "path": "package/adapter.wasm",
-          "source": "artifacts/current/local.bgx.minimax-h3-image-comfy/1.0.3/package/adapter.wasm",
-          "sha256": "be2ea491e03157cdbd3b3cd9fd3de9556bf6bdc1ca17f6e7297889c96571d3de"
+          "source": "artifacts/current/local.bgx.minimax-h3-image-comfy/1.0.4/package/adapter.wasm",
+          "sha256": "506936e8cdcf7dcc01b07440c29bfab417ce2a9184e58bdb626bd2261681b1e5"
         },
         {
           "path": "package/manifest.json",
-          "source": "artifacts/current/local.bgx.minimax-h3-image-comfy/1.0.3/package/manifest.json",
-          "sha256": "6cb45540ac030dc874eb4443e39775c7eec73e3e369f1da060448a1daeda2e6c"
+          "source": "artifacts/current/local.bgx.minimax-h3-image-comfy/1.0.4/package/manifest.json",
+          "sha256": "d0cba42daa853fa50053969b99284dff51e92fa908c1780b4576f139479c94c7"
         },
         {
           "path": "package/manifest.sha256",
-          "source": "artifacts/current/local.bgx.minimax-h3-image-comfy/1.0.3/package/manifest.sha256",
-          "sha256": "504d26f2808fc5e62c1eb57f65fcb20c31f73656e6b84887e92718e3b26d2d36"
+          "source": "artifacts/current/local.bgx.minimax-h3-image-comfy/1.0.4/package/manifest.sha256",
+          "sha256": "6733f928d6bf2fbb1e3cca5cfa3835b049f534e7a86b8ef06bb1f353e40533af"
         },
         {
           "path": "README.txt",
-          "source": "artifacts/current/local.bgx.minimax-h3-image-comfy/1.0.3/README.txt",
+          "source": "artifacts/current/local.bgx.minimax-h3-image-comfy/1.0.4/README.txt",
           "sha256": "3c0f8a7c73fc8676baaea34c08a39710c6c417278faeccab69ecec3d6d4701e9"
         },
         {
           "path": "SHA256SUMS",
-          "source": "artifacts/current/local.bgx.minimax-h3-image-comfy/1.0.3/SHA256SUMS",
+          "source": "artifacts/current/local.bgx.minimax-h3-image-comfy/1.0.4/SHA256SUMS",
           "sha256": "b5236082a61aad4cac0fbbbc6d739cae0e0acc585fcdd7693ea32d4fa47b282c"
         }
       ]
     },
     {
       "pluginId": "local.thirdparty.comfy-panorama-image",
-      "version": "1.24.4",
+      "version": "1.24.5",
       "kind": "installable",
       "validation": "sdk_package_and_install_envelope_validated",
       "sourceManifest": "packages/workflow-adapters/panorama-image/manifest.json",
       "files": [
         {
           "path": "adapter-install.json",
-          "source": "artifacts/current/local.thirdparty.comfy-panorama-image/1.24.4/adapter-install.json",
-          "sha256": "93481cd7be8186039975450af3a47b8cff3554dc8efa8ad3ba6cffea242b91b2"
+          "source": "artifacts/current/local.thirdparty.comfy-panorama-image/1.24.5/adapter-install.json",
+          "sha256": "80ecb2d3c924e197020132d7602084891af45af86b79f3d1cffcdfc55b34b705"
         },
         {
           "path": "comfy-nodes/bgx_panorama_inputs/__init__.py",
-          "source": "artifacts/current/local.thirdparty.comfy-panorama-image/1.24.4/comfy-nodes/bgx_panorama_inputs/__init__.py",
+          "source": "artifacts/current/local.thirdparty.comfy-panorama-image/1.24.5/comfy-nodes/bgx_panorama_inputs/__init__.py",
           "sha256": "97291114658fcb25e1cd164d68302bcbfda5aac030f3a65c9696d4dc13e3090a"
         },
         {
           "path": "editor-bundle.json",
-          "source": "artifacts/current/local.thirdparty.comfy-panorama-image/1.24.4/editor-bundle.json",
+          "source": "artifacts/current/local.thirdparty.comfy-panorama-image/1.24.5/editor-bundle.json",
           "sha256": "9bf4a35eccdddff87a0f0c7f62a8a9c3534f77e4e67128b09174ad6b5dfedc65"
         },
         {
           "path": "FONT-LICENSE.txt",
-          "source": "artifacts/current/local.thirdparty.comfy-panorama-image/1.24.4/FONT-LICENSE.txt",
+          "source": "artifacts/current/local.thirdparty.comfy-panorama-image/1.24.5/FONT-LICENSE.txt",
           "sha256": "05831cfb0b8fbbb02633f7c8968684f43a3b25cb9ea7e45db10b24078ddb922f"
         },
         {
           "path": "LICENSE",
-          "source": "artifacts/current/local.thirdparty.comfy-panorama-image/1.24.4/LICENSE",
+          "source": "artifacts/current/local.thirdparty.comfy-panorama-image/1.24.5/LICENSE",
           "sha256": "167618679a782bcde34af87d1f7c45afa2d11677d8c5d9f3ff540d4e5935a504"
         },
         {
           "path": "LICENSE.txt",
-          "source": "artifacts/current/local.thirdparty.comfy-panorama-image/1.24.4/LICENSE.txt",
+          "source": "artifacts/current/local.thirdparty.comfy-panorama-image/1.24.5/LICENSE.txt",
           "sha256": "167618679a782bcde34af87d1f7c45afa2d11677d8c5d9f3ff540d4e5935a504"
         },
         {
           "path": "package/adapter.wasm",
-          "source": "artifacts/current/local.thirdparty.comfy-panorama-image/1.24.4/package/adapter.wasm",
-          "sha256": "46513a8605904ef4296f693a44959bb32adea975cecaa148b6bdd2c31bad9471"
+          "source": "artifacts/current/local.thirdparty.comfy-panorama-image/1.24.5/package/adapter.wasm",
+          "sha256": "e8471a942ee223ce5961ee182f523a337a078eb543258bf280a297aabd3f0c7e"
         },
         {
           "path": "package/manifest.json",
-          "source": "artifacts/current/local.thirdparty.comfy-panorama-image/1.24.4/package/manifest.json",
-          "sha256": "1a96ba65502ac56ed73f663f7de0424428519b03d29acb8111be5f549e827347"
+          "source": "artifacts/current/local.thirdparty.comfy-panorama-image/1.24.5/package/manifest.json",
+          "sha256": "d0577f67cca9cc50bfa1f74eb0a165295ca6214c9067dc0054b13568fe9d24ff"
         },
         {
           "path": "package/manifest.sha256",
-          "source": "artifacts/current/local.thirdparty.comfy-panorama-image/1.24.4/package/manifest.sha256",
-          "sha256": "b824acd347acff4f480aff62bc93ec9d29ebba0c6c3c501065c3404de092c0cd"
+          "source": "artifacts/current/local.thirdparty.comfy-panorama-image/1.24.5/package/manifest.sha256",
+          "sha256": "c6cf04dd35016fa335e3c2e9d19543f7d1ee58747daaa2645d4909ca788a877c"
         },
         {
           "path": "PANORAMA-LICENSE.txt",
-          "source": "artifacts/current/local.thirdparty.comfy-panorama-image/1.24.4/PANORAMA-LICENSE.txt",
+          "source": "artifacts/current/local.thirdparty.comfy-panorama-image/1.24.5/PANORAMA-LICENSE.txt",
           "sha256": "576cd4d129054efd94fb68a65713b88fef660e95a783fc0b474b3b65d7e44903"
         },
         {
           "path": "README.en.md",
-          "source": "artifacts/current/local.thirdparty.comfy-panorama-image/1.24.4/README.en.md",
+          "source": "artifacts/current/local.thirdparty.comfy-panorama-image/1.24.5/README.en.md",
           "sha256": "c0c814ed1b5812a5afdb5cb36bc7f0bea804eb5630b659119e9862e683154bb4"
         },
         {
           "path": "README.txt",
-          "source": "artifacts/current/local.thirdparty.comfy-panorama-image/1.24.4/README.txt",
+          "source": "artifacts/current/local.thirdparty.comfy-panorama-image/1.24.5/README.txt",
           "sha256": "8fc621992a0a07f7d1f40662dfcaf66317282a7205ec1dc91edfd2794a678a46"
         },
         {
           "path": "README.zh-CN.md",
-          "source": "artifacts/current/local.thirdparty.comfy-panorama-image/1.24.4/README.zh-CN.md",
+          "source": "artifacts/current/local.thirdparty.comfy-panorama-image/1.24.5/README.zh-CN.md",
           "sha256": "653f0951e9d550125a3290c042a656454ced968fd494bcaabc6961dd81177dca"
         },
         {
           "path": "upstream.lock.json",
-          "source": "artifacts/current/local.thirdparty.comfy-panorama-image/1.24.4/upstream.lock.json",
+          "source": "artifacts/current/local.thirdparty.comfy-panorama-image/1.24.5/upstream.lock.json",
           "sha256": "3adad984412c377501130935855bfa03d0233f5151ea564bf2d34bd06c4c6fec"
         },
         {
           "path": "安装说明.txt",
-          "source": "artifacts/current/local.thirdparty.comfy-panorama-image/1.24.4/安装说明.txt",
+          "source": "artifacts/current/local.thirdparty.comfy-panorama-image/1.24.5/安装说明.txt",
           "sha256": "9772387b8bb507084cae8cbd85db528c2f2a92a00b4eb81001c88bb6f5f94d1b"
         }
       ]
     },
     {
       "pluginId": "local.bgx.ltx23",
-      "version": "0.1.4",
+      "version": "0.1.5",
       "kind": "installable",
       "validation": "sdk_package_validated",
       "sourceManifest": "packages/workflow-adapters/ltx23/manifest.json",
       "files": [
         {
           "path": "adapter-install.json",
-          "source": "artifacts/current/local.bgx.ltx23/0.1.4/adapter-install.json",
-          "sha256": "a357581ebdd2a3fb2611fffc83b88049b5c930463c34fb0267484b1568552acf"
+          "source": "artifacts/current/local.bgx.ltx23/0.1.5/adapter-install.json",
+          "sha256": "5a1823b3dd859ba28adcd5439b889aafc68961c35231c1f2cc7067f9ce8e9f3a"
         },
         {
           "path": "LICENSE",
-          "source": "artifacts/current/local.bgx.ltx23/0.1.4/LICENSE",
+          "source": "artifacts/current/local.bgx.ltx23/0.1.5/LICENSE",
           "sha256": "167618679a782bcde34af87d1f7c45afa2d11677d8c5d9f3ff540d4e5935a504"
         },
         {
           "path": "package/adapter.wasm",
-          "source": "artifacts/current/local.bgx.ltx23/0.1.4/package/adapter.wasm",
-          "sha256": "f5ffd80bb6ca3805743bd0e64174cdfda10f595daf2aea0db2a71888f0889ed4"
+          "source": "artifacts/current/local.bgx.ltx23/0.1.5/package/adapter.wasm",
+          "sha256": "409852154c9c0d1f530eb0dfa85c807a2c63033dc079bab53b323d979d7be390"
         },
         {
           "path": "package/manifest.json",
-          "source": "artifacts/current/local.bgx.ltx23/0.1.4/package/manifest.json",
-          "sha256": "5537d1560f233708bbbcc2c1462234844f2fff1b05cc59859b42661f5550026d"
+          "source": "artifacts/current/local.bgx.ltx23/0.1.5/package/manifest.json",
+          "sha256": "84438d4acbe2331bcec9473f20e44dbf3af2b729f17b3037df2746e6aa167646"
         },
         {
           "path": "package/manifest.sha256",
-          "source": "artifacts/current/local.bgx.ltx23/0.1.4/package/manifest.sha256",
-          "sha256": "191c532c4fdc65a3fdc2bc71002ef83ce5be082de5af73109c651ebe1768652a"
+          "source": "artifacts/current/local.bgx.ltx23/0.1.5/package/manifest.sha256",
+          "sha256": "815ecb92b37f6acb50a71baf61a92616168768f898cf72bb355ce95baea4428c"
         },
         {
           "path": "README.txt",
-          "source": "artifacts/current/local.bgx.ltx23/0.1.4/README.txt",
+          "source": "artifacts/current/local.bgx.ltx23/0.1.5/README.txt",
           "sha256": "65904622f764e659007fb5cace7a27f73523475d860992fb205eba61f4fcc24f"
         },
         {
           "path": "安装说明.txt",
-          "source": "artifacts/current/local.bgx.ltx23/0.1.4/安装说明.txt",
+          "source": "artifacts/current/local.bgx.ltx23/0.1.5/安装说明.txt",
           "sha256": "0c1cb1746db81d8eaefe145af17e077535a5ed34c298a90772278df361c63c94"
         }
       ]
     },
     {
       "pluginId": "local.bgx.seedvr2-image",
-      "version": "1.0.4",
+      "version": "1.0.5",
       "kind": "installable",
       "validation": "sdk_package_validated",
       "sourceManifest": "packages/workflow-adapters/seedvr2-image/manifest.json",
       "files": [
         {
           "path": "adapter-install.json",
-          "source": "artifacts/current/local.bgx.seedvr2-image/1.0.4/adapter-install.json",
-          "sha256": "d84d8a7e8ae1fb85711a91540a4afc6cb77e997a7be28564bc3968ab44dbda8e"
+          "source": "artifacts/current/local.bgx.seedvr2-image/1.0.5/adapter-install.json",
+          "sha256": "eb79c89b5abaf3132aeec5534c3c589b328adb4b8d765aefcc3ee5a5e39111a1"
         },
         {
           "path": "LICENSE",
-          "source": "artifacts/current/local.bgx.seedvr2-image/1.0.4/LICENSE",
+          "source": "artifacts/current/local.bgx.seedvr2-image/1.0.5/LICENSE",
           "sha256": "167618679a782bcde34af87d1f7c45afa2d11677d8c5d9f3ff540d4e5935a504"
         },
         {
           "path": "package/adapter.wasm",
-          "source": "artifacts/current/local.bgx.seedvr2-image/1.0.4/package/adapter.wasm",
-          "sha256": "ef7ac537825b3132fa281fbb22650f260b132930b0a5a210735af7923082d33e"
+          "source": "artifacts/current/local.bgx.seedvr2-image/1.0.5/package/adapter.wasm",
+          "sha256": "31ac22c9c76fb7261091ebf5f9f6ff1ad91cfc72a4f0dbecab1cc9207ab1d431"
         },
         {
           "path": "package/manifest.json",
-          "source": "artifacts/current/local.bgx.seedvr2-image/1.0.4/package/manifest.json",
-          "sha256": "479333b976974b8409ae5ddae7b55150839b3c525f41f1c8463b4a638718dbb6"
+          "source": "artifacts/current/local.bgx.seedvr2-image/1.0.5/package/manifest.json",
+          "sha256": "861ec7e1287c21f7195fd664c091e4366d85addcfa5c69391f0b585a7cf2f4e2"
         },
         {
           "path": "package/manifest.sha256",
-          "source": "artifacts/current/local.bgx.seedvr2-image/1.0.4/package/manifest.sha256",
-          "sha256": "23ce87893a437284771b364d87f2e430b9ad0d9ad5845b6c8e181730befe88a1"
+          "source": "artifacts/current/local.bgx.seedvr2-image/1.0.5/package/manifest.sha256",
+          "sha256": "0c74ad93502fc1a1f89d8a6d92cfc4183930e8db4c03714d951c89b72b05464c"
         },
         {
           "path": "README.txt",
-          "source": "artifacts/current/local.bgx.seedvr2-image/1.0.4/README.txt",
+          "source": "artifacts/current/local.bgx.seedvr2-image/1.0.5/README.txt",
           "sha256": "22717c9110e07067644498beb314f97ceadec786ca751a049191b4dbb07020d5"
         },
         {
           "path": "workflow-templates.json",
-          "source": "artifacts/current/local.bgx.seedvr2-image/1.0.4/workflow-templates.json",
+          "source": "artifacts/current/local.bgx.seedvr2-image/1.0.5/workflow-templates.json",
           "sha256": "a3599998720e84656b947bc225941211cc4d112f7dc7602cff6a67b48beaa404"
         },
         {
           "path": "安装说明.txt",
-          "source": "artifacts/current/local.bgx.seedvr2-image/1.0.4/安装说明.txt",
+          "source": "artifacts/current/local.bgx.seedvr2-image/1.0.5/安装说明.txt",
           "sha256": "6972dd5975a9009e396d7f4b1541b41ad24746c0098e1731e1275c5a43849fbc"
         }
       ]
@@ -1485,54 +1485,54 @@
     },
     {
       "pluginId": "local.independent.flux2-ordered-reference",
-      "version": "1.2.1",
+      "version": "1.2.2",
       "kind": "installable",
       "validation": "sdk_package_and_install_envelope_validated",
       "sourceManifest": "packages/comfy-workflow-adapter/v2/flux2-multi-ref-independent/flux2-author/manifest.json",
       "files": [
         {
           "path": "LICENSE",
-          "source": "artifacts/current/local.independent.flux2-ordered-reference/1.2.1/LICENSE",
+          "source": "artifacts/current/local.independent.flux2-ordered-reference/1.2.2/LICENSE",
           "sha256": "167618679a782bcde34af87d1f7c45afa2d11677d8c5d9f3ff540d4e5935a504"
         },
         {
           "path": "README.txt",
-          "source": "artifacts/current/local.independent.flux2-ordered-reference/1.2.1/README.txt",
+          "source": "artifacts/current/local.independent.flux2-ordered-reference/1.2.2/README.txt",
           "sha256": "bab02bf3e4a23e5603ccbe87830bb30194647f24e40dca246f7d42dc7e9a402a"
         },
         {
           "path": "adapter-install.json",
-          "source": "artifacts/current/local.independent.flux2-ordered-reference/1.2.1/adapter-install.json",
-          "sha256": "a5e7d1b4dd68d7652080c8cdfb83222b5d121bc12ff5a330a7789e15e539e21e"
+          "source": "artifacts/current/local.independent.flux2-ordered-reference/1.2.2/adapter-install.json",
+          "sha256": "11aab574848646f7bd13d538e6fc3e8c4e066b38e4f6bcf3ba16752094a443b9"
         },
         {
           "path": "host-config.example.json",
-          "source": "artifacts/current/local.independent.flux2-ordered-reference/1.2.1/host-config.example.json",
+          "source": "artifacts/current/local.independent.flux2-ordered-reference/1.2.2/host-config.example.json",
           "sha256": "cd8e0bdbac69870e599051ec956b0a65dd65ea65e60f540f7e44301536225de4"
         },
         {
           "path": "package/adapter.wasm",
-          "source": "artifacts/current/local.independent.flux2-ordered-reference/1.2.1/package/adapter.wasm",
-          "sha256": "0ec97e1f3ed9a7e71d1ce543aab33eee0f3f29940ac7727eaeadbf63940f9c0e"
+          "source": "artifacts/current/local.independent.flux2-ordered-reference/1.2.2/package/adapter.wasm",
+          "sha256": "23b3c25e9b9a3d7d151bbeaedfa5b71c923d85d5512147c8ae83fc1ce058eef9"
         },
         {
           "path": "package/manifest.json",
-          "source": "artifacts/current/local.independent.flux2-ordered-reference/1.2.1/package/manifest.json",
-          "sha256": "07489f21ebbcdb469b78de081af2a7c8d70bce81f740c39a9fde41bc37a6b248"
+          "source": "artifacts/current/local.independent.flux2-ordered-reference/1.2.2/package/manifest.json",
+          "sha256": "81f369ca841c137b621020593d714980fa2978a1392a110dc6064453cc02a393"
         },
         {
           "path": "package/manifest.sha256",
-          "source": "artifacts/current/local.independent.flux2-ordered-reference/1.2.1/package/manifest.sha256",
-          "sha256": "e84b1bda1caac14c76b329c2a0ff08e88e45677ff0b1ddf8a3d1384ddb560bd4"
+          "source": "artifacts/current/local.independent.flux2-ordered-reference/1.2.2/package/manifest.sha256",
+          "sha256": "f750680dfa8f1ea8895347dafc5bf596dd6427deeae2160cd07b83077753e5e4"
         },
         {
           "path": "workflow-templates.json",
-          "source": "artifacts/current/local.independent.flux2-ordered-reference/1.2.1/workflow-templates.json",
+          "source": "artifacts/current/local.independent.flux2-ordered-reference/1.2.2/workflow-templates.json",
           "sha256": "29623f29f4d909509e1ca6e140fcb6ce0eaeec8cd6d8f7069399b9f9c644d832"
         },
         {
           "path": "安装说明.txt",
-          "source": "artifacts/current/local.independent.flux2-ordered-reference/1.2.1/安装说明.txt",
+          "source": "artifacts/current/local.independent.flux2-ordered-reference/1.2.2/安装说明.txt",
           "sha256": "498c686f583e6adb9c7060e96e46c608768fdbe9faa4b58645db4dad225f2b50"
         }
       ]
@@ -1588,176 +1588,176 @@
     },
     {
       "pluginId": "local.bgx.ltx25",
-      "version": "0.1.8",
+      "version": "0.1.9",
       "kind": "installable",
       "validation": "sdk_package_validated",
       "sourceManifest": "packages/workflow-adapters/ltx25/manifest.json",
       "files": [
         {
           "path": "adapter-install.json",
-          "source": "artifacts/current/local.bgx.ltx25/0.1.8/adapter-install.json",
-          "sha256": "6df81ed677b2268aa8774c5d493a858bcb5df81c1556b9d7e4e2eb9bbe4a832e"
+          "source": "artifacts/current/local.bgx.ltx25/0.1.9/adapter-install.json",
+          "sha256": "8a0be6664b8b533b110ff83ab411331dca040c2d249e66d0f0fbaca8684b899d"
         },
         {
           "path": "LICENSE",
-          "source": "artifacts/current/local.bgx.ltx25/0.1.8/LICENSE",
+          "source": "artifacts/current/local.bgx.ltx25/0.1.9/LICENSE",
           "sha256": "167618679a782bcde34af87d1f7c45afa2d11677d8c5d9f3ff540d4e5935a504"
         },
         {
           "path": "package/adapter.wasm",
-          "source": "artifacts/current/local.bgx.ltx25/0.1.8/package/adapter.wasm",
-          "sha256": "7a94c5a27ab83e46b1c07089271d3690ed6a6caa6f45b7c7ef9070650f4da788"
+          "source": "artifacts/current/local.bgx.ltx25/0.1.9/package/adapter.wasm",
+          "sha256": "2401e6281782b3fc67ebd1b4a3c1e40dc9ff6e5eaefecc172d171892c0e191b6"
         },
         {
           "path": "package/manifest.json",
-          "source": "artifacts/current/local.bgx.ltx25/0.1.8/package/manifest.json",
-          "sha256": "4c79ea2edcc38382d044fc1f0a276c81f389b74707dbda40a1913ee0ed2f43da"
+          "source": "artifacts/current/local.bgx.ltx25/0.1.9/package/manifest.json",
+          "sha256": "185a40fbe4da1c532825060672a5756236420212b62090b42fc95e7f94a50d89"
         },
         {
           "path": "package/manifest.sha256",
-          "source": "artifacts/current/local.bgx.ltx25/0.1.8/package/manifest.sha256",
-          "sha256": "7f67d5720e505c8ca88cde301bccc81ad6216143d2dceed49903ea9abdd98763"
+          "source": "artifacts/current/local.bgx.ltx25/0.1.9/package/manifest.sha256",
+          "sha256": "8a12c16f72944d6481895cc232362c98e05419f1911e00147f98da1ca562f003"
         },
         {
           "path": "README.txt",
-          "source": "artifacts/current/local.bgx.ltx25/0.1.8/README.txt",
+          "source": "artifacts/current/local.bgx.ltx25/0.1.9/README.txt",
           "sha256": "e9bc5827f9b42c236d2555b887973df8a724124b9d19e1a5c9692723c30cd8a8"
         },
         {
           "path": "安装说明.txt",
-          "source": "artifacts/current/local.bgx.ltx25/0.1.8/安装说明.txt",
+          "source": "artifacts/current/local.bgx.ltx25/0.1.9/安装说明.txt",
           "sha256": "ce3b85c42614df72a4fb747b9fd7a0c04a5b91e0e7968a0587d9652ffa7e520f"
         }
       ]
     },
     {
       "pluginId": "local.bgx.bailian-paraformer-v2",
-      "version": "1.0.4",
+      "version": "1.0.6",
       "kind": "installable",
       "validation": "sdk_package_validated",
       "sourceManifest": "packages/asr-adapters/bgxiong-bailian-paraformer-v2/manifest.json",
       "files": [
         {
           "path": "LICENSE",
-          "source": "artifacts/current/local.bgx.bailian-paraformer-v2/1.0.4/LICENSE",
+          "source": "artifacts/current/local.bgx.bailian-paraformer-v2/1.0.6/LICENSE",
           "sha256": "167618679a782bcde34af87d1f7c45afa2d11677d8c5d9f3ff540d4e5935a504"
         },
         {
           "path": "README.md",
-          "source": "artifacts/current/local.bgx.bailian-paraformer-v2/1.0.4/README.md",
+          "source": "artifacts/current/local.bgx.bailian-paraformer-v2/1.0.6/README.md",
           "sha256": "2618dfc4ed156462a222c72fb8debddc35fddfd44eccb74816ee596b689d70df"
         },
         {
           "path": "adapter-install.json",
-          "source": "artifacts/current/local.bgx.bailian-paraformer-v2/1.0.4/adapter-install.json",
-          "sha256": "6d5860e3f391cb7157af88bbd82391a5db753b92cb20292feb1c9a664c25e391"
+          "source": "artifacts/current/local.bgx.bailian-paraformer-v2/1.0.6/adapter-install.json",
+          "sha256": "dbccd403a48ee8e6616a1b3a24b69a540b739639c6c735125e2b9b8e5130480a"
         },
         {
           "path": "package/adapter.wasm",
-          "source": "artifacts/current/local.bgx.bailian-paraformer-v2/1.0.4/package/adapter.wasm",
-          "sha256": "021ba5f458d6b96c47ff7a2e08895cabbd7911ba2b6e9b484a765595dea445fc"
+          "source": "artifacts/current/local.bgx.bailian-paraformer-v2/1.0.6/package/adapter.wasm",
+          "sha256": "ba6cd680af99ef97caf726b0101b7309982394aa76cef502b68dfedf155c1048"
         },
         {
           "path": "package/manifest.json",
-          "source": "artifacts/current/local.bgx.bailian-paraformer-v2/1.0.4/package/manifest.json",
-          "sha256": "ebe50099402a986498b6694ecd20194a31b79de6b9e5ae973a76daf85582834c"
+          "source": "artifacts/current/local.bgx.bailian-paraformer-v2/1.0.6/package/manifest.json",
+          "sha256": "f9b86016a548829aa4ba623091f624c49afc7a03217f8c8315c4edc37c465d29"
         },
         {
           "path": "package/manifest.sha256",
-          "source": "artifacts/current/local.bgx.bailian-paraformer-v2/1.0.4/package/manifest.sha256",
-          "sha256": "0c40a1951205cfac033d94e05b8a698ecb3c2065aabf3f3f1bd63598a5f86b56"
+          "source": "artifacts/current/local.bgx.bailian-paraformer-v2/1.0.6/package/manifest.sha256",
+          "sha256": "bee2fded0be68ce0473c711d58416058ee4931fb97c99e994cff982fed886444"
         },
         {
           "path": "sdk-source-lock.json",
-          "source": "artifacts/current/local.bgx.bailian-paraformer-v2/1.0.4/sdk-source-lock.json",
+          "source": "artifacts/current/local.bgx.bailian-paraformer-v2/1.0.6/sdk-source-lock.json",
           "sha256": "19aa852f180e20a1bb6303f1ec27bc0ce716ac820b73b2a1fa132460cdc5e0ce"
         }
       ]
     },
     {
       "pluginId": "local.bgx.bailian-fun-asr",
-      "version": "1.0.4",
+      "version": "1.0.6",
       "kind": "installable",
       "validation": "sdk_package_validated",
       "sourceManifest": "packages/asr-adapters/bgxiong-bailian-fun-asr/manifest.json",
       "files": [
         {
           "path": "LICENSE",
-          "source": "artifacts/current/local.bgx.bailian-fun-asr/1.0.4/LICENSE",
+          "source": "artifacts/current/local.bgx.bailian-fun-asr/1.0.6/LICENSE",
           "sha256": "167618679a782bcde34af87d1f7c45afa2d11677d8c5d9f3ff540d4e5935a504"
         },
         {
           "path": "README.md",
-          "source": "artifacts/current/local.bgx.bailian-fun-asr/1.0.4/README.md",
+          "source": "artifacts/current/local.bgx.bailian-fun-asr/1.0.6/README.md",
           "sha256": "902d80cb6c65f25e7fb605b0a0e49ad717b12f1354823d3da8a233932b74cbca"
         },
         {
           "path": "adapter-install.json",
-          "source": "artifacts/current/local.bgx.bailian-fun-asr/1.0.4/adapter-install.json",
-          "sha256": "6ad38154ed273d90db56b4f962db73db73e4debd8e0a4855fc96525b1681ba10"
+          "source": "artifacts/current/local.bgx.bailian-fun-asr/1.0.6/adapter-install.json",
+          "sha256": "63b46aacc897059a1cc45bbd1ed0999b2e1e3ca76059908694899ae05a523b62"
         },
         {
           "path": "package/adapter.wasm",
-          "source": "artifacts/current/local.bgx.bailian-fun-asr/1.0.4/package/adapter.wasm",
-          "sha256": "bb451685ff2317eb9bfc981e30d9fb6460ed7156c3364bd90454fbff082a0fc1"
+          "source": "artifacts/current/local.bgx.bailian-fun-asr/1.0.6/package/adapter.wasm",
+          "sha256": "962d1b20fcbd32a2491ff6559ab70b759d84fd87f41c3db2e616a59fd6256807"
         },
         {
           "path": "package/manifest.json",
-          "source": "artifacts/current/local.bgx.bailian-fun-asr/1.0.4/package/manifest.json",
-          "sha256": "7a5780f98e8bb2719e210a45bd10788dd3f771eec0c035d31a1548340e5995d5"
+          "source": "artifacts/current/local.bgx.bailian-fun-asr/1.0.6/package/manifest.json",
+          "sha256": "b0e450363e5fb45c083f767fad09dda0dfb225a01bf2772fb00de624bb71b83e"
         },
         {
           "path": "package/manifest.sha256",
-          "source": "artifacts/current/local.bgx.bailian-fun-asr/1.0.4/package/manifest.sha256",
-          "sha256": "780d2743e42522cf74af511a547b1dc77f6d84b07193de55284fc5ea689fcb2b"
+          "source": "artifacts/current/local.bgx.bailian-fun-asr/1.0.6/package/manifest.sha256",
+          "sha256": "1a4829b9678203ae3ab793632bf3fe4f9b044ec9004ea0798253d132f0572a4d"
         },
         {
           "path": "sdk-source-lock.json",
-          "source": "artifacts/current/local.bgx.bailian-fun-asr/1.0.4/sdk-source-lock.json",
+          "source": "artifacts/current/local.bgx.bailian-fun-asr/1.0.6/sdk-source-lock.json",
           "sha256": "19aa852f180e20a1bb6303f1ec27bc0ce716ac820b73b2a1fa132460cdc5e0ce"
         }
       ]
     },
     {
       "pluginId": "local.bgx.bailian-qwen3-asr-flash",
-      "version": "1.0.4",
+      "version": "1.0.6",
       "kind": "installable",
       "validation": "sdk_package_validated",
       "sourceManifest": "packages/asr-adapters/bgxiong-bailian-qwen3-asr-flash/manifest.json",
       "files": [
         {
           "path": "LICENSE",
-          "source": "artifacts/current/local.bgx.bailian-qwen3-asr-flash/1.0.4/LICENSE",
+          "source": "artifacts/current/local.bgx.bailian-qwen3-asr-flash/1.0.6/LICENSE",
           "sha256": "167618679a782bcde34af87d1f7c45afa2d11677d8c5d9f3ff540d4e5935a504"
         },
         {
           "path": "README.md",
-          "source": "artifacts/current/local.bgx.bailian-qwen3-asr-flash/1.0.4/README.md",
+          "source": "artifacts/current/local.bgx.bailian-qwen3-asr-flash/1.0.6/README.md",
           "sha256": "a98ee8b4d9fd69c59be15662f11d64614ce989a8c8bcd63bd8a3399473ae1ae4"
         },
         {
           "path": "adapter-install.json",
-          "source": "artifacts/current/local.bgx.bailian-qwen3-asr-flash/1.0.4/adapter-install.json",
-          "sha256": "89d04134a5e158c96aae20dc0e672c016686b8d394a59e2416782f4138e34fed"
+          "source": "artifacts/current/local.bgx.bailian-qwen3-asr-flash/1.0.6/adapter-install.json",
+          "sha256": "6d85e768a2216fb00220ad5f6719523db45dd52d3f571aaeb62f8d347f369714"
         },
         {
           "path": "package/adapter.wasm",
-          "source": "artifacts/current/local.bgx.bailian-qwen3-asr-flash/1.0.4/package/adapter.wasm",
-          "sha256": "fb7013c467639a052eb7725d46df892f263c6a54334d58ba3cfa4949f9e74982"
+          "source": "artifacts/current/local.bgx.bailian-qwen3-asr-flash/1.0.6/package/adapter.wasm",
+          "sha256": "ab64e85d8c8a853a6e1298ff6de39b378863c8804ac738138230de9066d72d1b"
         },
         {
           "path": "package/manifest.json",
-          "source": "artifacts/current/local.bgx.bailian-qwen3-asr-flash/1.0.4/package/manifest.json",
-          "sha256": "d9344c50cb008f081994004f5bcba8f493a12d22467c94042553cb03acbbaa9f"
+          "source": "artifacts/current/local.bgx.bailian-qwen3-asr-flash/1.0.6/package/manifest.json",
+          "sha256": "e245d68906ce04cb21a14e8f393fcbf28ff8d59f6a2a73103b667cc47cbf2067"
         },
         {
           "path": "package/manifest.sha256",
-          "source": "artifacts/current/local.bgx.bailian-qwen3-asr-flash/1.0.4/package/manifest.sha256",
-          "sha256": "22ca34b9065ff0b439d2c56baf613c9d1854ea86b6e456251878372e1511bf83"
+          "source": "artifacts/current/local.bgx.bailian-qwen3-asr-flash/1.0.6/package/manifest.sha256",
+          "sha256": "64c2538fcd8899cb0501178833c54fbe05885b39f35174fa2b4789d5589c16fa"
         },
         {
           "path": "sdk-source-lock.json",
-          "source": "artifacts/current/local.bgx.bailian-qwen3-asr-flash/1.0.4/sdk-source-lock.json",
+          "source": "artifacts/current/local.bgx.bailian-qwen3-asr-flash/1.0.6/sdk-source-lock.json",
           "sha256": "19aa852f180e20a1bb6303f1ec27bc0ce716ac820b73b2a1fa132460cdc5e0ce"
         }
       ]
@@ -1818,108 +1818,108 @@
     },
     {
       "pluginId": "local.bgx.bailian-token-plan",
-      "version": "1.2.1",
+      "version": "1.2.3",
       "kind": "installable",
       "validation": "sdk_package_and_install_envelope_validated",
       "sourceManifest": "packages/cloud-adapters/bailian-token-plan/manifest.json",
       "files": [
         {
           "path": "adapter-install.json",
-          "source": "artifacts/current/local.bgx.bailian-token-plan/1.2.1/adapter-install.json",
-          "sha256": "3b4756f761be0567de03b9ba2ebecb7021a20a538869730056986b1ff4b1c2ff"
+          "source": "artifacts/current/local.bgx.bailian-token-plan/1.2.3/adapter-install.json",
+          "sha256": "6a04eeca99029d6caee08fb6d817209ee23a37367cb7cc36514226f03a5c1bf1"
         },
         {
           "path": "LICENSE",
-          "source": "artifacts/current/local.bgx.bailian-token-plan/1.2.1/LICENSE",
+          "source": "artifacts/current/local.bgx.bailian-token-plan/1.2.3/LICENSE",
           "sha256": "167618679a782bcde34af87d1f7c45afa2d11677d8c5d9f3ff540d4e5935a504"
         },
         {
           "path": "LICENSE-SDK.txt",
-          "source": "artifacts/current/local.bgx.bailian-token-plan/1.2.1/LICENSE-SDK.txt",
+          "source": "artifacts/current/local.bgx.bailian-token-plan/1.2.3/LICENSE-SDK.txt",
           "sha256": "9b4522d4cbbed5a1a7e9f0935745c625951c8bf540fe4e469bfcce52f548b9b8"
         },
         {
           "path": "model-presentation.json",
-          "source": "artifacts/current/local.bgx.bailian-token-plan/1.2.1/model-presentation.json",
+          "source": "artifacts/current/local.bgx.bailian-token-plan/1.2.3/model-presentation.json",
           "sha256": "1c2004dfa8e38f3a3dce46f93e2ee4d32f0a263c7b34b723d5dae5148e270a3c"
         },
         {
           "path": "package/adapter.wasm",
-          "source": "artifacts/current/local.bgx.bailian-token-plan/1.2.1/package/adapter.wasm",
-          "sha256": "9179821beb28ba0b1d63352015edffe58badd1cf9ff10574b1b583c419266268"
+          "source": "artifacts/current/local.bgx.bailian-token-plan/1.2.3/package/adapter.wasm",
+          "sha256": "ab3dee8ff15acb6c248dec494b5b506ae02486325ed5e7fe4777962255ec2d81"
         },
         {
           "path": "package/manifest.json",
-          "source": "artifacts/current/local.bgx.bailian-token-plan/1.2.1/package/manifest.json",
-          "sha256": "cd0e90f3526adb3f55f9a2c7497c9d5a97034fdeb663dbb27b4851a1fe3cb20a"
+          "source": "artifacts/current/local.bgx.bailian-token-plan/1.2.3/package/manifest.json",
+          "sha256": "da3df7544f348eb1cc7bb112446600a8c9412498017fd5583d7b2b63d9c189ba"
         },
         {
           "path": "package/manifest.sha256",
-          "source": "artifacts/current/local.bgx.bailian-token-plan/1.2.1/package/manifest.sha256",
-          "sha256": "ddaf6580226f6ec8fb301ef7d1b85edfb75cc7d955fa63535a29951d3d1ff839"
+          "source": "artifacts/current/local.bgx.bailian-token-plan/1.2.3/package/manifest.sha256",
+          "sha256": "db1c175fe35019710d4dec25400d9537993a9ecc18b3ab0d0034a0537baf5e03"
         },
         {
           "path": "README.txt",
-          "source": "artifacts/current/local.bgx.bailian-token-plan/1.2.1/README.txt",
+          "source": "artifacts/current/local.bgx.bailian-token-plan/1.2.3/README.txt",
           "sha256": "17a935b5c107e828fa9b01300d7e954b36b423b59b1fcb75ff60a502e40c3d43"
         },
         {
           "path": "安装说明.txt",
-          "source": "artifacts/current/local.bgx.bailian-token-plan/1.2.1/安装说明.txt",
+          "source": "artifacts/current/local.bgx.bailian-token-plan/1.2.3/安装说明.txt",
           "sha256": "16a526d18b742422d970d8fbd127080369f437426cb37dfb2629512d7cf95e6c"
         }
       ]
     },
     {
       "pluginId": "local.bgx.qwen-38-max",
-      "version": "1.3.1",
+      "version": "1.3.3",
       "kind": "installable",
       "validation": "sdk_package_and_install_envelope_validated",
       "sourceManifest": "packages/cloud-adapters/qwen-38-max/manifest.json",
       "files": [
         {
           "path": "adapter-install.json",
-          "source": "artifacts/current/local.bgx.qwen-38-max/1.3.1/adapter-install.json",
-          "sha256": "d2102bb81a6713c31c3b35916a36813730960fd0d019b1a81a42689b21262517"
+          "source": "artifacts/current/local.bgx.qwen-38-max/1.3.3/adapter-install.json",
+          "sha256": "81a95e07f9c08fab11c65407213c6a68012679ac5d5eaf384707702b260d914e"
         },
         {
           "path": "LICENSE",
-          "source": "artifacts/current/local.bgx.qwen-38-max/1.3.1/LICENSE",
+          "source": "artifacts/current/local.bgx.qwen-38-max/1.3.3/LICENSE",
           "sha256": "167618679a782bcde34af87d1f7c45afa2d11677d8c5d9f3ff540d4e5935a504"
         },
         {
           "path": "LICENSE-SDK.txt",
-          "source": "artifacts/current/local.bgx.qwen-38-max/1.3.1/LICENSE-SDK.txt",
+          "source": "artifacts/current/local.bgx.qwen-38-max/1.3.3/LICENSE-SDK.txt",
           "sha256": "9b4522d4cbbed5a1a7e9f0935745c625951c8bf540fe4e469bfcce52f548b9b8"
         },
         {
           "path": "model-presentation.json",
-          "source": "artifacts/current/local.bgx.qwen-38-max/1.3.1/model-presentation.json",
+          "source": "artifacts/current/local.bgx.qwen-38-max/1.3.3/model-presentation.json",
           "sha256": "042883e4ef4b0b2c765a0f4e0418729e9a7d3c7fbdaac468c8bd53abb77c7fb4"
         },
         {
           "path": "package/adapter.wasm",
-          "source": "artifacts/current/local.bgx.qwen-38-max/1.3.1/package/adapter.wasm",
-          "sha256": "4eb0134c1e3ce94a2fe0e8981800fa044ff78c8b6af2ddf373dc2b998c91ec46"
+          "source": "artifacts/current/local.bgx.qwen-38-max/1.3.3/package/adapter.wasm",
+          "sha256": "a55c2324cde5841f1085e763a9303f6428958567c6a6a256e34e34d72c4f533e"
         },
         {
           "path": "package/manifest.json",
-          "source": "artifacts/current/local.bgx.qwen-38-max/1.3.1/package/manifest.json",
-          "sha256": "e763ad56e43d937d231ba95a44fc11a8d17924daf5619e547157d0e85fa47337"
+          "source": "artifacts/current/local.bgx.qwen-38-max/1.3.3/package/manifest.json",
+          "sha256": "ed71fe471bef3eae42d4899afe2bb56142e8193da418835078e9bbf19ece07ac"
         },
         {
           "path": "package/manifest.sha256",
-          "source": "artifacts/current/local.bgx.qwen-38-max/1.3.1/package/manifest.sha256",
-          "sha256": "4650a484fa2594c0669cf6309598ff2455ed42a881cf6747f154a6c5c13de449"
+          "source": "artifacts/current/local.bgx.qwen-38-max/1.3.3/package/manifest.sha256",
+          "sha256": "9d1a0eb177fcae5f0b88054f75c4b16e551491fa20c045e9380885bf700f0ede"
         },
         {
           "path": "README.txt",
-          "source": "artifacts/current/local.bgx.qwen-38-max/1.3.1/README.txt",
+          "source": "artifacts/current/local.bgx.qwen-38-max/1.3.3/README.txt",
           "sha256": "c62524ba219d6d0992ca8f61f7fd731daa2471523eb8e7ffe04cfd46a1ba0491"
         },
         {
           "path": "安装说明.txt",
-          "source": "artifacts/current/local.bgx.qwen-38-max/1.3.1/安装说明.txt",
+          "source": "artifacts/current/local.bgx.qwen-38-max/1.3.3/安装说明.txt",
           "sha256": "16a526d18b742422d970d8fbd127080369f437426cb37dfb2629512d7cf95e6c"
         }
       ]
@@ -1965,45 +1965,45 @@
     },
     {
       "pluginId": "local.thirdparty.kling4-omni",
-      "version": "1.0.0",
+      "version": "1.0.2",
       "kind": "installable",
       "validation": "sdk_package_and_install_envelope_validated",
       "sourceManifest": "packages/cloud-adapters/kling4-omni/manifest.json",
       "files": [
         {
           "path": "LICENSE",
-          "source": "artifacts/current/local.thirdparty.kling4-omni/1.0.0/LICENSE",
+          "source": "artifacts/current/local.thirdparty.kling4-omni/1.0.2/LICENSE",
           "sha256": "167618679a782bcde34af87d1f7c45afa2d11677d8c5d9f3ff540d4e5935a504"
         },
         {
           "path": "README.md",
-          "source": "artifacts/current/local.thirdparty.kling4-omni/1.0.0/README.md",
+          "source": "artifacts/current/local.thirdparty.kling4-omni/1.0.2/README.md",
           "sha256": "463019cfa820a3572a8989b534c94b5e011b54e64afc634ed472d870c54678e8"
         },
         {
           "path": "adapter-install.json",
-          "source": "artifacts/current/local.thirdparty.kling4-omni/1.0.0/adapter-install.json",
-          "sha256": "4589f55359c2e536a696415509b0f1a818595dae70793598ac96fee4f35b445c"
+          "source": "artifacts/current/local.thirdparty.kling4-omni/1.0.2/adapter-install.json",
+          "sha256": "f8abff042f0a0d4f7ad4a87bc87d695ef8b36789a879053e87ca49d1e0065603"
         },
         {
           "path": "model-presentation.json",
-          "source": "artifacts/current/local.thirdparty.kling4-omni/1.0.0/model-presentation.json",
+          "source": "artifacts/current/local.thirdparty.kling4-omni/1.0.2/model-presentation.json",
           "sha256": "8cc7f9235b1b0c5b061b4b0730baf1b29412ca1f824ab53214697c7c02c732ca"
         },
         {
           "path": "package/adapter.wasm",
-          "source": "artifacts/current/local.thirdparty.kling4-omni/1.0.0/package/adapter.wasm",
-          "sha256": "5603a6ac87234c2163c5b3205eb7c9f6090e3fe2426ad8809da050f2e24afacb"
+          "source": "artifacts/current/local.thirdparty.kling4-omni/1.0.2/package/adapter.wasm",
+          "sha256": "c3050343131e47d9b3ce2424529d74f7d3d6d244dba3c474e7d3bafc93a60c5e"
         },
         {
           "path": "package/manifest.json",
-          "source": "artifacts/current/local.thirdparty.kling4-omni/1.0.0/package/manifest.json",
-          "sha256": "0ab96420f412b62429ae2a42175fbf82fd2a4d8b9c5aab163296bf44e435cba1"
+          "source": "artifacts/current/local.thirdparty.kling4-omni/1.0.2/package/manifest.json",
+          "sha256": "fd8cd0f73ff8d5bdd0e1755ecf0415d2678291c275eb73e98d4df8ecbbad5d28"
         },
         {
           "path": "package/manifest.sha256",
-          "source": "artifacts/current/local.thirdparty.kling4-omni/1.0.0/package/manifest.sha256",
-          "sha256": "b4a1453b08aae963a92a933951c9e207a6db7fc6ba8747105e304aadc4030c7b"
+          "source": "artifacts/current/local.thirdparty.kling4-omni/1.0.2/package/manifest.sha256",
+          "sha256": "a40ce6f1b4310a5a2231bce7cecc60640a43730de0cc8d81adc8fd0179872040"
         }
       ]
     },
@@ -2117,40 +2117,40 @@
     },
     {
       "pluginId": "local.bgx.dashscope-media",
-      "version": "1.2.1",
+      "version": "1.2.3",
       "kind": "installable",
       "validation": "sdk_package_and_install_envelope_validated",
       "sourceManifest": "packages/cloud-adapters/dashscope-media/manifest.json",
       "files": [
         {
           "path": "adapter-install.json",
-          "source": "artifacts/current/local.bgx.dashscope-media/1.2.1/adapter-install.json",
-          "sha256": "55021672260c4946d0127ddcab983322bf82b2f3a0ace8c2a55941e8a8c1d3c6"
+          "source": "artifacts/current/local.bgx.dashscope-media/1.2.3/adapter-install.json",
+          "sha256": "741fd0a61b5c6880c20b9e30a97f32072af0ecc92aa45347f7ca938ba676ec72"
         },
         {
           "path": "LICENSE",
-          "source": "artifacts/current/local.bgx.dashscope-media/1.2.1/LICENSE",
+          "source": "artifacts/current/local.bgx.dashscope-media/1.2.3/LICENSE",
           "sha256": "167618679a782bcde34af87d1f7c45afa2d11677d8c5d9f3ff540d4e5935a504"
         },
         {
           "path": "README.md",
-          "source": "artifacts/current/local.bgx.dashscope-media/1.2.1/README.md",
+          "source": "artifacts/current/local.bgx.dashscope-media/1.2.3/README.md",
           "sha256": "a9bcea535cf3826fed915429055ba52407c8f23d336e1c4b2934a5aade36a171"
         },
         {
           "path": "package/adapter.wasm",
-          "source": "artifacts/current/local.bgx.dashscope-media/1.2.1/package/adapter.wasm",
-          "sha256": "3a96ab9f69a9e48b8479a12049d4fe8c2cbaf4418b12166f508cf94860fcc462"
+          "source": "artifacts/current/local.bgx.dashscope-media/1.2.3/package/adapter.wasm",
+          "sha256": "881b16c8028dbd5b11f353f4158ccd30ed5d6930c1ffeb5dc9ca0ab40a7820e2"
         },
         {
           "path": "package/manifest.json",
-          "source": "artifacts/current/local.bgx.dashscope-media/1.2.1/package/manifest.json",
-          "sha256": "b7fb71ba17e1d02e85a37e96967d8fbce5583da5e3b8cb7e8c518e0dd0ef5634"
+          "source": "artifacts/current/local.bgx.dashscope-media/1.2.3/package/manifest.json",
+          "sha256": "3a4517b7ad914df8f4205117dbdd77873f1ab899f3bf6b7582ce5fd5ff0017f1"
         },
         {
           "path": "package/manifest.sha256",
-          "source": "artifacts/current/local.bgx.dashscope-media/1.2.1/package/manifest.sha256",
-          "sha256": "87802c79c9f2868d5e439821d2a236ef53f704307e056d8b4c74fe7f966eaf4f"
+          "source": "artifacts/current/local.bgx.dashscope-media/1.2.3/package/manifest.sha256",
+          "sha256": "214957ff3a27de5889e68e392ee87203fcd287ef7a47ba3596b270e0026d19db"
         }
       ]
     }

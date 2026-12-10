@@ -204,7 +204,7 @@ fn read_lease(host: &mut dyn Host, media: &Value, media_id: &str, kind: &str, li
     let mut bytes = Vec::with_capacity(length);
     while bytes.len() < length {
         let count = READ_CHUNK.min((length - bytes.len()) as u32);
-        let part: Vec<u8> = host::call(host, "host-media.read", &json!({"handle":handle,"offset":(bytes.len() as u64).to_string(),"maxBytes":count})).map_err(|error| Failure::new("ACCEPTANCE_UNKNOWN", format!("Managed media read failed: {}", host::diagnostic(&error))))?;
+        let part = host.read_media(handle, bytes.len() as u64, count).map_err(|error| Failure::new("ACCEPTANCE_UNKNOWN", format!("Managed media read failed: {}", host::diagnostic(&error))))?;
         if part.is_empty() || part.len() > count as usize { return Err(malformed()); }
         bytes.extend_from_slice(&part);
     }
@@ -468,7 +468,7 @@ fn submit(h: &mut dyn Host, request: &Invocation, payload: &Value) -> Result<Val
         let handle: String = host::call(h, "host-media.create", &json!({"kind":"file","mimeHint":"application/octet-stream"}))
             .map_err(|_| invalid("Could not stage request body"))?;
         for chunk in bytes.chunks(65536) {
-            let _: Value = host::call(h, "host-media.write", &json!({"handle":handle,"bytes":chunk}))
+            h.write_media(&handle, chunk)
                 .map_err(|_| invalid("Could not write request body"))?;
         }
         let _: Value = host::call(h, "host-media.finish", &json!({"handle":handle})).map_err(|_| invalid("Could not finish request body"))?;

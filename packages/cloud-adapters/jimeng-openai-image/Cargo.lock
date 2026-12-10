@@ -28,7 +28,7 @@ dependencies = [
 
 [[package]]
 name = "bgx-jimeng-openai-image"
-version = "1.0.2"
+version = "1.0.3"
 dependencies = [
  "base64",
  "bgx-adapter-v2-sdk",

@@ -1,6 +1,6 @@
 {
-  "artifactSha256": "9179821beb28ba0b1d63352015edffe58badd1cf9ff10574b1b583c419266268",
-  "displayName": "闃块噷鐧剧偧[TokenPlan]",
+  "artifactSha256": "ab3dee8ff15acb6c248dec494b5b506ae02486325ed5e7fe4777962255ec2d81",
+  "displayName": "阿里百炼[TokenPlan]",
   "entry": "adapter.wasm",
   "language": "rust",
   "limits": {
@@ -38,5 +38,5 @@
     "stream-events-v1"
   ],
   "schemaVersion": 2,
-  "version": "1.2.1"
+  "version": "1.2.3"
 }

@@ -33,14 +33,15 @@ pub(crate) fn data_url(host: &mut dyn Host, medium: &Value, kind: &str) -> Resul
         .map_err(|_| Failure::new("RESOURCE_UNAVAILABLE", "素材超过适配器可用内存"))?;
     while content.len() < length {
         let count = (length - content.len()).min(CHUNK);
-        let block: Vec<u8> = serde_json::from_value(port(
-            host,
-            "host-media.read",
-            json!({
-                "handle":handle,"offset":content.len().to_string(),"maxBytes":count,
-            }),
-        )?)
-        .map_err(|_| Failure::invalid("无法读取素材"))?;
+        let block = host.read_media(handle, content.len() as u64, count as u32).map_err(|error| {
+            if serde_json::to_value(error)
+                .ok()
+                .is_some_and(|value| value["code"] == "PERMISSION_DENIED")
+            {
+                return Failure::new("PERMISSION_DENIED", "SDK 拒绝了网络或媒体授权");
+            }
+            Failure::new("UPSTREAM_ERROR", "SDK 网络或资源操作失败")
+        })?;
         if block.is_empty() || block.len() > count {
             return Err(Failure::invalid("素材读入长度与租约不一致"));
         }
@@ -60,11 +61,15 @@ pub(crate) fn request_body(host: &mut dyn Host, value: &Value) -> Result<String>
     .map(String::from)
     .ok_or(Failure::invalid("请求资源租约缺失"))?;
     for block in bytes.chunks(CHUNK) {
-        port(
-            host,
-            "host-media.write",
-            json!({"handle":handle,"bytes":block}),
-        )?;
+        host.write_media(&handle, block).map_err(|error| {
+            if serde_json::to_value(error)
+                .ok()
+                .is_some_and(|value| value["code"] == "PERMISSION_DENIED")
+            {
+                return Failure::new("PERMISSION_DENIED", "SDK 拒绝了网络或媒体授权");
+            }
+            Failure::new("UPSTREAM_ERROR", "SDK 网络或资源操作失败")
+        })?;
     }
     port(host, "host-media.finish", json!({"handle":handle}))?;
     Ok(handle)

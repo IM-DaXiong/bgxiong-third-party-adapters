@@ -1,5 +1,5 @@
 {
-  "artifactSha256": "7a94c5a27ab83e46b1c07089271d3690ed6a6caa6f45b7c7ef9070650f4da788",
+  "artifactSha256": "2401e6281782b3fc67ebd1b4a3c1e40dc9ff6e5eaefecc172d171892c0e191b6",
   "displayName": "LTX-2.5",
   "entry": "adapter.wasm",
   "language": "rust",
@@ -41,5 +41,5 @@
     "operation-preflight-v1"
   ],
   "schemaVersion": 2,
-  "version": "0.1.8"
+  "version": "0.1.9"
 }

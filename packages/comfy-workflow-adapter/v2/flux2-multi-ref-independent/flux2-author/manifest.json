@@ -1,5 +1,5 @@
 {
-  "artifactSha256": "0ec97e1f3ed9a7e71d1ce543aab33eee0f3f29940ac7727eaeadbf63940f9c0e",
+  "artifactSha256": "23b3c25e9b9a3d7d151bbeaedfa5b71c923d85d5512147c8ae83fc1ce058eef9",
   "displayName": "FLUX.2",
   "entry": "adapter.wasm",
   "language": "rust",
@@ -35,5 +35,5 @@
     "operation-input-preflight-v2"
   ],
   "schemaVersion": 2,
-  "version": "1.2.1"
+  "version": "1.2.2"
 }

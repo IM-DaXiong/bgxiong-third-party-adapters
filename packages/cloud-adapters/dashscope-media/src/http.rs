@@ -27,18 +27,20 @@ impl Failure {
     }
 }
 
+fn host_failure(error: bgx_adapter_v2_sdk::host::HostError) -> Failure {
+    let detail = serde_json::to_value(error).unwrap_or(Value::Null);
+    let code = match detail["code"].as_str() {
+        Some("PERMISSION_DENIED") => "PERMISSION_DENIED",
+        Some("INVALID_INPUT") => "INVALID_INPUT",
+        Some("TIMEOUT") => "TIMEOUT",
+        Some("RESOURCE_UNAVAILABLE") => "RESOURCE_UNAVAILABLE",
+        _ => "UPSTREAM_ERROR",
+    };
+    Failure::new(code, "百炼请求或媒体读取未完成")
+}
+
 fn port(host: &mut dyn Host, operation: &str, payload: Value) -> Result<Value, Failure> {
-    host::call(host, operation, &payload).map_err(|error| {
-        let detail = serde_json::to_value(error).unwrap_or(Value::Null);
-        let code = match detail["code"].as_str() {
-            Some("PERMISSION_DENIED") => "PERMISSION_DENIED",
-            Some("INVALID_INPUT") => "INVALID_INPUT",
-            Some("TIMEOUT") => "TIMEOUT",
-            Some("RESOURCE_UNAVAILABLE") => "RESOURCE_UNAVAILABLE",
-            _ => "UPSTREAM_ERROR",
-        };
-        Failure::new(code, "百炼请求或媒体读取未完成")
-    })
+    host::call(host, operation, &payload).map_err(host_failure)
 }
 
 pub(crate) fn media_bytes(
@@ -57,14 +59,9 @@ pub(crate) fn media_bytes(
         .map_err(|_| Failure::new("RESOURCE_UNAVAILABLE", "适配包媒体内存不足"))?;
     while data.len() < size {
         let max = (size - data.len()).min(CHUNK);
-        let block: Vec<u8> = serde_json::from_value(port(
-            host,
-            "host-media.read",
-            json!({
-                "handle":handle,"offset":data.len().to_string(),"maxBytes":max
-            }),
-        )?)
-        .map_err(|_| Failure::new("UPSTREAM_ERROR", "百炼媒体读取响应无效"))?;
+        let block = host
+            .read_media(handle, data.len() as u64, max as u32)
+            .map_err(host_failure)?;
         if block.is_empty() || block.len() > max {
             return Err(Failure::new("UPSTREAM_ERROR", "百炼媒体实际长度不符"));
         }
@@ -88,11 +85,7 @@ pub(crate) fn put_media(
         .as_str()
         .ok_or_else(|| Failure::new("UPSTREAM_ERROR", "百炼请求媒体租约缺失"))?;
     for block in bytes.chunks(CHUNK) {
-        port(
-            host,
-            "host-media.write",
-            json!({"handle":handle,"bytes":block}),
-        )?;
+        host.write_media(handle, block).map_err(host_failure)?;
     }
     port(host, "host-media.finish", json!({"handle":handle}))?;
     Ok(handle.into())

@@ -33,20 +33,22 @@ fn policy_limit(key: &str) -> u64 {
     p["limits"][key].as_u64().expect("published SDK budget")
 }
 
+fn managed_failure(method: &str, error: bgx_adapter_v2_sdk::host::HostError) -> Failure {
+    let v = serde_json::to_value(&error).expect("public host error");
+    let code = match v["code"].as_str() {
+        Some("TIMEOUT") => "TIMEOUT",
+        Some("INVALID_INPUT") => "INVALID_INPUT",
+        Some("PERMISSION_DENIED") => "PERMISSION_DENIED",
+        _ => "RESOURCE_UNAVAILABLE",
+    };
+    Failure::new(
+        code,
+        alloc::format!("Managed host operation {method} failed: {}", v["message"]),
+    )
+}
+
 pub fn port(h: &mut dyn Host, method: &str, args: Value) -> Result<Value, Failure> {
-    host::call(h, method, &args).map_err(|e| {
-        let v = serde_json::to_value(&e).expect("public host error");
-        let code = match v["code"].as_str() {
-            Some("TIMEOUT") => "TIMEOUT",
-            Some("INVALID_INPUT") => "INVALID_INPUT",
-            Some("PERMISSION_DENIED") => "PERMISSION_DENIED",
-            _ => "RESOURCE_UNAVAILABLE",
-        };
-        Failure::new(
-            code,
-            alloc::format!("Managed host operation {method} failed: {}", v["message"]),
-        )
-    })
+    host::call(h, method, &args).map_err(|error| managed_failure(method, error))
 }
 
 fn plan(
@@ -226,12 +228,10 @@ fn large_json(h: &mut dyn Host, ctx: &Ctx, path: &str) -> Result<Value, Failure>
     let chunk = policy_limit("maxHttpChunkBytes");
     let mut bytes: Vec<u8> = Vec::new();
     let read = (|| loop {
-        let part: Vec<u8> = serde_json::from_value(port(
-            h,
-            "host-media.read",
-            json!({"handle": handle, "offset": alloc::format!("{}", bytes.len()), "maxBytes": chunk}),
-        )?)
-        .map_err(|_| malformed())?;
+        let max = u32::try_from(chunk).unwrap_or(u32::MAX);
+        let part = h
+            .read_media(&handle, bytes.len() as u64, max)
+            .map_err(|error| managed_failure("host-media.read", error))?;
         if part.is_empty() {
             return Ok(());
         }

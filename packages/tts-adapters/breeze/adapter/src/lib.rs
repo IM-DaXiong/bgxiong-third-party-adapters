@@ -440,11 +440,12 @@ fn upload_reference_temp(
         ));
     }
     // Prove bytes are readable via host-media (multipart streams the same lease).
-    let _probe = port(
-        h,
-        "host-media.read",
-        json!({"handle": media.r#handle, "offset": "0", "maxBytes": 64u32}),
-    )?;
+    let _probe = h.read_media(media.r#handle.as_str(), 0, 64).map_err(|_| {
+        fail(
+            "RESOURCE_UNAVAILABLE",
+            "A managed host operation failed; no retry was attempted",
+        )
+    })?;
 
     let url = format!("{}/v1/audio/reference-temp", origin.trim_end_matches('/'));
     let plan = json!({

@@ -128,9 +128,7 @@ fn image_data_url(h: &mut dyn Host, payload: &Value, media_id: &str) -> Result<S
     let mut bytes = Vec::with_capacity(size);
     while bytes.len() < size {
         let count = MEDIA_CHUNK_BYTES.min(size - bytes.len());
-        let chunk: Vec<u8> = host::call(h, "host-media.read", &json!({
-            "handle":handle,"offset":bytes.len().to_string(),"maxBytes":count
-        }))
+        let chunk = h.read_media(handle, bytes.len() as u64, count as u32)
             .map_err(|_| invalid("The selected image could not be read"))?;
         if chunk.is_empty() || chunk.len() > count { return Err(invalid("The selected image is incomplete")); }
         bytes.extend(chunk);
@@ -312,7 +310,7 @@ fn submit(h: &mut dyn Host, request: &Invocation, payload: &Value) -> Result<Val
         let handle: String = host::call(h, "host-media.create", &json!({"kind":"file","mimeHint":"application/octet-stream"}))
             .map_err(|_| invalid("Could not stage the image request"))?;
         for chunk in bytes.chunks(MEDIA_CHUNK_BYTES) {
-            let _: Value = host::call(h, "host-media.write", &json!({"handle":handle,"bytes":chunk}))
+            h.write_media(&handle, chunk)
                 .map_err(|_| invalid("Could not write the image request"))?;
         }
         let _: Value = host::call(h, "host-media.finish", &json!({"handle":handle}))

@@ -516,12 +516,16 @@ fn download(
     }
     let handle = text(&r["payload"], "handle")?.to_string();
     let stat = port(h, "host-media.info", json!({"handle":handle}))?;
-    let head: Vec<u8> = serde_json::from_value(port(
-        h,
-        "host-media.read",
-        json!({"handle":handle,"offset":"0","maxBytes":32}),
-    )?)
-    .map_err(|_| malformed())?;
+    let head = h.read_media(&handle, 0, 32).map_err(|e| {
+        let v = serde_json::to_value(&e).expect("public host error");
+        let code = match v["code"].as_str() {
+            Some("TIMEOUT") => "TIMEOUT",
+            Some("INVALID_INPUT") => "INVALID_INPUT",
+            Some("PERMISSION_DENIED") => "PERMISSION_DENIED",
+            _ => "RESOURCE_UNAVAILABLE",
+        };
+        fail(code, "A managed host operation failed; no retry was attempted")
+    })?;
     let Some((w, hgt)) = png_dims(&head) else {
         return Err(fail(
             "UPSTREAM_ERROR",

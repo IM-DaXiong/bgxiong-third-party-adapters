@@ -28,7 +28,7 @@ dependencies = [
 
 [[package]]
 name = "bgx-bailian-token-plan"
-version = "1.2.1"
+version = "1.2.3"
 dependencies = [
  "base64",
  "bgx-adapter-v2-sdk",

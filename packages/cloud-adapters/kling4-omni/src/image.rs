@@ -262,11 +262,18 @@ fn original_handle(host: &mut dyn Host, bytes: &[u8]) -> Result<String> {
     )?;
     let handle = result.as_str().ok_or_else(malformed)?;
     for block in bytes.chunks(16 * 1024) {
-        port(
-            host,
-            "host-media.write",
-            json!({"handle":handle,"bytes":block}),
-        )?;
+        host.write_media(handle, block).map_err(|error| {
+            let code = serde_json::to_value(&error).unwrap_or(Value::Null);
+            failure(
+                match code["code"].as_str() {
+                    Some("PERMISSION_DENIED") => "PERMISSION_DENIED",
+                    Some("BUDGET_EXCEEDED") => "BUDGET_EXCEEDED",
+                    Some("TIMEOUT") => "TIMEOUT",
+                    _ => "RESOURCE_UNAVAILABLE",
+                },
+                "SDK 受管端口未完成请求",
+            )
+        })?;
     }
     port(host, "host-media.finish", json!({"handle":handle}))?;
     Ok(handle.to_string())

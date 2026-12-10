@@ -191,11 +191,15 @@ fn upload_reference_temp(h: &mut dyn Host, origin: &str, media: &MediaInputV2) -
     if kind != Some("audio") && !mime.starts_with("audio/") {
         return Err(fail("INVALID_INPUT", "reference media handle is not audio"));
     }
-    let _ = port(
-        h,
-        "host-media.read",
-        json!({"handle": media.r#handle, "offset": "0", "maxBytes": 64u32}),
-    )?;
+    let _ = h.read_media(media.r#handle.as_str(), 0, 64).map_err(|e| {
+        let msg = host::diagnostic(&e);
+        Failure {
+            code: "RESOURCE_UNAVAILABLE",
+            message: "A managed host operation failed; no retry was attempted",
+            vendor: Some(format!("host-media.read: {msg}")),
+            request: None,
+        }
+    })?;
     let url = format!("{}/v1/audio/reference-temp", origin.trim_end_matches('/'));
     let plan = json!({
         "plan":{
@@ -574,8 +578,15 @@ fn synthesize_stream(h: &mut dyn Host, submit: &OperationSubmitV2, request_id: &
     let mut offset = 0usize;
     while offset < wav.len() {
         let end = (offset + WRITE_CHUNK).min(wav.len());
-        let bytes_json: Vec<Value> = wav[offset..end].iter().map(|b| json!(*b)).collect();
-        port(h, "host-media.write", json!({"handle": &handle, "bytes": bytes_json}))?;
+        h.write_media(&handle, &wav[offset..end]).map_err(|e| {
+            let msg = host::diagnostic(&e);
+            Failure {
+                code: "RESOURCE_UNAVAILABLE",
+                message: "A managed host operation failed; no retry was attempted",
+                vendor: Some(format!("host-media.write: {msg}")),
+                request: None,
+            }
+        })?;
         offset = end;
     }
     port(h, "host-media.finish", json!({"handle": handle}))?;

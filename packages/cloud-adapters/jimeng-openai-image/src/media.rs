@@ -28,14 +28,17 @@ pub(crate) fn read(host: &mut dyn Host, handle: &str, limit: usize) -> Result<Ve
         .map_err(|_| Failure::new("RESOURCE_UNAVAILABLE", "图像网关媒体内存不足"))?;
     while bytes.len() < size {
         let max = (size - bytes.len()).min(CHUNK);
-        let part: Vec<u8> = serde_json::from_value(port(
-            host,
-            "host-media.read",
-            json!({
-                "handle":handle,"offset":bytes.len().to_string(),"maxBytes":max
-            }),
-        )?)
-        .map_err(|_| Failure::upstream("图像网关媒体读取失败"))?;
+        let part = host.read_media(handle, bytes.len() as u64, max as u32).map_err(|error| {
+            let detail = serde_json::to_value(error).unwrap_or_default();
+            let code = match detail["code"].as_str() {
+                Some("PERMISSION_DENIED") => "PERMISSION_DENIED",
+                Some("INVALID_INPUT") => "INVALID_INPUT",
+                Some("TIMEOUT") => "TIMEOUT",
+                Some("BUDGET_EXCEEDED" | "RESOURCE_UNAVAILABLE") => "RESOURCE_UNAVAILABLE",
+                _ => "UPSTREAM_ERROR",
+            };
+            Failure::new(code, "图像网关受管网络或媒体操作失败")
+        })?;
         if part.is_empty() || part.len() > max {
             return Err(Failure::upstream("图像网关媒体读取长度无效"));
         }
@@ -59,11 +62,17 @@ pub(crate) fn put(
         .as_str()
         .ok_or_else(|| Failure::upstream("图像网关媒体租约缺失"))?;
     for chunk in bytes.chunks(CHUNK) {
-        port(
-            host,
-            "host-media.write",
-            json!({"handle":handle,"bytes":chunk}),
-        )?;
+        host.write_media(handle, chunk).map_err(|error| {
+            let detail = serde_json::to_value(error).unwrap_or_default();
+            let code = match detail["code"].as_str() {
+                Some("PERMISSION_DENIED") => "PERMISSION_DENIED",
+                Some("INVALID_INPUT") => "INVALID_INPUT",
+                Some("TIMEOUT") => "TIMEOUT",
+                Some("BUDGET_EXCEEDED" | "RESOURCE_UNAVAILABLE") => "RESOURCE_UNAVAILABLE",
+                _ => "UPSTREAM_ERROR",
+            };
+            Failure::new(code, "图像网关受管网络或媒体操作失败")
+        })?;
     }
     port(host, "host-media.finish", json!({"handle":handle}))?;
     Ok(handle.to_string())

@@ -39,8 +39,9 @@ pub fn read_json(host:&mut dyn Host,payload:&Value,doc:&SceneDocument,name:&str)
         .ok_or_else(||Failure::invalid("Provenance file is empty or exceeds the document budget"))?;
     let mut bytes=alloc::vec::Vec::with_capacity(size);
     while bytes.len()<size {
-        let part=comfy::port(host,"host-media.read",json!({"handle":media["handle"],"offset":bytes.len().to_string(),"maxBytes":(size-bytes.len()).min(65536)}))?;
-        let part:alloc::vec::Vec<u8>=serde_json::from_value(part).map_err(|_|Failure::invalid("Invalid managed read"))?;
+        let handle = media["handle"].as_str().ok_or_else(|| Failure::invalid("Invalid managed read"))?;
+        let max = u32::try_from((size - bytes.len()).min(65536)).unwrap_or(u32::MAX);
+        let part = comfy::read_bytes(host, handle, bytes.len() as u64, max)?;
         if part.is_empty() || part.len()>size-bytes.len() {return Err(Failure::invalid("Incomplete provenance file"));}
         bytes.extend(part);
     }

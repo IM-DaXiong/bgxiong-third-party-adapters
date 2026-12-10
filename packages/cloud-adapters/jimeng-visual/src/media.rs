@@ -38,13 +38,18 @@ fn read_known(
         .map_err(|_| Failure::new("RESOURCE_UNAVAILABLE", "火山视觉媒体缓冲区无法分配"))?;
     while bytes.len() < length {
         let count = (length - bytes.len()).min(CHUNK);
-        let raw = port(
-            host,
-            "host-media.read",
-            json!({"handle":handle,"offset":bytes.len().to_string(),"maxBytes":count}),
-        )?;
-        let block: Vec<u8> = serde_json::from_value(raw)
-            .map_err(|_| Failure::new("UPSTREAM_ERROR", "火山视觉媒体读取未返回字节"))?;
+        let block = host.read_media(handle, bytes.len() as u64, count as u32).map_err(|error| {
+            let raw = serde_json::to_value(error).unwrap_or(Value::Null);
+            let code = match raw["code"].as_str() {
+                Some("PERMISSION_DENIED") => "PERMISSION_DENIED",
+                Some("INVALID_INPUT") => "INVALID_INPUT",
+                Some("RESOURCE_UNAVAILABLE") => "RESOURCE_UNAVAILABLE",
+                Some("BUDGET_EXCEEDED") => "BUDGET_EXCEEDED",
+                Some("TIMEOUT") => "TIMEOUT",
+                _ => "UPSTREAM_ERROR",
+            };
+            Failure::new(code, "火山智能视觉宿主请求未完成")
+        })?;
         if block.is_empty() || block.len() > count {
             return Err(Failure::new(
                 "UPSTREAM_ERROR",
@@ -122,11 +127,18 @@ pub(crate) fn write(host: &mut dyn Host, bytes: &[u8], kind: &str) -> Result<Str
         .as_str()
         .ok_or_else(|| Failure::new("UPSTREAM_ERROR", "火山视觉无法创建媒体租约"))?;
     for block in bytes.chunks(CHUNK) {
-        port(
-            host,
-            "host-media.write",
-            json!({"handle":handle,"bytes":block}),
-        )?;
+        host.write_media(handle, block).map_err(|error| {
+            let raw = serde_json::to_value(error).unwrap_or(Value::Null);
+            let code = match raw["code"].as_str() {
+                Some("PERMISSION_DENIED") => "PERMISSION_DENIED",
+                Some("INVALID_INPUT") => "INVALID_INPUT",
+                Some("RESOURCE_UNAVAILABLE") => "RESOURCE_UNAVAILABLE",
+                Some("BUDGET_EXCEEDED") => "BUDGET_EXCEEDED",
+                Some("TIMEOUT") => "TIMEOUT",
+                _ => "UPSTREAM_ERROR",
+            };
+            Failure::new(code, "火山智能视觉宿主请求未完成")
+        })?;
     }
     port(host, "host-media.finish", json!({"handle":handle}))?;
     Ok(handle.into())

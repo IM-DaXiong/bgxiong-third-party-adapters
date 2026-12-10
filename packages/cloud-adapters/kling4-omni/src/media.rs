@@ -17,11 +17,18 @@ pub(crate) const KLING4_IMAGE_MAX_BYTES: usize = 30_000_000;
 pub(crate) const CLASSIC_IMAGE_MAX_BYTES: usize = 10_000_000;
 
 pub(crate) fn write_media_bytes(h: &mut dyn Host, handle: &str, bytes: &[u8]) -> Result<()> {
-    port(
-        h,
-        "host-media.write",
-        json!({"handle":handle,"bytes":bytes}),
-    )?;
+    h.write_media(handle, bytes).map_err(|error| {
+        let code = serde_json::to_value(&error).unwrap_or(Value::Null);
+        failure(
+            match code["code"].as_str() {
+                Some("PERMISSION_DENIED") => "PERMISSION_DENIED",
+                Some("BUDGET_EXCEEDED") => "BUDGET_EXCEEDED",
+                Some("TIMEOUT") => "TIMEOUT",
+                _ => "RESOURCE_UNAVAILABLE",
+            },
+            "SDK 受管端口未完成请求",
+        )
+    })?;
     Ok(())
 }
 
@@ -94,12 +101,18 @@ pub(crate) fn append_base64(
     let mut offset = 0;
     while offset < length {
         let count = CHUNK.min(length - offset);
-        let bytes: Vec<u8> = serde_json::from_value(port(
-            host,
-            "host-media.read",
-            json!({"handle":source,"offset":offset.to_string(),"maxBytes":count}),
-        )?)
-        .map_err(|_| malformed())?;
+        let bytes = host.read_media(source, offset as u64, count as u32).map_err(|error| {
+            let code = serde_json::to_value(&error).unwrap_or(Value::Null);
+            failure(
+                match code["code"].as_str() {
+                    Some("PERMISSION_DENIED") => "PERMISSION_DENIED",
+                    Some("BUDGET_EXCEEDED") => "BUDGET_EXCEEDED",
+                    Some("TIMEOUT") => "TIMEOUT",
+                    _ => "RESOURCE_UNAVAILABLE",
+                },
+                "SDK 受管端口未完成请求",
+            )
+        })?;
         if bytes.len() != count {
             return Err(invalid("读取参考图时字节长度与冻结租约不一致"));
         }

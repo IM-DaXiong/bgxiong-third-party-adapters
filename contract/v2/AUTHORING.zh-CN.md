@@ -10,6 +10,10 @@ SDK 2.1.1全景候选的新增合同见[image-projection-v1](profiles/image-proj
 
 字段与语义以[开放标准](OPEN-STANDARD.zh-CN.md)、[SDK 合同及作者接口](SDK-CONTRACT.zh-CN.md)、[schema](schemas/)和[六操作分派表](operation-contracts.json)为准。可调用的 Rust API 见 [SDK 导出](sdk/rust/src/lib.rs)、[Adapter 入口](sdk/rust/src/guest.rs)、[Host 接口](sdk/rust/src/host.rs)和[生成 WIT](wit/vendor-adapter.wit)。示例不另定义字段。
 
+升可安装版本时，`manifest.json` 的 `version`、`Cargo.toml` 包版本，以及客端 `capabilities` 实际返回的 `pluginVersion`（写在 `capabilities.json` 或代码里）必须是同一个字符串，`pluginId` 也必须与清单一致。只改清单会让宿主以「运行能力身份与已测量的包不一致」拒绝安装。能力声明除版本外还要不要改、改哪一处还不清楚时，先写进变更记录再打包。已发布版本不能改字节，声明补齐后升到下一个未发布版本。
+
+媒体和请求体的字节只用 `Host::read_media` / `Host::write_media`。`host::call("host-media.read")` 和 `host::call("host-media.write")` 会把每个字节编成 JSON 数字，guest 在本机耗尽指令预算，请求到不了厂商。公开 SDK 对这两个方法直接返回 `INVALID_INPUT`，诊断为「字节读写使用 Host::read_media / Host::write_media」。控制类调用（info、create、finish、release、HTTP）仍走 `host::call`。不要靠加大 `limits.fuel` 绕过这条限制。
+
 ## 1 准备独立工具和目录
 
 需要 rust-toolchain.toml 锁定的 Rust 1.95.0、wasm32-wasip2 target，以及本机对应的原生链接工具链。即使目标是 WASM，proc macro/build script 仍需原生工具链；缺少工具链明确失败，不能指定开发者机器上的链接器路径作兜底。

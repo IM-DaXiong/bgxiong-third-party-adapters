@@ -179,9 +179,9 @@ fn read_source(host: &mut dyn Host, payload: &Value) -> Result<String, &'static 
     bytes.try_reserve_exact(length).map_err(|_| "Workflow source exceeds available memory")?;
     while bytes.len() < length {
         let count = (length - bytes.len()).min(64 * 1024);
-        let chunk: Vec<u8> = host::call(host, "host-media.read", &json!({
-            "handle":handle,"offset":bytes.len().to_string(),"maxBytes":count,
-        })).map_err(|_| "Cannot read the workflow source resource")?;
+        let chunk = host
+            .read_media(handle, bytes.len() as u64, count as u32)
+            .map_err(|_| "Cannot read the workflow source resource")?;
         if chunk.is_empty() || chunk.len() > count {
             return Err("Workflow source resource changed during read");
         }

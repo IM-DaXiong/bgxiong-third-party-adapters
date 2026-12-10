@@ -39,14 +39,16 @@ impl Failure {
 
 type Result<T> = core::result::Result<T, Failure>;
 
+fn host_failure(error: bgx_adapter_v2_sdk::host::HostError) -> Failure {
+    if serde_json::to_value(error).is_ok_and(|value| value["code"] == "PERMISSION_DENIED") {
+        Failure::new("PERMISSION_DENIED", "SDK 拒绝了资源或网络授权")
+    } else {
+        Failure::upstream("SDK 网络或资源操作失败")
+    }
+}
+
 fn port(host: &mut dyn Host, method: &str, args: Value) -> Result<Value> {
-    host::call(host, method, &args).map_err(|error| {
-        if serde_json::to_value(error).is_ok_and(|value| value["code"] == "PERMISSION_DENIED") {
-            Failure::new("PERMISSION_DENIED", "SDK 拒绝了资源或网络授权")
-        } else {
-            Failure::upstream("SDK 网络或资源操作失败")
-        }
-    })
+    host::call(host, method, &args).map_err(host_failure)
 }
 
 pub(crate) fn media_bytes(host: &mut dyn Host, handle: &str, limit: usize) -> Result<Vec<u8>> {
@@ -62,14 +64,9 @@ pub(crate) fn media_bytes(host: &mut dyn Host, handle: &str, limit: usize) -> Re
         .map_err(|_| Failure::new("RESOURCE_UNAVAILABLE", "媒体超过适配器内存限额"))?;
     while bytes.len() < size {
         let max = (size - bytes.len()).min(CHUNK);
-        let block: Vec<u8> = serde_json::from_value(port(
-            host,
-            "host-media.read",
-            json!({
-                "handle":handle,"offset":bytes.len().to_string(),"maxBytes":max
-            }),
-        )?)
-        .map_err(|_| Failure::upstream("媒体读取结果无效"))?;
+        let block = host
+            .read_media(handle, bytes.len() as u64, max as u32)
+            .map_err(host_failure)?;
         if block.is_empty() || block.len() > max {
             return Err(Failure::upstream("媒体实际长度与租约不符"));
         }
@@ -93,11 +90,7 @@ pub(crate) fn put_media(
         .as_str()
         .ok_or(Failure::upstream("无法创建媒体租约"))?;
     for block in bytes.chunks(CHUNK) {
-        port(
-            host,
-            "host-media.write",
-            json!({"handle":handle,"bytes":block}),
-        )?;
+        host.write_media(handle, block).map_err(host_failure)?;
     }
     port(host, "host-media.finish", json!({"handle":handle}))?;
     Ok(handle.into())

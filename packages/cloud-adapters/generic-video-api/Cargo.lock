@@ -28,7 +28,7 @@ dependencies = [
 
 [[package]]
 name = "bgx-generic-video-api"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "base64",
  "bgx-adapter-v2-sdk",

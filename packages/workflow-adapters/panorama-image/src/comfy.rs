@@ -35,19 +35,7 @@ fn malformed() -> Failure {
 }
 
 pub fn port(h: &mut dyn Host, method: &str, args: Value) -> Result<Value, Failure> {
-    let value = host::call(h, method, &args).map_err(|e| {
-        let v = serde_json::to_value(&e).expect("public host error");
-        let code = match v["code"].as_str() {
-            Some("TIMEOUT") => "TIMEOUT",
-            Some("INVALID_INPUT") => "INVALID_INPUT",
-            Some("PERMISSION_DENIED") => "PERMISSION_DENIED",
-            _ => "RESOURCE_UNAVAILABLE",
-        };
-        Failure {
-            code,
-            message: format!("{method}: {}", host::diagnostic(&e)),
-        }
-    })?;
+    let value = host::call(h, method, &args).map_err(|e| binary_failure(method, e))?;
     macro_rules! decode {
         ($ty:ty) => {{
             let typed: $ty = serde_json::from_value(value).map_err(|_| Failure::invalid("Managed response violates the frozen SDK DTO"))?;
@@ -64,6 +52,30 @@ pub fn port(h: &mut dyn Host, method: &str, args: Value) -> Result<Value, Failur
         "host-checkpoint.read" => decode!(Option<bgx_adapter_v2_sdk::HostPortCallV2CheckpointRead>),
         "host-checkpoint.write" => decode!(bgx_adapter_v2_sdk::HostPortCallV2CheckpointWrite),
         _ => Err(Failure::invalid("Unsupported managed port")),
+    }
+}
+
+pub fn read_bytes(h: &mut dyn Host, handle: &str, offset: u64, max: u32) -> Result<Vec<u8>, Failure> {
+    h.read_media(handle, offset, max)
+        .map_err(|error| binary_failure("host-media.read", error))
+}
+
+pub fn write_bytes(h: &mut dyn Host, handle: &str, bytes: &[u8]) -> Result<(), Failure> {
+    h.write_media(handle, bytes)
+        .map_err(|error| binary_failure("host-media.write", error))
+}
+
+fn binary_failure(method: &str, error: bgx_adapter_v2_sdk::host::HostError) -> Failure {
+    let v = serde_json::to_value(&error).expect("public host error");
+    let code = match v["code"].as_str() {
+        Some("TIMEOUT") => "TIMEOUT",
+        Some("INVALID_INPUT") => "INVALID_INPUT",
+        Some("PERMISSION_DENIED") => "PERMISSION_DENIED",
+        _ => "RESOURCE_UNAVAILABLE",
+    };
+    Failure {
+        code,
+        message: format!("{method}: {}", host::diagnostic(&error)),
     }
 }
 
@@ -199,8 +211,9 @@ pub fn history_outputs(h:&mut dyn Host,ctx:&Ctx,id:&str)->Result<Value,Failure> 
 
 pub fn json_asset(h:&mut dyn Host,role:&str,value:&Value)->Result<Value,Failure> {
     let bytes=serde_json::to_vec(value).map_err(|_|malformed())?;
-    let handle=port(h,"host-media.create",json!({"kind":"file","mimeHint":"application/octet-stream"}))?;
-    port(h,"host-media.write",json!({"handle":handle,"bytes":bytes}))?;
+    let created = port(h,"host-media.create",json!({"kind":"file","mimeHint":"application/octet-stream"}))?;
+    let handle = created.as_str().ok_or_else(malformed)?.to_string();
+    write_bytes(h, &handle, &bytes)?;
     port(h,"host-media.finish",json!({"handle":handle}))?;
     let stat=port(h,"host-media.info",json!({"handle":handle}))?;
     if stat["kind"]!="file" {return Err(malformed());}

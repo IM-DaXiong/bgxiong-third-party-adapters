@@ -30,7 +30,7 @@ impl Host for Companion {
             "host-media.info" => Ok(
                 json!({"kind":"audio","mime":"audio/wav","byteLength":"2048","sha256":"b".repeat(64),"id":"audio","fileName":"speech.wav","width":null,"height":null,"durationMs":40,"timestampsMs":null}),
             ),
-            "host-media.read" => Ok(json!({"bytes":[0,1,2],"eof":false})),
+            "host-media.read" => Ok(json!([0, 1, 2])),
             "host-http.execute" => {
                 let url = args["plan"]["url"].as_str().unwrap();
                 let method = &args["plan"]["method"];

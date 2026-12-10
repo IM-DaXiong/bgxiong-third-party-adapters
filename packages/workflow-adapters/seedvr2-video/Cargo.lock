@@ -22,7 +22,7 @@ dependencies = [
 
 [[package]]
 name = "bgx-seedvr2-video"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "bgx-adapter-v2-sdk",
  "serde_json",

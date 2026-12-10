@@ -29,7 +29,7 @@ dependencies = [
 
 [[package]]
 name = "bgxiong-bailian-fun-asr"
-version = "1.0.4"
+version = "1.0.6"
 dependencies = [
  "bailian-asr-client",
 ]

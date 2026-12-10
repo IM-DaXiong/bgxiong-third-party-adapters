@@ -186,13 +186,20 @@ impl<'a> Endpoint<'a> {
             }
             let mut bytes = Vec::new();
             loop {
-                let offset = bytes.len().to_string();
-                let chunk: Vec<u8> = serde_json::from_value(port(
-                    host,
-                    "host-media.read",
-                    json!({"handle":handle,"offset":offset,"maxBytes":HISTORY_READ_BYTES}),
-                )?)
-                .map_err(|_| malformed())?;
+                let chunk = host
+                    .read_media(handle, bytes.len() as u64, HISTORY_READ_BYTES as u32)
+                    .map_err(|error| {
+                        let error = serde_json::to_value(error).expect("host error");
+                        let code = match error["code"].as_str() {
+                            Some("INVALID_INPUT") => "INVALID_INPUT",
+                            Some("PERMISSION_DENIED") => "PERMISSION_DENIED",
+                            Some("CANCELLED") => "CANCELLED",
+                            Some("TIMEOUT") => "TIMEOUT",
+                            Some("BUDGET_EXCEEDED") => "BUDGET_EXCEEDED",
+                            _ => "RESOURCE_UNAVAILABLE",
+                        };
+                        Failure::new(code, "Managed port host-media.read failed")
+                    })?;
                 if chunk.is_empty() {
                     break;
                 }

@@ -16,19 +16,29 @@
     },
     {
       "pluginId": "local.bgx.wan-animate2",
-      "version": "0.1.4",
+      "version": "0.1.5",
       "newInstall": true,
       "hostVersionRange": ">=0.6.1125",
-      "upgradeFrom": [],
-      "evidence": "release/evidence/20261123-current-adapters-host-range-authorization.json"
+      "upgradeFrom": [
+        {
+          "version": "0.1.4",
+          "manifestSha256": "657abec446848f35956b72516a140c752eee0f9703226226a444f8b31246a6f6"
+        }
+      ],
+      "evidence": "release/evidence/20261210-adapter-bytes-online-authorization.json"
     },
     {
       "pluginId": "local.bgx.wan22-animate",
-      "version": "0.2.15",
+      "version": "0.2.16",
       "newInstall": true,
       "hostVersionRange": ">=0.6.1125",
-      "upgradeFrom": [],
-      "evidence": "release/evidence/20261123-current-adapters-host-range-authorization.json"
+      "upgradeFrom": [
+        {
+          "version": "0.2.15",
+          "manifestSha256": "258bb89ab7ac72a4ba29a691273b9e64ff03bb93a2f22b6fd314aefaefc71ac7"
+        }
+      ],
+      "evidence": "release/evidence/20261210-adapter-bytes-online-authorization.json"
     },
     {
       "pluginId": "local.bgx.deepseek-text",
@@ -94,48 +104,72 @@
     },
     {
       "pluginId": "local.bgx.wan22-s2v",
-      "version": "0.1.8",
+      "version": "0.1.9",
       "newInstall": true,
       "hostVersionRange": ">=0.6.1125",
-      "upgradeFrom": [],
-      "evidence": "release/evidence/20261123-current-adapters-host-range-authorization.json"
+      "upgradeFrom": [
+        {
+          "version": "0.1.8",
+          "manifestSha256": "6fb7bfd72a3c193c4b3b001a314b2ee856b3ab63194b42d20ca15289e998c36e"
+        }
+      ],
+      "evidence": "release/evidence/20261210-adapter-bytes-online-authorization.json"
     },
     {
       "pluginId": "local.bgx.minimax-h3-image-comfy",
-      "version": "1.0.3",
+      "version": "1.0.4",
       "newInstall": true,
       "hostVersionRange": ">=0.6.1125",
-      "upgradeFrom": [],
-      "evidence": "release/evidence/20261123-current-adapters-host-range-authorization.json"
+      "upgradeFrom": [
+        {
+          "version": "1.0.3",
+          "manifestSha256": "6cb45540ac030dc874eb4443e39775c7eec73e3e369f1da060448a1daeda2e6c"
+        }
+      ],
+      "evidence": "release/evidence/20261210-adapter-bytes-online-authorization.json"
     },
     {
       "pluginId": "local.thirdparty.comfy-panorama-image",
-      "version": "1.24.4",
+      "version": "1.24.5",
       "newInstall": true,
       "hostVersionRange": ">=0.6.1125",
-      "upgradeFrom": [],
-      "evidence": "release/evidence/20261123-current-adapters-host-range-authorization.json"
+      "upgradeFrom": [
+        {
+          "version": "1.24.4",
+          "manifestSha256": "1a96ba65502ac56ed73f663f7de0424428519b03d29acb8111be5f549e827347"
+        }
+      ],
+      "evidence": "release/evidence/20261210-adapter-bytes-online-authorization.json"
     },
     {
       "pluginId": "local.bgx.ltx23",
-      "version": "0.1.4",
+      "version": "0.1.5",
       "newInstall": true,
       "hostVersionRange": ">=0.6.1125",
       "upgradeFrom": [
         {
           "version": "0.1.2",
           "manifestSha256": "96f2b733ddcd95d4bc000e077b1047947222f2323a3530beab36d8f5ed342c07"
+        },
+        {
+          "version": "0.1.4",
+          "manifestSha256": "5537d1560f233708bbbcc2c1462234844f2fff1b05cc59859b42661f5550026d"
         }
       ],
-      "evidence": "release/evidence/20261121-local.bgx.ltx23-0.1.4-first-install.json"
+      "evidence": "release/evidence/20261210-adapter-bytes-online-authorization.json"
     },
     {
       "pluginId": "local.bgx.seedvr2-image",
-      "version": "1.0.4",
+      "version": "1.0.5",
       "newInstall": true,
       "hostVersionRange": ">=0.6.1125",
-      "upgradeFrom": [],
-      "evidence": "release/evidence/20261123-current-adapters-host-range-authorization.json"
+      "upgradeFrom": [
+        {
+          "version": "1.0.4",
+          "manifestSha256": "479333b976974b8409ae5ddae7b55150839b3c525f41f1c8463b4a638718dbb6"
+        }
+      ],
+      "evidence": "release/evidence/20261210-adapter-bytes-online-authorization.json"
     },
     {
       "pluginId": "local.thirdparty.runninghub-qwen-image-21",
@@ -185,11 +219,16 @@
     },
     {
       "pluginId": "local.independent.flux2-ordered-reference",
-      "version": "1.2.1",
+      "version": "1.2.2",
       "newInstall": true,
       "hostVersionRange": ">=0.6.1125",
-      "upgradeFrom": [],
-      "evidence": "release/evidence/20261208-flux2-1.2.1-online-authorization.json"
+      "upgradeFrom": [
+        {
+          "version": "1.2.1",
+          "manifestSha256": "07489f21ebbcdb469b78de081af2a7c8d70bce81f740c39a9fde41bc37a6b248"
+        }
+      ],
+      "evidence": "release/evidence/20261210-adapter-bytes-online-authorization.json"
     },
     {
       "pluginId": "local.thirdparty.runninghub-h3-all",
@@ -206,16 +245,20 @@
     },
     {
       "pluginId": "local.bgx.ltx25",
-      "version": "0.1.8",
+      "version": "0.1.9",
       "newInstall": true,
       "hostVersionRange": ">=0.6.1125",
       "upgradeFrom": [
         {
           "version": "0.1.3",
           "manifestSha256": "0f22774ab6c796775376af3cf00b428e0cd3557356f1069a9618d816c7102b02"
+        },
+        {
+          "version": "0.1.8",
+          "manifestSha256": "4c79ea2edcc38382d044fc1f0a276c81f389b74707dbda40a1913ee0ed2f43da"
         }
       ],
-      "evidence": "release/evidence/20261121-local.bgx.ltx25-0.1.8-first-install.json"
+      "evidence": "release/evidence/20261210-adapter-bytes-online-authorization.json"
     },
     {
       "pluginId": "local.tts.breeze",
@@ -228,7 +271,7 @@
     },
     {
       "pluginId": "local.bgx.bailian-paraformer-v2",
-      "version": "1.0.4",
+      "version": "1.0.6",
       "newInstall": true,
       "hostVersionRange": ">=0.6.1130",
       "upgradeFrom": [
@@ -239,13 +282,21 @@
         {
           "version": "1.0.3",
           "manifestSha256": "90fa2c6541e0687bd20e147195150537db5faf79fc5f545f9cf31be0dcf895d8"
+        },
+        {
+          "version": "1.0.4",
+          "manifestSha256": "ebe50099402a986498b6694ecd20194a31b79de6b9e5ae973a76daf85582834c"
+        },
+        {
+          "version": "1.0.5",
+          "manifestSha256": "1a5a6d6aebff80bbfa314c629ca6e5bdcd839216f90d570a90f4efa33f3c0d4e"
         }
       ],
-      "evidence": "release/evidence/20261128-bailian-asr-1.0.4-online-authorization.json"
+      "evidence": "release/evidence/20261210-adapter-bytes-online-authorization.json"
     },
     {
       "pluginId": "local.bgx.bailian-fun-asr",
-      "version": "1.0.4",
+      "version": "1.0.6",
       "newInstall": true,
       "hostVersionRange": ">=0.6.1130",
       "upgradeFrom": [
@@ -256,13 +307,21 @@
         {
           "version": "1.0.3",
           "manifestSha256": "e276672ebc4a583f8ddb7b814de5e5a586b544d3ccebbc82abde1c1fe6f5ef1d"
+        },
+        {
+          "version": "1.0.4",
+          "manifestSha256": "7a5780f98e8bb2719e210a45bd10788dd3f771eec0c035d31a1548340e5995d5"
+        },
+        {
+          "version": "1.0.5",
+          "manifestSha256": "eadfd2dd2a0c0fae2d02201e1a68464578f2d827990bdd94affc7c0cbf3ea27a"
         }
       ],
-      "evidence": "release/evidence/20261128-bailian-asr-1.0.4-online-authorization.json"
+      "evidence": "release/evidence/20261210-adapter-bytes-online-authorization.json"
     },
     {
       "pluginId": "local.bgx.bailian-qwen3-asr-flash",
-      "version": "1.0.4",
+      "version": "1.0.6",
       "newInstall": true,
       "hostVersionRange": ">=0.6.1130",
       "upgradeFrom": [
@@ -273,9 +332,17 @@
         {
           "version": "1.0.3",
           "manifestSha256": "0d6d99bf1ab8e33c858df6268adabfedc8d3e6b2bc276fde29c7280c4c7bb45d"
+        },
+        {
+          "version": "1.0.4",
+          "manifestSha256": "d9344c50cb008f081994004f5bcba8f493a12d22467c94042553cb03acbbaa9f"
+        },
+        {
+          "version": "1.0.5",
+          "manifestSha256": "80810d0b4d0d00b4f2713e08d47756dd205f1f191bc70fde2e32076a75b1b6bc"
         }
       ],
-      "evidence": "release/evidence/20261128-bailian-asr-1.0.4-online-authorization.json"
+      "evidence": "release/evidence/20261210-adapter-bytes-online-authorization.json"
     },
     {
       "pluginId": "local.thirdparty.runninghub-magi-2",
@@ -421,14 +488,10 @@
     },
     {
       "pluginId": "local.bgx.bailian-token-plan",
-      "version": "1.2.1",
+      "version": "1.2.3",
       "newInstall": true,
       "hostVersionRange": ">=0.6.1207",
       "upgradeFrom": [
-        {
-          "version": "1.2.0",
-          "manifestSha256": "e51cab0573c4000a5d6be1dfe8e4b61e98bb9cab1d0d5af77055a114b848e6d1"
-        },
         {
           "version": "1.1.0",
           "manifestSha256": "a8d0c460eee1ea849664f65fc5312adc883826821f6b282827563fa5053126fd"
@@ -440,20 +503,24 @@
         {
           "version": "1.0.0",
           "manifestSha256": "17eeb98c098bb5ed060761963f818e152685eda516b383772dbd5f39ae17f3b6"
+        },
+        {
+          "version": "1.2.1",
+          "manifestSha256": "cd0e90f3526adb3f55f9a2c7497c9d5a97034fdeb663dbb27b4851a1fe3cb20a"
+        },
+        {
+          "version": "1.2.2",
+          "manifestSha256": "25bd58d8b8b4858a7358786ed0917813b7ce2a1614e2a60aeea7532eee4dd7ae"
         }
       ],
-      "evidence": "release/evidence/20261206-qwen-deepseek-thinking-online-authorization.json"
+      "evidence": "release/evidence/20261210-bailian-display-name-online-authorization.json"
     },
     {
       "pluginId": "local.bgx.qwen-38-max",
-      "version": "1.3.1",
+      "version": "1.3.3",
       "newInstall": true,
       "hostVersionRange": ">=0.6.1207",
       "upgradeFrom": [
-        {
-          "version": "1.3.0",
-          "manifestSha256": "6701a46ae9549925274b997861640d44bd7a1d0ebf51b8c9e9dca6d854d18e73"
-        },
         {
           "version": "1.2.0",
           "manifestSha256": "7d5db3a1c102ab7ff3239a6db3f017972c56090663352a61d04dd51ba175df1d"
@@ -467,19 +534,15 @@
           "manifestSha256": "05710a1a396aa3b2153a0e13435c3b43771705b0be53bffea4388df68ec1a0ad"
         },
         {
-          "version": "1.0.0",
-          "manifestSha256": "d017a64defa95937e9772d72aac08d151a4b84f56a7e2b37bafb9db4e646f2d7"
+          "version": "1.3.1",
+          "manifestSha256": "e763ad56e43d937d231ba95a44fc11a8d17924daf5619e547157d0e85fa47337"
         },
         {
-          "version": "1.0.1",
-          "manifestSha256": "388884afe2244c3060a44d59b0ddcfbe741a101f67165497247d1a66787d6dff"
-        },
-        {
-          "version": "1.1.0",
-          "manifestSha256": "8ae81ea859e273692c0398bc41b121ab7181cc724bbcd1db043d9eb49bbe9404"
+          "version": "1.3.2",
+          "manifestSha256": "619787abf43e1dbca17f6aaabdaf7dd9661e0a185cb4d7202e5ac59f53e836f7"
         }
       ],
-      "evidence": "release/evidence/20261206-qwen-deepseek-thinking-online-authorization.json"
+      "evidence": "release/evidence/20261210-bailian-display-name-online-authorization.json"
     },
     {
       "pluginId": "local.bgx.minimax-h3-speech",
@@ -508,11 +571,16 @@
     },
     {
       "pluginId": "local.thirdparty.kling4-omni",
-      "version": "1.0.0",
+      "version": "1.0.2",
       "newInstall": true,
       "hostVersionRange": ">=0.6.1208",
-      "upgradeFrom": [],
-      "evidence": "release/evidence/20261206-kling4-omni-1.0.0-online-authorization.json"
+      "upgradeFrom": [
+        {
+          "version": "1.0.0",
+          "manifestSha256": "0ab96420f412b62429ae2a42175fbf82fd2a4d8b9c5aab163296bf44e435cba1"
+        }
+      ],
+      "evidence": "release/evidence/20261210-adapter-bytes-online-authorization.json"
     },
     {
       "pluginId": "local.bgx.seed-audio-15",
@@ -532,16 +600,90 @@
     },
     {
       "pluginId": "local.bgx.dashscope-media",
-      "version": "1.2.1",
+      "version": "1.2.3",
       "newInstall": true,
       "hostVersionRange": ">=0.6.1125",
       "upgradeFrom": [
         {
           "version": "1.2.0",
           "manifestSha256": "e72591a9dae3e45363dbd8d074aec1a6c2299758083d8b2c713d1d8eb5dd1407"
+        },
+        {
+          "version": "1.2.1",
+          "manifestSha256": "b7fb71ba17e1d02e85a37e96967d8fbce5583da5e3b8cb7e8c518e0dd0ef5634"
         }
       ],
-      "evidence": "release/evidence/20261208-dashscope-media-1.2.1-online-authorization.json"
+      "evidence": "release/evidence/20261210-adapter-bytes-online-authorization.json"
+    },
+    {
+      "pluginId": "local.bgx.deepseek-text",
+      "version": "1.3.4",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1207",
+      "upgradeFrom": [
+        {
+          "version": "1.3.0",
+          "manifestSha256": "883ed7abb84832384a4d010f95cef9995c7b41e5c93272cea5263ecff7ee6f2b"
+        },
+        {
+          "version": "1.2.0",
+          "manifestSha256": "f236d46f1e45f3f859fce4628bc125be10e1c6b43903c92a13cfaaa0c337c55b"
+        },
+        {
+          "version": "1.1.1",
+          "manifestSha256": "3bf2fa3db1a5f57d638ff9abf94e55274da21237f163afa39b8068c4905e359a"
+        },
+        {
+          "version": "1.1.0",
+          "manifestSha256": "fe76dd22771ee20e66bf878c5046e71993d05ec65c34543acb3c652db907090e"
+        },
+        {
+          "version": "1.0.1",
+          "manifestSha256": "a3cede0abceecd68a19debfd288260295c61ecd0d98fa74acaeb3fd37a55e103"
+        },
+        {
+          "version": "1.3.1",
+          "manifestSha256": "49b0ffac64d5e49362d2bd85c9ebfe33f4507c4850c2674dfe74c98cc0b14073"
+        }
+      ],
+      "evidence": "release/evidence/20261210-adapter-bytes-online-authorization.json"
+    },
+    {
+      "pluginId": "local.bgx.minimax-m3",
+      "version": "1.2.4",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1207",
+      "upgradeFrom": [
+        {
+          "version": "1.2.0",
+          "manifestSha256": "fca8a5e538b4a078b198c5982663bd75bb3dcfc8c2db704c28014ffecb04a517"
+        },
+        {
+          "version": "1.1.0",
+          "manifestSha256": "25f95c1a7504da74655bb9d8bbd5235cdf1434569bdaf92cf4bf49a5f235b26e"
+        },
+        {
+          "version": "1.0.6",
+          "manifestSha256": "cab9f1f3efa8682274cfff541b93275bdfc05e691cc637aeb490e0c7a0af80b2"
+        },
+        {
+          "version": "1.0.5",
+          "manifestSha256": "e43ff1dd628051b715ccc5e267078592c080c6d502e6c4d44c390b3e303b7de2"
+        },
+        {
+          "version": "1.0.4",
+          "manifestSha256": "afb7d943c4a205dd734edc7e3c505a587338ea305f4b00421981a048506c98cf"
+        },
+        {
+          "version": "1.0.3",
+          "manifestSha256": "2b9aba94d4df69ec846c9d37a5ba12004aa89f6a1b625777cddd09d81c2a6bee"
+        },
+        {
+          "version": "1.2.1",
+          "manifestSha256": "d950a079bf48db7df18ccaa3f58f2ace03e0b16f59492d0b0b0215afde795e00"
+        }
+      ],
+      "evidence": "release/evidence/20261210-adapter-bytes-online-authorization.json"
     }
   ]
 }
