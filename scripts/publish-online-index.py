@@ -203,6 +203,7 @@ def validated_packages(args, zip_directory=None):
     if zip_directory is None:
         zip_directory = cdn_directory(ROOT)
     current = read(ROOT/'release/current.json')
+    music_lock = importlib.import_module('pack-cdn-directory').managed_music_packages(ROOT)
     archive_root = archive_checkout(ROOT)
     eligible = read(ROOT/'release/online-releases.json')
     fields(eligible, 'schemaVersion packages')
@@ -215,8 +216,8 @@ def validated_packages(args, zip_directory=None):
                     if evidence.get('sourceLock')}
     retained = retained_rows(ROOT)
     retained_ids = {(r['pluginId'], r['version']) for r in retained}
-    sources = source_fingerprints([current, {'packages': retained}] + [read(p) for p in source_locks.union(args.source_lock)])
-    inventory = {(p['pluginId'], p['version']): p for p in [*retained, *current['packages']]}
+    sources = source_fingerprints([current, {'packages': [*retained, *music_lock]}] + [read(p) for p in source_locks.union(args.source_lock)])
+    inventory = {(p['pluginId'], p['version']): p for p in [*retained, *current['packages'], *music_lock]}
     seen, packages = set(), []
     for entry in eligible['packages']:
         resource = entry.get('resourceVersion')

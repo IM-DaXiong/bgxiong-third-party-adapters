@@ -58,7 +58,7 @@ def locked_packages() -> list[tuple[str, list[tuple[str, bytes]]]]:
                      if item.get("resourceVersion")}
     online_music = {(item["pluginId"], item["version"]) for item in eligibility.get("packages", [])
                     if item.get("managedMusic") is True}
-    for package in lock["packages"]:
+    for package in [*lock["packages"], *managed_music_packages(ROOT)]:
         plugin, version = package["pluginId"], package["version"]
         managed = package.get("kind") == "speechManaged" and (plugin, version) in online_speech
         music = package.get("kind") == "musicManaged" and (plugin, version) in online_music
@@ -112,6 +112,19 @@ def locked_packages() -> list[tuple[str, list[tuple[str, bytes]]]]:
     if not packages:
         raise PackError("No installable packages in release lock; refusing empty CDN replacement")
     return sorted(packages)
+
+
+def managed_music_packages(root: Path) -> list[dict]:
+    path = root / "release/managed-music.json"
+    if not path.is_file():
+        return []
+    lock = json.loads(path.read_bytes())
+    if lock.get("schemaVersion") != 1 or not isinstance(lock.get("packages"), list) or any(
+        entry.get("kind") != "musicManaged" or entry.get("pluginId") != "local.music.acestep"
+        for entry in lock["packages"]
+    ):
+        raise PackError("Invalid managed music release lock")
+    return lock["packages"]
 
 
 def write_archive(target: Path, files: list[tuple[str, bytes]]) -> None:

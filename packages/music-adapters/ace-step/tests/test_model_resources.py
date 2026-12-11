@@ -116,6 +116,8 @@ class ModelResources(unittest.TestCase):
             with patch("prepare_models.download_blob") as download:
                 prepare(root, collections, plan=False, workers=1)
                 self.assertTrue(known.samefile(recovered))
+                with patch("prepare_models.os.link", side_effect=AssertionError("Verified snapshot was restaged")):
+                    prepare(root, collections, plan=False, workers=1)
                 recovered.unlink()
                 prepare(root, collections, plan=False, workers=1)
                 self.assertTrue(known.samefile(recovered))

@@ -3,7 +3,7 @@ members = ["."]
 
 [package]
 name = "bgx-acestep-music"
-version = "1.0.17"
+version = "1.0.19"
 edition = "2021"
 publish = false
 

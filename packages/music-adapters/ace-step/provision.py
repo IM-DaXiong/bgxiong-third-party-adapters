@@ -10,7 +10,7 @@ import tempfile
 import zipfile
 
 from companion.model_resources import load_components, verify_file
-from prepare_runtime import BOOTSTRAP, extend_runtime, prepare
+from prepare_runtime import BOOTSTRAP, prepare
 
 
 DISTRIBUTION = Path(__file__).resolve().parent
@@ -55,7 +55,10 @@ def main() -> None:
     if not args.offline:
         prepare_snapshots(archive, args.library, names)
     if args.runtime.exists():
-        extend_runtime(args.runtime, args.library, tuple(names))
+        python = args.runtime / "venv/Scripts/python.exe"
+        subprocess.run([python, "-E", "-s", "-X", "utf8", DISTRIBUTION / "prepare_runtime.py",
+                        "--model-library", args.library, "--add-to-runtime", args.runtime,
+                        *(arg for name in names for arg in ("--model", name))], check=True)
     else:
         wheel, = (DISTRIBUTION / "companion").glob("ace_step-*.whl")
         prepare(Path(sys.executable), args.archives, args.runtime, args.library,

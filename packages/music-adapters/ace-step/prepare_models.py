@@ -114,26 +114,28 @@ def download_blob(store: Path, entry: dict, component: dict) -> None:
 
 def install_snapshot(library: Path, store: Path, component: dict, snapshot_ready: set[str]) -> None:
     destination = snapshot_path(library, component)
+    existing = destination.is_dir()
+    pending = [entry for entry in component["files"] if not existing or entry["path"] not in snapshot_ready]
+    if not pending:
+        return
     destination.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=destination.parent, prefix=".checkpoint-") as stage:
         staging = Path(stage)
-        for entry in component["files"]:
+        for entry in pending:
             relative = Path(entry["path"]).relative_to(component["id"])
             path = staging / relative
             path.parent.mkdir(parents=True, exist_ok=True)
             os.link(store / entry["sha256"], path)
-        verify_checkpoint(staging, component, verify_bytes=False)
-        if destination.exists():
+        if existing:
             # Replace damaged files only. Existing verified paths keep their inode.
-            for entry in component["files"]:
-                if entry["path"] in snapshot_ready:
-                    continue
+            for entry in pending:
                 relative = Path(entry["path"]).relative_to(component["id"])
                 target = destination / relative
                 target.parent.mkdir(parents=True, exist_ok=True)
                 (staging / relative).replace(target)
             verify_checkpoint(destination, component, verify_bytes=False)
         else:
+            verify_checkpoint(staging, component, verify_bytes=False)
             staging.rename(destination)
 
 
