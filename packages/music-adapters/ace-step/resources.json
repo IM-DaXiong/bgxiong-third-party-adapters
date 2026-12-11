@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "packageId": "local.music.acestep",
-  "version": "1.0.15",
+  "version": "1.0.16",
   "engine": {
     "sourceCommit": "ca1e85fe9430179831e6bc6be790c332190a3866",
     "wheelSha256": "9ae4eab042cb973b2e11d50fdd78e1fccccff9906b6e966f01e26711768afe6c",

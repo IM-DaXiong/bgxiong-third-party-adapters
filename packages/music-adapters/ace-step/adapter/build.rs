@@ -117,8 +117,10 @@ fn main() {
     println!("cargo:rerun-if-changed=../companion/quality-fields.json");
     println!("cargo:rerun-if-changed=../companion/generation-models.json");
     println!("cargo:rerun-if-changed=src/quality.rs");
-    let sdk = PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").unwrap())
-        .join("../../../../../bgxiong-adapter-sdk");
+    println!("cargo:rerun-if-env-changed=BGX_ACE_STEP_SDK_SOURCE");
+    let sdk = env::var_os("BGX_ACE_STEP_SDK_SOURCE").map(PathBuf::from).unwrap_or_else(|| {
+        PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").unwrap()).join("../../../../../bgxiong-adapter-sdk")
+    });
     println!("cargo:rerun-if-changed=previous-quality-digests.json");
     let previous_quality: BTreeMap<String, BTreeMap<String, Value>> = serde_json::from_str(include_str!("previous-quality-digests.json"))
         .expect("released music quality schema identities");

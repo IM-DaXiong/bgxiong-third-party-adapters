@@ -2,9 +2,11 @@
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import tempfile
 from urllib.parse import quote
 
@@ -13,7 +15,7 @@ from prepare_runtime import BOOTSTRAP, COMPANION_FILES, write_official_examples
 
 SOURCE = Path(__file__).resolve().parent
 PLUGIN = "local.music.acestep"
-VERSION = "1.0.15"
+VERSION = "1.0.16"
 
 
 def sha(path: Path) -> str:
@@ -23,6 +25,28 @@ def sha(path: Path) -> str:
 
 def write(path: Path, value) -> None:
     path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
+
+
+def compile_adapter(sdk_source: Path, destination: Path) -> None:
+    target = SOURCE / "adapter/target"
+    target.mkdir(exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix=".locked-sdk-", dir=target) as temporary:
+        build = Path(temporary)
+        for directory in ("adapter", "companion"):
+            shutil.copytree(SOURCE / directory, build / directory,
+                            ignore=shutil.ignore_patterns("target", "__pycache__"))
+        shutil.copyfile(SOURCE / "resources.json", build / "resources.json")
+        manifest = build / "adapter/Cargo.toml"
+        text = manifest.read_text(encoding="utf8")
+        relative = "../../../../../bgxiong-adapter-sdk"
+        if text.count(relative) != 2:
+            raise ValueError("ACE-Step SDK path dependencies changed")
+        sdk_path = json.dumps(sdk_source.as_posix())[1:-1]
+        manifest.write_text(text.replace(relative, sdk_path), encoding="utf8")
+        environment = {**os.environ, "BGX_ACE_STEP_SDK_SOURCE": str(sdk_source), "CARGO_TARGET_DIR": str(target)}
+        subprocess.run(["cargo", "build", "--offline", "--locked", "--release",
+                        "--target", "wasm32-wasip2"], cwd=manifest.parent, env=environment, check=True)
+        shutil.copyfile(target / "wasm32-wasip2/release/bgx_acestep_music.wasm", destination)
 
 
 def build(sdk: Path, output: Path, engine_wheel: Path, engine_source: Path) -> None:
@@ -35,18 +59,15 @@ def build(sdk: Path, output: Path, engine_wheel: Path, engine_source: Path) -> N
     build_id = json.loads(receipt.read_bytes())
     if build_id["dirty"] or build_id["sourceCommit"] != source_commit:
         raise ValueError("The standalone SDK source and build receipt differ")
-    sdk_status = subprocess.check_output(["git", "-C", standalone, "status", "--porcelain"], text=True)
-    if sdk_status.strip():
-        raise ValueError("The standalone SDK source has working changes")
+    verifier = repo.parent / "bgxiong-ai-story/scripts/adapter-sdk-dependency.py"
+    verified = json.loads(subprocess.check_output([sys.executable, verifier, "--inspect-artifact", sdk]))
     if output.exists():
         raise FileExistsError(output)
     resource_file = SOURCE / "resources.json"
     manifest = json.loads(resource_file.read_bytes())
     if sha(engine_wheel) != manifest["engine"]["wheelSha256"]:
         raise ValueError("Engine wheel does not match the locked upstream build")
-    subprocess.run(["cargo", "build", "--offline", "--locked", "--release",
-                    "--target", "wasm32-wasip2"], cwd=SOURCE / "adapter", check=True)
-    cli = sdk / "runtime/bgx-adapter-v2.exe"
+    cli = Path(verified["cli"])
     runtime_sdk = sdk / "runtime/adapter-sdk-v2"
     worker = runtime_sdk / "bgx-adapter-v2-worker.exe"
     with tempfile.TemporaryDirectory(prefix=".ace-step-build-", dir=output.parent) as stage:
@@ -54,7 +75,7 @@ def build(sdk: Path, output: Path, engine_wheel: Path, engine_source: Path) -> N
         runtime_package = root / "package"
         runtime_package.mkdir()
         wasm = runtime_package / "adapter.wasm"
-        shutil.copyfile(SOURCE / "adapter/target/wasm32-wasip2/release/bgx_acestep_music.wasm", wasm)
+        compile_adapter(Path(verified["sourceRoot"]), wasm)
         write(runtime_package / "manifest.json", {
             "schemaVersion":2,"pluginId":PLUGIN,"displayName":"ACE-Step 1.5",
             "version":VERSION,"protocolRange":{"min":2,"max":2},"requiredFeatures":[],
@@ -77,8 +98,11 @@ def build(sdk: Path, output: Path, engine_wheel: Path, engine_source: Path) -> N
         inventory = []
         sources = {name: SOURCE / "companion" / name for name in COMPANION_FILES}
         sources.update({"model-catalog.json": resource_file, engine_wheel.name: engine_wheel})
+        sources = {f"companion/{name}": path for name, path in sources.items()}
+        sources.update({name: SOURCE / name for name in
+                        ("prepare_models.py", "prepare_runtime.py", "provision.py", "resources.json")})
         for name, source in sources.items():
-            target = root / "companion" / name
+            target = root / name
             target.parent.mkdir(exist_ok=True)
             shutil.copyfile(source, target)
             inventory.append({"path":target.relative_to(root).as_posix(),
@@ -121,7 +145,6 @@ def build(sdk: Path, output: Path, engine_wheel: Path, engine_source: Path) -> N
                       for component in components.values() if component["kind"] != "dependency"],
             "resources":list(resources.values()),
         })
-        shutil.copyfile(resource_file, root / "resources.json")
         shutil.copyfile(repo / "LICENSE", root / "LICENSE")
         shutil.copyfile(SOURCE / "README.md", root / "README.md")
         write(root / "build-receipt.json", {

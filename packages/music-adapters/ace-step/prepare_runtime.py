@@ -91,13 +91,14 @@ def prepare(
     output: Path,
     model_library: Path,
     engine_wheel: Path,
-    engine_source: Path,
+    engine_source: Path | None,
     model_ids: tuple[str, ...] = (),
+    *, distribution: Path | None = None,
 ) -> None:
     if output.exists():
         raise FileExistsError(f"Use a new managed runtime directory: {output}")
     subprocess.run([python, "-c", "import sys; assert sys.version_info[:2] == (3,12)"], check=True)
-    resource_file = SOURCE / "resources.json"
+    resource_file = (distribution or SOURCE) / "resources.json"
     manifest = json.loads(resource_file.read_bytes())
     wheelhouse = next(entry for entry in manifest["resources"] if entry["id"] == "ace-wheelhouse-cu128")
     archive = archives / "acestep-wheelhouse-windows-x64-1.5.0.zip"
@@ -120,9 +121,13 @@ def prepare(
             stage_checkpoint(snapshot, resources / "checkpoints", component, staged_blobs,
                              blob_store=model_library / ".blobs")
         (stage / "companion").mkdir()
-        write_official_examples(engine_source, manifest["engine"], stage / "companion/examples.json")
+        examples = stage / "companion/examples.json"
+        if distribution is not None:
+            shutil.copyfile(distribution / "companion/examples.json", examples)
+        else:
+            write_official_examples(engine_source, manifest["engine"], examples)
         for name in COMPANION_FILES:
-            shutil.copyfile(SOURCE / "companion" / name, stage / "companion" / name)
+            shutil.copyfile((distribution or SOURCE) / "companion" / name, stage / "companion" / name)
         shutil.copyfile(resource_file, stage / "companion/model-catalog.json")
         locked_wheel = stage / "companion" / engine_wheel.name
         shutil.copyfile(engine_wheel, locked_wheel)
