@@ -28,10 +28,15 @@ def exercise(args):
     native_runtime = sdk / "runtime/adapter-sdk-v2"
     worker = native_runtime / "bgx-adapter-v2-worker.exe"
     subprocess.run([cli, "workspace-create", "--workspace", workspace], check=True)
-    source = workspace / "source.wav"
-    shutil.copyfile(args.source.resolve(), source)
-    with source.open("rb") as stream:
-        source_name = hashlib.file_digest(stream, "sha256").hexdigest() + ".wav"
+    fixtures = {}
+    for role, fixture in (("source", args.source), ("reference", args.reference)):
+        if fixture is None:
+            continue
+        path = workspace / f"{role}.wav"
+        shutil.copyfile(fixture.resolve(), path)
+        with path.open("rb") as stream:
+            name = hashlib.file_digest(stream, "sha256").hexdigest() + ".wav"
+        fixtures[role] = {"id": role, "path": path, "name": name}
     with socket.socket() as local:
         local.bind(("127.0.0.1", 0))
         port = local.getsockname()[1]
@@ -51,13 +56,17 @@ def exercise(args):
     )
 
     def dispatch(operation, request_id, body, original=None):
-        invocation = {"protocolVersion":2,"operation":operation,"profileId":"ace-proof","bindingId":"ace-proof",
+        invocation = {"protocolVersion":2,"operation":"capabilities" if operation == "caps" else operation,
+                      "profileId":"ace-proof","bindingId":"ace-proof",
                       "capabilitySlot":"generic","requestId":request_id,"budgetMs":180000,"negotiatedVersion":2,
                       "enabledFeatures":[],"payloadJson":json.dumps(body)}
         incoming = work / f"{request_id}.json"
         config = work / f"{request_id}.host.json"
         write(incoming, invocation)
-        write(config, {**host, "media":[{"id":"source","path":str(source),"kind":"audio"}] if body.get("media") else []})
+        write(config, {**host, "media": [
+            {"id": item["id"], "path": str(fixtures[item["id"]]["path"]), "kind": "audio"}
+            for item in body.get("media", [])
+        ]})
         response = workspace / "receipts" / f"{request_id}.json"
         response.parent.mkdir(exist_ok=True)
         command = [cli, operation, "--sdk", native_runtime, "--worker", worker, "--package", project / "package",
@@ -80,6 +89,41 @@ def exercise(args):
         ("lego", "base", {"tracks":["bass"],"prompt":"Soft jazz"}),
         ("complete", "base", {"tracks":["bass","drums"],"prompt":"Soft jazz"}),
     ]
+    planner_matrix = args.compare_planners or args.model_matrix or args.switch_check
+    contracts = dispatch("caps", "capabilities", {}) if planner_matrix or args.analysis_check else None
+    if planner_matrix:
+        parameters = {
+            "prompt": "Sparse warm piano in three-quarter time", "durationSec": 8,
+            "lyrics": "[Verse]\nMorning light along the shore\nLittle waves return once more",
+            "language": "en", "timeSignature": "3/4", "bpm": 90,
+        }
+        variants = ["turbo"]
+        planners = ("1.7B", "4B", None)
+        if args.model_matrix:
+            variants = [model.removeprefix("acestep-v15-") for declaration in contracts["capabilityContracts"]
+                        for model in declaration["modelIds"]]
+            planners = (None, "0.6B", "1.7B", "4B")
+        elif args.switch_check:
+            variants = ["turbo", "xl-sft", "turbo"]
+            planners = (None,)
+        cases = [
+            (f"{batch + 1}-{variant}-planner-{planner or 'off'}", variant,
+             {**parameters, "quality": {"planning": bool(planner),
+                **({"plannerModel": f"acestep-5Hz-lm-{planner}"} if planner else {}),
+                "seed": 4242, "candidates": 1, "planStyle": False, "planLanguage": False}})
+            for batch, variant in enumerate(variants) for planner in planners
+        ]
+    elif args.analysis_check:
+        cases = [
+            ("audio-codes", "turbo", {}),
+            ("audio-analysis", "turbo", {"quality": {"plannerModel": "acestep-5Hz-lm-0.6B"}}),
+            ("render-codes", "turbo", {"prompt": "Sparse piano", "durationSec": 8, "instrumental": True,
+                "quality": {"planning": False, "candidates": 1, "seed": 4242}}),
+            ("format-text", "turbo", {"prompt": "Quiet acoustic piano",
+                "lyrics": "[Verse]\nMorning light along the shore",
+                "quality": {"plannerModel": "acestep-5Hz-lm-0.6B"}}),
+            ("random-example", "turbo", {"sampleMode": "自定义"}),
+        ]
     results = {}
     with (work / "runtime.log").open("w", encoding="utf-8") as log:
         process = subprocess.Popen([str(runtime / "venv/Scripts/python.exe"), str(runtime / "companion/server.py")],
@@ -103,21 +147,49 @@ def exercise(args):
                 if args.operation is not None and name != args.operation:
                     continue
                 try:
-                    identity = {"modelId":f"acestep-v15-{model}","capabilityKey":"music.generate",
-                                "operationId":f"std/music.{name}","operationVersion":1}
-                    profile = sdk / f"source/profiles/music-v1/{name}.input.schema.json"
-                    media = []
-                    if name != "generate":
-                        media.append({"id":"source","kind":"audio","handle":"explicit-source",
-                                      "mime":"audio/x-wav","fileName":source_name,"byteLength":str(source.stat().st_size)})
+                    model_id = f"acestep-v15-{model}"
+                    if args.analysis_check:
+                        wire_operation = "generate" if name == "render-codes" else name
+                        operation_id = f"local.music.acestep/music.{wire_operation}.{model}"
+                    else:
+                        operation_id = f"local.music.acestep/music.generate.{model}" if planner_matrix else f"std/music.{name}"
+                    identity = {"modelId":model_id,"capabilityKey":"music.generate",
+                                "operationId":operation_id,"operationVersion":1}
+                    if contracts is not None:
+                        contract = next(item for item in contracts["capabilityContracts"] if model_id in item["modelIds"])
+                        declaration = next(item for item in contract["operations"] if item["id"] == operation_id)
+                        input_digest = declaration["inputSchema"]["digest"]
+                    else:
+                        profile = sdk / f"source/profiles/music-v1/{name}.input.schema.json"
+                        input_digest = hashlib.sha256(profile.read_bytes()).hexdigest()
+                    used_roles = []
+                    if not planner_matrix and name not in ("generate", "render-codes", "format-text", "random-example"):
+                        used_roles.append("source")
                         parameters["sourceAudio"] = "source"
+                    if args.reference and name in ("generate", "cover"):
+                        used_roles.append("reference")
+                        parameters["referenceAudio"] = "reference"
+                    media = [
+                        {"id": role, "kind": "audio", "handle": f"explicit-{role}", "mime": "audio/x-wav",
+                         "fileName": fixtures[role]["name"], "byteLength": str(fixtures[role]["path"].stat().st_size)}
+                        for role in used_roles
+                    ]
+                    if name == "render-codes":
+                        parameters["quality"]["semanticCodes"] = results["audio-codes"]["details"]["audioCodes"]
+                    is_text = name in ("audio-codes", "audio-analysis", "format-text", "random-example")
+                    output = {} if is_text else {"outputFormat": "wav"}
                     accepted = dispatch("submit", name, {
                         **identity,"schemaVersion":2,"configuration":configuration,"media":media,"uploads":[],
-                        "inputSchemaDigest":hashlib.sha256(profile.read_bytes()).hexdigest(),
-                        "input":{"schemaVersion":1,"outputFormat":"wav",**parameters},
+                        "inputSchemaDigest":input_digest,
+                        "input":{"schemaVersion":1,**output,**parameters},
                     })
+                    if accepted["kind"] == "completed":
+                        assert name == "random-example" and accepted["data"]["kind"] == "example"
+                        results[name] = {"status":"passed","details":accepted["data"]}
+                        print(name, "PASS", flush=True)
+                        continue
                     print(name, "accepted", accepted["vendorTaskId"], flush=True)
-                    deadline = time.monotonic() + 210
+                    deadline = time.monotonic() + args.case_timeout
                     attempt = 0
                     while time.monotonic() < deadline:
                         data = dispatch("query", f"{name}-{attempt}", {
@@ -125,14 +197,20 @@ def exercise(args):
                             "vendorTaskId":accepted["vendorTaskId"],"resumeToken":accepted["resumeToken"]
                         }, name)
                         if data["status"] == "succeeded":
-                            assert any(o["media"]["id"] == data["data"]["primaryOutputId"]
-                                       and o["media"]["kind"] == "audio" for o in data["outputs"])
-                            results[name] = {"status":"passed","outputs":data["outputs"]}
+                            if is_text:
+                                assert not data["outputs"]
+                                assert data["data"].get("audioCodes") or data["data"].get("caption") or data["data"].get("lyrics")
+                                results[name] = {"status":"passed","details":data["data"]}
+                            else:
+                                assert any(o["media"]["id"] == data["data"]["primaryOutputId"]
+                                           and o["media"]["kind"] == "audio" for o in data["outputs"])
+                                results[name] = {"status":"passed","outputs":data["outputs"]}
                             print(name, "PASS", len(data["outputs"]), flush=True)
                             break
                         if data["status"] not in ("running", "queued"):
                             raise RuntimeError(data)
                         attempt += 1
+                        time.sleep(1)
                     else:
                         raise TimeoutError("V2 polling budget exhausted")
                 except Exception as error:
@@ -148,7 +226,18 @@ def exercise(args):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    for key in ("runtime", "candidate", "sdk-build", "work", "source"):
+    for key in ("runtime", "candidate", "sdk-build", "work"):
         parser.add_argument(f"--{key}", type=Path, required=True)
-    parser.add_argument("--operation", choices=("generate", "cover", "repaint", "extract", "lego", "complete"))
-    exercise(parser.parse_args())
+    parser.add_argument("--source", type=Path)
+    parser.add_argument("--reference", type=Path)
+    selection = parser.add_mutually_exclusive_group()
+    selection.add_argument("--operation", choices=("generate", "cover", "repaint", "extract", "lego", "complete"))
+    selection.add_argument("--compare-planners", action="store_true")
+    selection.add_argument("--model-matrix", action="store_true")
+    selection.add_argument("--switch-check", action="store_true")
+    selection.add_argument("--analysis-check", action="store_true")
+    parser.add_argument("--case-timeout", type=int, default=210)
+    args = parser.parse_args()
+    if not args.source and not (args.compare_planners or args.model_matrix or args.switch_check) and args.operation != "generate":
+        parser.error("--source is required for source-audio operations")
+    exercise(args)

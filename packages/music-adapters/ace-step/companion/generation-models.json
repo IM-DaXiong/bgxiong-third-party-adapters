@@ -1,0 +1,120 @@
+[
+  {
+    "variant": "turbo",
+    "trackOperations": false,
+    "guidance": false,
+    "stepsDefault": 8,
+    "shift": {
+      "type": "integer",
+      "enum": [
+        1,
+        2,
+        3
+      ],
+      "default": 3
+    }
+  },
+  {
+    "variant": "base",
+    "trackOperations": true,
+    "guidance": true,
+    "stepsDefault": 48,
+    "stepsMaximum": 200,
+    "shift": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 5,
+      "default": 3
+    }
+  },
+  {
+    "variant": "sft",
+    "trackOperations": false,
+    "guidance": true,
+    "stepsDefault": 50,
+    "stepsMaximum": 200,
+    "shift": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 5,
+      "default": 3
+    }
+  },
+  {
+    "variant": "turbo-shift1",
+    "trackOperations": false,
+    "guidance": false,
+    "stepsDefault": 8,
+    "stepsMaximum": 20,
+    "shift": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 5,
+      "default": 1
+    }
+  },
+  {
+    "variant": "turbo-shift3",
+    "trackOperations": false,
+    "guidance": false,
+    "stepsDefault": 8,
+    "stepsMaximum": 20,
+    "shift": {
+      "const": 3
+    }
+  },
+  {
+    "variant": "turbo-continuous",
+    "trackOperations": false,
+    "guidance": false,
+    "stepsDefault": 8,
+    "stepsMaximum": 20,
+    "shift": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 5,
+      "default": 3
+    }
+  },
+  {
+    "variant": "xl-base",
+    "trackOperations": true,
+    "guidance": true,
+    "stepsDefault": 32,
+    "stepsMaximum": 200,
+    "shift": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 5,
+      "default": 3
+    }
+  },
+  {
+    "variant": "xl-sft",
+    "trackOperations": false,
+    "guidance": true,
+    "stepsDefault": 50,
+    "stepsMaximum": 200,
+    "shift": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 5,
+      "default": 3
+    }
+  },
+  {
+    "variant": "xl-turbo",
+    "trackOperations": false,
+    "guidance": false,
+    "stepsDefault": 8,
+    "shift": {
+      "type": "integer",
+      "enum": [
+        1,
+        2,
+        3
+      ],
+      "default": 3
+    }
+  }
+]

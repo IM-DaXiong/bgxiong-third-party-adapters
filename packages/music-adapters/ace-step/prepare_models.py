@@ -1,7 +1,7 @@
 """Prepare revision-locked ACE-Step models in a Windows development model library."""
 
 import argparse
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, as_completed
 import json
 import os
 from pathlib import Path
@@ -17,6 +17,7 @@ import requests
 from companion.model_resources import load_components, unique_blobs, verify_checkpoint, verify_file
 
 CATALOG = Path(__file__).with_name("resources.json")
+DOWNLOAD_WINDOW = 256 * 1024 * 1024
 
 
 def snapshot_path(library: Path, component: dict) -> Path:
@@ -40,31 +41,38 @@ def resume_offset(part: Path, size: int) -> int:
 
 def transfer(url: str, part: Path, size: int) -> None:
     offset = resume_offset(part, size)
-    if offset == size:
-        return
-    headers = {"Accept-Encoding": "identity"}
-    if offset:
-        headers["Range"] = f"bytes={offset}-"
-    with requests.get(url, headers=headers, stream=True, timeout=(15, 90)) as response:
+    while offset < size:
+        offset = transfer_window(url, part, size, offset)
+
+
+def transfer_window(url: str, part: Path, size: int, offset: int) -> int:
+    end = min(offset + DOWNLOAD_WINDOW, size) - 1
+    headers = {"Accept-Encoding": "identity", "Range": f"bytes={offset}-{end}"}
+    with requests.get(url, params={"range_start": offset}, headers=headers, stream=True, timeout=(15, 45)) as response:
         response.raise_for_status()
         if response.status_code == 206:
             match = re.fullmatch(r"bytes (\d+)-(\d+)/(\d+)", response.headers.get("Content-Range", ""))
-            if not match or tuple(map(int, match.groups())) != (offset, size - 1, size):
+            if not match:
+                raise ValueError("Server returned an unexpected byte range")
+            first, last, total = map(int, match.groups())
+            if first != offset or total != size or not first <= last <= end:
                 raise ValueError("Server returned an unexpected byte range")
         elif response.status_code == 200:
             # A server ignoring Range must replace the partial file from byte zero.
             offset = 0
+            last = size - 1
         else:
             raise ValueError(f"Unexpected download status: {response.status_code}")
         with part.open("ab" if offset else "wb") as stream:
             length = offset
             for chunk in response.iter_content(chunk_size=1024 * 1024):
                 length += len(chunk)
-                if length > size:
+                if length > last + 1:
                     raise ValueError("Server returned extra resource bytes")
                 stream.write(chunk)
-    if length != size:
-        raise ValueError("Resource transfer ended before the declared size")
+    if length != last + 1:
+        raise ValueError("Resource transfer ended before the declared range")
+    return length
 
 
 def download_blob(store: Path, entry: dict, component: dict) -> None:
@@ -77,11 +85,12 @@ def download_blob(store: Path, entry: dict, component: dict) -> None:
     remote = quote(entry["remotePath"], safe="/")
     reference = f"{component['repo']}/resolve/{component['revision']}/{remote}"
     failure = None
-    for attempt in range(3):
+    best_offset = resume_offset(part, size)
+    retries = 0
+    while retries < 3:
         for mirror in component["mirrors"]:
             try:
-                offset = resume_offset(part, size)
-                transfer(f"{mirror}/{reference}?download=true&offset={offset}&attempt={attempt}", part, size)
+                transfer(f"{mirror}/{reference}?download=true&attempt={retries}", part, size)
                 if not valid_blob(part, entry):
                     part.unlink()
                     raise ValueError("Resource differs from the pinned SHA-256")
@@ -93,7 +102,13 @@ def download_blob(store: Path, entry: dict, component: dict) -> None:
                 failure = f"{type(error).__name__}, HTTP status {status}" if status else type(error).__name__
             except ValueError as error:
                 failure = str(error)
-        time.sleep(attempt + 1)
+        offset = resume_offset(part, size)
+        if offset > best_offset:
+            best_offset = offset
+            retries = 0
+        else:
+            retries += 1
+            time.sleep(retries)
     raise ValueError(f"Could not fetch {entry['path']}: {failure}")
 
 
@@ -170,13 +185,30 @@ def prepare_locked(library: Path, components: list[dict], *, plan: bool, workers
                 link = Path(stage) / digest
                 os.link(path, link)
                 link.replace(target)
+    ready = set(reusable) | set(local)
+    pending_components = {component["id"]: component for component in components}
+
+    def register_ready():
+        for identity, component in list(pending_components.items()):
+            if all(entry["sha256"] in ready for entry in component["files"]):
+                install_snapshot(library, store, component, verified_snapshots)
+                del pending_components[identity]
+
+    register_ready()
+    failures = []
     with ThreadPoolExecutor(max_workers=workers) as executor:
-        downloads = [executor.submit(download_blob, store, blobs[digest], owners[digest])
-                     for digest in sorted(missing, key=lambda digest: int(blobs[digest]["byteLength"]))]
-        for download in downloads:
-            download.result()
-    for component in components:
-        install_snapshot(library, store, component, verified_snapshots)
+        downloads = {executor.submit(download_blob, store, blobs[digest], owners[digest]): digest
+                     for digest in sorted(missing, key=lambda digest: int(blobs[digest]["byteLength"]))}
+        for download in as_completed(downloads):
+            try:
+                download.result()
+            except (OSError, ValueError) as error:
+                failures.append(str(error))
+                continue
+            ready.add(downloads[download])
+            register_ready()
+    if failures:
+        raise ValueError("\n".join(failures))
 
 
 if __name__ == "__main__":

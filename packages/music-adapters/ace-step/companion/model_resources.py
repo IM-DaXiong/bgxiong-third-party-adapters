@@ -15,6 +15,10 @@ def load_components(resources: Path) -> dict:
     return components
 
 
+def resource_id(entry: dict) -> str:
+    return f"ace-model-{entry['sha256']}"
+
+
 def verify_file(path: Path, entry: dict) -> None:
     if path.stat().st_size != int(entry["byteLength"]):
         raise ValueError(f"Unexpected resource length: {path}")
@@ -46,8 +50,8 @@ def verify_checkpoint(directory: Path, component: dict, *, verify_bytes=True) ->
         path = directory / relative
         if verify_bytes:
             verify_file(path, entry)
-        elif not path.is_file():
-            raise FileNotFoundError(path)
+        elif path.stat().st_size != int(entry["byteLength"]):
+            raise ValueError(f"Unexpected resource length: {path}")
 
     for name in files:
         if not name.name.endswith(".safetensors.index.json"):
@@ -69,7 +73,8 @@ def unique_blobs(components) -> dict:
     return blobs
 
 
-def stage_checkpoint(source: Path, checkpoints: Path, component: dict, blobs: dict) -> None:
+def stage_checkpoint(source: Path, checkpoints: Path, component: dict, blobs: dict,
+                     *, blob_store: Path | None = None) -> None:
     """Place a verified snapshot into an unpublished runtime staging directory."""
     verify_checkpoint(source, component, verify_bytes=False)
     for entry in component["files"]:
@@ -83,7 +88,16 @@ def stage_checkpoint(source: Path, checkpoints: Path, component: dict, blobs: di
         else:
             target.parent.mkdir(parents=True, exist_ok=True)
             if cached is None:
-                shutil.copyfile(incoming, target)
+                managed = blob_store / digest if blob_store is not None else None
+                linked = False
+                if managed is not None and managed.is_file() and incoming.samefile(managed):
+                    try:
+                        os.link(managed, target)
+                        linked = True
+                    except OSError:
+                        pass
+                if not linked:
+                    shutil.copyfile(incoming, target)
                 verify_file(target, entry)
             else:
                 os.link(cached, target)

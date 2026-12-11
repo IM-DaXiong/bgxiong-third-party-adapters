@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import sys
 import tempfile
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
@@ -12,6 +13,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from companion.model_resources import load_components, stage_checkpoint, unique_blobs, verify_checkpoint
 from prepare_models import prepare, transfer
+sys.path.insert(0, str(ROOT / "companion"))
+from runtime_models import RuntimeModels
 
 
 def resource(component: str, name: str, data: bytes) -> dict:
@@ -91,7 +94,7 @@ class ModelResources(unittest.TestCase):
                     else:
                         transfer("https://example.invalid/model", part, 4)
                         self.assertEqual(part.read_bytes(), expected)
-                    self.assertEqual(get.call_args.kwargs["headers"]["Range"], "bytes=2-")
+                    self.assertEqual(get.call_args.kwargs["headers"]["Range"], "bytes=2-3")
 
     def test_repeat_install_reuses_content_and_repairs_missing_snapshot_file(self):
         weight = b"locked-weights"
@@ -112,6 +115,57 @@ class ModelResources(unittest.TestCase):
                 prepare(root, collections, plan=False, workers=1)
                 self.assertTrue(known.samefile(recovered))
                 download.assert_not_called()
+
+    def test_managed_switch_preserves_the_last_usable_handler_after_failure(self):
+        class Handler:
+            def __init__(self):
+                self.model = None
+
+            def initialize_service(self, *, config_path):
+                if config_path == "bad":
+                    return "failed initialization", False
+                self.model = config_path
+                return "ready", True
+
+            def _release_system_memory(self):
+                return None
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "companion").mkdir()
+            components = []
+            for identity in ("first", "second", "bad"):
+                model = root / "resources/checkpoints" / identity
+                model.mkdir(parents=True)
+                (model / "config.json").write_bytes(b"{}")
+                components.append({"id": identity, "revision": "revision",
+                                   "files": [resource(identity, "config.json", b"{}")]})
+            engine = {"sourceCommit": "pinned"}
+            (root / "companion/model-catalog.json").write_text(json.dumps({
+                "engine": engine, "modelCatalog": {"components": components},
+            }), encoding="utf8")
+            (root / "resources.json").write_text(json.dumps({
+                "engine": engine, "checkpointRevisions": {item["id"]: "revision" for item in components},
+            }), encoding="utf8")
+            app = SimpleNamespace(AceStepHandler=Handler)
+            RuntimeModels(root).install(app)
+            initial = Handler()
+            initial.initialize_service(config_path="first")
+            state = SimpleNamespace(_config_path="first", handler=initial, _service_init_kwargs={})
+            def select(name):
+                return app.select_generation_handler(app_state=state, requested_model=name,
+                    get_model_name=str, job_id="fixture", log_fn=lambda _: None)
+            self.assertIs(select("first")[0], initial)
+            with self.assertRaisesRegex(ValueError, "not prepared"):
+                select("unknown")
+            self.assertIs(state.handler, initial)
+            next_handler, name = select("second")
+            self.assertEqual((next_handler.model, name), ("second", "second"))
+            self.assertIsNone(initial.model)
+            with self.assertRaisesRegex(RuntimeError, "failed initialization"):
+                select("bad")
+            self.assertIs(state.handler, next_handler)
+            self.assertEqual(select("first")[0].model, "first")
 
 
 if __name__ == "__main__":

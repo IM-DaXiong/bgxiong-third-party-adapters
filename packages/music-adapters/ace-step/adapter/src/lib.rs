@@ -9,6 +9,7 @@ use alloc::{
 use bgx_adapter_v2_sdk::{guest, host, Adapter, Host, Invocation, Response};
 use serde_json::{json, Map, Value};
 
+mod analysis;
 #[allow(dead_code)]
 mod quality;
 
@@ -137,6 +138,7 @@ fn ace_time_signature(value: &Value) -> Result<Value> {
 fn request_fields(payload: &Value) -> Result<Map<String, Value>> {
     let input = &payload["input"];
     let model = text(payload, "modelId", INVALID)?;
+    let profile = quality::generation_model(model).ok_or(INVALID)?;
     let id = text(payload, "operationId", INVALID)?;
     let operation = id.strip_prefix("std/music.")
         .or_else(|| {
@@ -144,13 +146,20 @@ fn request_fields(payload: &Value) -> Result<Map<String, Value>> {
             (model.strip_prefix("acestep-v15-") == Some(variant)).then_some(operation)
         })
         .ok_or(INVALID)?;
+    if matches!(operation, analysis::ANALYZE | analysis::EXTRACT_CODES | analysis::FORMAT) {
+        let mut fields = Map::new();
+        fields.insert("task_type".into(), json!("text2music"));
+        fields.insert("model".into(), json!(model));
+        analysis::configure(operation, input, &mut fields);
+        return Ok(fields);
+    }
     let task_type = match operation {
         "generate" => "text2music",
         "cover" | "repaint" | "extract" | "lego" | "complete" => operation,
         _ => return Err(INVALID),
     };
     let stem_operation = matches!(operation, "extract" | "lego" | "complete");
-    if stem_operation && model != "acestep-v15-base" {
+    if stem_operation && profile["trackOperations"] != true {
         return Err((
             "INVALID_INPUT",
             "This operation requires the ACE-Step Base checkpoint",
@@ -190,6 +199,12 @@ fn request_fields(payload: &Value) -> Result<Map<String, Value>> {
         fields.insert("time_signature".into(), ace_time_signature(value)?);
     }
     let quality = &input["quality"];
+    if profile.get("stepsMaximum").is_none() {
+        fields.insert("inference_steps".into(), profile["stepsDefault"].clone());
+    }
+    if let Some(shift) = profile["shift"].get("const") {
+        fields.insert("shift".into(), shift.clone());
+    }
     for field in quality::fields(model, operation) {
         if let Some(value) = quality.get(field["key"].as_str().unwrap()).or_else(|| field["schema"].get("default")) {
             fields.insert(field["wire"].as_str().unwrap().into(), value.clone());
@@ -281,6 +296,17 @@ fn request_body(payload: &Value) -> Result<Value> {
 
 fn submit(host: &mut dyn Host, payload: &Value) -> Result<Value> {
     let origin = text(&payload["configuration"], "origin", INVALID)?;
+    if payload["operationId"].as_str()
+        .and_then(|identity| identity.strip_prefix("local.music.acestep/music."))
+        .and_then(|identity| identity.rsplit_once('.').map(|(operation, _)| operation))
+        == Some(analysis::EXAMPLE)
+    {
+        let sample_type = if payload["input"]["sampleMode"] == "自定义" { "custom_mode" } else { "simple_mode" };
+        let sample = request_data(host, origin, "POST", "/create_random_sample",
+            json_body(&json!({"sample_type":sample_type})))?;
+        return Ok(json!({"kind":"completed","vendorTaskId":null,"appliedParams":null,
+            "outputs":[],"data":analysis::example(&sample)?,"usage":null}));
+    }
     let instance = text(&payload["configuration"], "instanceId", INVALID)?;
     let body = request_body(payload)?;
     let data = request_data(host, origin, "POST", "/release_task", body).map_err(|_| {
@@ -347,11 +373,16 @@ fn query(host: &mut dyn Host, payload: &Value) -> Result<Value> {
         ));
     }
     let id = text(payload, "vendorTaskId", INVALID)?;
+    let analysis_operation = payload["operationId"].as_str()
+        .and_then(|identity| identity.strip_prefix("local.music.acestep/music."))
+        .and_then(|identity| identity.rsplit_once('.').map(|(operation, _)| operation))
+        .filter(|operation| matches!(*operation, analysis::ANALYZE | analysis::EXTRACT_CODES | analysis::FORMAT));
+    let endpoint = if analysis_operation == Some(analysis::FORMAT) { "/managed_text_result" } else { "/query_result" };
     let data = request_data(
         host,
         origin,
         "POST",
-        "/query_result",
+        endpoint,
         json_body(&json!({"task_id_list":[id]})),
     )?;
     let row = data
@@ -378,9 +409,17 @@ fn query(host: &mut dyn Host, payload: &Value) -> Result<Value> {
         Some(1) => {
             let files: Vec<Value> =
                 serde_json::from_str(text(row, "result", RESPONSE)?).map_err(|_| RESPONSE)?;
+            if let Some(operation) = analysis_operation {
+                return Ok(query_result("succeeded", token, Vec::new(),
+                    analysis::result(operation, &files)?, Value::Null));
+            }
             let mut outputs = Vec::new();
             for result in files.iter().filter(|file| file["status"] == 1) {
-                outputs.push(audio_output(host, origin, text(result, "file", RESPONSE)?)?);
+                if let Ok(output) = text(result, "file", RESPONSE)
+                    .and_then(|path| audio_output(host, origin, path))
+                {
+                    outputs.push(output);
+                }
             }
             let primary = outputs.first().ok_or(RESPONSE)?["media"]["id"].clone();
             Ok(query_result(

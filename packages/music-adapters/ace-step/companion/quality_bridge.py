@@ -1,5 +1,6 @@
 """Carry the managed parameter declaration through the pinned ACE-Step 1.5.0 HTTP facade."""
 import json
+import logging
 import math
 import os
 from functools import partial
@@ -8,13 +9,14 @@ from pathlib import Path
 from fastapi import HTTPException
 
 from model_resources import indexed_shards
+from results import write_generation_receipt
 
 
 CATALOG = json.loads(Path(__file__).with_name("quality-fields.json").read_text("utf-8"))
 PLANNERS = next(
     frozenset(row["schema"]["enum"]) for row in CATALOG if row["key"] == "plannerModel"
 )
-PLANNED_TASKS = {"text2music", "lego", "complete"}
+PLANNED_TASKS = {"text2music"}
 
 
 def read_value(raw, schema):
@@ -76,7 +78,11 @@ def attach_controls(req, parser):
         req.use_cot_caption = req.use_cot_language = False
         req.lm_model_path = None
         params["use_cot_metas"] = False
-    return req.model_copy(update={"managed_params": params, "managed_config": config})
+    format_only = str(parser.get("bgx_format_only")).lower() in ("true", "1")
+    if format_only and not (req.thinking and req.use_format and (req.prompt or req.lyrics)):
+        raise HTTPException(422, detail="Provide a caption or lyrics with composition planning to format")
+    return req.model_copy(update={"managed_params": params, "managed_config": config,
+                                  "managed_format_only": format_only})
 
 
 class JobPlanner:
@@ -106,6 +112,8 @@ def install_quality_controls(weights):
     prepare = jobs.prepare_llm_generation_inputs
     build = jobs.build_generation_setup
     run = jobs.run_generation_with_optional_sequential_cover_mode
+    success = jobs.build_generation_success_response
+    analysis = jobs.maybe_handle_analysis_only_modes
     startup_model = os.environ["ACESTEP_LM_MODEL_PATH"]
 
     def request(**kwargs):
@@ -114,6 +122,7 @@ def install_quality_controls(weights):
     def prepare_for_job(**kwargs):
         req, state = kwargs["req"], kwargs["app_state"]
         current_name = getattr(state, "_managed_planner", startup_model)
+        req.__dict__["managed_planner_identity"] = None
         if req.thinking:
             name = req.lm_model_path or startup_model
             require_planner_checkpoint(weights / name)
@@ -127,7 +136,13 @@ def install_quality_controls(weights):
             kwargs["ensure_llm_ready_fn"]()
             if not state._llm_initialized:
                 raise RuntimeError(state._llm_init_error or "Composition model did not initialize")
+            loaded = Path(kwargs["llm_handler"]._lm_full_model_path).name
+            if loaded != name:
+                kwargs["llm_handler"].unload()
+                state._llm_initialized = False
+                raise RuntimeError(f"Requested composition model {name}, loaded {loaded}")
             state._managed_planner = name
+            req.__dict__["managed_planner_identity"] = loaded
         elif state._llm_initialized:
             kwargs["llm_handler"].unload()
             state._llm_initialized = False
@@ -141,15 +156,37 @@ def install_quality_controls(weights):
                 if not hasattr(destination, key):
                     raise ValueError(f"Unsupported ACE-Step parameter: {key}")
                 setattr(destination, key, value)
+        result.params.managed_planner_identity = getattr(req, "managed_planner_identity", None)
         return result
 
     def generate(**kwargs):
         req = kwargs["req"]
         if kwargs["llm_handler"] is not None and req.lm_repetition_penalty != 1:
             kwargs["llm_handler"] = JobPlanner(kwargs["llm_handler"], req.lm_repetition_penalty)
-        return run(**kwargs)
+        result = run(**kwargs)
+        if result.success:
+            try:
+                write_generation_receipt(request=req, params=kwargs["params"], config=kwargs["config"],
+                    result=result, job_id=kwargs["job_id"], declarations=CATALOG)
+            except (OSError, ValueError, TypeError, AttributeError, KeyError) as error:
+                logging.getLogger(__name__).warning("Could not retain generation evidence for %s: %s",
+                    kwargs["job_id"], type(error).__name__)
+        return result
+
+    def result_with_actual_model(**kwargs):
+        kwargs["lm_model_name"] = kwargs["params"].managed_planner_identity or "disabled"
+        return success(**kwargs)
+
+    def text_operation(**kwargs):
+        if kwargs["req"].managed_format_only:
+            params = kwargs["params"]
+            return {"managed_text_result": {"kind": "format", "caption": params.caption or "",
+                    "lyrics": params.lyrics or ""}, "audio_paths": []}
+        return analysis(**kwargs)
 
     http.build_generate_music_request = request
     jobs.prepare_llm_generation_inputs = prepare_for_job
     jobs.build_generation_setup = setup
     jobs.run_generation_with_optional_sequential_cover_mode = generate
+    jobs.build_generation_success_response = result_with_actual_model
+    jobs.maybe_handle_analysis_only_modes = text_operation

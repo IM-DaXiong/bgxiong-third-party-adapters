@@ -30,6 +30,92 @@ fn contract() -> CapabilityContractV2 {
 }
 
 #[test]
+fn model_declarations_cover_official_dits_and_limit_track_operations() {
+    let capabilities: Value =
+        serde_json::from_str(include_str!(concat!(env!("OUT_DIR"), "/capabilities.json"))).unwrap();
+    let official: Value = serde_json::from_str(include_str!("../../resources.json")).unwrap();
+    let advertised = capabilities["capabilityContracts"].as_array().unwrap();
+    let covered = advertised.iter().map(|contract| contract["modelIds"][0].as_str().unwrap())
+        .collect::<std::collections::BTreeSet<_>>();
+    let locked = official["modelCatalog"]["components"].as_array().unwrap().iter()
+        .filter(|entry| entry["kind"] == "dit").map(|entry| entry["id"].as_str().unwrap())
+        .collect::<std::collections::BTreeSet<_>>();
+    assert_eq!(covered, locked);
+    for contract in advertised {
+        let model = contract["modelIds"][0].as_str().unwrap();
+        let tracks = contract["operations"].as_array().unwrap().iter().filter(|operation| {
+            matches!(operation["id"].as_str(), Some("std/music.extract" | "std/music.lego" | "std/music.complete"))
+        }).count();
+        assert_eq!(tracks, if matches!(model, "acestep-v15-base" | "acestep-v15-xl-base") { 3 } else { 0 });
+    }
+    let fields_for = |variant| quality::fields(variant, "generate").collect::<Vec<_>>();
+    let fixed = fields_for("turbo-shift3");
+    assert!(fixed.iter().all(|row| row["key"] != "shift"));
+    let continuous = fields_for("turbo-continuous");
+    assert!(continuous.iter().any(|row| row["key"] == "shift" && row["schema"]["maximum"] == 5));
+    let xl = fields_for("xl-turbo");
+    assert!(xl.iter().any(|row| row["key"] == "shift" && row["schema"]["enum"] == json!([1, 2, 3])));
+    assert!(xl.iter().all(|row| row["key"] != "inferenceSteps"));
+    contract();
+}
+
+#[test]
+fn analysis_and_code_extraction_deliver_structured_results_without_audio_files() {
+    let contract = contract();
+    let configuration = json!({"origin":"http://127.0.0.1:10010","instanceId":"one"});
+    for (operation, message, kind, outbound_flag) in [
+        ("audio-analysis", "Full Hardware Analysis Success", "analysis", "full_analysis_only"),
+        ("audio-codes", "Audio Codes Extraction Success", "codes", "extract_codes_only"),
+    ] {
+        let operation_id = format!("local.music.acestep/music.{operation}.turbo");
+        let fields = request_fields(&json!({"operationId":operation_id,"modelId":"acestep-v15-turbo",
+            "input":{"sourceAudio":"source","quality":{"plannerModel":"acestep-5Hz-lm-4B"}}})).unwrap();
+        assert_eq!(fields[outbound_flag], true);
+        assert_eq!(fields["thinking"], operation == "audio-analysis");
+        let rows = json!([{"status_message":message,"audio_codes":"<|audio_code_1|>",
+            "bpm":"120","duration":8,"prompt":"Synthetic sample"}]).to_string();
+        let mut host = MockHost {
+            calls: Vec::new(),
+            replies: [response(json!([{"task_id":"job","status":1,"result":rows}]))].into(),
+        };
+        let result = query(&mut host, &json!({"vendorTaskId":"job","operationId":operation_id,
+            "configuration":configuration,"resumeToken":{"schemaVersion":1,"token":{"instanceId":"one"}}})).unwrap();
+        assert_eq!(result["data"]["kind"], kind);
+        assert_eq!(result["outputs"], json!([]));
+        assert_eq!(host.calls.len(), 1);
+        validate_declared_result(&contract, &operation_id, 1, "query",
+            &serde_json::from_value(result).unwrap()).unwrap();
+    }
+}
+
+#[test]
+fn formatting_and_random_examples_are_distinct_declared_text_operations() {
+    let contract = contract();
+    let configuration = json!({"origin":"http://127.0.0.1:10010","instanceId":"one"});
+    let format_id = "local.music.acestep/music.format-text.turbo";
+    let fields = request_fields(&json!({"operationId":format_id,"modelId":"acestep-v15-turbo",
+        "input":{"lyrics":"Synthetic song"}})).unwrap();
+    assert_eq!(fields["bgx_format_only"], true);
+    assert_eq!(fields["use_format"], true);
+    let rows = json!([{"kind":"format","caption":"Piano","lyrics":"Synthetic song"}]).to_string();
+    let mut host = MockHost {
+        calls: Vec::new(),
+        replies: [response(json!([{"task_id":"job","status":1,"result":rows}]))].into(),
+    };
+    let formatted = query(&mut host,&json!({"operationId":format_id,"vendorTaskId":"job",
+        "configuration":configuration,"resumeToken":{"schemaVersion":1,"token":{"instanceId":"one"}}})).unwrap();
+    validate_declared_result(&contract, format_id, 1, "query",
+        &serde_json::from_value(formatted).unwrap()).unwrap();
+    let sample_id = "local.music.acestep/music.random-example.turbo";
+    host.replies.push_back(response(json!({"description":"Soft strings"})));
+    let sample = submit(&mut host,&json!({"operationId":sample_id,"configuration":configuration,
+        "input":{"sampleMode":"简易"}})).unwrap();
+    assert_eq!(sample["data"]["caption"], "Soft strings");
+    validate_declared_result(&contract, sample_id, 1, "submit",
+        &serde_json::from_value(sample).unwrap()).unwrap();
+}
+
+#[test]
 fn v2_carries_vendor_music_text_timed_lyrics_and_training_artifacts() {
     const NAMESPACE: &str = "local.music.acestep";
     let mut declaration = serde_json::to_value(contract()).unwrap();

@@ -14,26 +14,50 @@
       "planMetadata": true,
       "planStyle": false,
       "planLanguage": false
+    },
+    "ab423ef01996c099732997d2ed210434770a84cdf9b272a0a2913cffe6f0c6de": {
+      "inferenceSteps": 48,
+      "planning": true,
+      "plannerModel": "acestep-5Hz-lm-1.7B",
+      "planMetadata": true,
+      "planStyle": false,
+      "planLanguage": false,
+      "shift": 3
     }
   },
   "local.music.acestep/music.cover.base": {
     "724ae8d0dab2ec2783315ef7d8a50707a62c31ad25f3c04dd67ebc34a411fa06": {
       "inferenceSteps": 8
+    },
+    "89104b636adbbdcbe64306db1a2e9bd739f96f395e64ffb541054e049b55a13a": {
+      "inferenceSteps": 48,
+      "shift": 3
     }
   },
   "local.music.acestep/music.cover.turbo": {
     "f9fd6899f67cd383cd8e18e597b086746f99fbebd8d147fbdc2c4291e5d3c9c1": {
+      "inferenceSteps": 8
+    },
+    "3e6844ce3bb2f3f2546168f51a6ecdd1dfeb4d0ba8e1c69d80f5c79a9f967986": {
       "inferenceSteps": 8
     }
   },
   "local.music.acestep/music.cover.xl-sft": {
     "5488331f9723fe10f70186e52a95197bf9cf9c949180a83e1406fcf0b46e0b59": {
       "inferenceSteps": 8
+    },
+    "61d738a6f16929745f3657f8693026a01ba0d5d21ed46066cec0ffcdd017f2d6": {
+      "inferenceSteps": 50,
+      "shift": 3
     }
   },
   "local.music.acestep/music.extract.base": {
     "0d731deb35d4186abbd6d2a1d1c98fb21e8b504285547786116dff480a6f269e": {
       "inferenceSteps": 8
+    },
+    "ed0e2624347ebb5872012422c0fae941dc27ae94658d10523c19e1dbde6951ba": {
+      "inferenceSteps": 48,
+      "shift": 3
     }
   },
   "local.music.acestep/music.generate.base": {
@@ -51,6 +75,15 @@
       "planMetadata": true,
       "planStyle": false,
       "planLanguage": false
+    },
+    "920300127ca5deece6e28a19666ec0dd03231f250582f6e3db6857f2635944bf": {
+      "inferenceSteps": 48,
+      "planning": true,
+      "plannerModel": "acestep-5Hz-lm-1.7B",
+      "planMetadata": true,
+      "planStyle": false,
+      "planLanguage": false,
+      "shift": 3
     }
   },
   "local.music.acestep/music.generate.turbo": {
@@ -62,6 +95,14 @@
       "planLanguage": false
     },
     "700ba325074ed0135783c6970a25f5add26cdec8d274eb47ae79b41c48b82700": {
+      "inferenceSteps": 8,
+      "planning": true,
+      "plannerModel": "acestep-5Hz-lm-1.7B",
+      "planMetadata": true,
+      "planStyle": false,
+      "planLanguage": false
+    },
+    "1cf335ab3710df11ca813ec8ee220aa51cea48cc5ac70535bef5347214232e79": {
       "inferenceSteps": 8,
       "planning": true,
       "plannerModel": "acestep-5Hz-lm-1.7B",
@@ -85,6 +126,15 @@
       "planMetadata": true,
       "planStyle": false,
       "planLanguage": false
+    },
+    "83ad14e5c294aa220aee1ecab0bf6e854920c5c3e8b4edaafdd3d4daa92b333d": {
+      "inferenceSteps": 50,
+      "planning": true,
+      "plannerModel": "acestep-5Hz-lm-1.7B",
+      "planMetadata": true,
+      "planStyle": false,
+      "planLanguage": false,
+      "shift": 3
     }
   },
   "local.music.acestep/music.lego.base": {
@@ -102,21 +152,41 @@
       "planMetadata": true,
       "planStyle": false,
       "planLanguage": false
+    },
+    "d9b4ef3bbbba1915b456b857bceced657feba42c8844ae1ed198a12d3193e41d": {
+      "inferenceSteps": 48,
+      "planning": true,
+      "plannerModel": "acestep-5Hz-lm-1.7B",
+      "planMetadata": true,
+      "planStyle": false,
+      "planLanguage": false,
+      "shift": 3
     }
   },
   "local.music.acestep/music.repaint.base": {
     "c19483df10aeb48e6aa472ca51a3cd126b31fbb799fc2dddd37bf478f47c6ec7": {
       "inferenceSteps": 8
+    },
+    "a7e707b4a001e2d4d093c7ce2ff46fff13540366843f615d1809da4e51fb34f1": {
+      "inferenceSteps": 48,
+      "shift": 3
     }
   },
   "local.music.acestep/music.repaint.turbo": {
     "22707c5aa32223468698bded71de092ccdf59a55571221c0938625501744f73b": {
+      "inferenceSteps": 8
+    },
+    "6056e144179310f7d39fbd98be17f535f040a39a61d9ce075b63a931adf9f5f8": {
       "inferenceSteps": 8
     }
   },
   "local.music.acestep/music.repaint.xl-sft": {
     "49f1ebcdfcc4aac5bbf87b99e4ff1ceb136902f7d74335fdbcea158415a34105": {
       "inferenceSteps": 8
+    },
+    "a59a9b59ec6bca749fb5a531941bebb051b334c0a1846b8f202f6bf025c09da3": {
+      "inferenceSteps": 50,
+      "shift": 3
     }
   }
 }

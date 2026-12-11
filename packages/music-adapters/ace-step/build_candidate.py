@@ -6,10 +6,14 @@ from pathlib import Path
 import shutil
 import subprocess
 import tempfile
+from urllib.parse import quote
+
+from companion.model_resources import load_components, resource_id
+from prepare_runtime import BOOTSTRAP, COMPANION_FILES, write_official_examples
 
 SOURCE = Path(__file__).resolve().parent
 PLUGIN = "local.music.acestep"
-VERSION = "1.0.7"
+VERSION = "1.0.10"
 
 
 def sha(path: Path) -> str:
@@ -21,7 +25,7 @@ def write(path: Path, value) -> None:
     path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 
-def build(sdk: Path, output: Path) -> None:
+def build(sdk: Path, output: Path, engine_wheel: Path, engine_source: Path) -> None:
     repo = SOURCE.parents[2]
     standalone = repo.parent / "bgxiong-adapter-sdk"
     source_commit = subprocess.check_output(
@@ -36,6 +40,10 @@ def build(sdk: Path, output: Path) -> None:
         raise ValueError("The standalone SDK source has working changes")
     if output.exists():
         raise FileExistsError(output)
+    resource_file = SOURCE / "resources.json"
+    manifest = json.loads(resource_file.read_bytes())
+    if sha(engine_wheel) != manifest["engine"]["wheelSha256"]:
+        raise ValueError("Engine wheel does not match the locked upstream build")
     subprocess.run(["cargo", "build", "--offline", "--locked", "--release",
                     "--target", "wasm32-wasip2"], cwd=SOURCE / "adapter", check=True)
     cli = sdk / "runtime/bgx-adapter-v2.exe"
@@ -67,25 +75,39 @@ def build(sdk: Path, output: Path) -> None:
             raise RuntimeError(check.stdout.decode("utf-8") + check.stderr.decode("utf-8"))
         write(root / "sdk-check.json", json.loads(check.stdout))
         inventory = []
-        for name in ("server.py", "start-sidecar.ps1", "quality_bridge.py", "quality-fields.json", "model_resources.py"):
-            source = SOURCE / "companion" / name
+        sources = {name: SOURCE / "companion" / name for name in COMPANION_FILES}
+        sources.update({"model-catalog.json": resource_file, engine_wheel.name: engine_wheel})
+        for name, source in sources.items():
             target = root / "companion" / name
             target.parent.mkdir(exist_ok=True)
             shutil.copyfile(source, target)
             inventory.append({"path":target.relative_to(root).as_posix(),
                               "sha256":sha(target),"byteLength":str(target.stat().st_size)})
+        examples = root / "companion/examples.json"
+        write_official_examples(engine_source, manifest["engine"], examples)
+        inventory.append({"path":examples.relative_to(root).as_posix(), "sha256":sha(examples),
+                          "byteLength":str(examples.stat().st_size)})
         write(root / "companion-files.json", {"schemaVersion":1,"files":inventory})
-        resources = json.loads((SOURCE / "resources.json").read_bytes())["resources"]
-        entries = [
-            {"id":item["id"],"version":"1.5.0","kind":"dependency" if item["id"]=="ace-wheelhouse-cu128" else "model",
-             "sha256":item["sha256"],"byteLength":item["byteLength"],
-             "source":{"kind":"download","url":item["source"]}}
-            for item in resources
-        ]
-        required = [item["id"] for item in resources if item["kind"] == "zip"]
-        def model_files(model):
-            return [item["id"] for item in resources
-                    if item.get("target", "").startswith(f"checkpoints/{model}/")]
+        wheelhouse = next(entry for entry in manifest["resources"] if entry["id"] == "ace-wheelhouse-cu128")
+        resources = {wheelhouse["id"]: {
+            "id": wheelhouse["id"], "version": "1.5.0", "kind": "dependency",
+            "sha256": wheelhouse["sha256"], "byteLength": wheelhouse["byteLength"],
+            "source": {"kind": "download", "url": wheelhouse["source"]},
+        }}
+        components = load_components(resource_file)
+        for component in components.values():
+            for entry in component["files"]:
+                identity = resource_id(entry)
+                path = quote(entry["remotePath"], safe="/")
+                url = f"{component['mirrors'][0]}/{component['repo']}/resolve/{component['revision']}/{path}"
+                resources.setdefault(identity, {
+                    "id": identity, "version": "1.5.0", "kind": "model",
+                    "sha256": entry["sha256"], "byteLength": str(entry["byteLength"]),
+                    "source": {"kind": "download", "url": url},
+                })
+        required = list(dict.fromkeys([
+            wheelhouse["id"], *(resource_id(entry) for name in BOOTSTRAP for entry in components[name]["files"]),
+        ]))
         write(root / "local-runtime.json", {
             "schemaVersion":1,"packageId":PLUGIN,"version":VERSION,"displayName":"ACE-Step 1.5",
             "adapter":{"path":"package/adapter.wasm","sha256":sha(wasm)},
@@ -94,14 +116,12 @@ def build(sdk: Path, output: Path) -> None:
                          "executable":{"source":"code","path":"companion/start-sidecar.ps1"},
                          "pythonAbi":"cp312","concurrency":1,"device":"gpu","cancel":"none",
                          "readinessTimeoutMs":180000,"resourceIds":required}],
-            "models":[{"modelId":"acestep-v15-turbo","runtimeId":"ace-step-win-x64","resourceIds":required},
-                      {"modelId":"acestep-v15-base","runtimeId":"ace-step-win-x64",
-                       "resourceIds":required+model_files("acestep-v15-base")},
-                      {"modelId":"acestep-v15-xl-sft","runtimeId":"ace-step-win-x64",
-                       "resourceIds":required+model_files("acestep-v15-xl-sft")}],
-            "resources":entries,
+            "models":[{"modelId":component["id"],"runtimeId":"ace-step-win-x64",
+                       "resourceIds":[resource_id(entry) for entry in component["files"]]}
+                      for component in components.values() if component["kind"] != "dependency"],
+            "resources":list(resources.values()),
         })
-        shutil.copyfile(SOURCE / "resources.json", root / "resources.json")
+        shutil.copyfile(resource_file, root / "resources.json")
         shutil.copyfile(repo / "LICENSE", root / "LICENSE")
         shutil.copyfile(SOURCE / "README.md", root / "README.md")
         write(root / "build-receipt.json", {
@@ -120,5 +140,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--sdk-build", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--engine-wheel", type=Path, required=True)
+    parser.add_argument("--engine-source", type=Path, required=True)
     args = parser.parse_args()
-    build(args.sdk_build.resolve(), args.output.resolve())
+    build(args.sdk_build.resolve(), args.output.resolve(), args.engine_wheel.resolve(), args.engine_source.resolve())

@@ -6,10 +6,11 @@ import sys
 import tempfile
 import unittest
 from types import SimpleNamespace
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "companion"))
 from quality_bridge import CATALOG, JobPlanner, attach_controls, install_quality_controls, require_planner_checkpoint
+from results import write_generation_receipt
 from acestep.api import job_blocking_generation as jobs
 from acestep.api.http.release_task_models import GenerateMusicRequest
 from acestep.api.http.release_task_param_parser import RequestParser
@@ -83,6 +84,28 @@ class QualityBindings(unittest.TestCase):
                 require_planner_checkpoint(root)
             (root / "second.safetensors").touch()
             require_planner_checkpoint(root)
+
+    def test_receipt_records_consumed_values_without_free_form_text(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            audio = root / "output.wav"
+            audio.write_bytes(b"synthetic")
+            job = "297be828-360f-4cdc-99c7-d18d7abe0c99"
+            with patch.dict(os.environ, {"ACESTEP_TMPDIR": directory}):
+                write_generation_receipt(
+                    request=SimpleNamespace(model="acestep-v15-turbo", lm_negative_prompt="private lyric"),
+                    params=SimpleNamespace(inference_steps=8, seed=0, thinking=False, timesteps=[1, .5, 0],
+                        managed_planner_identity=None, dcw_enabled=False),
+                    config=SimpleNamespace(audio_format="wav", mp3_sample_rate=48000),
+                    result=SimpleNamespace(audios=[{"path": str(audio), "params": {"seed": 0}}]),
+                    job_id=job, declarations=CATALOG,
+                )
+            record = json.loads((root / "managed-receipts" / f"{job}.json").read_bytes())
+            self.assertEqual(record["parameters"]["seed"], 0)
+            self.assertFalse(record["parameters"]["dcw_enabled"])
+            self.assertEqual(record["parameters"]["timesteps"], [1, .5, 0])
+            self.assertNotIn("lm_negative_prompt", record["parameters"])
+            self.assertEqual(record["outputs"][0]["byteLength"], len(b"synthetic"))
 
 
 if __name__ == "__main__":

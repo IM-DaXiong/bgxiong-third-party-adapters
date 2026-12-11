@@ -37,8 +37,82 @@ fn compatible_quality(quality: &Value) -> Value {
     })
 }
 
+fn analysis_operation(model: &str, name: &str, label: &str, resume: &Value) -> (Value, Value, Value) {
+    let operation = format!("local.music.acestep/music.{name}");
+    let formatting = name == "format-text";
+    let example = name == "random-example";
+    let mut properties = json!({"schemaVersion":{"const":1}});
+    let mut controls = Vec::new();
+    if formatting {
+        for (key, label) in [("prompt", "曲风描述"), ("lyrics", "歌词")] {
+            properties[key] = json!({"type":"string","minLength":1,"maxLength":16000});
+            controls.push(json!({"fieldPointer":format!("/{key}"),"widget":"multiline",
+                "label":label,"description":"","group":"创作内容"}));
+        }
+    } else if example {
+        properties["sampleMode"] = json!({"type":"string","enum":["简易","自定义"],"default":"简易"});
+        controls.push(json!({"fieldPointer":"/sampleMode","widget":"select","label":"示例方式",
+            "description":"","group":"创作内容"}));
+    } else {
+        properties["sourceAudio"] = json!({"type":"string","minLength":1});
+    }
+    if !example && name != "audio-codes" {
+        let planner = quality::fields(model, "generate").find(|field| field["key"] == "plannerModel")
+            .expect("composition model selector");
+        properties["quality"] = json!({"type":"object","additionalProperties":false,
+            "properties":{"plannerModel":planner["schema"]}});
+        controls.push(json!({"fieldPointer":"/quality/plannerModel","widget":"select",
+            "label":planner["label"],"description":"","group":planner["group"]}));
+    }
+    let mut input_document = json!({
+        "$id":format!("https://bgxiong.local/ace-step/{model}/{name}.input.schema.json"),
+        "type":"object","required":if formatting || example {json!(["schemaVersion"])}
+            else {json!(["schemaVersion","sourceAudio"])},
+        "properties":properties,
+        "additionalProperties":false,"$defs":{"bgx-workbench-operation":{"const":operation}}
+    });
+    if formatting {
+        input_document["anyOf"] = json!([{"required":["prompt"]},{"required":["lyrics"]}]);
+    }
+    let input = schema(input_document.to_string());
+    let kind = match name { "audio-analysis" => "analysis", "audio-codes" => "codes",
+                            "random-example" => "example", _ => "format" };
+    let mut result_properties = json!({"schemaVersion":{"const":1},"kind":{"const":kind},
+        "audioCodes":{"type":"string","minLength":1,"maxLength":200000}});
+    if name == "audio-analysis" {
+        for key in ["caption","lyrics","key","timeSignature","language"] {
+            result_properties[key] = json!({"type":"string"});
+        }
+        for key in ["bpm","durationSec"] {
+            result_properties[key] = json!({"type":["number","null"],"exclusiveMinimum":0});
+        }
+    }
+    if formatting || example {
+        result_properties = json!({"schemaVersion":{"const":1},"kind":{"const":kind},
+            "caption":{"type":"string"},"lyrics":{"type":"string"}});
+    }
+    let output = schema(json!({
+        "$id":format!("https://bgxiong.local/ace-step/{name}.output.schema.json"),"type":"object",
+        "properties":result_properties,"required":if formatting || example {json!(["schemaVersion","kind","caption","lyrics"])}
+            else {json!(["schemaVersion","kind","audioCodes"])},
+        "additionalProperties":false
+    }).to_string());
+    let mut declaration = json!({"id":format!("{operation}.{model}"),"version":1,"label":label,
+        "inputSchema":reference(&input),"outputSchema":reference(&output),"resumeSchema":reference(resume),
+        "uiSchema":{"controls":controls},
+        "mediaSlots":if formatting || example {json!([])} else {json!([{"role":"source","inputPointer":"/sourceAudio","mediaKind":"audio",
+            "minCount":1,"maxCount":1}])},"outputSlots":[],
+        "execution":{"mode":if example {"synchronous"} else {"asynchronous"},"streaming":false,"cancellation":"unsupported",
+            "resumable":!example,"remoteIdempotency":false}});
+    if example {
+        declaration["resumeSchema"] = Value::Null;
+    }
+    (declaration, input, output)
+}
+
 fn main() {
     println!("cargo:rerun-if-changed=../companion/quality-fields.json");
+    println!("cargo:rerun-if-changed=../companion/generation-models.json");
     println!("cargo:rerun-if-changed=src/quality.rs");
     let sdk = PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").unwrap())
         .join("../../../../../bgxiong-adapter-sdk");
@@ -94,14 +168,16 @@ fn main() {
                 original_input["digest"].as_str().unwrap()
             );
             let operation_id = format!("local.music.acestep/music.{name}.{model}");
-            let mut old_quality = if matches!(name, "generate" | "lego" | "complete") {
+            let mut old_quality = if name == "generate" {
                 json!({"planning":false,"planMetadata":false,"planStyle":false,"planLanguage":false})
             } else { json!({}) };
             for (digest, historical_quality) in previous_quality.get(&operation_id).into_iter().flatten() {
                 document["$defs"][format!("bgx-compatible-input-{digest}")] =
                     compatible_quality(historical_quality);
             }
-            old_quality["inferenceSteps"] = json!(quality::TURBO_STEPS);
+            if supported.iter().any(|field| field["key"] == "inferenceSteps") {
+                old_quality["inferenceSteps"] = json!(quality::TURBO_STEPS);
+            }
             document["$defs"][previous] = compatible_quality(&old_quality);
             document["$defs"]["bgx-workbench-operation"] = json!({"const":standard_id});
             (
@@ -169,16 +245,23 @@ fn main() {
         ("lego", "续配指定轨"),
         ("complete", "多轨补全"),
     ];
-    let contracts = ["turbo", "base", "xl-sft"]
+    let contracts = quality::models()
         .into_iter()
-        .map(|model| {
-            let (operations, inputs): (Vec<_>, Vec<_>) = standard
+        .map(|profile| {
+            let model = profile["variant"].as_str().expect("declared DiT variant");
+            let (mut operations, mut inputs): (Vec<_>, Vec<_>) = standard
                 .iter()
-                .chain(track.iter().filter(|_| model == "base"))
+                .chain(track.iter().filter(|_| profile["trackOperations"] == true))
                 .flat_map(|(name, label)| [false,true].into_iter()
                     .map(|advanced| (*name, *label, advanced)))
                 .map(|(name, label, advanced)| operation(model, name, label, &resources[name], advanced))
                 .unzip();
+            for (name, label) in [("audio-analysis", "音频分析"), ("audio-codes", "提取语义码"),
+                                  ("format-text", "整理词曲"), ("random-example", "随机示例")] {
+                let (declaration, input, output) = analysis_operation(model, name, label, &resources["resume"]);
+                operations.push(declaration);
+                inputs.extend([input, output]);
+            }
             json!({"schemaVersion":2,"localId":model,"capabilityKey":"music.generate",
             "transportSlot":"generic","modelIds":[format!("acestep-v15-{model}")],
             "configurationSchema":reference(&resources["harness"]),"operations":operations,
