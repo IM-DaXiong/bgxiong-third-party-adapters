@@ -275,6 +275,9 @@ fn read_voice_page(host: &mut dyn Host, invocation: &Invocation, endpoint: &str,
     }
     let response = request(host, invocation, "GET", &url, json!({"kind":"none"}), true)?;
     let reply = parse_json(host, &response)?;
+    if reply.is_null() || reply.get("data") == Some(&Value::Null) && reply["has_more"] != true {
+        return Ok(json!({"schemaVersion":1,"items":[],"nextCursor":null}));
+    }
     let mut items = Vec::new();
     for file in reply["data"].as_array().ok_or(RESPONSE)? {
         if file["purpose"] == "voice" {
@@ -479,6 +482,12 @@ mod tests {
         assert_eq!(result["data"]["items"], json!([{
             "voiceId":"file-v-test","voiceUri":"file://file-v-test","label":"sample.wav","status":"active","expiresAt":-1
         }]));
+        host.remote_reply = b"null".to_vec();
+        let empty = manage_voice(&mut host, &invocation, &json!({
+            "operationId":"std/speech.voices.list","operationVersion":2,
+            "input":{"schemaVersion":1}
+        })).unwrap();
+        assert_eq!(empty["data"], json!({"schemaVersion":1,"items":[],"nextCursor":null}));
     }
 
     #[test]

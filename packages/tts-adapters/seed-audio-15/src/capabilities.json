@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "pluginId": "local.bgx.seed-audio-15",
-  "pluginVersion": "1.1.5",
+  "pluginVersion": "1.1.6",
   "capabilityContracts": [
     {
       "schemaVersion": 2,
