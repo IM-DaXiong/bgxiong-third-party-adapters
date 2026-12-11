@@ -220,8 +220,9 @@ def validated_packages(args, zip_directory=None):
     seen, packages = set(), []
     for entry in eligible['packages']:
         resource = entry.get('resourceVersion')
+        music = entry.get('managedMusic') is True
         fields(entry, 'pluginId version newInstall hostVersionRange upgradeFrom evidence'
-               + (' resourceVersion' if resource is not None else ''))
+               + (' resourceVersion' if resource is not None else '') + (' managedMusic' if music else ''))
         plugin, version = entry['pluginId'], entry['version']
         if not isinstance(plugin, str) or not re.fullmatch(r'[a-z0-9._-]+', plugin) or not stable_version(version):
             raise ValueError('Invalid package identity or prerelease')
@@ -231,7 +232,9 @@ def validated_packages(args, zip_directory=None):
         seen.add(identity)
         locked = inventory.get(identity)
         managed = resource is not None
-        expected_kind = 'speechManaged' if managed else 'installable'
+        if music and (managed or plugin != 'local.music.acestep'):
+            raise ValueError('Managed music is limited to the ACE-Step owner')
+        expected_kind = 'speechManaged' if managed else 'musicManaged' if music else 'installable'
         if not locked or locked['kind'] != expected_kind:
             raise ValueError(f'Online qualification is out of date for {plugin}@{version}; '
                              'register evidence for the current ZIP before signing latest.json')
@@ -269,6 +272,8 @@ def validated_packages(args, zip_directory=None):
         with zipfile.ZipFile(zip_path) as z:
             expected = {f['path']: f for f in locked['files'] if Path(f['path']).name != 'WHERE-TO-INSTALL.txt'}
             install_files = {'provisioning.json', 'prepare-resources.ps1'} if managed else {'adapter-install.json'}
+            if music:
+                install_files = {'local-runtime.json', 'companion-files.json', 'provision.py', 'SHA256SUMS.txt'}
             if len(z.namelist()) != len(expected) or set(z.namelist()) != set(expected) or not install_files <= expected.keys():
                 raise ValueError('ZIP inventory/envelope differs from lock')
             for path, f in expected.items():
@@ -281,6 +286,13 @@ def validated_packages(args, zip_directory=None):
                 provisioning = json.loads(z.read('provisioning.json'))
                 if (provisioning['pluginId'], provisioning['pluginVersion'], provisioning['version']) != (plugin, version, resource):
                     raise ValueError('ZIP managed speech resource identity differs')
+            if music:
+                descriptor = json.loads(z.read('local-runtime.json'))
+                adapter = descriptor['adapter']
+                if ((descriptor['packageId'], descriptor['version']) != identity
+                        or adapter['path'] != 'package/adapter.wasm'
+                        or adapter['sha256'] != digest(z.read(adapter['path']))):
+                    raise ValueError('ZIP managed music runtime identity differs')
         sha256 = digest(data)
         if evidence.get('kind') == 'ownerAuthorizedWithoutFirstInstall' and not entry['newInstall']:
             raise ValueError(f'Owner first-install authorization cannot be used for upgrade-only entry: {plugin}@{version}')
@@ -295,6 +307,8 @@ def validated_packages(args, zip_directory=None):
         if not managed and not owner_batch:
             validate_installed_upgrades(entry, evidence, len(data), sha256)
         dependencies = [{'kind': 'sdkSpeech', 'resourceVersion': resource}] if managed else []
+        if music:
+            dependencies = [{'kind': 'managedMusic'}]
         packages.append({'pluginId':plugin,'version':version,'displayName':manifest['displayName'],
             'newInstall':entry['newInstall'],'hostVersionRange':host,'protocolVersion':2,
             'upgradeFrom':entry['upgradeFrom'],'dependencies':dependencies,'file':name,'bytes':len(data),'sha256':sha256})

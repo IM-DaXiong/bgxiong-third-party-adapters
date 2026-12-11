@@ -56,10 +56,13 @@ def locked_packages() -> list[tuple[str, list[tuple[str, bytes]]]]:
     eligibility = json.loads(eligibility_file.read_text(encoding="utf-8-sig")) if eligibility_file.is_file() else {}
     online_speech = {(item["pluginId"], item["version"]) for item in eligibility.get("packages", [])
                      if item.get("resourceVersion")}
+    online_music = {(item["pluginId"], item["version"]) for item in eligibility.get("packages", [])
+                    if item.get("managedMusic") is True}
     for package in lock["packages"]:
         plugin, version = package["pluginId"], package["version"]
         managed = package.get("kind") == "speechManaged" and (plugin, version) in online_speech
-        if package.get("kind") != "installable" and not managed:
+        music = package.get("kind") == "musicManaged" and (plugin, version) in online_music
+        if package.get("kind") != "installable" and not (managed or music):
             continue
         if not re.fullmatch(r"[a-z0-9._-]+", plugin) or not re.fullmatch(r"[0-9A-Za-z.+-]+", version):
             raise PackError(f"Unsafe package identity: {plugin!r}@{version!r}")
@@ -90,6 +93,8 @@ def locked_packages() -> list[tuple[str, list[tuple[str, bytes]]]]:
         required = {"provisioning.json", "prepare-resources.ps1", "adapter-pack/manifest.json"} if managed else {
             "adapter-install.json", "package/manifest.json"
         }
+        if music:
+            required = {"local-runtime.json", "companion-files.json", "provision.py", "package/manifest.json", "SHA256SUMS.txt"}
         missing = required - {path for path, _ in files}
         if missing:
             problems.append(f"{name}: missing locked installation files: {', '.join(sorted(missing))}")
