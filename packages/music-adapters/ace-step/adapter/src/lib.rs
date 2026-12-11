@@ -414,19 +414,31 @@ fn query(host: &mut dyn Host, payload: &Value) -> Result<Value> {
                     analysis::result(operation, &files)?, Value::Null));
             }
             let mut outputs = Vec::new();
+            let details = payload["operationId"].as_str()
+                .filter(|operation| operation.starts_with("local.music.acestep/music."))
+                .and_then(|_| request_data(host, origin, "POST", "/managed_candidate_details",
+                    json_body(&json!({"task_id_list":[id]}))).ok());
+            let mut candidates = Vec::new();
             for result in files.iter().filter(|file| file["status"] == 1) {
-                if let Ok(output) = text(result, "file", RESPONSE)
-                    .and_then(|path| audio_output(host, origin, path))
-                {
+                let Ok(path) = text(result, "file", RESPONSE) else { continue };
+                if let Ok(output) = audio_output(host, origin, path) {
+                    if let Some(mut candidate) = details.as_ref().and_then(|value| value[path].as_object()).cloned() {
+                        candidate.insert("outputId".into(), output["media"]["id"].clone());
+                        candidates.push(Value::Object(candidate));
+                    }
                     outputs.push(output);
                 }
             }
             let primary = outputs.first().ok_or(RESPONSE)?["media"]["id"].clone();
+            let mut data = json!({"schemaVersion":1,"primaryOutputId":primary});
+            if !candidates.is_empty() {
+                data["candidates"] = Value::Array(candidates);
+            }
             Ok(query_result(
                 "succeeded",
                 token,
                 outputs,
-                json!({"schemaVersion":1,"primaryOutputId":primary}),
+                data,
                 Value::Null,
             ))
         }

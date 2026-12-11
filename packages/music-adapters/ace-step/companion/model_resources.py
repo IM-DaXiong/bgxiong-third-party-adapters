@@ -82,11 +82,17 @@ def stage_checkpoint(source: Path, checkpoints: Path, component: dict, blobs: di
         incoming = source / relative.relative_to(component["id"])
         target = checkpoints / relative
         digest = entry["sha256"]
-        cached = blobs.get(digest)
         if target.is_file():
             verify_file(target, entry)
         else:
             target.parent.mkdir(parents=True, exist_ok=True)
+            # Upstream reads model code and metadata from the runtime tree.
+            # Give these mutable paths their own verified copy.
+            if target.suffix != ".safetensors":
+                shutil.copyfile(incoming, target)
+                verify_file(target, entry)
+                continue
+            cached = blobs.get(digest)
             if cached is None:
                 managed = blob_store / digest if blob_store is not None else None
                 linked = False
@@ -101,5 +107,6 @@ def stage_checkpoint(source: Path, checkpoints: Path, component: dict, blobs: di
                 verify_file(target, entry)
             else:
                 os.link(cached, target)
-        blobs[digest] = target
+        if target.suffix == ".safetensors":
+            blobs[digest] = target
     verify_checkpoint(checkpoints / component["id"], component, verify_bytes=False)

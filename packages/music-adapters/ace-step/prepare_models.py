@@ -219,7 +219,9 @@ if __name__ == "__main__":
     selection.add_argument("--model", action="append", choices=components)
     selection.add_argument("--all", action="store_true")
     parser.add_argument("--plan", action="store_true")
-    parser.add_argument("--workers", type=int, choices=range(1, 5), default=2)
+    parser.add_argument("--workers", type=int, default=2)
     args = parser.parse_args()
+    if args.workers < 1:
+        parser.error("--workers must be positive")
     names = list(components) if args.all else list(dict.fromkeys(args.model))
     prepare(args.library.resolve(), [components[name] for name in names], plan=args.plan, workers=args.workers)

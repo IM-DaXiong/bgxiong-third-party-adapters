@@ -29,3 +29,13 @@ The per-operation controls in companion/quality-fields.json drive the input sche
 Run `python prepare_models.py --library <model-directory> --all --plan` to check planned bytes and available space on the selected volume. Omit `--plan` to prepare the snapshots. Use one or more `--model` arguments to select a subset. Run with the managed Python environment or a Python environment that provides `requests` and `filelock`. The model library uses same-volume hard links to share verified content between revision directories. Use an NTFS volume on Windows.
 
 The preparation command verifies the locked files and shard indices before registering the new runtime. Microsoft Windows application setup and reference-host validation have separate acceptance records.
+
+## Dataset and adaptation development checks
+
+Prepare a labeled dataset with `companion/dataset.py` in the managed Python environment. `companion/training.py` preprocesses the verified dataset, runs the selected trainer (`lora` or `lokr`), and records the trained files and exact base revision. Give each training run a new output directory.
+
+To stop an active training run, create an empty `stop` file in the run's output directory. The trainer observes the request between steps, leaves its existing checkpoints in place, and reports `cancelled.json`. Only completed runs write the registration receipt.
+
+Run `venv/Scripts/python.exe companion/adaptations.py --runtime <runtime root> --training <training output directory>` to register the final weights. The command verifies the export and prints the content ID for the workbench's adaptation field. The selected weight is applied and released within the queued job. An explicit weight of zero leaves the registered adapter inactive during inference. `tests/live_matrix.py --adaptation-check <LoRA ID> <LoKr ID>` exercises both registrations and subsequent unadapted jobs through the SDK.
+
+Advanced generation, cover, and repaint can request timed lyrics and alignment scores for each candidate. The result uses the fixed engine's cross-attention alignment. Advanced generation with a planner can also score the resulting audio with the engine's PMI and metadata scoring. The standard SDK operations retain their original audio result schema.

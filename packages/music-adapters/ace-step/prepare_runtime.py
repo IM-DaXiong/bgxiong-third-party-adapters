@@ -14,6 +14,7 @@ SOURCE = Path(__file__).resolve().parent
 COMPANION_FILES = (
     "start-sidecar.ps1", "server.py", "quality_bridge.py", "quality-fields.json",
     "generation-models.json", "model_resources.py", "runtime_models.py", "results.py", "dataset.py", "training.py",
+    "adaptations.py",
 )
 BOOTSTRAP = ("acestep-v15-turbo", "vae", "Qwen3-Embedding-0.6B")
 

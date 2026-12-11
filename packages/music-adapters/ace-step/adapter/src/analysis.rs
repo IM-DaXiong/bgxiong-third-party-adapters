@@ -14,6 +14,7 @@ pub fn configure(operation: &str, input: &Value, fields: &mut Map<String, Value>
         fields.insert(mode.into(), json!(true));
         if operation == FORMAT {
             fields.insert("use_format".into(), json!(true));
+            fields.insert("bgx_rewrite_lyrics".into(), json!(input["rewriteLyrics"] == true));
             for key in ["prompt", "lyrics"] {
                 if let Some(value) = input.get(key) {
                     fields.insert(key.into(), value.clone());

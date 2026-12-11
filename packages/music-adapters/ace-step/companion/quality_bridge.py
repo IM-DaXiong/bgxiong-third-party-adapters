@@ -3,13 +3,15 @@ import json
 import logging
 import math
 import os
+import re
 from functools import partial
 from pathlib import Path
 
 from fastapi import HTTPException
 
+from adaptations import for_job, verify_registered
 from model_resources import indexed_shards
-from results import write_generation_receipt
+from results import candidate_details, write_generation_receipt
 
 
 CATALOG = json.loads(Path(__file__).with_name("quality-fields.json").read_text("utf-8"))
@@ -37,11 +39,13 @@ def read_value(raw, schema):
         raise ValueError("outside supported range")
     if isinstance(value, str) and len(value) > schema.get("maxLength", math.inf):
         raise ValueError("text is too long")
+    if "pattern" in schema and not re.fullmatch(schema["pattern"], value):
+        raise ValueError("invalid identifier")
     return value
 
 
 def attach_controls(req, parser):
-    params, config = {}, {}
+    params, config, adaptation, results = {}, {}, {}, {}
     model = (req.model or "acestep-v15-turbo").removeprefix("acestep-v15-")
     operation = "generate" if req.task_type == "text2music" else req.task_type
     for row in CATALOG:
@@ -65,6 +69,10 @@ def attach_controls(req, parser):
             params[wire] = value
         elif target == "config":
             config[wire] = value
+        elif target == "adaptation":
+            adaptation[wire] = value
+        elif target == "results":
+            results[wire] = value
     if params.get("flow_edit_n_min", 0) > params.get("flow_edit_n_max", 1):
         raise HTTPException(422, detail="Flow edit start must precede end")
     if req.lm_model_path and req.lm_model_path not in PLANNERS:
@@ -81,8 +89,10 @@ def attach_controls(req, parser):
     format_only = str(parser.get("bgx_format_only")).lower() in ("true", "1")
     if format_only and not (req.thinking and req.use_format and (req.prompt or req.lyrics)):
         raise HTTPException(422, detail="Provide a caption or lyrics with composition planning to format")
+    rewrite_lyrics = str(parser.get("bgx_rewrite_lyrics")).lower() in ("true", "1")
     return req.model_copy(update={"managed_params": params, "managed_config": config,
-                                  "managed_format_only": format_only})
+                                  "managed_format_only": format_only, "managed_adaptation": adaptation,
+                                  "managed_results": results, "managed_original_lyrics": None if rewrite_lyrics else req.lyrics})
 
 
 class JobPlanner:
@@ -161,9 +171,21 @@ def install_quality_controls(weights):
 
     def generate(**kwargs):
         req = kwargs["req"]
-        if kwargs["llm_handler"] is not None and req.lm_repetition_penalty != 1:
-            kwargs["llm_handler"] = JobPlanner(kwargs["llm_handler"], req.lm_repetition_penalty)
-        result = run(**kwargs)
+        planner = kwargs["llm_handler"]
+        if planner is not None and req.lm_repetition_penalty != 1:
+            kwargs["llm_handler"] = JobPlanner(planner, req.lm_repetition_penalty)
+        adaptation = req.managed_adaptation
+        identity = adaptation.get("bgx_adaptation_id")
+        scale = adaptation.get("bgx_adaptation_scale", 1.0)
+        checkpoint = verify_registered(weights.parents[1], identity, req.model) if identity else None
+        handler = kwargs["dit_handler"]
+        params = kwargs["params"]
+        with for_job(handler, checkpoint, scale):
+            result = run(**kwargs)
+            if result.success:
+                params.managed_candidate_details = candidate_details(handler, planner, params, result,
+                    align=req.managed_results.get("bgx_aligned_lyrics", False),
+                    score=req.managed_results.get("bgx_candidate_quality", False))
         if result.success:
             try:
                 write_generation_receipt(request=req, params=kwargs["params"], config=kwargs["config"],
@@ -175,13 +197,19 @@ def install_quality_controls(weights):
 
     def result_with_actual_model(**kwargs):
         kwargs["lm_model_name"] = kwargs["params"].managed_planner_identity or "disabled"
-        return success(**kwargs)
+        result = success(**kwargs)
+        details = getattr(kwargs["params"], "managed_candidate_details", [])
+        if len(details) == len(result["audio_paths"]):
+            result["managed_candidate_details"] = {path: detail for path, detail in zip(result["audio_paths"], details) if detail}
+        return result
 
     def text_operation(**kwargs):
-        if kwargs["req"].managed_format_only:
+        req = kwargs["req"]
+        if req.managed_format_only:
             params = kwargs["params"]
             return {"managed_text_result": {"kind": "format", "caption": params.caption or "",
-                    "lyrics": params.lyrics or ""}, "audio_paths": []}
+                    "lyrics": req.managed_original_lyrics if req.managed_original_lyrics is not None else params.lyrics or ""},
+                    "audio_paths": []}
         return analysis(**kwargs)
 
     http.build_generate_music_request = request

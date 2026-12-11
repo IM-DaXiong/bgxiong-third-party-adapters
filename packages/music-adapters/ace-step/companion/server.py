@@ -62,8 +62,7 @@ def main():
     api_server.CUSTOM_EXAMPLE_DATA = examples["text2music"]
     app = api_server.create_app()
 
-    @app.post("/managed_text_result")
-    async def managed_text_result(request: Request):
+    async def accepted_job(request):
         body = await request.json()
         try:
             [identity] = body["task_id_list"]
@@ -73,6 +72,16 @@ def main():
         record = app.state.job_store.get(identity)
         if record is None:
             raise HTTPException(404, detail="Music task was not found")
+        return identity, record
+
+    @app.post("/managed_candidate_details")
+    async def managed_candidate_details(request: Request):
+        _, record = await accepted_job(request)
+        return api_server._wrap_response((record.result or {}).get("managed_candidate_details", {}))
+
+    @app.post("/managed_text_result")
+    async def managed_text_result(request: Request):
+        identity, record = await accepted_job(request)
         data = []
         if record.status == "succeeded":
             result = (record.result or {}).get("managed_text_result")
@@ -94,6 +103,7 @@ def main():
             ("/release_task", "POST"),
             ("/query_result", "POST"),
             ("/managed_text_result", "POST"),
+            ("/managed_candidate_details", "POST"),
             ("/create_random_sample", "POST"),
             ("/v1/audio", "GET"),
         }:

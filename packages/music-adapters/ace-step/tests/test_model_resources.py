@@ -66,13 +66,18 @@ class ModelResources(unittest.TestCase):
                 source = offline_root / identity
                 source.mkdir(parents=True)
                 (source / name).write_bytes(weight)
-                model = {"id": identity, "files": [resource(identity, name, weight)]}
+                (source / "config.json").write_bytes(b"{}")
+                model = {"id": identity, "files": [resource(identity, name, weight),
+                                                    resource(identity, "config.json", b"{}")]}
                 stage_checkpoint(source, model_root, model, blobs)
                 verify_checkpoint(model_root / identity, model)
             first, second = (model_root / identity / name for identity in ("first", "second"))
             self.assertTrue(first.samefile(second))
             self.assertFalse(first.samefile(offline_root / "first" / name))
             self.assertEqual(len(blobs), 1)
+            (model_root / "first/config.json").write_bytes(b"upstream rewrite")
+            self.assertEqual((model_root / "second/config.json").read_bytes(), b"{}")
+            self.assertEqual((offline_root / "first/config.json").read_bytes(), b"{}")
 
     def test_resume_requires_matching_range_and_restarts_for_full_response(self):
         cases = [(206, "bytes 2-3/4", b"cd", b"abcd"),
@@ -116,6 +121,29 @@ class ModelResources(unittest.TestCase):
                 self.assertTrue(known.samefile(recovered))
                 download.assert_not_called()
 
+    def test_insufficient_space_preserves_ready_models_and_partial_bytes(self):
+        weight = b"locked-weights"
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            ready = root / "first/revision/model.safetensors"
+            ready.parent.mkdir(parents=True)
+            ready.write_bytes(weight)
+            pending = resource("second", "model.safetensors", b"unavailable")
+            partial = root / ".blobs" / f'{pending["sha256"]}.part'
+            partial.parent.mkdir()
+            partial.write_bytes(b"una")
+            components = [
+                {"id": "first", "revision": "revision", "files": [resource("first", ready.name, weight)]},
+                {"id": "second", "revision": "revision", "files": [pending]},
+            ]
+            with patch("prepare_models.shutil.disk_usage", return_value=SimpleNamespace(free=0)), \
+                 patch("prepare_models.download_blob") as download:
+                with self.assertRaisesRegex(ValueError, "Insufficient space"):
+                    prepare(root, components, plan=False, workers=1)
+                download.assert_not_called()
+            self.assertEqual(ready.read_bytes(), weight)
+            self.assertEqual(partial.read_bytes(), b"una")
+
     def test_managed_switch_preserves_the_last_usable_handler_after_failure(self):
         class Handler:
             def __init__(self):
@@ -134,7 +162,7 @@ class ModelResources(unittest.TestCase):
             root = Path(directory)
             (root / "companion").mkdir()
             components = []
-            for identity in ("first", "second", "bad"):
+            for identity in ("first", "second", "bad", "vae", "Qwen3-Embedding-0.6B"):
                 model = root / "resources/checkpoints" / identity
                 model.mkdir(parents=True)
                 (model / "config.json").write_bytes(b"{}")
@@ -150,6 +178,12 @@ class ModelResources(unittest.TestCase):
             app = SimpleNamespace(AceStepHandler=Handler)
             RuntimeModels(root).install(app)
             initial = Handler()
+            weights = root / "resources/checkpoints"
+            self.assertIsNone(initial._ensure_models_present(checkpoint_path=weights, config_path="first",
+                prefer_source=None, vae_variant="official"))
+            with self.assertRaisesRegex(ValueError, "Unregistered ACE-Step VAE"):
+                initial._ensure_models_present(checkpoint_path=weights, config_path="first",
+                    prefer_source=None, vae_variant="unregistered")
             initial.initialize_service(config_path="first")
             state = SimpleNamespace(_config_path="first", handler=initial, _service_init_kwargs={})
             def select(name):

@@ -4,6 +4,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import socket
 import subprocess
@@ -45,6 +46,8 @@ def exercise(args):
     env = os.environ.copy()
     env.update(BGX_MANAGED_INSTANCE_ID=instance, BGX_TTS_SIDECAR_PORT=str(port),
                PYTHONUTF8="1", ACESTEP_OFFLOAD_TO_CPU="true", ACESTEP_OFFLOAD_DIT_TO_CPU="true")
+    if args.cpu:
+        env.update(ACESTEP_DEVICE="cpu", ACESTEP_LM_DEVICE="cpu", OMP_NUM_THREADS="8", MKL_NUM_THREADS="8")
     configuration = {"schemaVersion":1,"origin":origin,"instanceId":instance,"credentialSlot":"none"}
     host = dict(
         bindingId="ace-proof", bindingRevision=1, configurationRef="isolated-runtime", configuration=configuration,
@@ -89,8 +92,12 @@ def exercise(args):
         ("lego", "base", {"tracks":["bass"],"prompt":"Soft jazz"}),
         ("complete", "base", {"tracks":["bass","drums"],"prompt":"Soft jazz"}),
     ]
-    planner_matrix = args.compare_planners or args.model_matrix or args.switch_check
-    contracts = dispatch("caps", "capabilities", {}) if planner_matrix or args.analysis_check else None
+    if args.xl_tracks:
+        cases = [(name, "xl-base", options) for name, model, options in cases if model == "base"]
+    planner_matrix = (args.compare_planners or args.model_matrix or args.switch_check or args.adaptation_check
+                      or args.candidate_check or args.quality_check)
+    text_matrix = args.analysis_check or args.format_check
+    contracts = dispatch("caps", "capabilities", {}) if planner_matrix or text_matrix else None
     if planner_matrix:
         parameters = {
             "prompt": "Sparse warm piano in three-quarter time", "durationSec": 8,
@@ -102,6 +109,11 @@ def exercise(args):
         if args.model_matrix:
             variants = [model.removeprefix("acestep-v15-") for declaration in contracts["capabilityContracts"]
                         for model in declaration["modelIds"]]
+            if args.matrix_model:
+                missing = set(args.matrix_model) - set(variants)
+                if missing:
+                    raise ValueError(f"Undeclared diffusion variants: {sorted(missing)}")
+                variants = [variant for variant in variants if variant in args.matrix_model]
             planners = (None, "0.6B", "1.7B", "4B")
         elif args.switch_check:
             variants = ["turbo", "xl-sft", "turbo"]
@@ -113,7 +125,27 @@ def exercise(args):
                 "seed": 4242, "candidates": 1, "planStyle": False, "planLanguage": False}})
             for batch, variant in enumerate(variants) for planner in planners
         ]
-    elif args.analysis_check:
+        if args.adaptation_check:
+            quality = {"planning": False, "seed": 4242, "candidates": 1}
+            cases = [
+                (name, "turbo", {**parameters, "quality": {**quality, **changes}})
+                for name, changes in (
+                    ("base", {}),
+                    ("lora", {"adaptationId": args.adaptation_check[0], "adaptationScale": 0.6}),
+                    ("after-lora", {}),
+                    ("lokr", {"adaptationId": args.adaptation_check[1], "adaptationScale": 0.6}),
+                    ("disabled-lokr", {"adaptationId": args.adaptation_check[1], "adaptationScale": 0}),
+                    ("after-lokr", {}),
+                )
+            ]
+        if args.candidate_check:
+            cases = [("lyric-results", "turbo", {**parameters, "quality": {
+                "planning": False, "seed": 4242, "candidates": 2, "alignedLyrics": True}})]
+        if args.quality_check:
+            cases = [("quality-score", "turbo", {**parameters, "quality": {
+                "planning": True, "plannerModel": "acestep-5Hz-lm-0.6B", "seed": 4242,
+                "candidates": 1, "candidateQuality": True}})]
+    elif text_matrix:
         cases = [
             ("audio-codes", "turbo", {}),
             ("audio-analysis", "turbo", {"quality": {"plannerModel": "acestep-5Hz-lm-0.6B"}}),
@@ -124,6 +156,8 @@ def exercise(args):
                 "quality": {"plannerModel": "acestep-5Hz-lm-0.6B"}}),
             ("random-example", "turbo", {"sampleMode": "自定义"}),
         ]
+        if args.format_check:
+            cases = [row for row in cases if row[0] in {"format-text", "random-example"}]
     results = {}
     with (work / "runtime.log").open("w", encoding="utf-8") as log:
         process = subprocess.Popen([str(runtime / "venv/Scripts/python.exe"), str(runtime / "companion/server.py")],
@@ -148,7 +182,7 @@ def exercise(args):
                     continue
                 try:
                     model_id = f"acestep-v15-{model}"
-                    if args.analysis_check:
+                    if text_matrix:
                         wire_operation = "generate" if name == "render-codes" else name
                         operation_id = f"local.music.acestep/music.{wire_operation}.{model}"
                     else:
@@ -200,11 +234,40 @@ def exercise(args):
                             if is_text:
                                 assert not data["outputs"]
                                 assert data["data"].get("audioCodes") or data["data"].get("caption") or data["data"].get("lyrics")
+                                if name == "format-text" and args.format_check:
+                                    assert data["data"]["lyrics"] == parameters["lyrics"]
                                 results[name] = {"status":"passed","details":data["data"]}
                             else:
                                 assert any(o["media"]["id"] == data["data"]["primaryOutputId"]
                                            and o["media"]["kind"] == "audio" for o in data["outputs"])
                                 results[name] = {"status":"passed","outputs":data["outputs"]}
+                                if args.candidate_check:
+                                    details = data["data"].get("candidates", [])
+                                    write(work / f"{name}.details.json", details)
+                                    assert len(details) == 2
+                                    assert {item["outputId"] for item in details} == {o["media"]["id"] for o in data["outputs"]}
+                                    for item in details:
+                                        timestamps = re.findall(r"^\[(\d+):(\d+(?:\.\d+)?)\]", item.get("lyricsLrc", ""), re.M)
+                                        times = [int(minute) * 60 + float(second) for minute, second in timestamps]
+                                        assert times and times == sorted(times) and 0 <= times[0] <= times[-1] <= 8.1
+                                        assert item.get("alignmentScores")
+                                if args.quality_check:
+                                    [item] = data["data"]["candidates"]
+                                    write(work / f"{name}.details.json", item)
+                                    assert item["outputId"] == data["data"]["primaryOutputId"]
+                                    assert item["audioCodes"].startswith("<|audio_code_")
+                                    assert item["qualityScore"]["conditions"] and 0 <= item["qualityScore"]["overall"] <= 1
+                                if args.adaptation_check or args.model_matrix:
+                                    report = runtime / "jobs/managed-receipts" / f'{accepted["vendorTaskId"]}.json'
+                                    performed = json.loads(report.read_bytes())
+                                    expected_quality = parameters["quality"]
+                                    assert performed["dit"] == model_id
+                                    assert performed["planner"] == expected_quality.get("plannerModel")
+                                    if args.adaptation_check:
+                                        adaptation = expected_quality.get("adaptationId")
+                                        expected = {"id": adaptation, "scale": expected_quality["adaptationScale"]} if adaptation else None
+                                        assert performed["adaptation"] == expected
+                                    write(work / f"{name}.engine.json", performed)
                             print(name, "PASS", len(data["outputs"]), flush=True)
                             break
                         if data["status"] not in ("running", "queued"):
@@ -216,6 +279,8 @@ def exercise(args):
                 except Exception as error:
                     results[name] = {"status":"failed","error":str(error)}
                     print(name, "FAIL", error, flush=True)
+                finally:
+                    write(work / "results.json", results)
         finally:
             process.terminate()
             process.wait(timeout=20)
@@ -230,14 +295,25 @@ if __name__ == "__main__":
         parser.add_argument(f"--{key}", type=Path, required=True)
     parser.add_argument("--source", type=Path)
     parser.add_argument("--reference", type=Path)
+    parser.add_argument("--cpu", action="store_true", help="Put inference and planning on CPU on the test host")
     selection = parser.add_mutually_exclusive_group()
     selection.add_argument("--operation", choices=("generate", "cover", "repaint", "extract", "lego", "complete"))
     selection.add_argument("--compare-planners", action="store_true")
     selection.add_argument("--model-matrix", action="store_true")
     selection.add_argument("--switch-check", action="store_true")
     selection.add_argument("--analysis-check", action="store_true")
+    selection.add_argument("--format-check", action="store_true")
+    selection.add_argument("--xl-tracks", action="store_true")
+    selection.add_argument("--adaptation-check", nargs=2, metavar=("LORA_ID", "LOKR_ID"))
+    selection.add_argument("--candidate-check", action="store_true")
+    selection.add_argument("--quality-check", action="store_true")
+    parser.add_argument("--matrix-model", action="append", help="A diffusion variant to include with --model-matrix")
     parser.add_argument("--case-timeout", type=int, default=210)
     args = parser.parse_args()
-    if not args.source and not (args.compare_planners or args.model_matrix or args.switch_check) and args.operation != "generate":
+    if args.matrix_model and not args.model_matrix:
+        parser.error("--matrix-model requires --model-matrix")
+    text_only = (args.compare_planners or args.model_matrix or args.switch_check or args.format_check
+                 or args.adaptation_check or args.candidate_check or args.quality_check or args.operation == "generate")
+    if not args.source and not text_only:
         parser.error("--source is required for source-audio operations")
     exercise(args)

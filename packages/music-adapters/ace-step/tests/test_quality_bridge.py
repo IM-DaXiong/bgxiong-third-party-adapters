@@ -7,6 +7,7 @@ import tempfile
 import unittest
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
+from fastapi import HTTPException
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "companion"))
 from quality_bridge import CATALOG, JobPlanner, attach_controls, install_quality_controls, require_planner_checkpoint
@@ -31,8 +32,23 @@ class QualityBindings(unittest.TestCase):
                 if target in ("params", "config"):
                     cls = GenerationParams if target == "params" else GenerationConfig
                     self.assertIn(wire, cls.__dataclass_fields__)
+                elif target == "adaptation":
+                    default = row["schema"].get("default", "a" * 64)
+                    request = attach_controls(GenerateMusicRequest(task_type="text2music"), RequestParser({wire: default}))
+                    self.assertEqual(request.managed_adaptation[wire], default)
+                elif target == "results":
+                    request = attach_controls(GenerateMusicRequest(task_type="text2music"), RequestParser({wire: True}))
+                    self.assertTrue(request.managed_results[wire])
                 else:
                     self.assertIn(wire, GenerateMusicRequest.model_fields)
+
+    def test_adaptation_preserves_explicit_zero_and_rejects_a_path(self):
+        request = GenerateMusicRequest(task_type="text2music")
+        parsed = attach_controls(request, RequestParser({"bgx_adaptation_id": "a" * 64, "bgx_adaptation_scale": 0}))
+        self.assertEqual(parsed.managed_adaptation, {"bgx_adaptation_id": "a" * 64, "bgx_adaptation_scale": 0})
+        with self.assertRaises(HTTPException):
+            attach_controls(request, RequestParser({"bgx_adaptation_id": "../private"}))
+        self.assertEqual(attach_controls(request, RequestParser({})).managed_adaptation, {})
 
     def test_job_consumes_overrides_without_leaking_them_to_next_job(self):
         def setup(values):

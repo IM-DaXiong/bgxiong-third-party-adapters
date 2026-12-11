@@ -11,6 +11,19 @@ from dataset import load_verified_dataset
 from runtime_models import RuntimeModels
 
 
+class TrainingState(dict):
+    """Expose an isolated worker's stop request to the pinned trainer."""
+
+    def __init__(self, stop_file: Path):
+        super().__init__(should_stop=False)
+        self.stop_file = stop_file
+
+    def get(self, key, default=None):
+        if key == "should_stop" and self.stop_file.is_file():
+            return True
+        return super().get(key, default)
+
+
 def train(runtime: Path, dataset: Path, output: Path, model: str, kind: str, epochs: int, device: str) -> None:
     os.environ.update(HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1")
     from acestep import api_server
@@ -33,6 +46,7 @@ def train(runtime: Path, dataset: Path, output: Path, model: str, kind: str, epo
     output.mkdir(parents=True, exist_ok=False)
     tensors = output / "tensors"
     artifacts = output / "weights"
+    state = TrainingState(output / "stop")
     paths, status = builder.preprocess_to_tensors(handler, str(tensors), preprocess_mode=kind, progress_callback=print)
     if len(paths) != len(builder.samples):
         raise RuntimeError(status)
@@ -42,13 +56,17 @@ def train(runtime: Path, dataset: Path, output: Path, model: str, kind: str, epo
     trainer = (LoRATrainer(handler, LoRAConfig(), config) if kind == "lora"
                else LoKRTrainer(handler, LoKRConfig(), config))
     with (output / "training.jsonl").open("w", encoding="utf8") as log:
-        for step, loss, message in trainer.train_from_preprocessed(str(tensors)):
+        for step, loss, message in trainer.train_from_preprocessed(str(tensors), training_state=state):
             if not math.isfinite(loss):
                 raise RuntimeError("Training returned a non-finite loss")
             log.write(json.dumps({"step": step, "loss": loss, "message": message}, ensure_ascii=False) + "\n")
             log.flush()
             if message.startswith("❌"):
                 raise RuntimeError(message)
+    if state.get("should_stop"):
+        (output / "cancelled.json").write_text(json.dumps({"status": "cancelled", "kind": kind,
+            "modelId": model, "revision": snapshots.components[model]["revision"]}) + "\n", encoding="utf8")
+        return
     weights = []
     for path in artifacts.rglob("*.safetensors"):
         with path.open("rb") as stream:
@@ -58,7 +76,7 @@ def train(runtime: Path, dataset: Path, output: Path, model: str, kind: str, epo
         raise RuntimeError("Training did not produce adapter weights")
     (output / "receipt.json").write_text(json.dumps({
         "kind": kind, "modelId": model, "device": device, "samples": len(paths),
-        "epochs": epochs, "weights": weights,
+        "revision": snapshots.components[model]["revision"], "epochs": epochs, "weights": weights,
     }, indent=2) + "\n", encoding="utf8")
 
 

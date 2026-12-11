@@ -49,6 +49,9 @@ fn analysis_operation(model: &str, name: &str, label: &str, resume: &Value) -> (
             controls.push(json!({"fieldPointer":format!("/{key}"),"widget":"multiline",
                 "label":label,"description":"","group":"创作内容"}));
         }
+        properties["rewriteLyrics"] = json!({"type":"boolean","default":false});
+        controls.push(json!({"fieldPointer":"/rewriteLyrics","widget":"toggle",
+            "label":"改写歌词","description":"","group":"创作内容"}));
     } else if example {
         properties["sampleMode"] = json!({"type":"string","enum":["简易","自定义"],"default":"简易"});
         controls.push(json!({"fieldPointer":"/sampleMode","widget":"select","label":"示例方式",
@@ -130,6 +133,20 @@ fn main() {
         );
     }
     resources.insert("output".into(), read_schema(&profile, "output"));
+    let mut candidate_output: Value = serde_json::from_str(resources["output"]["schemaJson"].as_str().unwrap()).unwrap();
+    candidate_output["$id"] = json!("https://bgxiong.local/ace-step/candidates.output.schema.json");
+    candidate_output["properties"]["candidates"] = json!({"type":"array","maxItems":16,"items":{
+        "type":"object","additionalProperties":false,"required":["outputId"],"properties":{
+            "outputId":{"type":"string","minLength":1},"audioCodes":{"type":"string"},
+            "lyricsLrc":{"type":"string"},"alignmentUnavailable":{"type":"boolean"},
+            "qualityScore":{"type":"object","additionalProperties":false,"required":["overall","conditions"],
+                "properties":{"overall":{"type":"number","minimum":0,"maximum":1},
+                    "conditions":{"type":"object","additionalProperties":{"type":"number","minimum":0,"maximum":1}}}},
+            "alignmentScores":{"type":"object","additionalProperties":false,"properties":{
+                "planner":{"type":"number"},"diffusion":{"type":"number"}}}
+        }
+    }});
+    resources.insert("candidateOutput".into(), schema(candidate_output.to_string()));
     resources.insert("resume".into(), read_schema(&profile, "resume"));
     resources.insert(
         "harness".into(),
@@ -228,7 +245,7 @@ fn main() {
             }
         }
         let declaration = json!({"id":id,"version":1,"label":label,
-            "inputSchema":reference(&input),"outputSchema":reference(&resources["output"]),
+            "inputSchema":reference(&input),"outputSchema":reference(&resources[if advanced { "candidateOutput" } else { "output" }]),
             "resumeSchema":reference(&resources["resume"]),"uiSchema":{"controls":controls},
             "mediaSlots":slots,"outputSlots":[{"role":"audio","kind":"audio","minCount":1,"maxCount":16}],
             "execution":{"mode":"asynchronous","streaming":false,"cancellation":"unsupported",
@@ -265,7 +282,7 @@ fn main() {
             json!({"schemaVersion":2,"localId":model,"capabilityKey":"music.generate",
             "transportSlot":"generic","modelIds":[format!("acestep-v15-{model}")],
             "configurationSchema":reference(&resources["harness"]),"operations":operations,
-              "schemas":inputs.iter().chain([&resources["output"], &resources["resume"], &resources["harness"]]).collect::<Vec<_>>()})
+              "schemas":inputs.iter().chain([&resources["output"], &resources["candidateOutput"], &resources["resume"], &resources["harness"]]).collect::<Vec<_>>()})
         })
         .collect::<Vec<_>>();
     let declaration = json!({"schemaVersion":2,"pluginId":"local.music.acestep",

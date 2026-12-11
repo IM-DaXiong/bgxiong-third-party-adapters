@@ -42,6 +42,14 @@ class RuntimeModels:
             # Each managed snapshot keeps the code checked with its own weights.
             local_checkpoint(config_path, checkpoint_path)
 
+        def verify_runtime_models(_handler, *, checkpoint_path, config_path, prefer_source, vae_variant=None):
+            # The upstream bootstrap probe requires its default planner and may
+            # rewrite checkpoints even when Hugging Face is offline.
+            if vae_variant not in (None, "official"):
+                raise ValueError(f"Unregistered ACE-Step VAE variant: {vae_variant}")
+            for name in (config_path, "vae", "Qwen3-Embedding-0.6B"):
+                local_checkpoint(name, checkpoint_path)
+
         def select_generation_handler(*, app_state, requested_model, get_model_name, job_id, log_fn):
             current = get_model_name(app_state._config_path)
             if requested_model == current and app_state.handler.model is not None:
@@ -65,5 +73,6 @@ class RuntimeModels:
             return replacement, requested_model
 
         api_server._ensure_model_downloaded = local_checkpoint
+        handler_type._ensure_models_present = verify_runtime_models
         handler_type._sync_model_code_if_needed = staticmethod(verify_model_code)
         api_server.select_generation_handler = select_generation_handler
