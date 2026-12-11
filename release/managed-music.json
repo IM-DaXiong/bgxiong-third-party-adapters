@@ -1,0 +1,158 @@
+{
+  "schemaVersion": 1,
+  "packages": [
+    {
+      "pluginId": "local.music.acestep",
+      "version": "1.0.19",
+      "kind": "musicManaged",
+      "archive": {
+        "bytes": 2902927,
+        "sha256": "d20a1711a340c63896f169c01d9695f1881246d7c73c6881bc0f570ffc150bd0"
+      },
+      "validation": "sdk_desktop_and_signed_upgrade_validated",
+      "sourceManifest": "packages/music-adapters/ace-step/resources.json",
+      "files": [
+        {
+          "path": "LICENSE",
+          "source": "artifacts/current/local.music.acestep/1.0.19/LICENSE",
+          "sha256": "167618679a782bcde34af87d1f7c45afa2d11677d8c5d9f3ff540d4e5935a504"
+        },
+        {
+          "path": "README.md",
+          "source": "artifacts/current/local.music.acestep/1.0.19/README.md",
+          "sha256": "7c0c4c48c70e34e2c9e6f9be174d55fd577214249d3e1d348af048d24363f391"
+        },
+        {
+          "path": "SHA256SUMS.txt",
+          "source": "artifacts/current/local.music.acestep/1.0.19/SHA256SUMS.txt",
+          "sha256": "b59e04c17eadcef88136ef750408ac00dac93265a15e9fe0c3462be59f01a895"
+        },
+        {
+          "path": "build-receipt.json",
+          "source": "artifacts/current/local.music.acestep/1.0.19/build-receipt.json",
+          "sha256": "b2e04e39f2d0cb100e37ff68d4c77876b69269b6a74f6cace4e4d6799358ab3e"
+        },
+        {
+          "path": "companion-files.json",
+          "source": "artifacts/current/local.music.acestep/1.0.19/companion-files.json",
+          "sha256": "39fb6bd6b0eee8417560604e9fb2a82d5f6f5c61cc5e8f570b71482cacab6260"
+        },
+        {
+          "path": "companion/ace_step-1.5.0-py3-none-any.whl",
+          "source": "artifacts/current/local.music.acestep/1.0.19/companion/ace_step-1.5.0-py3-none-any.whl",
+          "sha256": "9ae4eab042cb973b2e11d50fdd78e1fccccff9906b6e966f01e26711768afe6c"
+        },
+        {
+          "path": "companion/adaptations.py",
+          "source": "artifacts/current/local.music.acestep/1.0.19/companion/adaptations.py",
+          "sha256": "cf84102e3f39917f87ec9c9d6581135951e3133dda45eff68e1ee2d9b7892a26"
+        },
+        {
+          "path": "companion/dataset.py",
+          "source": "artifacts/current/local.music.acestep/1.0.19/companion/dataset.py",
+          "sha256": "3e2b78e0258f438c11fc1ae725182f7c1e22ca2e5f1c2a5ef4c027744feabaf8"
+        },
+        {
+          "path": "companion/examples.json",
+          "source": "artifacts/current/local.music.acestep/1.0.19/companion/examples.json",
+          "sha256": "f3b48b6b7255a014fad76e5ff77670cf8a7c97c19aadb62f2fffeededb6fe0ce"
+        },
+        {
+          "path": "companion/generation-models.json",
+          "source": "artifacts/current/local.music.acestep/1.0.19/companion/generation-models.json",
+          "sha256": "a5ebbb53a1cd0d35389ed11f2ec1a033cf42f218ea7cbd4c75205e4badeb6653"
+        },
+        {
+          "path": "companion/model-catalog.json",
+          "source": "artifacts/current/local.music.acestep/1.0.19/companion/model-catalog.json",
+          "sha256": "b902832285bc5f42804cd8540d79a5bcb0f70dad379d265d650e5ab7863aa11a"
+        },
+        {
+          "path": "companion/model_resources.py",
+          "source": "artifacts/current/local.music.acestep/1.0.19/companion/model_resources.py",
+          "sha256": "1c3a863746af0811c4af7bc6214e0da58ff328fb8aae22f71644cb05515bb1be"
+        },
+        {
+          "path": "companion/quality-fields.json",
+          "source": "artifacts/current/local.music.acestep/1.0.19/companion/quality-fields.json",
+          "sha256": "5a613bbfb63eea076e389fa0d14a82dc4356a8c1a6e3543cae61aaa15e681ee3"
+        },
+        {
+          "path": "companion/quality_bridge.py",
+          "source": "artifacts/current/local.music.acestep/1.0.19/companion/quality_bridge.py",
+          "sha256": "07fa82fa3dd36193f513738cc3663e1b009c32fd13ba5ba01612fbda110eba59"
+        },
+        {
+          "path": "companion/results.py",
+          "source": "artifacts/current/local.music.acestep/1.0.19/companion/results.py",
+          "sha256": "5048eab7712ef9b6d0c6d24bf958f0d9d03cecb4005842ed8698c445bed63c50"
+        },
+        {
+          "path": "companion/runtime_models.py",
+          "source": "artifacts/current/local.music.acestep/1.0.19/companion/runtime_models.py",
+          "sha256": "b57a5a0f51e0a5b7eef55684be8cc09fa588f852a0b76bf5c7ce73af370517f3"
+        },
+        {
+          "path": "companion/server.py",
+          "source": "artifacts/current/local.music.acestep/1.0.19/companion/server.py",
+          "sha256": "9c1918aed3081965bdfb83035b6f0d3ad4c4d9e623466fb7b34b2c960cd47a13"
+        },
+        {
+          "path": "companion/start-sidecar.ps1",
+          "source": "artifacts/current/local.music.acestep/1.0.19/companion/start-sidecar.ps1",
+          "sha256": "6ccb3a90b80b5d42257f4c449f93854269c7609ede783b791289042a8e7f44b9"
+        },
+        {
+          "path": "companion/training.py",
+          "source": "artifacts/current/local.music.acestep/1.0.19/companion/training.py",
+          "sha256": "69da9cafddb4d40d504ef6a88e80eeda369488b8bd4b30d49754ac84aa7a16e8"
+        },
+        {
+          "path": "local-runtime.json",
+          "source": "artifacts/current/local.music.acestep/1.0.19/local-runtime.json",
+          "sha256": "e2780f7e0aeb7e2c6c29779a65e63219195343dd5157a7ee51db6c693b325640"
+        },
+        {
+          "path": "package/adapter.wasm",
+          "source": "artifacts/current/local.music.acestep/1.0.19/package/adapter.wasm",
+          "sha256": "6fdf96efa7f6aaef60842d8cce0b0ce34919a5b4f31cc0f6c70fc5906114f5ac"
+        },
+        {
+          "path": "package/manifest.json",
+          "source": "artifacts/current/local.music.acestep/1.0.19/package/manifest.json",
+          "sha256": "ff87df8c1161c473e751809a76729a3c07cca570dd32da3b52c7f27687a29b96"
+        },
+        {
+          "path": "package/manifest.sha256",
+          "source": "artifacts/current/local.music.acestep/1.0.19/package/manifest.sha256",
+          "sha256": "da1c6bbcb75958528a3867f900054385aea134dab6610efeda247a84e9054471"
+        },
+        {
+          "path": "prepare_models.py",
+          "source": "artifacts/current/local.music.acestep/1.0.19/prepare_models.py",
+          "sha256": "07278b3ddff1bf2971a547269737d85ea28684a503eae00d7576cb32017625d6"
+        },
+        {
+          "path": "prepare_runtime.py",
+          "source": "artifacts/current/local.music.acestep/1.0.19/prepare_runtime.py",
+          "sha256": "e0d29df021ee4448aa7362ebe644685d0d0e02192b4059d02deb4976ca19dfe4"
+        },
+        {
+          "path": "provision.py",
+          "source": "artifacts/current/local.music.acestep/1.0.19/provision.py",
+          "sha256": "a0fe2ef0aa6a7c0c0697932095d293190e17718219a260c1c0751546edad43e0"
+        },
+        {
+          "path": "resources.json",
+          "source": "artifacts/current/local.music.acestep/1.0.19/resources.json",
+          "sha256": "b902832285bc5f42804cd8540d79a5bcb0f70dad379d265d650e5ab7863aa11a"
+        },
+        {
+          "path": "sdk-check.json",
+          "source": "artifacts/current/local.music.acestep/1.0.19/sdk-check.json",
+          "sha256": "57dca99f8b25d048847e1c50db9341038b0d670593101168dde6729875806531"
+        }
+      ]
+    }
+  ]
+}

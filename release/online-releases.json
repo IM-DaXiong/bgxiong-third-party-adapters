@@ -810,6 +810,28 @@
         }
       ],
       "evidence": "release/evidence/20261211-seed-audio-15-online-qualification.json"
+    },
+    {
+      "pluginId": "local.music.acestep",
+      "version": "1.0.19",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1212",
+      "upgradeFrom": [
+        {
+          "version": "1.0.4",
+          "manifestSha256": "7f728cd5db671bee2ecdfa09d884d9cae392a9a3f5ebf773b087d166e5b93243"
+        },
+        {
+          "version": "1.0.6",
+          "manifestSha256": "96b12af0127978d0a76ad63e87306bbe372496a3d423ea80251defe0dc8fdec3"
+        },
+        {
+          "version": "1.0.16",
+          "manifestSha256": "0c2ec69552755be06210faf6d6c3f9cdc73245d0684f269249e2e0108eb482fb"
+        }
+      ],
+      "managedMusic": true,
+      "evidence": "release/evidence/20261212-ace-step-1.0.19-windows.json"
     }
   ]
 }

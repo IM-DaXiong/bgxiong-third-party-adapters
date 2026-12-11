@@ -178,18 +178,24 @@ def assemble(packages, staging: Path) -> dict[str, tuple[int, str]]:
     for name, files in packages:
         target = staging / name
         published = published_bytes(name, files)
-        if published is None and "adapter-pack/manifest.json" in dict(files):
-            manifest = json.loads(dict(files)["adapter-pack/manifest.json"])
+        contents = dict(files)
+        managed_manifest = "adapter-pack/manifest.json" if "provisioning.json" in contents else (
+            "package/manifest.json" if "provision.py" in contents and "local-runtime.json" in contents else None
+        )
+        if published is None and managed_manifest in contents:
+            manifest = json.loads(contents[managed_manifest])
             plugin, version = manifest["pluginId"], manifest["version"]
             if name != f"{plugin}-{version}.zip":
-                raise PackError(f"Managed speech ZIP identity differs: {name}")
+                raise PackError(f"Managed runtime ZIP identity differs: {name}")
             frozen = archive_checkout(ROOT) / "artifacts" / "current" / plugin / f"{version}.zip"
+            if not frozen.is_file() and managed_manifest == "package/manifest.json":
+                restore_managed_music_zip(plugin, version, name, frozen)
             with zipfile.ZipFile(frozen) as archive:
                 names = archive.namelist()
                 if len(names) != len(files) or set(names) != {path for path, _ in files}:
-                    raise PackError(f"Managed speech ZIP inventory differs from the release lock: {name}")
+                    raise PackError(f"Managed runtime ZIP inventory differs from the release lock: {name}")
                 if any(archive.read(path) != content for path, content in files):
-                    raise PackError(f"Managed speech ZIP contents differ from the release lock: {name}")
+                    raise PackError(f"Managed runtime ZIP contents differ from the release lock: {name}")
             published = frozen.read_bytes()
         if published is None:
             write_archive(target, files)
@@ -205,6 +211,30 @@ def assemble(packages, staging: Path) -> dict[str, tuple[int, str]]:
     sums = "".join(f"{digest}  {name}\n" for name, (_, digest) in inventory.items())
     (staging / "SHA256SUMS.txt").write_bytes(sums.encode("utf-8"))
     return inventory
+
+
+def restore_managed_music_zip(plugin: str, version: str, name: str, destination: Path) -> None:
+    import tempfile
+    import urllib.request
+
+    matches = [item for item in managed_music_packages(ROOT)
+               if (item["pluginId"], item["version"]) == (plugin, version)]
+    if len(matches) != 1:
+        raise PackError(f"Managed music archive is missing its release lock: {name}")
+    release = matches[0]["archive"]
+    url = f"https://github.com/IM-DaXiong/bgxiong-third-party-adapters/releases/download/{plugin}-v{version}/{name}"
+    with urllib.request.urlopen(url, timeout=60) as response:
+        data = response.read(release["bytes"] + 1)
+    if len(data) != release["bytes"] or sha256(data) != release["sha256"]:
+        raise PackError(f"Managed music archive differs from the public lock: {name}")
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(dir=destination.parent, delete=False) as file:
+        temporary = Path(file.name)
+        file.write(data)
+    try:
+        temporary.replace(destination)
+    finally:
+        temporary.unlink(missing_ok=True)
 
 
 def publish(packages, *, qualification=False, check=False, local_only=False,
