@@ -38,6 +38,8 @@ def exercise(args):
         with path.open("rb") as stream:
             name = hashlib.file_digest(stream, "sha256").hexdigest() + ".wav"
         fixtures[role] = {"id": role, "path": path, "name": name}
+    if args.cover_factors and fixtures["source"]["name"] == fixtures["reference"]["name"]:
+        raise ValueError("Cover comparison requires different original and reference audio")
     with socket.socket() as local:
         local.bind(("127.0.0.1", 0))
         port = local.getsockname()[1]
@@ -94,10 +96,17 @@ def exercise(args):
     ]
     if args.xl_tracks:
         cases = [(name, "xl-base", options) for name, model, options in cases if model == "base"]
+    if args.cover_factors:
+        cases = [(name, "turbo", {"prompt":"Acoustic piano waltz with soft brushed drums", "durationSec":8,
+            "lyrics":"[Verse]\nMorning light along the shore\nLittle waves return once more", "language":"en",
+            "outputFormat":"mp3", "quality":{"seed":0,"candidates":1,"coverStrength":retention,
+                "coverNoiseStrength":noise,"normalize":False,"fadeIn":0.15,"mp3SampleRate":44100,"mp3Bitrate":"192k"}})
+            for name, retention, noise in (("cover-baseline", 0.9, 0.35), ("cover-lower-retention", 0.55, 0.35),
+                                          ("cover-higher-noise", 0.9, 0.75))]
     planner_matrix = (args.compare_planners or args.model_matrix or args.switch_check or args.adaptation_check
                       or args.candidate_check or args.quality_check)
     text_matrix = args.analysis_check or args.format_check
-    contracts = dispatch("caps", "capabilities", {}) if planner_matrix or text_matrix or args.steps else None
+    contracts = dispatch("caps", "capabilities", {}) if planner_matrix or text_matrix or args.steps or args.cover_factors else None
     if planner_matrix:
         parameters = {
             "prompt": "Sparse warm piano in three-quarter time", "durationSec": 8,
@@ -186,8 +195,8 @@ def exercise(args):
                         wire_operation = "generate" if name == "render-codes" else name
                         operation_id = f"local.music.acestep/music.{wire_operation}.{model}"
                     else:
-                        operation = "generate" if planner_matrix else name
-                        operation_id = (f"local.music.acestep/music.{operation}.{model}" if planner_matrix or args.steps
+                        operation = "generate" if planner_matrix else "cover" if args.cover_factors else name
+                        operation_id = (f"local.music.acestep/music.{operation}.{model}" if planner_matrix or args.steps or args.cover_factors
                                         else f"std/music.{operation}")
                     identity = {"modelId":model_id,"capabilityKey":"music.generate",
                                 "operationId":operation_id,"operationVersion":1}
@@ -207,7 +216,7 @@ def exercise(args):
                     if not planner_matrix and name not in ("generate", "render-codes", "format-text", "random-example"):
                         used_roles.append("source")
                         parameters["sourceAudio"] = "source"
-                    if args.reference and name in ("generate", "cover"):
+                    if args.reference and (name in ("generate", "cover") or args.cover_factors):
                         used_roles.append("reference")
                         parameters["referenceAudio"] = "reference"
                     media = [
@@ -264,7 +273,7 @@ def exercise(args):
                                     assert item["outputId"] == data["data"]["primaryOutputId"]
                                     assert item["audioCodes"].startswith("<|audio_code_")
                                     assert item["qualityScore"]["conditions"] and 0 <= item["qualityScore"]["overall"] <= 1
-                                if args.adaptation_check or args.model_matrix:
+                                if args.adaptation_check or args.model_matrix or args.cover_factors:
                                     report = runtime / "jobs/managed-receipts" / f'{accepted["vendorTaskId"]}.json'
                                     performed = json.loads(report.read_bytes())
                                     expected_quality = parameters["quality"]
@@ -274,6 +283,14 @@ def exercise(args):
                                         adaptation = expected_quality.get("adaptationId")
                                         expected = {"id": adaptation, "scale": expected_quality["adaptationScale"]} if adaptation else None
                                         assert performed["adaptation"] == expected
+                                    if args.cover_factors:
+                                        assert performed["parameters"]["audio_cover_strength"] == expected_quality["coverStrength"]
+                                        assert performed["parameters"]["cover_noise_strength"] == expected_quality["coverNoiseStrength"]
+                                        assert performed["outputs"][0]["seed"] == 0
+                                        assert performed["parameters"]["enable_normalization"] is False
+                                        assert performed["parameters"]["fade_in_duration"] == 0.15
+                                        assert performed["parameters"]["mp3_sample_rate"] == 44100
+                                        assert performed["parameters"]["mp3_bitrate"] == "192k"
                                     write(work / f"{name}.engine.json", performed)
                             print(name, "PASS", len(data["outputs"]), flush=True)
                             break
@@ -311,6 +328,7 @@ if __name__ == "__main__":
     selection.add_argument("--analysis-check", action="store_true")
     selection.add_argument("--format-check", action="store_true")
     selection.add_argument("--xl-tracks", action="store_true")
+    selection.add_argument("--cover-factors", action="store_true")
     selection.add_argument("--adaptation-check", nargs=2, metavar=("LORA_ID", "LOKR_ID"))
     selection.add_argument("--candidate-check", action="store_true")
     selection.add_argument("--quality-check", action="store_true")
@@ -324,4 +342,6 @@ if __name__ == "__main__":
                  or args.adaptation_check or args.candidate_check or args.quality_check or args.operation == "generate")
     if not args.source and not text_only:
         parser.error("--source is required for source-audio operations")
+    if args.cover_factors and not args.reference:
+        parser.error("--cover-factors requires distinct source and reference audio")
     exercise(args)

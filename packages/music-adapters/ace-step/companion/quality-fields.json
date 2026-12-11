@@ -55,7 +55,7 @@
   {"key": "fadeOut", "wire": "fade_out_duration", "label": "淡出（秒）", "group": "声音输出", "target": "params", "schema": {"type": "number", "minimum": 0, "maximum": 10, "examples": [0, 0.5, 2, 5], "default": 0}, "widget": "number"},
   {"key": "latentShift", "wire": "latent_shift", "label": "解码前潜变量偏移", "group": "声音输出", "target": "params", "schema": {"type": "number", "minimum": -0.2, "maximum": 0.2, "examples": [-0.1, 0, 0.1], "default": 0}, "widget": "number"},
   {"key": "latentRescale", "wire": "latent_rescale", "label": "解码前潜变量倍率", "group": "声音输出", "target": "params", "schema": {"type": "number", "minimum": 0.5, "maximum": 1.5, "examples": [0.75, 1, 1.25], "default": 1}, "widget": "number"},
-  {"key": "mp3Bitrate", "wire": "mp3_bitrate", "label": "MP3 码率", "group": "声音输出", "target": "config", "schema": {"type": "string", "enum": ["64k", "96k", "128k", "192k", "256k", "320k"], "default": "128k"}, "widget": "select"},
-  {"key": "mp3SampleRate", "wire": "mp3_sample_rate", "label": "MP3 采样率（Hz）", "group": "声音输出", "target": "config", "schema": {"type": "integer", "enum": [16000, 22050, 24000, 32000, 44100, 48000], "default": 48000}, "widget": "select"},
+  {"key": "mp3Bitrate", "wire": "mp3_bitrate", "label": "MP3 码率", "group": "声音输出", "target": "config", "schema": {"type": "string", "enum": ["128k", "192k", "256k", "320k"], "default": "128k"}, "widget": "select"},
+  {"key": "mp3SampleRate", "wire": "mp3_sample_rate", "label": "MP3 采样率（Hz）", "group": "声音输出", "target": "config", "schema": {"type": "integer", "enum": [44100, 48000], "default": 48000}, "widget": "select"},
   {"key": "candidates", "wire": "batch_size", "label": "候选作品数", "group": "声音输出", "target": "api", "schema": {"type": "integer", "minimum": 1, "maximum": 8, "examples": [1, 2, 4, 8], "default": 2}, "widget": "integer"}
 ]

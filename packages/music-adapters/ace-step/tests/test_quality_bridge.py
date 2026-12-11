@@ -16,6 +16,7 @@ from acestep.api import job_blocking_generation as jobs
 from acestep.api.http.release_task_models import GenerateMusicRequest
 from acestep.api.http.release_task_param_parser import RequestParser
 from acestep.api.server_utils import parse_timesteps
+from acestep.audio_utils import AudioSaver
 from acestep.inference import GenerationConfig, GenerationParams
 
 
@@ -59,15 +60,22 @@ class QualityBindings(unittest.TestCase):
                 lm_top_p=.9, parse_timesteps=parse_timesteps, is_instrumental=lambda _:False,
                 default_dit_instruction="generate", task_instructions={})
         custom = setup(dict(timesteps="1,.5,0", dcw_enabled="false", lm_top_p="1", use_cot_metas="false",
-                            sampler_mode="heun", mp3_bitrate="320k", mp3_sample_rate="24000"))
+                            sampler_mode="heun", mp3_bitrate="320k", mp3_sample_rate="44100"))
         self.assertEqual(custom.params.timesteps, [1,.5,0])
         self.assertEqual(custom.params.sampler_mode, "heun")
         self.assertEqual(custom.params.lm_top_p, 1)
         self.assertFalse(custom.params.dcw_enabled)
         self.assertFalse(custom.params.use_cot_metas)
-        self.assertEqual((custom.config.mp3_bitrate,custom.config.mp3_sample_rate), ("320k",24000))
+        self.assertEqual((custom.config.mp3_bitrate,custom.config.mp3_sample_rate), ("320k",44100))
         self.assertEqual(setup({}).params.dcw_enabled, GenerationParams().dcw_enabled)
         self.assertIsNone(setup({"timesteps":""}).params.timesteps)
+
+    def test_mp3_controls_match_the_encoder_allowlists(self):
+        declared = {row["wire"]: row["schema"] for row in CATALOG}
+        self.assertEqual(set(declared["mp3_sample_rate"]["enum"]), AudioSaver.MP3_ALLOWED_SAMPLE_RATES)
+        self.assertEqual(set(declared["mp3_bitrate"]["enum"]), AudioSaver.MP3_ALLOWED_BITRATES)
+        with self.assertRaises(HTTPException):
+            attach_controls(GenerateMusicRequest(task_type="cover"), RequestParser({"mp3_sample_rate": 24000}))
 
     def test_planner_penalty_is_bound_to_one_job(self):
         callback=Mock()
