@@ -191,9 +191,23 @@ fn request_fields(payload: &Value) -> Result<Map<String, Value>> {
     }
     let quality = &input["quality"];
     for field in quality::fields(model, operation) {
-        if let Some(value) = quality.get(field.key).or_else(|| field.schema.get("default")) {
-            fields.insert(field.wire.into(), value.clone());
+        if let Some(value) = quality.get(field["key"].as_str().unwrap()).or_else(|| field["schema"].get("default")) {
+            fields.insert(field["wire"].as_str().unwrap().into(), value.clone());
         }
+    }
+    if let Some(schedule) = fields.get("timesteps").and_then(Value::as_str) {
+        let mut previous = 2.0;
+        for entry in schedule.split(',').filter(|_| !schedule.trim().is_empty()) {
+            let time: f64 = entry.trim().parse().map_err(|_| ("INVALID_INPUT", "时间步须为从大到小排列的 0 至 1 数值"))?;
+            if !(0.0..=1.0).contains(&time) || time >= previous || (previous == 2.0 && time == 0.0) {
+                return Err(("INVALID_INPUT", "时间步须为从大到小排列的 0 至 1 数值"));
+            }
+            previous = time;
+        }
+    }
+    if matches!((fields.get("flow_edit_n_min").and_then(Value::as_f64), fields.get("flow_edit_n_max").and_then(Value::as_f64)),
+        (Some(start), Some(end)) if start > end) {
+        return Err(("INVALID_INPUT", "渐变起点不得晚于终点"));
     }
     if quality.get("seed").is_some() {
         fields.insert("use_random_seed".into(), json!(false));

@@ -30,6 +30,82 @@ fn contract() -> CapabilityContractV2 {
 }
 
 #[test]
+fn v2_carries_vendor_music_text_timed_lyrics_and_training_artifacts() {
+    const NAMESPACE: &str = "local.music.acestep";
+    let mut declaration = serde_json::to_value(contract()).unwrap();
+    let template = declaration["operations"][0].clone();
+    declaration["capabilityKey"] = json!("local.music.acestep/tools");
+
+    let media = |role: &str, id: &str, kind: &str, mime: &str, name: &str| {
+        json!({"kind":"media","role":role,"media":{
+            "id":id,"kind":kind,"handle":format!("lease-{id}"),
+            "mime":mime,"fileName":name,"byteLength":"42"
+        }})
+    };
+    let cases = [
+        (
+            "analysis",
+            json!({"schemaVersion":1,"bpm":120}),
+            json!({"bpm":{"type":"integer","minimum":1}}),
+            vec![],
+        ),
+        (
+            "format",
+            json!({"schemaVersion":1}),
+            json!({}),
+            vec![("lyrics", "text", json!({"kind":"text","role":"lyrics","text":"Synthetic lyrics"}))],
+        ),
+        (
+            "timed-lyrics",
+            json!({"schemaVersion":1,"sourceOutputId":"candidate-2"}),
+            json!({"sourceOutputId":{"type":"string","minLength":1}}),
+            vec![("lrc", "file", media("lrc", "timed", "file", "text/plain", "lyrics.lrc"))],
+        ),
+        (
+            "train",
+            json!({"schemaVersion":1,"baseModelId":"acestep-v15-turbo"}),
+            json!({"baseModelId":{"type":"string","minLength":1}}),
+            vec![("weights", "file", media("weights", "trained", "file", "application/octet-stream", "adapter.safetensors"))],
+        ),
+    ];
+    for (name, data, metadata_properties, outputs) in cases {
+        let operation_id = format!("{NAMESPACE}/{name}");
+        let schema_id = format!("https://local.music.acestep.invalid/fixtures/{name}.json");
+        let mut properties = metadata_properties.as_object().unwrap().clone();
+        properties.insert("schemaVersion".into(), json!({"const":1}));
+        let schema_json = json!({
+            "$id":schema_id,"type":"object","properties":properties,
+            "required":properties.keys().collect::<Vec<_>>(),"additionalProperties":false
+        }).to_string();
+        let digest = bgx_adapter_v2_validator::hash_bytes(schema_json.as_bytes());
+        let mut candidate = declaration.clone();
+        candidate["schemas"].as_array_mut().unwrap().push(
+            json!({"id":schema_id,"digest":digest,"schemaJson":schema_json})
+        );
+        let mut operation = template.clone();
+        operation["id"] = json!(operation_id);
+        operation["outputSchema"] = json!({"id":schema_id,"digest":digest});
+        operation["outputSlots"] = json!(outputs.iter().map(|(role, kind, _)| {
+            json!({"role":role,"kind":kind,"minCount":1,"maxCount":1})
+        }).collect::<Vec<_>>());
+        candidate["operations"] = json!([operation]);
+        let vendor_contract = serde_json::from_value(candidate).unwrap();
+        let output_values: Vec<_> = outputs.iter().map(|(_, _, value)| value.clone()).collect();
+        let (transport, payload) = if name == "train" {
+            ("query", json!({"status":"succeeded","outputs":output_values,"data":data,"usage":null,
+                "progress":null,"terminalFailure":null,
+                "resumeToken":{"schemaVersion":1,"token":{"job":"training-fixture"}}}))
+        } else {
+            ("submit", json!({"kind":"completed","vendorTaskId":null,"appliedParams":null,
+                "outputs":output_values,"data":data,"usage":null}))
+        };
+        let result = serde_json::from_value(payload).unwrap();
+        validate_declared_result(&vendor_contract, &operation_id, 1, transport, &result)
+            .unwrap_or_else(|error| panic!("{operation_id}: {error}"));
+    }
+}
+
+#[test]
 fn submission_and_query_return_all_audio_candidates_through_v2() {
     let contract = contract();
     let mut mock = MockHost {
@@ -167,4 +243,25 @@ fn quality_settings_select_model_defaults_and_forward_user_values() {
     assert!(!fields.contains_key("guidance_scale"));
     assert!(!fields.contains_key("use_random_seed"));
     contract();
+}
+
+#[test]
+fn composition_inputs_match_task_and_preserve_explicit_values() {
+    let mut payload = json!({"modelId":"acestep-v15-turbo","operationId":"local.music.acestep/music.generate.turbo","input":{}});
+    let defaults = request_fields(&payload).unwrap();
+    assert_eq!(defaults["thinking"], true);
+    assert_eq!(defaults["lm_model_path"], "acestep-5Hz-lm-1.7B");
+    payload["input"] = json!({"quality":{"planning":false,"plannerModel":"acestep-5Hz-lm-4B","lmTemperature":0,"topP":1,"waveletCorrection":false,"variationSeed":0}});
+    let chosen = request_fields(&payload).unwrap();
+    assert_eq!(chosen["thinking"], false);
+    assert_eq!(chosen["lm_model_path"], "acestep-5Hz-lm-4B");
+    assert_eq!(chosen["lm_temperature"], 0);
+    assert_eq!(chosen["lm_top_p"], 1);
+    assert_eq!(chosen["dcw_enabled"], false);
+    assert_eq!(chosen["retake_seed"], 0);
+    payload["operationId"] = json!("std/music.cover");
+    let cover = request_fields(&payload).unwrap();
+    assert!(!cover.contains_key("thinking"));
+    assert!(cover.contains_key("flow_edit_morph"));
+    assert!(!cover.contains_key("repaint_mode"));
 }

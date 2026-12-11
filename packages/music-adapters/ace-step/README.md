@@ -17,3 +17,15 @@ Upstream documentation and model artifacts are published by ACE-Step. [API docum
 For a frozen SDK build, run `python build_candidate.py --sdk-build <SDK receipt directory> --output <new proof directory>`. The SDK checks the compiled guest before writing the candidate receipt. The resulting folder contains the V2 adapter and the hashed companion declaration for host integration testing.
 
 Prepare an isolated Windows CUDA runtime with `python prepare_runtime.py --python <Python 3.12> --archives <verified offline ZIP directory> --base <Base checkpoint directory> --output <new runtime directory>`. Pass --xl-sft with the pinned ACE-Music/acestep-v15-xl-sft snapshot to enable the XL model. The Base directory supplies all checkpoint files described in `resources.json`. Run `tests/live_matrix.py` with that runtime, the SDK receipt directory, the candidate, and a WAV fixture to exercise all six operations through the reference host.
+
+Version 1.0.6 enables the locally installed 5 Hz composition planner for text-to-music. Select Turbo with the 1.7B planner to start from a caption and lyrics. Separate musical structure tags and singable lines in the lyrics. For a cover, supply the original song with its melody as the source. A style reference is optional. To accompany a dry vocal, use Base Complete or Lego with the desired tracks.
+
+The per-operation controls in companion/quality-fields.json drive the input schema, numeric presets and engine bindings. The pinned HTTP facade omits several parameters exposed by the inference library. The managed companion binds these values to each individual request, including sampler, wavelet and output settings. The planner uses the Windows PyTorch backend. Selecting another packaged planner loads it between queued jobs.
+
+## Model library development checks
+
+`resources.json` records the official repository, revision, relative paths, sizes and SHA-256 digests for nine diffusion checkpoints, three planners, and two shared components. `tests/upstream-coverage.json` records the fixed upstream source and the installed wheel comparison. The 1.0.7 candidate still declares Turbo, Base and XL SFT for generation.
+
+Run `python prepare_models.py --library <model-directory> --all --plan` to check planned bytes and available space on the selected volume. Omit `--plan` to prepare the snapshots. Use one or more `--model` arguments to select a subset. Run with the managed Python environment or a Python environment that provides `requests` and `filelock`. The model library uses same-volume hard links to share verified content between revision directories. Use an NTFS volume on Windows.
+
+To prepare an isolated 1.0.7 runtime with the 4B planner, add `--model-library <model-directory> --model acestep-5Hz-lm-4B` to the existing `prepare_runtime.py` command. The installer verifies all locked files and the shard index before registering the new runtime. The application model library picker and the complete generation matrix are separate integration work.

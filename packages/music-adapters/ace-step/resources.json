@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "packageId": "local.music.acestep",
-  "version": "1.0.4",
+  "version": "1.0.7",
   "resources": [
     {
       "id": "ace-wheelhouse-cu128",
@@ -145,5 +145,798 @@
       "sha256": "a778e9dd942f5e8b2c09c55370782d318834432b03dabbcdf70e6ed49ad6358b",
       "byteLength": "3841215"
     }
-  ]
+  ],
+  "modelCatalog": {
+    "upstreamCommit": "ca1e85fe9430179831e6bc6be790c332190a3866",
+    "components": [
+      {
+        "id": "Qwen3-Embedding-0.6B",
+        "kind": "dependency",
+        "repo": "ACE-Music/Ace-Step1.5",
+        "revision": "19671f406d603126926c1b7e2adc169acbcade22",
+        "license": "MIT",
+        "mirrors": [
+          "https://huggingface.co",
+          "https://hf-mirror.com"
+        ],
+        "files": [
+          {
+            "path": "Qwen3-Embedding-0.6B/added_tokens.json",
+            "remotePath": "Qwen3-Embedding-0.6B/added_tokens.json",
+            "byteLength": 707,
+            "sha256": "c0284b582e14987fbd3d5a2cb2bd139084371ed9acbae488829a1c900833c680"
+          },
+          {
+            "path": "Qwen3-Embedding-0.6B/chat_template.jinja",
+            "remotePath": "Qwen3-Embedding-0.6B/chat_template.jinja",
+            "byteLength": 4116,
+            "sha256": "87a2728cb8dc9fe424d624542f6060ec05a1d285ebbec578bb078900e33396b5"
+          },
+          {
+            "path": "Qwen3-Embedding-0.6B/config.json",
+            "remotePath": "Qwen3-Embedding-0.6B/config.json",
+            "byteLength": 1359,
+            "sha256": "bb23c1607cfe059a58d8f0196cf1cebb52082b1056b8e358a579da80a5759420"
+          },
+          {
+            "path": "Qwen3-Embedding-0.6B/merges.txt",
+            "remotePath": "Qwen3-Embedding-0.6B/merges.txt",
+            "byteLength": 1671853,
+            "sha256": "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5"
+          },
+          {
+            "path": "Qwen3-Embedding-0.6B/model.safetensors",
+            "remotePath": "Qwen3-Embedding-0.6B/model.safetensors",
+            "byteLength": 1191586416,
+            "sha256": "0437e45c94563b09e13cb7a64478fc406947a93cb34a7e05870fc8dcd48e23fd"
+          },
+          {
+            "path": "Qwen3-Embedding-0.6B/special_tokens_map.json",
+            "remotePath": "Qwen3-Embedding-0.6B/special_tokens_map.json",
+            "byteLength": 613,
+            "sha256": "76862e765266b85aa9459767e33cbaf13970f327a0e88d1c65846c2ddd3a1ecd"
+          },
+          {
+            "path": "Qwen3-Embedding-0.6B/tokenizer.json",
+            "remotePath": "Qwen3-Embedding-0.6B/tokenizer.json",
+            "byteLength": 11423705,
+            "sha256": "def76fb086971c7867b829c23a26261e38d9d74e02139253b38aeb9df8b4b50a"
+          },
+          {
+            "path": "Qwen3-Embedding-0.6B/tokenizer_config.json",
+            "remotePath": "Qwen3-Embedding-0.6B/tokenizer_config.json",
+            "byteLength": 5404,
+            "sha256": "443bfa629eb16387a12edbf92a76f6a6f10b2af3b53d87ba1550adfcf45f7fa0"
+          },
+          {
+            "path": "Qwen3-Embedding-0.6B/vocab.json",
+            "remotePath": "Qwen3-Embedding-0.6B/vocab.json",
+            "byteLength": 2776833,
+            "sha256": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+          }
+        ]
+      },
+      {
+        "id": "acestep-5Hz-lm-0.6B",
+        "kind": "planner",
+        "repo": "ACE-Music/acestep-5Hz-lm-0.6B",
+        "revision": "148d8ea0225bdab342ee1ae3a354275ccd60ca80",
+        "license": "MIT",
+        "mirrors": [
+          "https://huggingface.co",
+          "https://hf-mirror.com"
+        ],
+        "files": [
+          {
+            "path": "acestep-5Hz-lm-0.6B/added_tokens.json",
+            "remotePath": "added_tokens.json",
+            "byteLength": 2217787,
+            "sha256": "db08b66a515fb5d6acca0b3492d25bb44e0deda6241fc1113ac0679d40558c48"
+          },
+          {
+            "path": "acestep-5Hz-lm-0.6B/chat_template.jinja",
+            "remotePath": "chat_template.jinja",
+            "byteLength": 4168,
+            "sha256": "a55ee1b1660128b7098723e0abcd92caa0788061051c62d51cbe87d9cf1974d8"
+          },
+          {
+            "path": "acestep-5Hz-lm-0.6B/config.json",
+            "remotePath": "config.json",
+            "byteLength": 1386,
+            "sha256": "873ca63808b74e1e008ab950114765553b898b489b9e077e80db83348a118384"
+          },
+          {
+            "path": "acestep-5Hz-lm-0.6B/merges.txt",
+            "remotePath": "merges.txt",
+            "byteLength": 1671853,
+            "sha256": "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5"
+          },
+          {
+            "path": "acestep-5Hz-lm-0.6B/model.safetensors",
+            "remotePath": "model.safetensors",
+            "byteLength": 1325804024,
+            "sha256": "5d92a60806e2e88c04de58ddc6dde93f2bc8f1336162b3ad5853886c9bcc6b82"
+          },
+          {
+            "path": "acestep-5Hz-lm-0.6B/special_tokens_map.json",
+            "remotePath": "special_tokens_map.json",
+            "byteLength": 1824199,
+            "sha256": "76e233bfc357b0b03d7b6e6ba8e799244f358552575a7cdadb78d3d19106b298"
+          },
+          {
+            "path": "acestep-5Hz-lm-0.6B/tokenizer.json",
+            "remotePath": "tokenizer.json",
+            "byteLength": 24321939,
+            "sha256": "35af56c3f5cb3ea2cc578aa28a8937770981d504f183ac5c8c38baf4bbd4af4d"
+          },
+          {
+            "path": "acestep-5Hz-lm-0.6B/tokenizer_config.json",
+            "remotePath": "tokenizer_config.json",
+            "byteLength": 14072925,
+            "sha256": "6cd70cdd89425971794f5235562edcc608b0629a6c4686ae51a8b8c8b8ba5e95"
+          },
+          {
+            "path": "acestep-5Hz-lm-0.6B/vocab.json",
+            "remotePath": "vocab.json",
+            "byteLength": 2776833,
+            "sha256": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+          }
+        ]
+      },
+      {
+        "id": "acestep-5Hz-lm-1.7B",
+        "kind": "planner",
+        "repo": "ACE-Music/Ace-Step1.5",
+        "revision": "19671f406d603126926c1b7e2adc169acbcade22",
+        "license": "MIT",
+        "mirrors": [
+          "https://huggingface.co",
+          "https://hf-mirror.com"
+        ],
+        "files": [
+          {
+            "path": "acestep-5Hz-lm-1.7B/added_tokens.json",
+            "remotePath": "acestep-5Hz-lm-1.7B/added_tokens.json",
+            "byteLength": 2217787,
+            "sha256": "db08b66a515fb5d6acca0b3492d25bb44e0deda6241fc1113ac0679d40558c48"
+          },
+          {
+            "path": "acestep-5Hz-lm-1.7B/chat_template.jinja",
+            "remotePath": "acestep-5Hz-lm-1.7B/chat_template.jinja",
+            "byteLength": 4168,
+            "sha256": "a55ee1b1660128b7098723e0abcd92caa0788061051c62d51cbe87d9cf1974d8"
+          },
+          {
+            "path": "acestep-5Hz-lm-1.7B/config.json",
+            "remotePath": "acestep-5Hz-lm-1.7B/config.json",
+            "byteLength": 1385,
+            "sha256": "73515ca4bfd86a5b56f28bf680311d1911e159c85d7f7ceb2188e310007c9010"
+          },
+          {
+            "path": "acestep-5Hz-lm-1.7B/merges.txt",
+            "remotePath": "acestep-5Hz-lm-1.7B/merges.txt",
+            "byteLength": 1671853,
+            "sha256": "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5"
+          },
+          {
+            "path": "acestep-5Hz-lm-1.7B/model.safetensors",
+            "remotePath": "acestep-5Hz-lm-1.7B/model.safetensors",
+            "byteLength": 3708521528,
+            "sha256": "f161689da73e5ecefa28ff780d51c2d92a00f056d021d7933c779ed5c6cd7db8"
+          },
+          {
+            "path": "acestep-5Hz-lm-1.7B/special_tokens_map.json",
+            "remotePath": "acestep-5Hz-lm-1.7B/special_tokens_map.json",
+            "byteLength": 1824199,
+            "sha256": "76e233bfc357b0b03d7b6e6ba8e799244f358552575a7cdadb78d3d19106b298"
+          },
+          {
+            "path": "acestep-5Hz-lm-1.7B/tokenizer.json",
+            "remotePath": "acestep-5Hz-lm-1.7B/tokenizer.json",
+            "byteLength": 24321939,
+            "sha256": "35af56c3f5cb3ea2cc578aa28a8937770981d504f183ac5c8c38baf4bbd4af4d"
+          },
+          {
+            "path": "acestep-5Hz-lm-1.7B/tokenizer_config.json",
+            "remotePath": "acestep-5Hz-lm-1.7B/tokenizer_config.json",
+            "byteLength": 14072925,
+            "sha256": "6cd70cdd89425971794f5235562edcc608b0629a6c4686ae51a8b8c8b8ba5e95"
+          },
+          {
+            "path": "acestep-5Hz-lm-1.7B/vocab.json",
+            "remotePath": "acestep-5Hz-lm-1.7B/vocab.json",
+            "byteLength": 2776833,
+            "sha256": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+          }
+        ]
+      },
+      {
+        "id": "acestep-5Hz-lm-4B",
+        "kind": "planner",
+        "repo": "ACE-Music/acestep-5Hz-lm-4B",
+        "revision": "0a3ec94b557aea7d508da38b31cfe7341f6ff737",
+        "license": "MIT",
+        "mirrors": [
+          "https://huggingface.co",
+          "https://hf-mirror.com"
+        ],
+        "files": [
+          {
+            "path": "acestep-5Hz-lm-4B/added_tokens.json",
+            "remotePath": "added_tokens.json",
+            "byteLength": 2217787,
+            "sha256": "db08b66a515fb5d6acca0b3492d25bb44e0deda6241fc1113ac0679d40558c48"
+          },
+          {
+            "path": "acestep-5Hz-lm-4B/chat_template.jinja",
+            "remotePath": "chat_template.jinja",
+            "byteLength": 4168,
+            "sha256": "a55ee1b1660128b7098723e0abcd92caa0788061051c62d51cbe87d9cf1974d8"
+          },
+          {
+            "path": "acestep-5Hz-lm-4B/config.json",
+            "remotePath": "config.json",
+            "byteLength": 1562,
+            "sha256": "211bb68b2d641360526e4654b524e508f4046c1292016c08555bb877bd686d1b"
+          },
+          {
+            "path": "acestep-5Hz-lm-4B/merges.txt",
+            "remotePath": "merges.txt",
+            "byteLength": 1671853,
+            "sha256": "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5"
+          },
+          {
+            "path": "acestep-5Hz-lm-4B/model-00001-of-00002.safetensors",
+            "remotePath": "model-00001-of-00002.safetensors",
+            "byteLength": 4999914896,
+            "sha256": "ada9d0d4ff48f112de3f7b82cd4e7d57b4245932657e8b8edc9a5ded6a23b77f"
+          },
+          {
+            "path": "acestep-5Hz-lm-4B/model-00002-of-00002.safetensors",
+            "remotePath": "model-00002-of-00002.safetensors",
+            "byteLength": 3379239240,
+            "sha256": "6302100c3577e2f1dbf32573e9b5e6e6b1bea7af101b433c2d3d6280faa8ab68"
+          },
+          {
+            "path": "acestep-5Hz-lm-4B/model.safetensors.index.json",
+            "remotePath": "model.safetensors.index.json",
+            "byteLength": 32818,
+            "sha256": "8a9ec992fbae144ba9b40521f8763a3419546bd7a8864d80b0c3f1e1e3678fcf"
+          },
+          {
+            "path": "acestep-5Hz-lm-4B/special_tokens_map.json",
+            "remotePath": "special_tokens_map.json",
+            "byteLength": 1824199,
+            "sha256": "76e233bfc357b0b03d7b6e6ba8e799244f358552575a7cdadb78d3d19106b298"
+          },
+          {
+            "path": "acestep-5Hz-lm-4B/tokenizer.json",
+            "remotePath": "tokenizer.json",
+            "byteLength": 24321939,
+            "sha256": "35af56c3f5cb3ea2cc578aa28a8937770981d504f183ac5c8c38baf4bbd4af4d"
+          },
+          {
+            "path": "acestep-5Hz-lm-4B/tokenizer_config.json",
+            "remotePath": "tokenizer_config.json",
+            "byteLength": 14072925,
+            "sha256": "6cd70cdd89425971794f5235562edcc608b0629a6c4686ae51a8b8c8b8ba5e95"
+          },
+          {
+            "path": "acestep-5Hz-lm-4B/vocab.json",
+            "remotePath": "vocab.json",
+            "byteLength": 2776833,
+            "sha256": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+          }
+        ]
+      },
+      {
+        "id": "acestep-v15-base",
+        "kind": "dit",
+        "repo": "ACE-Music/acestep-v15-base",
+        "revision": "353e85b61c8a798b7af19e8ef258e7237e59a424",
+        "license": "MIT",
+        "mirrors": [
+          "https://huggingface.co",
+          "https://hf-mirror.com"
+        ],
+        "files": [
+          {
+            "path": "acestep-v15-base/apg_guidance.py",
+            "remotePath": "apg_guidance.py",
+            "byteLength": 7956,
+            "sha256": "0c0ce9755952c99307ecad2fac67863d43258e34541cd37ce2f2221f59e76b15"
+          },
+          {
+            "path": "acestep-v15-base/config.json",
+            "remotePath": "config.json",
+            "byteLength": 1940,
+            "sha256": "9bb4f832f2e5e6c8bf7bddab3c6a6da1b13c01d072efbf0ed3c830536c473359"
+          },
+          {
+            "path": "acestep-v15-base/configuration_acestep_v15.py",
+            "remotePath": "configuration_acestep_v15.py",
+            "byteLength": 13130,
+            "sha256": "b89870c5c7a7ce060eb0bcdbb5ffc86b0b1a324ca325a26be552ea1b42496dc5"
+          },
+          {
+            "path": "acestep-v15-base/model.safetensors",
+            "remotePath": "model.safetensors",
+            "byteLength": 4787825604,
+            "sha256": "4177f600501a6d4bd81cadaa0abac557ffd15c54e5c8cb52053cdb24a0844d6b"
+          },
+          {
+            "path": "acestep-v15-base/modeling_acestep_v15_base.py",
+            "remotePath": "modeling_acestep_v15_base.py",
+            "byteLength": 95459,
+            "sha256": "9797feb66f2739e63ede3cbc479238f54898ca4451c4ead60e3a80c69c02d270"
+          },
+          {
+            "path": "acestep-v15-base/silence_latent.pt",
+            "remotePath": "silence_latent.pt",
+            "byteLength": 3841215,
+            "sha256": "a778e9dd942f5e8b2c09c55370782d318834432b03dabbcdf70e6ed49ad6358b"
+          }
+        ]
+      },
+      {
+        "id": "acestep-v15-sft",
+        "kind": "dit",
+        "repo": "ACE-Music/acestep-v15-sft",
+        "revision": "c410d249e71ea9385a7b586865e65b1473e1098d",
+        "license": "MIT",
+        "mirrors": [
+          "https://huggingface.co",
+          "https://hf-mirror.com"
+        ],
+        "files": [
+          {
+            "path": "acestep-v15-sft/apg_guidance.py",
+            "remotePath": "apg_guidance.py",
+            "byteLength": 7956,
+            "sha256": "0c0ce9755952c99307ecad2fac67863d43258e34541cd37ce2f2221f59e76b15"
+          },
+          {
+            "path": "acestep-v15-sft/config.json",
+            "remotePath": "config.json",
+            "byteLength": 1940,
+            "sha256": "9bb4f832f2e5e6c8bf7bddab3c6a6da1b13c01d072efbf0ed3c830536c473359"
+          },
+          {
+            "path": "acestep-v15-sft/configuration_acestep_v15.py",
+            "remotePath": "configuration_acestep_v15.py",
+            "byteLength": 13130,
+            "sha256": "b89870c5c7a7ce060eb0bcdbb5ffc86b0b1a324ca325a26be552ea1b42496dc5"
+          },
+          {
+            "path": "acestep-v15-sft/model.safetensors",
+            "remotePath": "model.safetensors",
+            "byteLength": 4787825604,
+            "sha256": "d4dd3a93870f06720027965b90771f529ab02094b3d29e2518f1d5e097e1af7e"
+          },
+          {
+            "path": "acestep-v15-sft/modeling_acestep_v15_base.py",
+            "remotePath": "modeling_acestep_v15_base.py",
+            "byteLength": 95910,
+            "sha256": "5e3b475d46965dcd5b0d037e53a9af359305a7dbd78e2ee08b39e94c4b02ca48"
+          },
+          {
+            "path": "acestep-v15-sft/silence_latent.pt",
+            "remotePath": "silence_latent.pt",
+            "byteLength": 3841215,
+            "sha256": "a778e9dd942f5e8b2c09c55370782d318834432b03dabbcdf70e6ed49ad6358b"
+          }
+        ]
+      },
+      {
+        "id": "acestep-v15-turbo",
+        "kind": "dit",
+        "repo": "ACE-Music/Ace-Step1.5",
+        "revision": "19671f406d603126926c1b7e2adc169acbcade22",
+        "license": "MIT",
+        "mirrors": [
+          "https://huggingface.co",
+          "https://hf-mirror.com"
+        ],
+        "files": [
+          {
+            "path": "acestep-v15-turbo/config.json",
+            "remotePath": "acestep-v15-turbo/config.json",
+            "byteLength": 1968,
+            "sha256": "74745ff704ea49164c3d2d1c99fc0670f3fc635a869f0aec2d1311e6a52d400a"
+          },
+          {
+            "path": "acestep-v15-turbo/configuration_acestep_v15.py",
+            "remotePath": "acestep-v15-turbo/configuration_acestep_v15.py",
+            "byteLength": 13130,
+            "sha256": "b89870c5c7a7ce060eb0bcdbb5ffc86b0b1a324ca325a26be552ea1b42496dc5"
+          },
+          {
+            "path": "acestep-v15-turbo/model.safetensors",
+            "remotePath": "acestep-v15-turbo/model.safetensors",
+            "byteLength": 4787825604,
+            "sha256": "3f6e0797fad420a39bd33979eb6e840e30989e34a3794e843d23b60ec6e422d7"
+          },
+          {
+            "path": "acestep-v15-turbo/modeling_acestep_v15_turbo.py",
+            "remotePath": "acestep-v15-turbo/modeling_acestep_v15_turbo.py",
+            "byteLength": 96036,
+            "sha256": "c1ab0dd547124fee7ada449b2b86eae8201dc7d15889932643bbb67e3c982444"
+          },
+          {
+            "path": "acestep-v15-turbo/silence_latent.pt",
+            "remotePath": "acestep-v15-turbo/silence_latent.pt",
+            "byteLength": 3841215,
+            "sha256": "a778e9dd942f5e8b2c09c55370782d318834432b03dabbcdf70e6ed49ad6358b"
+          }
+        ]
+      },
+      {
+        "id": "acestep-v15-turbo-continuous",
+        "kind": "dit",
+        "repo": "ACE-Music/acestep-v15-turbo-continuous",
+        "revision": "f8e893768347fd42f5988e07d1d80675fc3e5718",
+        "license": "MIT",
+        "mirrors": [
+          "https://huggingface.co",
+          "https://hf-mirror.com"
+        ],
+        "files": [
+          {
+            "path": "acestep-v15-turbo-continuous/config.json",
+            "remotePath": "config.json",
+            "byteLength": 1940,
+            "sha256": "77cbda003acedf9e3996beafd9b6062ddd506f3596e7ad4f5ff0fd38abdcd1da"
+          },
+          {
+            "path": "acestep-v15-turbo-continuous/configuration_acestep_v15.py",
+            "remotePath": "configuration_acestep_v15.py",
+            "byteLength": 13130,
+            "sha256": "b89870c5c7a7ce060eb0bcdbb5ffc86b0b1a324ca325a26be552ea1b42496dc5"
+          },
+          {
+            "path": "acestep-v15-turbo-continuous/model.safetensors",
+            "remotePath": "model.safetensors",
+            "byteLength": 4787825604,
+            "sha256": "cffa3e3a44d29cfc686b35d45aab3e4f9dc72c959e5e741d92a1dfc14ac35cd0"
+          },
+          {
+            "path": "acestep-v15-turbo-continuous/modeling_acestep_v15_turbo.py",
+            "remotePath": "modeling_acestep_v15_turbo.py",
+            "byteLength": 95154,
+            "sha256": "cce94e54cb366a059c57b25ebd87f53e778c659f4c8bff8d9c846a201fe5ee0f"
+          },
+          {
+            "path": "acestep-v15-turbo-continuous/silence_latent.pt",
+            "remotePath": "silence_latent.pt",
+            "byteLength": 3841215,
+            "sha256": "a778e9dd942f5e8b2c09c55370782d318834432b03dabbcdf70e6ed49ad6358b"
+          }
+        ]
+      },
+      {
+        "id": "acestep-v15-turbo-shift1",
+        "kind": "dit",
+        "repo": "ACE-Music/acestep-v15-turbo-shift1",
+        "revision": "5b86586cc1faecd5214281b05440c8903b6da20f",
+        "license": "MIT",
+        "mirrors": [
+          "https://huggingface.co",
+          "https://hf-mirror.com"
+        ],
+        "files": [
+          {
+            "path": "acestep-v15-turbo-shift1/config.json",
+            "remotePath": "config.json",
+            "byteLength": 1940,
+            "sha256": "77cbda003acedf9e3996beafd9b6062ddd506f3596e7ad4f5ff0fd38abdcd1da"
+          },
+          {
+            "path": "acestep-v15-turbo-shift1/configuration_acestep_v15.py",
+            "remotePath": "configuration_acestep_v15.py",
+            "byteLength": 13130,
+            "sha256": "b89870c5c7a7ce060eb0bcdbb5ffc86b0b1a324ca325a26be552ea1b42496dc5"
+          },
+          {
+            "path": "acestep-v15-turbo-shift1/model.safetensors",
+            "remotePath": "model.safetensors",
+            "byteLength": 4787825604,
+            "sha256": "6a2ae0d66c957eb659fdb438f05e5d2ee62604c311f05ce7464203136a767dc3"
+          },
+          {
+            "path": "acestep-v15-turbo-shift1/modeling_acestep_v15_turbo.py",
+            "remotePath": "modeling_acestep_v15_turbo.py",
+            "byteLength": 93279,
+            "sha256": "a53e1cdd909153b63bcc958a63bb4dda5f87ce1f8c8cf5f8ee6aef445e930c68"
+          },
+          {
+            "path": "acestep-v15-turbo-shift1/silence_latent.pt",
+            "remotePath": "silence_latent.pt",
+            "byteLength": 3841215,
+            "sha256": "a778e9dd942f5e8b2c09c55370782d318834432b03dabbcdf70e6ed49ad6358b"
+          }
+        ]
+      },
+      {
+        "id": "acestep-v15-turbo-shift3",
+        "kind": "dit",
+        "repo": "ACE-Music/acestep-v15-turbo-shift3",
+        "revision": "625a282f7c8d882c930a5e500be4c82800f84fb4",
+        "license": "MIT",
+        "mirrors": [
+          "https://huggingface.co",
+          "https://hf-mirror.com"
+        ],
+        "files": [
+          {
+            "path": "acestep-v15-turbo-shift3/config.json",
+            "remotePath": "config.json",
+            "byteLength": 1940,
+            "sha256": "77cbda003acedf9e3996beafd9b6062ddd506f3596e7ad4f5ff0fd38abdcd1da"
+          },
+          {
+            "path": "acestep-v15-turbo-shift3/configuration_acestep_v15.py",
+            "remotePath": "configuration_acestep_v15.py",
+            "byteLength": 13130,
+            "sha256": "b89870c5c7a7ce060eb0bcdbb5ffc86b0b1a324ca325a26be552ea1b42496dc5"
+          },
+          {
+            "path": "acestep-v15-turbo-shift3/model.safetensors",
+            "remotePath": "model.safetensors",
+            "byteLength": 4787825604,
+            "sha256": "ce57ceb4a82890c87d3d6071c70b2392db91f6c7dcf3f96b32ec7205f0d40457"
+          },
+          {
+            "path": "acestep-v15-turbo-shift3/modeling_acestep_v15_turbo.py",
+            "remotePath": "modeling_acestep_v15_turbo.py",
+            "byteLength": 93345,
+            "sha256": "a1a72af735b0d1ff5aaecc1ae199e9146d0decd829ee32e526279df2b8afee28"
+          },
+          {
+            "path": "acestep-v15-turbo-shift3/silence_latent.pt",
+            "remotePath": "silence_latent.pt",
+            "byteLength": 3841215,
+            "sha256": "a778e9dd942f5e8b2c09c55370782d318834432b03dabbcdf70e6ed49ad6358b"
+          }
+        ]
+      },
+      {
+        "id": "acestep-v15-xl-base",
+        "kind": "dit",
+        "repo": "ACE-Music/acestep-v15-xl-base",
+        "revision": "220c1166efbdd9583eafcb12eb160594bbfcb241",
+        "license": "MIT",
+        "mirrors": [
+          "https://huggingface.co",
+          "https://hf-mirror.com"
+        ],
+        "files": [
+          {
+            "path": "acestep-v15-xl-base/apg_guidance.py",
+            "remotePath": "apg_guidance.py",
+            "byteLength": 8340,
+            "sha256": "89ecdc4686e174225d6e6d304939d75892297dc3c19fbb11e04345dc3d4685db"
+          },
+          {
+            "path": "acestep-v15-xl-base/config.json",
+            "remotePath": "config.json",
+            "byteLength": 2525,
+            "sha256": "174cf8c4afc2c41212546b4dca9afb11e7958f8b1e1a770d7cd009a82d72a6f1"
+          },
+          {
+            "path": "acestep-v15-xl-base/configuration_acestep_v15.py",
+            "remotePath": "configuration_acestep_v15.py",
+            "byteLength": 13225,
+            "sha256": "0d66f38eba6a3d1665c9449a1a52724d68354477bc88dcf02389640e3602a0c7"
+          },
+          {
+            "path": "acestep-v15-xl-base/model-00001-of-00004.safetensors",
+            "remotePath": "model-00001-of-00004.safetensors",
+            "byteLength": 4986971456,
+            "sha256": "da654de2a66ace691fb06fedca81f14d20451eecd534c04a69d2f0207303ef23"
+          },
+          {
+            "path": "acestep-v15-xl-base/model-00002-of-00004.safetensors",
+            "remotePath": "model-00002-of-00004.safetensors",
+            "byteLength": 4986942776,
+            "sha256": "ade70e18afcf9e3b656cda04e15b52d1a480f4d6a0e40141f3e614a4103a279a"
+          },
+          {
+            "path": "acestep-v15-xl-base/model-00003-of-00004.safetensors",
+            "remotePath": "model-00003-of-00004.safetensors",
+            "byteLength": 4986942808,
+            "sha256": "e44b5ec5fa00bb5a0da423355772bfb3688d1330d70ba65cfd5611eebb20f9d5"
+          },
+          {
+            "path": "acestep-v15-xl-base/model-00004-of-00004.safetensors",
+            "remotePath": "model-00004-of-00004.safetensors",
+            "byteLength": 4988483464,
+            "sha256": "3994ec426e1fb1cc92488b3fffa8bbbf86e8daa83ab23a4dc11eeb0ad12db52b"
+          },
+          {
+            "path": "acestep-v15-xl-base/model.safetensors.index.json",
+            "remotePath": "model.safetensors.index.json",
+            "byteLength": 71471,
+            "sha256": "0a0c7e153a7bb6f6061b155739e9502cf83977bb959186d4df688595302a9474"
+          },
+          {
+            "path": "acestep-v15-xl-base/modeling_acestep_v15_xl_base.py",
+            "remotePath": "modeling_acestep_v15_xl_base.py",
+            "byteLength": 105981,
+            "sha256": "e367811c6d8cd9162e630da86622dd6edc9d5c2b7f605eadd68e69a227c35e88"
+          },
+          {
+            "path": "acestep-v15-xl-base/silence_latent.pt",
+            "remotePath": "silence_latent.pt",
+            "byteLength": 3841215,
+            "sha256": "a778e9dd942f5e8b2c09c55370782d318834432b03dabbcdf70e6ed49ad6358b"
+          }
+        ]
+      },
+      {
+        "id": "acestep-v15-xl-sft",
+        "kind": "dit",
+        "repo": "ACE-Music/acestep-v15-xl-sft",
+        "revision": "d06de46b4622f781cf07f4a013a67d591ca52819",
+        "license": "MIT",
+        "mirrors": [
+          "https://huggingface.co",
+          "https://hf-mirror.com"
+        ],
+        "files": [
+          {
+            "path": "acestep-v15-xl-sft/apg_guidance.py",
+            "remotePath": "apg_guidance.py",
+            "byteLength": 8340,
+            "sha256": "89ecdc4686e174225d6e6d304939d75892297dc3c19fbb11e04345dc3d4685db"
+          },
+          {
+            "path": "acestep-v15-xl-sft/config.json",
+            "remotePath": "config.json",
+            "byteLength": 2525,
+            "sha256": "174cf8c4afc2c41212546b4dca9afb11e7958f8b1e1a770d7cd009a82d72a6f1"
+          },
+          {
+            "path": "acestep-v15-xl-sft/configuration_acestep_v15.py",
+            "remotePath": "configuration_acestep_v15.py",
+            "byteLength": 13225,
+            "sha256": "0d66f38eba6a3d1665c9449a1a52724d68354477bc88dcf02389640e3602a0c7"
+          },
+          {
+            "path": "acestep-v15-xl-sft/model-00001-of-00004.safetensors",
+            "remotePath": "model-00001-of-00004.safetensors",
+            "byteLength": 4986971456,
+            "sha256": "1d304b8a34859cd92c349c71ae6c27d50564844c7f7611d2d32913f67508e5a4"
+          },
+          {
+            "path": "acestep-v15-xl-sft/model-00002-of-00004.safetensors",
+            "remotePath": "model-00002-of-00004.safetensors",
+            "byteLength": 4986942776,
+            "sha256": "94e33648f514fdd00f473f2d2680af959204b58b15f7ab37246ac16d066aac87"
+          },
+          {
+            "path": "acestep-v15-xl-sft/model-00003-of-00004.safetensors",
+            "remotePath": "model-00003-of-00004.safetensors",
+            "byteLength": 4986942808,
+            "sha256": "befe558365f53bc6c44f3f7e521cb2dd026927a817c36aa05ad94fcd80a533a9"
+          },
+          {
+            "path": "acestep-v15-xl-sft/model-00004-of-00004.safetensors",
+            "remotePath": "model-00004-of-00004.safetensors",
+            "byteLength": 4988483464,
+            "sha256": "dfbc77aa26e54d0127892d6e7f3c0868bfc4623aa067867f6595c3b2fb7d31a4"
+          },
+          {
+            "path": "acestep-v15-xl-sft/model.safetensors.index.json",
+            "remotePath": "model.safetensors.index.json",
+            "byteLength": 71471,
+            "sha256": "0a0c7e153a7bb6f6061b155739e9502cf83977bb959186d4df688595302a9474"
+          },
+          {
+            "path": "acestep-v15-xl-sft/modeling_acestep_v15_xl_base.py",
+            "remotePath": "modeling_acestep_v15_xl_base.py",
+            "byteLength": 105981,
+            "sha256": "e367811c6d8cd9162e630da86622dd6edc9d5c2b7f605eadd68e69a227c35e88"
+          },
+          {
+            "path": "acestep-v15-xl-sft/silence_latent.pt",
+            "remotePath": "silence_latent.pt",
+            "byteLength": 3841215,
+            "sha256": "a778e9dd942f5e8b2c09c55370782d318834432b03dabbcdf70e6ed49ad6358b"
+          }
+        ]
+      },
+      {
+        "id": "acestep-v15-xl-turbo",
+        "kind": "dit",
+        "repo": "ACE-Music/acestep-v15-xl-turbo",
+        "revision": "d4a0b288b83ebb7e25a8c0b32c573c22e134e8ee",
+        "license": "MIT",
+        "mirrors": [
+          "https://huggingface.co",
+          "https://hf-mirror.com"
+        ],
+        "files": [
+          {
+            "path": "acestep-v15-xl-turbo/config.json",
+            "remotePath": "config.json",
+            "byteLength": 2407,
+            "sha256": "e3665376d46477cbd3e76203cd4e241f11a6a6bb5f88464c49f3c6aae51a918b"
+          },
+          {
+            "path": "acestep-v15-xl-turbo/configuration_acestep_v15.py",
+            "remotePath": "configuration_acestep_v15.py",
+            "byteLength": 13225,
+            "sha256": "0d66f38eba6a3d1665c9449a1a52724d68354477bc88dcf02389640e3602a0c7"
+          },
+          {
+            "path": "acestep-v15-xl-turbo/model-00001-of-00004.safetensors",
+            "remotePath": "model-00001-of-00004.safetensors",
+            "byteLength": 4986971456,
+            "sha256": "e54a8413c981797312f53d512dec9944023d03f42f0740cbe86f62582cc27bdc"
+          },
+          {
+            "path": "acestep-v15-xl-turbo/model-00002-of-00004.safetensors",
+            "remotePath": "model-00002-of-00004.safetensors",
+            "byteLength": 4986942776,
+            "sha256": "b45f788b6dc9f15957cfa3d9b403f25f3f64c5211ecaf18dda45b67ea6470664"
+          },
+          {
+            "path": "acestep-v15-xl-turbo/model-00003-of-00004.safetensors",
+            "remotePath": "model-00003-of-00004.safetensors",
+            "byteLength": 4986942808,
+            "sha256": "a4f6bd572eab79cf5f3e4678796f904c6d6c33680a3e6ed09034d6de7cabea4d"
+          },
+          {
+            "path": "acestep-v15-xl-turbo/model-00004-of-00004.safetensors",
+            "remotePath": "model-00004-of-00004.safetensors",
+            "byteLength": 4988483464,
+            "sha256": "a868b05493c73808408f58b33a903371bb2846b53c8b19bd7476991bc8837259"
+          },
+          {
+            "path": "acestep-v15-xl-turbo/model.safetensors.index.json",
+            "remotePath": "model.safetensors.index.json",
+            "byteLength": 71471,
+            "sha256": "0a0c7e153a7bb6f6061b155739e9502cf83977bb959186d4df688595302a9474"
+          },
+          {
+            "path": "acestep-v15-xl-turbo/modeling_acestep_v15_xl_turbo.py",
+            "remotePath": "modeling_acestep_v15_xl_turbo.py",
+            "byteLength": 103821,
+            "sha256": "6576bd225807998ac169c5a05b86fb778091d5967666cbb417841836bd553ecc"
+          },
+          {
+            "path": "acestep-v15-xl-turbo/silence_latent.pt",
+            "remotePath": "silence_latent.pt",
+            "byteLength": 3841215,
+            "sha256": "a778e9dd942f5e8b2c09c55370782d318834432b03dabbcdf70e6ed49ad6358b"
+          }
+        ]
+      },
+      {
+        "id": "vae",
+        "kind": "dependency",
+        "repo": "ACE-Music/Ace-Step1.5",
+        "revision": "19671f406d603126926c1b7e2adc169acbcade22",
+        "license": "MIT",
+        "mirrors": [
+          "https://huggingface.co",
+          "https://hf-mirror.com"
+        ],
+        "files": [
+          {
+            "path": "vae/config.json",
+            "remotePath": "vae/config.json",
+            "byteLength": 425,
+            "sha256": "14e019904df567f26df750317a70e2bd08f9f8f3c40ff4a24c97d1cd3f20ccd2"
+          },
+          {
+            "path": "vae/diffusion_pytorch_model.safetensors",
+            "remotePath": "vae/diffusion_pytorch_model.safetensors",
+            "byteLength": 337431388,
+            "sha256": "da17edb604c40deaf09e9b24974e590d1ca83a374070e5d0884cfa4bed9a99b0"
+          }
+        ]
+      }
+    ]
+  }
 }

@@ -1,0 +1,122 @@
+{
+  "local.music.acestep/music.complete.base": {
+    "28fbe4590ad1ee69bc27727ecde2ff8f91690f30e9418d0d62f3a7c5039eaa3c": {
+      "inferenceSteps": 8,
+      "planning": false,
+      "planMetadata": false,
+      "planStyle": false,
+      "planLanguage": false
+    },
+    "2329d063c4b8b461b681ef630db25904679eeff93709502ee344d201d9973f77": {
+      "inferenceSteps": 48,
+      "planning": true,
+      "plannerModel": "acestep-5Hz-lm-1.7B",
+      "planMetadata": true,
+      "planStyle": false,
+      "planLanguage": false
+    }
+  },
+  "local.music.acestep/music.cover.base": {
+    "724ae8d0dab2ec2783315ef7d8a50707a62c31ad25f3c04dd67ebc34a411fa06": {
+      "inferenceSteps": 8
+    }
+  },
+  "local.music.acestep/music.cover.turbo": {
+    "f9fd6899f67cd383cd8e18e597b086746f99fbebd8d147fbdc2c4291e5d3c9c1": {
+      "inferenceSteps": 8
+    }
+  },
+  "local.music.acestep/music.cover.xl-sft": {
+    "5488331f9723fe10f70186e52a95197bf9cf9c949180a83e1406fcf0b46e0b59": {
+      "inferenceSteps": 8
+    }
+  },
+  "local.music.acestep/music.extract.base": {
+    "0d731deb35d4186abbd6d2a1d1c98fb21e8b504285547786116dff480a6f269e": {
+      "inferenceSteps": 8
+    }
+  },
+  "local.music.acestep/music.generate.base": {
+    "bf75e1faf4990599e44985722bbfd89454a54a542ad3693291c284ce0cb319c3": {
+      "inferenceSteps": 8,
+      "planning": false,
+      "planMetadata": false,
+      "planStyle": false,
+      "planLanguage": false
+    },
+    "16ad25307feef083e4366cf2d0c099bdb4a9b3a9fe06a7819d8b1c8cff65752d": {
+      "inferenceSteps": 48,
+      "planning": true,
+      "plannerModel": "acestep-5Hz-lm-1.7B",
+      "planMetadata": true,
+      "planStyle": false,
+      "planLanguage": false
+    }
+  },
+  "local.music.acestep/music.generate.turbo": {
+    "599777b3e0e1357ee13dc3e095a8a14fac1b71ba9411545743ca9be375d7f860": {
+      "inferenceSteps": 8,
+      "planning": false,
+      "planMetadata": false,
+      "planStyle": false,
+      "planLanguage": false
+    },
+    "700ba325074ed0135783c6970a25f5add26cdec8d274eb47ae79b41c48b82700": {
+      "inferenceSteps": 8,
+      "planning": true,
+      "plannerModel": "acestep-5Hz-lm-1.7B",
+      "planMetadata": true,
+      "planStyle": false,
+      "planLanguage": false
+    }
+  },
+  "local.music.acestep/music.generate.xl-sft": {
+    "8fb720cb45a75c3078c6820ded6e5dfe86094be88499c35e777f8f1ced65d04d": {
+      "inferenceSteps": 8,
+      "planning": false,
+      "planMetadata": false,
+      "planStyle": false,
+      "planLanguage": false
+    },
+    "9ee4c996e775792695e1654384b8cc2f5182b54b153bd79ad248e15998725817": {
+      "inferenceSteps": 50,
+      "planning": true,
+      "plannerModel": "acestep-5Hz-lm-1.7B",
+      "planMetadata": true,
+      "planStyle": false,
+      "planLanguage": false
+    }
+  },
+  "local.music.acestep/music.lego.base": {
+    "b2caed863e54bcdff067578fe6eb3eb6916aff8546e4eff8c6aeaf0e7e0e7632": {
+      "inferenceSteps": 8,
+      "planning": false,
+      "planMetadata": false,
+      "planStyle": false,
+      "planLanguage": false
+    },
+    "39ebc4ffb82933274d9907f0aba6432294a649cad0db49078f4de01a8ea94e18": {
+      "inferenceSteps": 48,
+      "planning": true,
+      "plannerModel": "acestep-5Hz-lm-1.7B",
+      "planMetadata": true,
+      "planStyle": false,
+      "planLanguage": false
+    }
+  },
+  "local.music.acestep/music.repaint.base": {
+    "c19483df10aeb48e6aa472ca51a3cd126b31fbb799fc2dddd37bf478f47c6ec7": {
+      "inferenceSteps": 8
+    }
+  },
+  "local.music.acestep/music.repaint.turbo": {
+    "22707c5aa32223468698bded71de092ccdf59a55571221c0938625501744f73b": {
+      "inferenceSteps": 8
+    }
+  },
+  "local.music.acestep/music.repaint.xl-sft": {
+    "49f1ebcdfcc4aac5bbf87b99e4ff1ceb136902f7d74335fdbcea158415a34105": {
+      "inferenceSteps": 8
+    }
+  }
+}

@@ -1,0 +1,89 @@
+"""Regression checks against the pinned release parser and generation dataclasses."""
+import json
+import os
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+from types import SimpleNamespace
+from unittest.mock import Mock
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "companion"))
+from quality_bridge import CATALOG, JobPlanner, attach_controls, install_quality_controls, require_planner_checkpoint
+from acestep.api import job_blocking_generation as jobs
+from acestep.api.http.release_task_models import GenerateMusicRequest
+from acestep.api.http.release_task_param_parser import RequestParser
+from acestep.api.server_utils import parse_timesteps
+from acestep.inference import GenerationConfig, GenerationParams
+
+
+class QualityBindings(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        os.environ["ACESTEP_LM_MODEL_PATH"] = "acestep-5Hz-lm-1.7B"
+        install_quality_controls(Path("."))
+
+    def test_catalog_destinations_exist_in_pinned_engine(self):
+        for row in CATALOG:
+            target, wire = row["target"], row["wire"]
+            with self.subTest(wire=wire):
+                if target in ("params", "config"):
+                    cls = GenerationParams if target == "params" else GenerationConfig
+                    self.assertIn(wire, cls.__dataclass_fields__)
+                else:
+                    self.assertIn(wire, GenerateMusicRequest.model_fields)
+
+    def test_job_consumes_overrides_without_leaking_them_to_next_job(self):
+        def setup(values):
+            req = attach_controls(GenerateMusicRequest(task_type="text2music"), RequestParser(values))
+            return jobs.build_generation_setup(req=req, caption="piano", global_caption="", lyrics="hello",
+                bpm=90, key_scale="", time_signature="4", audio_duration=24, thinking=True, sample_mode=False,
+                format_has_duration=False, use_cot_caption=False, use_cot_language=False, lm_top_k=0,
+                lm_top_p=.9, parse_timesteps=parse_timesteps, is_instrumental=lambda _:False,
+                default_dit_instruction="generate", task_instructions={})
+        custom = setup(dict(timesteps="1,.5,0", dcw_enabled="false", lm_top_p="1", use_cot_metas="false",
+                            sampler_mode="heun", mp3_bitrate="320k", mp3_sample_rate="24000"))
+        self.assertEqual(custom.params.timesteps, [1,.5,0])
+        self.assertEqual(custom.params.sampler_mode, "heun")
+        self.assertEqual(custom.params.lm_top_p, 1)
+        self.assertFalse(custom.params.dcw_enabled)
+        self.assertFalse(custom.params.use_cot_metas)
+        self.assertEqual((custom.config.mp3_bitrate,custom.config.mp3_sample_rate), ("320k",24000))
+        self.assertEqual(setup({}).params.dcw_enabled, GenerationParams().dcw_enabled)
+        self.assertIsNone(setup({"timesteps":""}).params.timesteps)
+
+    def test_planner_penalty_is_bound_to_one_job(self):
+        callback=Mock()
+        handler=SimpleNamespace(generate_with_stop_condition=callback)
+        JobPlanner(handler, 1.15).generate_with_stop_condition(caption="piano")
+        callback.assert_called_once_with(caption="piano", repetition_penalty=1.15)
+        self.assertIs(handler.generate_with_stop_condition,callback)
+
+    def test_explicitly_disabled_planning_clears_all_lm_features(self):
+        requested = GenerateMusicRequest(task_type="text2music", thinking=False,
+            lm_model_path="acestep-5Hz-lm-4B", use_cot_caption=True, use_cot_language=True,
+            use_format=True, sample_mode=True, sample_query="Create a song")
+        parsed = attach_controls(requested, RequestParser({"use_cot_metas": True}))
+        self.assertIsNone(parsed.lm_model_path)
+        self.assertFalse(parsed.use_cot_caption)
+        self.assertFalse(parsed.use_cot_language)
+        self.assertFalse(parsed.managed_params["use_cot_metas"])
+        self.assertFalse(parsed.use_format)
+        self.assertFalse(parsed.sample_mode)
+        self.assertIsNone(parsed.sample_query)
+
+    def test_sharded_planner_requires_all_referenced_weights(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            index = root / "model.safetensors.index.json"
+            index.write_text(json.dumps({"weight_map": {"first": "first.safetensors",
+                "second": "second.safetensors"}}), encoding="utf8")
+            (root / "first.safetensors").touch()
+            with self.assertRaisesRegex(FileNotFoundError, "second.safetensors"):
+                require_planner_checkpoint(root)
+            (root / "second.safetensors").touch()
+            require_planner_checkpoint(root)
+
+
+if __name__ == "__main__":
+    unittest.main()

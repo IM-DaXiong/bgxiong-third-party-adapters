@@ -9,7 +9,7 @@ import tempfile
 
 SOURCE = Path(__file__).resolve().parent
 PLUGIN = "local.music.acestep"
-VERSION = "1.0.4"
+VERSION = "1.0.7"
 
 
 def sha(path: Path) -> str:
@@ -67,7 +67,7 @@ def build(sdk: Path, output: Path) -> None:
             raise RuntimeError(check.stdout.decode("utf-8") + check.stderr.decode("utf-8"))
         write(root / "sdk-check.json", json.loads(check.stdout))
         inventory = []
-        for name in ("server.py", "start-sidecar.ps1"):
+        for name in ("server.py", "start-sidecar.ps1", "quality_bridge.py", "quality-fields.json", "model_resources.py"):
             source = SOURCE / "companion" / name
             target = root / "companion" / name
             target.parent.mkdir(exist_ok=True)

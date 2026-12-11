@@ -28,8 +28,9 @@ def main():
         ACESTEP_TMPDIR=str(temporary),
         ACESTEP_NO_INIT="false",
         ACESTEP_CONFIG_PATH="acestep-v15-turbo",
-        ACESTEP_LM_MODEL_PATH="acestep-5Hz-lm-0.6B",
-        ACESTEP_INIT_LLM="false",
+        ACESTEP_LM_MODEL_PATH="acestep-5Hz-lm-1.7B",
+        ACESTEP_INIT_LLM="auto",
+        ACESTEP_LM_BACKEND="pt",
         ACESTEP_QUEUE_WORKERS="1",
     )
     base_model = weights / "acestep-v15-base" / "model.safetensors"
@@ -54,6 +55,8 @@ def main():
     # This wheel computes the API project path from site-packages.
     # Root it inside this managed package so it uses the verified checkpoints.
     api_server._get_project_root = lambda: str(resource_root)
+    from quality_bridge import install_quality_controls
+    install_quality_controls(weights)
     app = api_server.create_app()
 
     @app.middleware("http")
