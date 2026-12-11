@@ -97,14 +97,26 @@ def for_job(handler, path, scale):
     def invalidate():
         # The next task must initialize a clean handler before using this model again.
         handler.model = None
+        handler._base_decoder = None
         handler._release_system_memory()
 
     def unload():
         if handler.get_lora_status()["loaded"]:
             try:
+                from peft import PeftModel
+
+                decoder = handler.model.decoder
+                backup = handler._base_decoder
+                if isinstance(decoder, PeftModel):
+                    # get_base_model() leaves injected PEFT layers in the decoder.
+                    # Unload the tuner without merging before restoring the base state.
+                    handler.model.decoder = decoder.unload()
                 check(handler.unload_lora())
-                if handler.get_lora_status()["loaded"]:
-                    raise RuntimeError("ACE-Step did not release the previous adaptation")
+                state = handler.get_lora_status()
+                current = handler.model.decoder.state_dict()
+                if state["loaded"] or state["adapters"] or backup.keys() != current.keys():
+                    raise RuntimeError("ACE-Step did not restore the original decoder")
+                handler._base_decoder = None
             except Exception:
                 invalidate()
                 raise

@@ -97,7 +97,7 @@ def exercise(args):
     planner_matrix = (args.compare_planners or args.model_matrix or args.switch_check or args.adaptation_check
                       or args.candidate_check or args.quality_check)
     text_matrix = args.analysis_check or args.format_check
-    contracts = dispatch("caps", "capabilities", {}) if planner_matrix or text_matrix else None
+    contracts = dispatch("caps", "capabilities", {}) if planner_matrix or text_matrix or args.steps else None
     if planner_matrix:
         parameters = {
             "prompt": "Sparse warm piano in three-quarter time", "durationSec": 8,
@@ -186,13 +186,20 @@ def exercise(args):
                         wire_operation = "generate" if name == "render-codes" else name
                         operation_id = f"local.music.acestep/music.{wire_operation}.{model}"
                     else:
-                        operation_id = f"local.music.acestep/music.generate.{model}" if planner_matrix else f"std/music.{name}"
+                        operation = "generate" if planner_matrix else name
+                        operation_id = (f"local.music.acestep/music.{operation}.{model}" if planner_matrix or args.steps
+                                        else f"std/music.{operation}")
                     identity = {"modelId":model_id,"capabilityKey":"music.generate",
                                 "operationId":operation_id,"operationVersion":1}
                     if contracts is not None:
                         contract = next(item for item in contracts["capabilityContracts"] if model_id in item["modelIds"])
                         declaration = next(item for item in contract["operations"] if item["id"] == operation_id)
                         input_digest = declaration["inputSchema"]["digest"]
+                        if args.steps:
+                            spec = next(item for item in contract["schemas"] if item["digest"] == input_digest)
+                            quality_fields = json.loads(spec["schemaJson"])["properties"].get("quality", {}).get("properties", {})
+                            if "inferenceSteps" in quality_fields:
+                                parameters.setdefault("quality", {})["inferenceSteps"] = args.steps
                     else:
                         profile = sdk / f"source/profiles/music-v1/{name}.input.schema.json"
                         input_digest = hashlib.sha256(profile.read_bytes()).hexdigest()
@@ -308,6 +315,7 @@ if __name__ == "__main__":
     selection.add_argument("--candidate-check", action="store_true")
     selection.add_argument("--quality-check", action="store_true")
     parser.add_argument("--matrix-model", action="append", help="A diffusion variant to include with --model-matrix")
+    parser.add_argument("--steps", type=int, help="Override steps when the selected model declares a custom schedule length")
     parser.add_argument("--case-timeout", type=int, default=210)
     args = parser.parse_args()
     if args.matrix_model and not args.model_matrix:

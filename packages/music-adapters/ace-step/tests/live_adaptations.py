@@ -8,6 +8,7 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "companion"))
+from adaptations import for_job
 from runtime_models import RuntimeModels
 
 
@@ -54,10 +55,8 @@ def exercise(runtime, lora, lokr, output, device):
                                   "audio": audio.relative_to(output).as_posix(), "sha256": sha256(audio)}
         (output / "receipt.json").write_text(json.dumps(results, indent=2) + "\n", encoding="utf8")
 
-    def check(message):
-        if not message.startswith("✅"):
-            raise RuntimeError(message)
-
+    base_keys = set(handler.model.decoder.state_dict())
+    render("warmup")
     render("base")
     for kind, training in (("lora", lora), ("lokr", lokr)):
         receipt = json.loads((training / "receipt.json").read_bytes())
@@ -67,18 +66,14 @@ def exercise(runtime, lora, lokr, output, device):
         weights = training / final["path"]
         if sha256(weights) != final["sha256"]:
             raise ValueError("Trained weights differ from the receipt")
-        check(handler.load_lora(str(weights if kind == "lokr" else weights.parent)))
-        try:
-            check(handler.set_use_lora(True))
-            check(handler.set_lora_scale(0.6))
+        path = weights if kind == "lokr" else weights.parent
+        with for_job(handler, path, 0.6):
             status = handler.get_lora_status()
             if not status["loaded"] or not status["active"] or status["scale"] != 0.6:
                 raise RuntimeError("Adapter load or weight change was not applied")
             render(kind)
-        finally:
-            check(handler.unload_lora())
-        if handler.get_lora_status()["loaded"]:
-            raise RuntimeError("Adapter remained attached to the engine")
+        if set(handler.model.decoder.state_dict()) != base_keys or handler.get_lora_status()["adapters"]:
+            raise RuntimeError("Adapter layers remained attached to the engine")
         render(f"after-{kind}")
     if sha256(checkpoint) != checkpoint_sha:
         raise RuntimeError("Base checkpoint changed")
