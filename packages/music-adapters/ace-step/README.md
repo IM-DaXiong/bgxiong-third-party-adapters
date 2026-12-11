@@ -2,6 +2,8 @@
 
 The V2 guest translates declared music operations to the pinned ACE-Step 1.5.0 API. Turbo provides generation, cover, and repaint. Base additionally provides extract, lego, and complete. Reference audio is passed through scoped SDK media leases. Query reads the accepted task from its original runtime instance and returns all successful audio outputs.
 
+The input declaration exposes sampling steps, sampling method, and an optional seed for both models. Base defaults to 48 steps and also exposes guidance and timestep shift. Turbo defaults to 8 steps. Cover adds source retention and noise blending. Each editable value is sent to ACE-Step; omitted values use the defaults declared by the adapter.
+
 The companion runs on a host-assigned loopback port. It expects a package-owned Python environment under `venv/` and verified checkpoints under `resources/checkpoints/`. The resource declaration identifies the existing signed-distribution archives and the upstream Base checkpoint. Install the weights and dependencies in the new managed runtime root before launch.
 
 Source validation and WebAssembly build use the sibling SDK checkout.

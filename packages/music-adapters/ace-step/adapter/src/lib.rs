@@ -9,6 +9,9 @@ use alloc::{
 use bgx_adapter_v2_sdk::{guest, host, Adapter, Host, Invocation, Response};
 use serde_json::{json, Map, Value};
 
+#[allow(dead_code)]
+mod quality;
+
 type Failure = (&'static str, &'static str);
 type Result<T> = core::result::Result<T, Failure>;
 const INVALID: Failure = ("INVALID_INPUT", "Invalid ACE-Step music input");
@@ -133,15 +136,19 @@ fn ace_time_signature(value: &Value) -> Result<Value> {
 
 fn request_fields(payload: &Value) -> Result<Map<String, Value>> {
     let input = &payload["input"];
-    let operation = text(payload, "operationId", INVALID)?
-        .strip_prefix("std/music.")
+    let model = text(payload, "modelId", INVALID)?;
+    let id = text(payload, "operationId", INVALID)?;
+    let operation = id.strip_prefix("std/music.")
+        .or_else(|| {
+            let (operation, variant) = id.strip_prefix("local.music.acestep/music.")?.rsplit_once('.')?;
+            (model.strip_prefix("acestep-v15-") == Some(variant)).then_some(operation)
+        })
         .ok_or(INVALID)?;
     let task_type = match operation {
         "generate" => "text2music",
         "cover" | "repaint" | "extract" | "lego" | "complete" => operation,
         _ => return Err(INVALID),
     };
-    let model = text(payload, "modelId", INVALID)?;
     let stem_operation = matches!(operation, "extract" | "lego" | "complete");
     if stem_operation && model != "acestep-v15-base" {
         return Err((
@@ -181,6 +188,20 @@ fn request_fields(payload: &Value) -> Result<Map<String, Value>> {
     }
     if let Some(value) = input.get("timeSignature") {
         fields.insert("time_signature".into(), ace_time_signature(value)?);
+    }
+    let quality = &input["quality"];
+    for field in quality::fields(model, operation) {
+        if let Some(value) = quality.get(field.key).or_else(|| field.schema.get("default")) {
+            fields.insert(field.wire.into(), value.clone());
+        }
+    }
+    if quality.get("seed").is_some() {
+        fields.insert("use_random_seed".into(), json!(false));
+    }
+    if matches!((fields.get("cfg_interval_start").and_then(Value::as_f64), fields.get("cfg_interval_end").and_then(Value::as_f64)),
+        (Some(start), Some(end)) if start > end)
+    {
+        return Err(("INVALID_INPUT", "Guidance start must be at or before guidance end"));
     }
     if input["instrumental"] == true {
         if stem_operation || input.get("lyrics").is_some() {

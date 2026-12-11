@@ -142,3 +142,23 @@ fn time_signature_converts_generic_notation_and_rejects_vendor_digits() {
         assert_eq!(request_fields(&payload).unwrap_err().0, "INVALID_INPUT");
     }
 }
+
+#[test]
+fn quality_settings_select_model_defaults_and_forward_user_values() {
+    let mut payload = json!({"modelId":"acestep-v15-base", "operationId":"std/music.cover",
+        "input":{"quality":{"inferenceSteps":56,"guidanceScale":5.5,"coverStrength":0.55,"seed":0}}});
+    let fields = request_fields(&payload).unwrap();
+    assert_eq!(fields["inference_steps"], 56);
+    assert_eq!(fields["guidance_scale"], 5.5);
+    assert_eq!(fields["audio_cover_strength"], 0.55);
+    assert_eq!(fields["seed"], 0);
+    assert_eq!(fields["use_random_seed"], false);
+    payload["input"] = json!({});
+    assert_eq!(request_fields(&payload).unwrap()["inference_steps"], 48);
+    payload["modelId"] = json!("acestep-v15-turbo");
+    let fields = request_fields(&payload).unwrap();
+    assert_eq!(fields["inference_steps"], 8);
+    assert!(!fields.contains_key("guidance_scale"));
+    assert!(!fields.contains_key("use_random_seed"));
+    contract();
+}

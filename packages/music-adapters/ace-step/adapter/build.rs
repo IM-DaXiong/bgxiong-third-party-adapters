@@ -6,6 +6,10 @@ use std::{
     path::{Path, PathBuf},
 };
 
+#[path = "src/quality.rs"]
+#[allow(dead_code)]
+mod quality;
+
 fn schema(source: String) -> Value {
     let document: Value = serde_json::from_str(&source).expect("operation schema");
     json!({"id":document["$id"],"digest":format!("{:x}", Sha256::digest(source.as_bytes())),
@@ -52,10 +56,42 @@ fn main() {
         ),
     );
 
-    let operation = |name: &str, label: &str| {
-        let input = &resources[name];
-        let document: Value = serde_json::from_str(input["schemaJson"].as_str().unwrap()).unwrap();
-        let controls = [
+    let operation = |model: &str,
+                     name: &str,
+                     label: &str,
+                     original_input: &Value,
+                     advanced: bool| {
+        let mut document: Value =
+            serde_json::from_str(original_input["schemaJson"].as_str().unwrap()).unwrap();
+        let supported = quality::fields(model, name)
+            .filter(|_| advanced)
+            .collect::<Vec<_>>();
+        let standard_id = format!("std/music.{name}");
+        let (id, input) = if advanced {
+            document["$id"] = json!(format!(
+                "https://bgxiong.local/ace-step/{model}/{name}.input.schema.json"
+            ));
+            document["properties"]["quality"] = json!({"type":"object","additionalProperties":false,
+          "properties":supported.iter().map(|field| (field.key.to_owned(), field.schema.clone())).collect::<serde_json::Map<_, _>>()});
+            let previous = format!(
+                "bgx-compatible-input-{}",
+                original_input["digest"].as_str().unwrap()
+            );
+            document["$defs"][previous] = json!({
+                "type":"object","additionalProperties":false,
+                "properties":{"quality":{"type":"object","additionalProperties":false,
+                    "properties":{"inferenceSteps":{"type":"integer"}}}},
+                "default":{"quality":{"inferenceSteps":quality::TURBO_STEPS}}
+            });
+            document["$defs"]["bgx-workbench-operation"] = json!({"const":standard_id});
+            (
+                format!("local.music.acestep/music.{name}.{model}"),
+                schema(document.to_string()),
+            )
+        } else {
+            (standard_id, original_input.clone())
+        };
+        let mut controls = [
             ("prompt", "multiline", "风格描述"),
             ("lyrics", "multiline", "歌词"),
             ("instrumental", "toggle", "纯音乐"),
@@ -80,6 +116,12 @@ fn main() {
               "label":label,"description":"","group":"音乐"})
         })
         .collect::<Vec<_>>();
+        controls.extend(supported.iter().map(|field| {
+            json!({
+              "fieldPointer":format!("/quality/{}",field.key),"widget":field.widget,
+              "label":field.label,"description":"","group":"生成质量"
+            })
+        }));
         let mut slots = Vec::new();
         for (key, role) in [("sourceAudio", "source"), ("referenceAudio", "reference")] {
             if document["properties"].get(key).is_some() {
@@ -89,12 +131,13 @@ fn main() {
                 );
             }
         }
-        json!({"id":format!("std/music.{name}"),"version":1,"label":label,
-            "inputSchema":reference(input),"outputSchema":reference(&resources["output"]),
+        let declaration = json!({"id":id,"version":1,"label":label,
+            "inputSchema":reference(&input),"outputSchema":reference(&resources["output"]),
             "resumeSchema":reference(&resources["resume"]),"uiSchema":{"controls":controls},
             "mediaSlots":slots,"outputSlots":[{"role":"audio","kind":"audio","minCount":1,"maxCount":16}],
             "execution":{"mode":"asynchronous","streaming":false,"cancellation":"unsupported",
-                "resumable":true,"remoteIdempotency":false}})
+            "resumable":true,"remoteIdempotency":false}});
+        (declaration, input)
     };
     let standard = [
         ("generate", "生成"),
@@ -109,15 +152,17 @@ fn main() {
     let contracts = ["turbo", "base"]
         .into_iter()
         .map(|model| {
-            let operations: Vec<_> = standard
+            let (operations, inputs): (Vec<_>, Vec<_>) = standard
                 .iter()
                 .chain(track.iter().filter(|_| model == "base"))
-                .map(|(name, label)| operation(name, label))
-                .collect();
+                .flat_map(|(name, label)| [false,true].into_iter()
+                    .map(|advanced| (*name, *label, advanced)))
+                .map(|(name, label, advanced)| operation(model, name, label, &resources[name], advanced))
+                .unzip();
             json!({"schemaVersion":2,"localId":model,"capabilityKey":"music.generate",
             "transportSlot":"generic","modelIds":[format!("acestep-v15-{model}")],
             "configurationSchema":reference(&resources["harness"]),"operations":operations,
-            "schemas":resources.values().collect::<Vec<_>>()})
+              "schemas":inputs.iter().chain([&resources["output"], &resources["resume"], &resources["harness"]]).collect::<Vec<_>>()})
         })
         .collect::<Vec<_>>();
     let declaration = json!({"schemaVersion":2,"pluginId":"local.music.acestep",

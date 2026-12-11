@@ -9,7 +9,7 @@ import tempfile
 
 SOURCE = Path(__file__).resolve().parent
 PLUGIN = "local.music.acestep"
-VERSION = "1.0.1"
+VERSION = "1.0.2"
 
 
 def sha(path: Path) -> str:
