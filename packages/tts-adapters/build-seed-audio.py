@@ -103,7 +103,7 @@ def build(args, code):
         install.mkdir()
         package = install / "package"
         run(args.cli, "pack", "--sdk", args.sdk, "--project", project, "--out", package)
-        envelope["manifestSha256"] = hashlib.sha256((package / "manifest.sha256").read_bytes()).hexdigest()
+        envelope["manifestSha256"] = hashlib.sha256((package / "manifest.json").read_bytes()).hexdigest()
         write(install / "adapter-install.json", envelope)
         for name in ("tts-bundle.json", "model-presentation.json"):
             shutil.copyfile(source / name, install / name)
