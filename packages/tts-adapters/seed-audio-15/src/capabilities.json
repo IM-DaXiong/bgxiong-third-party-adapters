@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "pluginId": "local.bgx.seed-audio-15",
-  "pluginVersion": "1.1.1",
+  "pluginVersion": "1.1.2",
   "capabilityContracts": [
     {
       "schemaVersion": 2,
@@ -12,8 +12,8 @@
         "doubao-seed-audio-1-5-261128"
       ],
       "configurationSchema": {
-        "id": "https://bgxiong.local/vendor-adapter/v2/profiles/speech-v1/configuration.schema.json",
-        "digest": "9b53c939bfb1f0e518553edbbdec9a89eaef93817feaa654f1e19b7972131ccc"
+        "id": "https://bgxiong.local/vendor-adapter/v2/local.bgx.seed-audio-15/configuration.schema.json",
+        "digest": "34bdb53049111f6a2fc265d8af85870d3191a693c82f89f343ee472f99bc93fc"
       },
       "operations": [
         {
@@ -401,6 +401,11 @@
           "id": "https://bgxiong.local/vendor-adapter/v2/profiles/speech-v1/voices.output.schema.json",
           "digest": "0bb81be3f27adf72e1d82b03accff9937c5befb733dded062c1c6ffe193bcc8b",
           "schemaJson": "{\n  \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n  \"$id\": \"https://bgxiong.local/vendor-adapter/v2/profiles/speech-v1/voices.output.schema.json\",\n  \"type\": \"object\",\n  \"properties\": {\n    \"schemaVersion\": {\n      \"const\": 1\n    },\n    \"items\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"$ref\": \"https://bgxiong.local/vendor-adapter/v2/profiles/speech-v1/synthesize.input.schema.json#/$defs/Voice\"\n      }\n    },\n    \"nextCursor\": {\n      \"anyOf\": [\n        {\n          \"type\": \"string\",\n          \"minLength\": 1,\n          \"pattern\": \"^[^\\\\u0000]+$\"\n        },\n        {\n          \"type\": \"null\"\n        }\n      ]\n    }\n  },\n  \"required\": [\n    \"schemaVersion\",\n    \"items\",\n    \"nextCursor\"\n  ],\n  \"additionalProperties\": false\n}\n"
+        },
+        {
+          "id": "https://bgxiong.local/vendor-adapter/v2/local.bgx.seed-audio-15/configuration.schema.json",
+          "digest": "34bdb53049111f6a2fc265d8af85870d3191a693c82f89f343ee472f99bc93fc",
+          "schemaJson": "{\n  \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n  \"$id\": \"https://bgxiong.local/vendor-adapter/v2/local.bgx.seed-audio-15/configuration.schema.json\",\n  \"type\": \"object\",\n  \"properties\": {\n    \"endpointBaseUrl\": {\n      \"type\": \"string\",\n      \"pattern\": \"^https://\"\n    }\n  },\n  \"additionalProperties\": false\n}\n"
         }
       ]
     }

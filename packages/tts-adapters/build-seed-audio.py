@@ -36,6 +36,19 @@ def run(*args, cwd=None):
 def capabilities(project, sdk, model, plugin, version, operations):
     contract = load(sdk / "profiles/speech-v1/fixtures/capability.json")
     contract["modelIds"] = [model]
+    # These guests use a fixed provider origin. The linked account may add
+    # endpointBaseUrl to the binding without changing the adapter's inputs.
+    config_schema_id = f"https://bgxiong.local/vendor-adapter/v2/{plugin}/configuration.schema.json"
+    config_schema = json.dumps({
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": config_schema_id,
+        "type": "object",
+        "properties": {"endpointBaseUrl": {"type": "string", "pattern": "^https://"}},
+        "additionalProperties": False,
+    }, indent=2) + "\n"
+    config_ref = {"id": config_schema_id, "digest": hashlib.sha256(config_schema.encode()).hexdigest()}
+    contract["configurationSchema"] = config_ref
+    contract["schemas"].append({**config_ref, "schemaJson": config_schema})
     contract["operations"] = [op for op in contract["operations"]
                               if operations.get(op["id"]) == op["version"]]
     if len(contract["operations"]) != len(operations):
@@ -67,10 +80,7 @@ def build(args, code):
             shutil.copytree(source / name, project / name)
         envelope = load(source / "installation/adapter-install.template.json")
         origins = envelope["hostConfig"]["network"]["origins"]
-        envelope["hostConfig"]["configuration"] = {
-            "schemaVersion": 1, "origin": f"https://{origin}",
-            "instanceId": f"seed-audio-{code}", "credentialSlot": f"seed-audio-{code}-key",
-        }
+        envelope["hostConfig"]["configuration"] = {}
         write(project / "manifest.json", {
             "schemaVersion": 2, "pluginId": plugin, "version": version,
             "displayName": f"豆包 Seed Audio {code[0]}.{code[1]}",
