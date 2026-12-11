@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "packages": [
+    {
+      "kind": "musicManaged",
+      "pluginId": "local.music.acestep",
+      "version": "1.0.4",
+      "files": [
+        {
+          "path": "package/manifest.json",
+          "sha256": "7f728cd5db671bee2ecdfa09d884d9cae392a9a3f5ebf773b087d166e5b93243"
+        }
+      ]
+    },
+    {
+      "kind": "musicManaged",
+      "pluginId": "local.music.acestep",
+      "version": "1.0.6",
+      "files": [
+        {
+          "path": "package/manifest.json",
+          "sha256": "96b12af0127978d0a76ad63e87306bbe372496a3d423ea80251defe0dc8fdec3"
+        }
+      ]
+    },
+    {
+      "kind": "musicManaged",
+      "pluginId": "local.music.acestep",
+      "version": "1.0.16",
+      "files": [
+        {
+          "path": "package/manifest.json",
+          "sha256": "0c2ec69552755be06210faf6d6c3f9cdc73245d0684f269249e2e0108eb482fb"
+        }
+      ]
+    },
+    {
+      "kind": "musicManaged",
+      "pluginId": "local.music.acestep",
+      "version": "1.0.19",
+      "files": [
+        {
+          "path": "package/manifest.json",
+          "sha256": "ff87df8c1161c473e751809a76729a3c07cca570dd32da3b52c7f27687a29b96"
+        }
+      ]
+    }
+  ]
+}
