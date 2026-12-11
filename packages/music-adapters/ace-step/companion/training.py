@@ -7,7 +7,7 @@ import math
 import os
 from pathlib import Path
 
-from dataset import load_verified_dataset
+from dataset import load_verified_dataset, training_path_root
 from runtime_models import RuntimeModels
 
 
@@ -55,7 +55,7 @@ def train(runtime: Path, dataset: Path, output: Path, model: str, kind: str, epo
         persistent_workers=False, warmup_steps=0, mixed_precision="fp32" if device == "cpu" else "bf16")
     trainer = (LoRATrainer(handler, LoRAConfig(), config) if kind == "lora"
                else LoKRTrainer(handler, LoKRConfig(), config))
-    with (output / "training.jsonl").open("w", encoding="utf8") as log:
+    with training_path_root(output), (output / "training.jsonl").open("w", encoding="utf8") as log:
         for step, loss, message in trainer.train_from_preprocessed(str(tensors), training_state=state):
             if not math.isfinite(loss):
                 raise RuntimeError("Training returned a non-finite loss")

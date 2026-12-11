@@ -15,7 +15,7 @@ from prepare_runtime import BOOTSTRAP, COMPANION_FILES, write_official_examples
 
 SOURCE = Path(__file__).resolve().parent
 PLUGIN = "local.music.acestep"
-VERSION = "1.0.19"
+VERSION = "1.0.20"
 
 
 def sha(path: Path) -> str:
