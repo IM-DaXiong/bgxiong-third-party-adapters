@@ -9,7 +9,7 @@ import tempfile
 
 SOURCE = Path(__file__).resolve().parent
 PLUGIN = "local.music.acestep"
-VERSION = "1.0.2"
+VERSION = "1.0.4"
 
 
 def sha(path: Path) -> str:
@@ -83,7 +83,9 @@ def build(sdk: Path, output: Path) -> None:
             for item in resources
         ]
         required = [item["id"] for item in resources if item["kind"] == "zip"]
-        base_required = [item["id"] for item in resources if item["kind"] == "file"]
+        def model_files(model):
+            return [item["id"] for item in resources
+                    if item.get("target", "").startswith(f"checkpoints/{model}/")]
         write(root / "local-runtime.json", {
             "schemaVersion":1,"packageId":PLUGIN,"version":VERSION,"displayName":"ACE-Step 1.5",
             "adapter":{"path":"package/adapter.wasm","sha256":sha(wasm)},
@@ -94,7 +96,9 @@ def build(sdk: Path, output: Path) -> None:
                          "readinessTimeoutMs":180000,"resourceIds":required}],
             "models":[{"modelId":"acestep-v15-turbo","runtimeId":"ace-step-win-x64","resourceIds":required},
                       {"modelId":"acestep-v15-base","runtimeId":"ace-step-win-x64",
-                       "resourceIds":required+base_required}],
+                       "resourceIds":required+model_files("acestep-v15-base")},
+                      {"modelId":"acestep-v15-xl-sft","runtimeId":"ace-step-win-x64",
+                       "resourceIds":required+model_files("acestep-v15-xl-sft")}],
             "resources":entries,
         })
         shutil.copyfile(SOURCE / "resources.json", root / "resources.json")

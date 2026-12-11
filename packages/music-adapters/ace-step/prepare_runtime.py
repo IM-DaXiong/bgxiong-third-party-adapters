@@ -41,7 +41,7 @@ def unpack(archive: Path, destination: Path) -> None:
         zipped.extractall(destination)
 
 
-def prepare(python: Path, archives: Path, base: Path | None, output: Path) -> None:
+def prepare(python: Path, archives: Path, base: Path | None, output: Path, xl_sft: Path | None = None) -> None:
     if output.exists():
         raise FileExistsError(f"Use a new managed runtime directory: {output}")
     subprocess.run([python, "-c", "import sys; assert sys.version_info[:2] == (3,12)"], check=True)
@@ -51,10 +51,12 @@ def prepare(python: Path, archives: Path, base: Path | None, output: Path) -> No
         if entry["kind"] == "zip":
             filename, _ = ARCHIVES[entry["id"]]
             path = archives / filename
-        elif base is not None:
-            path = base / PurePosixPath(entry["target"]).name
         else:
-            continue
+            target = PurePosixPath(entry["target"])
+            model_root = {"acestep-v15-base": base, "acestep-v15-xl-sft": xl_sft}[target.parent.name]
+            if model_root is None:
+                continue
+            path = model_root / target.name
         verify(path, entry)
         verified[entry["id"]] = path
 
@@ -95,5 +97,6 @@ if __name__ == "__main__":
     for option in ("python", "archives", "output"):
         parser.add_argument(f"--{option}", type=Path, required=True)
     parser.add_argument("--base", type=Path)
+    parser.add_argument("--xl-sft", type=Path)
     args = parser.parse_args()
-    prepare(args.python.resolve(), args.archives.resolve(), args.base.resolve() if args.base else None, args.output.resolve())
+    prepare(args.python.resolve(), args.archives.resolve(), args.base.resolve() if args.base else None, args.output.resolve(), args.xl_sft)

@@ -155,6 +155,12 @@ fn quality_settings_select_model_defaults_and_forward_user_values() {
     assert_eq!(fields["use_random_seed"], false);
     payload["input"] = json!({});
     assert_eq!(request_fields(&payload).unwrap()["inference_steps"], 48);
+    payload["modelId"] = json!("acestep-v15-xl-sft");
+    payload["operationId"] = json!("local.music.acestep/music.cover.xl-sft");
+    let xl = request_fields(&payload).unwrap();
+    assert_eq!(xl["inference_steps"], 50);
+    assert_eq!(xl["cover_noise_strength"], 0.55);
+    payload["operationId"] = json!("std/music.cover");
     payload["modelId"] = json!("acestep-v15-turbo");
     let fields = request_fields(&payload).unwrap();
     assert_eq!(fields["inference_steps"], 8);

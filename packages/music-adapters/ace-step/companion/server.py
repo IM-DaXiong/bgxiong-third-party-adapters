@@ -34,7 +34,12 @@ def main():
     )
     base_model = weights / "acestep-v15-base" / "model.safetensors"
     os.environ["ACESTEP_CONFIG_PATH2"] = "acestep-v15-base" if base_model.is_file() else ""
-    os.environ["ACESTEP_CONFIG_PATH3"] = ""
+    xl_model = weights / "acestep-v15-xl-sft" / "model.safetensors.index.json"
+    os.environ["ACESTEP_CONFIG_PATH3"] = "acestep-v15-xl-sft" if xl_model.is_file() else ""
+    if xl_model.is_file():
+        # The API initializes each registered checkpoint; move inactive weights off GPU.
+        os.environ["ACESTEP_OFFLOAD_TO_CPU"] = "true"
+        os.environ["ACESTEP_OFFLOAD_DIT_TO_CPU"] = "true"
     if version("ace-step") != "1.5.0":
         raise RuntimeError("The managed ACE-Step wheel must be 1.5.0")
 
@@ -56,7 +61,9 @@ def main():
         if request.url.path == "/managed-health" and request.method == "GET":
             return JSONResponse({
                 "status": "ok",
-                "modelLoaded": bool(getattr(app.state, "_initialized", False)),
+                "modelLoaded": (bool(getattr(app.state, "_initialized", False))
+                                and (not base_model.is_file() or bool(getattr(app.state, "_initialized2", False)))
+                                and (not xl_model.is_file() or bool(getattr(app.state, "_initialized3", False)))),
                 "instanceId": instance,
             })
         if (request.url.path, request.method) not in {

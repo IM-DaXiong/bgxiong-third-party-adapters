@@ -149,7 +149,7 @@ fn main() {
         ("lego", "续配指定轨"),
         ("complete", "多轨补全"),
     ];
-    let contracts = ["turbo", "base"]
+    let contracts = ["turbo", "base", "xl-sft"]
         .into_iter()
         .map(|model| {
             let (operations, inputs): (Vec<_>, Vec<_>) = standard
