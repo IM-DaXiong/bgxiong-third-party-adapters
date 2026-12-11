@@ -247,3 +247,95 @@ fn usage_from_duration(value: Option<&Value>) -> Value {
 }
 
 bgx_adapter_v2_sdk::export_adapter!(SeedAudio10);
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use bgx_adapter_v2_sdk::HostPortCallV2;
+
+    struct FixtureHost {
+        audio: Vec<u8>,
+        provider_reply: Vec<u8>,
+        sent: Vec<u8>,
+        wrote: Vec<u8>,
+    }
+
+    impl Host for FixtureHost {
+        fn call(&mut self, request: HostPortCallV2) -> Result<Value, host::HostError> {
+            let request = serde_json::to_value(request).unwrap();
+            let args = &request["args"];
+            let result = match request["method"].as_str().unwrap() {
+                "host-media.create" if args["kind"] == "file" => {
+                    assert_eq!(args["mimeHint"], "application/octet-stream");
+                    json!("request")
+                }
+                "host-media.create" => json!("output"),
+                "host-media.finish" => Value::Null,
+                "host-media.info" => match args["handle"].as_str() {
+                    Some("reference") => json!({"byteLength":self.audio.len().to_string()}),
+                    Some("result") => json!({"byteLength":self.provider_reply.len().to_string()}),
+                    Some("output") => json!({"id":"out","kind":"audio","mime":"audio/wav","fileName":"out.wav",
+                        "byteLength":self.wrote.len().to_string()}),
+                    _ => panic!("unexpected media handle"),
+                },
+                "host-http.execute" => {
+                    assert_eq!(args["credential"], "seed-audio-10-key");
+                    assert_eq!(args["plan"]["generatedHeaders"][0]["name"], "X-Api-Key");
+                    json!({"status":200,"payload":{"handle":"result"}})
+                }
+                unexpected => panic!("unexpected port {unexpected}"),
+            };
+            Ok(result)
+        }
+
+        fn read_media(&mut self, handle: &str, offset: u64, amount: u32) -> Result<Vec<u8>, host::HostError> {
+            let bytes = match handle {
+                "reference" => &self.audio,
+                "result" => &self.provider_reply,
+                _ => panic!("unexpected read"),
+            };
+            let start = offset as usize;
+            Ok(bytes[start..(start + amount as usize).min(bytes.len())].to_vec())
+        }
+
+        fn write_media(&mut self, handle: &str, bytes: &[u8]) -> Result<(), host::HostError> {
+            match handle {
+                "request" => self.sent.extend_from_slice(bytes),
+                "output" => self.wrote.extend_from_slice(bytes),
+                _ => panic!("unexpected write"),
+            }
+            Ok(())
+        }
+    }
+
+    #[test]
+    fn openspeech_receives_inline_reference_and_returns_the_audio_bytes() {
+        let bytes = vec![82, 73, 70, 70];
+        let mut host = FixtureHost {
+            audio: bytes.clone(),
+            provider_reply: serde_json::to_vec(&json!({"audio":STANDARD.encode(&bytes),"original_duration":1.25})).unwrap(),
+            sent: vec![],
+            wrote: vec![],
+        };
+        let invocation = serde_json::from_value(json!({
+            "protocolVersion":2,"operation":"submit","profileId":"fixture","bindingId":"fixture",
+            "capabilitySlot":"speech","requestId":"req","budgetMs":10000,
+            "negotiatedVersion":2,"enabledFeatures":[],"payloadJson":"{}"
+        })).unwrap();
+        let payload = json!({
+            "operationId":"std/speech.synthesize",
+            "input":{
+                "schemaVersion":1,"text":"你来了。","instruction":"用 @音频1 的声音，开心地说。",
+                "referenceItems":[{"kind":"media","media":{"mediaId":"sample"}}]
+            },
+            "media":[{"id":"sample","kind":"audio","mime":"audio/wav","handle":"reference"}]
+        });
+        let result = execute(&invocation, &mut host, &payload).unwrap();
+        let body: Value = serde_json::from_slice(&host.sent).unwrap();
+        assert_eq!(body["references"], json!([{"audio_data":STANDARD.encode(&bytes)}]));
+        assert!(body["text_prompt"].as_str().unwrap().contains("开心"));
+        assert_eq!(result["outputs"][0]["media"]["handle"], "output");
+        assert_eq!(result["usage"]["measurements"][0]["amount"], "1.25");
+        assert_eq!(host.wrote, bytes);
+    }
+}
