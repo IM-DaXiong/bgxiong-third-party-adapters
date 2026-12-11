@@ -1,14 +1,12 @@
-#![cfg_attr(target_arch = "wasm32", no_std)]
-extern crate alloc;
-
-use alloc::{string::String, vec::Vec};
+use alloc::{format, string::String, vec, vec::Vec};
 use base64::{engine::general_purpose::STANDARD, Engine};
 use bgx_adapter_v2_sdk::{guest, host, Adapter, Host, Invocation, Response};
 use serde_json::{json, Value};
 
 use crate::map::openspeech_body;
 
-const ENDPOINT: &str = "https://openspeech.bytedance.com/api/v3/tts/create";
+const ORIGIN: &str = "https://openspeech.bytedance.com";
+const CHUNK: usize = 512 * 1024;
 const CREDENTIAL: &str = "seed-audio-10-key";
 
 fn fail(request: &Invocation, code: &str, message: &str) -> Response {
@@ -44,84 +42,201 @@ impl Adapter for SeedAudio10 {
             Ok(value) => value,
             Err(_) => return fail(&request, "INVALID_INPUT", "提交内容不符合公开语音合同"),
         };
-        let op = payload["operationId"].as_str().unwrap_or("");
-        if op != "std/speech.synthesize" {
-            return fail(&request, "UNSUPPORTED_FEATURE", "1.0 包当前提交入口是语音合成");
+        match execute(&request, host, &payload) {
+            Ok(result) => guest::completed_response(&request, &result).expect("completed"),
+            Err((code, message)) => fail(&request, code, message),
         }
-        let body = match openspeech_body(&payload["input"]) {
-            Ok(value) => value,
-            Err(message) => return fail(&request, "INVALID_INPUT", message),
-        };
-        let response = match host::call::<_, Value>(
-            host,
-            "host-http.execute",
-            &json!({
-                "plan": {
-                    "method": "POST",
-                    "url": ENDPOINT,
-                    "headers": [
-                        {"name": "Content-Type", "value": "application/json"},
-                        {"name": "X-Api-Request-Id", "value": request.r#request_id}
-                    ],
-                    "generatedHeaders": [{"name": "X-Api-Key", "kind": "custom-header", "targetField": "X-Api-Key"}],
-                    "body": body,
-                    "sink": {"kind": "buffer", "maxBytes": 33554432},
-                    "timeoutMs": 180000
-                },
-                "credential": CREDENTIAL
-            }),
-        ) {
-            Ok(value) => value,
-            Err(_) => return fail(&request, "UPSTREAM_ERROR", "语音服务请求失败"),
-        };
-        if response["status"].as_u64() != Some(200) {
-            return fail(&request, "UPSTREAM_ERROR", "语音服务没有返回成功结果");
-        }
-        let bytes = match buffered_bytes(&response["payload"]) {
-            Some(bytes) => bytes,
-            None => return fail(&request, "UPSTREAM_ERROR", "语音服务响应无法读取"),
-        };
-        let parsed: Value = match serde_json::from_slice(&bytes) {
-            Ok(value) => value,
-            Err(_) => return fail(&request, "UPSTREAM_ERROR", "语音服务响应不是 JSON"),
-        };
-        if parsed["code"].as_i64().unwrap_or(0) != 0 {
-            return fail(&request, "UPSTREAM_ERROR", "语音服务拒绝了这次合成");
-        }
-        let audio = match parsed["audio"].as_str().map(str::trim).filter(|s| !s.is_empty()) {
-            Some(encoded) => match STANDARD.decode(encoded) {
-                Ok(audio) => audio,
-                Err(_) => return fail(&request, "UPSTREAM_ERROR", "语音结果无法解码"),
-            },
-            None => return fail(&request, "UPSTREAM_ERROR", "语音结果没有音频内容"),
-        };
-        let handle = match host::call::<_, String>(host, "host-media.create", &json!({"kind": "audio", "mimeHint": "audio/wav"})) {
-            Ok(handle) => handle,
-            Err(_) => return fail(&request, "RESOURCE_UNAVAILABLE", "无法保存语音结果"),
-        };
-        if host.write_media(&handle, &audio).is_err() || host::call::<_, Value>(host, "host-media.finish", &json!({"handle": handle})).is_err() {
-            return fail(&request, "RESOURCE_UNAVAILABLE", "无法保存语音结果");
-        }
-        let info = match host::call::<_, Value>(host, "host-media.info", &json!({"handle": handle})) {
-            Ok(info) => info,
-            Err(_) => return fail(&request, "RESOURCE_UNAVAILABLE", "无法读取已保存的语音结果"),
-        };
-        let done = json!({
-            "kind": "completed",
-            "status": "succeeded",
-            "outputs": [{"kind": "media", "role": "audio", "media": {
-                "id": info["id"], "kind": "audio", "handle": handle, "mime": info["mime"],
-                "fileName": info["fileName"], "byteLength": info["byteLength"]
-            }}],
-            "data": {"schemaVersion": 1},
-            "usage": usage_from_duration(parsed.get("original_duration"))
-        });
-        guest::completed_response(&request, &done).expect("completed")
     }
 }
 
-fn buffered_bytes(payload: &Value) -> Option<Vec<u8>> {
-    payload["bytes"].as_array()?.iter().map(|item| item.as_u64().map(|n| n as u8)).collect()
+type Failure = (&'static str, &'static str);
+const INVALID: Failure = ("INVALID_INPUT", "火山语音输入不符合操作合同");
+const STORAGE: Failure = ("RESOURCE_UNAVAILABLE", "无法读取或保存语音媒体");
+const RESPONSE: Failure = ("UPSTREAM_ERROR", "火山语音响应缺少预期内容");
+
+fn media_port(host: &mut dyn Host, name: &str, value: Value) -> Result<Value, Failure> {
+    host::call(host, name, &value).map_err(|_| STORAGE)
+}
+
+fn text<'a>(value: &'a Value, key: &str) -> Result<&'a str, Failure> {
+    value[key].as_str().filter(|text| !text.is_empty()).ok_or(INVALID)
+}
+
+fn read(host: &mut dyn Host, handle: &str, max_bytes: usize) -> Result<Vec<u8>, Failure> {
+    let info = media_port(host, "host-media.info", json!({"handle":handle}))?;
+    let length = text(&info, "byteLength")?.parse::<usize>().ok()
+        .filter(|n| *n > 0 && *n <= max_bytes).ok_or(STORAGE)?;
+    let mut bytes = Vec::with_capacity(length);
+    while bytes.len() < length {
+        let count = CHUNK.min(length - bytes.len());
+        let chunk = host.read_media(handle, bytes.len() as u64, count as u32).map_err(|_| STORAGE)?;
+        if chunk.is_empty() || chunk.len() > count {
+            return Err(STORAGE);
+        }
+        bytes.extend_from_slice(&chunk);
+    }
+    Ok(bytes)
+}
+
+fn write(host: &mut dyn Host, kind: &str, mime: &str, bytes: &[u8]) -> Result<String, Failure> {
+    let reply = media_port(host, "host-media.create", json!({"kind":kind,"mimeHint":mime}))?;
+    let handle = reply.as_str().ok_or(STORAGE)?;
+    for block in bytes.chunks(CHUNK) {
+        host.write_media(handle, block).map_err(|_| STORAGE)?;
+    }
+    media_port(host, "host-media.finish", json!({"handle":handle}))?;
+    Ok(handle.into())
+}
+
+fn output(host: &mut dyn Host, kind: &str, role: &str, handle: &str) -> Result<Value, Failure> {
+    let info = media_port(host, "host-media.info", json!({"handle":handle}))?;
+    if info["kind"] != kind || text(&info,"byteLength")? == "0" {
+        return Err(RESPONSE);
+    }
+    Ok(json!({"kind":"media","role":role,"media":{
+        "id":info["id"],"kind":kind,"handle":handle,"mime":info["mime"],
+        "fileName":info["fileName"],"byteLength":info["byteLength"]
+    }}))
+}
+
+fn materialize_references(host: &mut dyn Host, payload: &Value, body: &mut Value) -> Result<(), Failure> {
+    for item in body["references"].as_array_mut().into_iter().flatten() {
+        for (field, dest, kind) in [("audio_url","audio_data","audio"),("image_url","image_data","image")] {
+            let Some(id) = item[field].as_str().and_then(|url| url.strip_prefix("media://")) else {
+                continue;
+            };
+            let media = payload["media"].as_array().into_iter().flatten()
+                .find(|item| item["id"] == id && item["kind"] == kind).ok_or(INVALID)?;
+            let mime = text(media, "mime")?;
+            let supported = match kind {
+                "audio" => matches!(mime, "audio/wav" | "audio/x-wav" | "audio/mpeg" | "audio/pcm" | "audio/ogg"),
+                _ => matches!(mime, "image/jpeg" | "image/png" | "image/webp"),
+            };
+            if !supported {
+                return Err(INVALID);
+            }
+            let bytes = read(host, text(media, "handle")?, 10_000_000)?;
+            let object = item.as_object_mut().ok_or(INVALID)?;
+            object.remove(field);
+            object.insert(dest.into(), Value::String(STANDARD.encode(bytes)));
+        }
+    }
+    Ok(())
+}
+
+fn post(request: &Invocation, host: &mut dyn Host, endpoint: &str, body: Value) -> Result<(Value, Value), Failure> {
+    let body = serde_json::to_vec(&body).map_err(|_| INVALID)?;
+    let handle = write(host, "file", "application/octet-stream", &body)?;
+    let response: Value = host::call(host, "host-http.execute", &json!({
+        "plan": {
+            "method":"POST","url":format!("{ORIGIN}/api/v3/tts/{endpoint}"),
+            "headers":[{"name":"Content-Type","value":"application/json"},
+                {"name":"X-Api-Request-Id","value":request.r#request_id}],
+            "generatedHeaders":[{"name":"X-Api-Key","kind":"custom-header","targetField":"X-Api-Key"}],
+            "body":{"kind":"media","handle":handle},
+            "sink":{"kind":"media"},"timeoutMs":request.r#budget_ms
+        },
+        "credential":CREDENTIAL
+    })).map_err(|error| {
+        let error = serde_json::to_value(error).unwrap_or(Value::Null);
+        if error["code"] == "PERMISSION_DENIED" {
+            ("PERMISSION_DENIED", "火山语音账号权限或目标地址不符合安装声明")
+        } else {
+            ("ACCEPTANCE_UNKNOWN", "暂时无法确认火山语音是否已受理")
+        }
+    })?;
+    match response["status"].as_u64() {
+        Some(200) => (),
+        Some(401 | 403) => return Err(("UNAUTHORIZED","请检查火山语音账号和模型授权")),
+        Some(429) => return Err(("RATE_LIMITED","火山语音请求过多，请稍后再试")),
+        Some(400 | 422) => return Err(("INVALID_INPUT","火山语音拒绝了本次音频参数")),
+        _ => return Err(RESPONSE),
+    }
+    let bytes = read(host, text(&response["payload"], "handle")?, 40_000_000)?;
+    let parsed: Value = serde_json::from_slice(&bytes).map_err(|_| RESPONSE)?;
+    if parsed["code"].as_i64().is_some_and(|code| !matches!(code, 0 | 20000000)) {
+        return Err(("UPSTREAM_ERROR","火山语音拒绝了本次合成或登记"));
+    }
+    Ok((parsed, response))
+}
+
+fn subtitles(value: &Value) -> String {
+    fn stamp(ms: u64) -> String {
+        format!("{:02}:{:02}:{:02},{:03}", ms / 3_600_000, (ms / 60_000) % 60, (ms / 1_000) % 60, ms % 1_000)
+    }
+    let mut output = String::new();
+    let mut index = 1;
+    for sentence in value["sentences"].as_array().into_iter().flatten() {
+        use core::fmt::Write;
+        if let (Some(start), Some(end), Some(text)) = (sentence["start_time"].as_u64(), sentence["end_time"].as_u64(), sentence["text"].as_str()) {
+            if end > start {
+                let _ = write!(output, "{index}\n{} --> {}\n{text}\n\n", stamp(start), stamp(end));
+                index += 1;
+            }
+        }
+    }
+    output
+}
+
+fn execute(request: &Invocation, host: &mut dyn Host, payload: &Value) -> Result<Value, Failure> {
+    let input = &payload["input"];
+    if payload["operationId"] == "std/speech.voice.enroll" {
+        let voice = text(&input["design"], "voiceId")?;
+        if !voice.starts_with("S_") || !voice.bytes().all(|c| c.is_ascii_alphanumeric() || c == b'_') {
+            return Err(INVALID);
+        }
+        let (parsed, _) = post(request, host, "voice_design", json!({
+            "speaker_id":voice,"text":text(&input["design"], "previewText")?,
+            "language":u8::from(input["language"] == "en"),
+            "prompt":{"text_prompt":text(input,"prompt")?}
+        }))?;
+        if parsed["speaker_id"] != voice || parsed["status"].as_i64().is_none() {
+            return Err(RESPONSE);
+        }
+        return Ok(json!({"kind":"completed","status":"succeeded","outputs":[],"data":{
+            "schemaVersion":1,"voiceId":voice,"voiceUri":format!("speaker://{voice}")
+        }}));
+    }
+    if payload["operationId"] != "std/speech.synthesize" {
+        return Err(("UNSUPPORTED_FEATURE","火山语音 1.0 不支持所选任务"));
+    }
+    let mut body = openspeech_body(input).map_err(|message| ("INVALID_INPUT",message))?;
+    materialize_references(host, payload, &mut body)?;
+    let mime = match body["audio_config"]["format"].as_str() {
+        Some("mp3") => "audio/mpeg",
+        Some("ogg_opus") => "audio/ogg",
+        Some("pcm") => "audio/pcm",
+        _ => "audio/wav",
+    };
+    let expect_subtitle = body["audio_config"]["enable_subtitle"] == true;
+    let (parsed, response) = post(request, host, "create", body)?;
+    let bytes = STANDARD.decode(text(&parsed,"audio").map_err(|_| RESPONSE)?).map_err(|_| RESPONSE)?;
+    if bytes.is_empty() {
+        return Err(RESPONSE);
+    }
+    let handle = write(host, "audio", mime, &bytes)?;
+    let mut outputs = vec![output(host, "audio", "audio", &handle)?];
+    if expect_subtitle {
+        let srt = subtitles(&parsed["subtitle"]);
+        if srt.is_empty() {
+            return Err(RESPONSE);
+        }
+        let handle = write(host, "file", "application/octet-stream", srt.as_bytes())?;
+        outputs.push(output(host, "file", "subtitle", &handle)?);
+    }
+    let request_id = response["headers"].as_array().into_iter().flatten()
+        .find(|entry| entry["name"].as_str().is_some_and(|name| name.eq_ignore_ascii_case("X-Tt-Logid")))
+        .map(|entry| &entry["value"]);
+    let mut result = json!({"kind":"completed","status":"succeeded","outputs":outputs,"data":{
+        "schemaVersion":1,"attachments":[{"kind":"diagnostic","payload":{"code":"seed_audio_result","details":{
+            "requestId":request_id,"finalDurationSeconds":parsed["duration"]
+        }}}]
+    }});
+    let usage = usage_from_duration(parsed.get("original_duration"));
+    if !usage.is_null() {
+        result["usage"] = usage;
+    }
+    Ok(result)
 }
 
 fn usage_from_duration(value: Option<&Value>) -> Value {

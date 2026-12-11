@@ -1,22 +1,230 @@
-#![cfg_attr(target_arch = "wasm32", no_std)]
-extern crate alloc;
-
-use alloc::string::String;
+use alloc::{borrow::ToOwned, format, string::{String, ToString}, vec, vec::Vec};
 use bgx_adapter_v2_sdk::{guest, host, Adapter, Host, Invocation, Response};
+use base64::{engine::general_purpose::STANDARD, Engine};
 use serde_json::{json, Value};
 
 use crate::map::ark_body;
 
-const ENDPOINT: &str = "https://ark.cn-beijing.volces.com/api/v3/contents/generations";
+const ORIGIN: &str = "https://ark.cn-beijing.volces.com";
 const CREDENTIAL: &str = "seed-audio-15-key";
+const CHUNK: usize = 512 * 1024;
+type Failure = (&'static str, &'static str);
+const PACKAGE: Failure = ("INVALID_PACKAGE", "方舟适配器能力声明无效");
+const INPUT: Failure = ("INVALID_INPUT", "方舟音频请求不符合操作合同");
+const RESPONSE: Failure = ("UPSTREAM_ERROR", "方舟响应缺少预期的内容");
+const STORAGE: Failure = ("RESOURCE_UNAVAILABLE", "无法读取或保存语音媒体");
 
-fn fail(request: &Invocation, code: &str, message: &str) -> Response {
-    serde_json::from_value(json!({
-        "protocolVersion": 2,
-        "operation": request.r#operation,
-        "error": {"code": code, "message": message, "retryable": false, "vendorCode": null, "vendorRequestId": null}
-    }))
-    .expect("closed public error")
+fn call(host: &mut dyn Host, method: &str, input: Value) -> Result<Value, Failure> {
+    host::call(host, method, &input).map_err(|_| STORAGE)
+}
+
+fn read(host: &mut dyn Host, handle: &str, limit: usize) -> Result<Vec<u8>, Failure> {
+    let info = call(host, "host-media.info", json!({"handle":handle}))?;
+    let count = info["byteLength"].as_str().and_then(|s| s.parse::<usize>().ok()).filter(|n| *n > 0 && *n <= limit).ok_or(STORAGE)?;
+    let mut bytes = Vec::with_capacity(count);
+    while bytes.len() < count {
+        let size = CHUNK.min(count - bytes.len());
+        let chunk = host.read_media(handle, bytes.len() as u64, size as u32).map_err(|_| STORAGE)?;
+        if chunk.is_empty() || chunk.len() > size {
+            return Err(STORAGE);
+        }
+        bytes.extend_from_slice(&chunk);
+    }
+    Ok(bytes)
+}
+
+fn write(host: &mut dyn Host, kind: &str, mime: &str, bytes: &[u8]) -> Result<String, Failure> {
+    let reply = call(host, "host-media.create", json!({"kind":kind,"mimeHint":mime}))?;
+    let handle = reply.as_str().ok_or(STORAGE)?;
+    for chunk in bytes.chunks(CHUNK) {
+        host.write_media(handle, chunk).map_err(|_| STORAGE)?;
+    }
+    call(host, "host-media.finish", json!({"handle":handle}))?;
+    Ok(handle.to_owned())
+}
+
+fn request(
+    host: &mut dyn Host,
+    invocation: &Invocation,
+    method: &str,
+    url: &str,
+    body: Value,
+    authenticated: bool,
+) -> Result<Value, Failure> {
+    let auth_headers = if authenticated {
+        json!([{"name":"Authorization","kind":"bearer","targetField":"Authorization"}])
+    } else {
+        json!([])
+    };
+    let is_json = body["kind"] == "media";
+    let mut headers = json!([]);
+    if is_json {
+        headers = json!([{"name":"Content-Type","value":"application/json"}]);
+    }
+    let result = host::call::<_,Value>(host, "host-http.execute", &json!({
+        "plan":{"method":method,"url":url,"body":body,"headers":headers,
+            "generatedHeaders":auth_headers,"sink":{"kind":"media"},"timeoutMs":invocation.r#budget_ms},
+        "credential": authenticated.then_some(CREDENTIAL)
+    })).map_err(|error| {
+        // A lost POST reply cannot safely be submitted again.
+        let error = serde_json::to_value(error).unwrap_or(Value::Null);
+        match (method, error["code"].as_str()) {
+            (_, Some("PERMISSION_DENIED")) => ("PERMISSION_DENIED", "方舟地址或账号不在允许范围内"),
+            ("POST", _) => ("ACCEPTANCE_UNKNOWN", "暂时无法确认方舟是否已受理"),
+            _ => RESPONSE,
+        }
+    })?;
+    match result["status"].as_u64() {
+        Some(200..=299) => Ok(result),
+        Some(401 | 403) => Err(("UNAUTHORIZED", "请检查火山方舟账号及模型开通权限")),
+        Some(429) => Err(("RATE_LIMITED", "方舟请求过多，请稍后再试")),
+        Some(400 | 422) => Err(("INVALID_INPUT", "方舟拒绝了本次音频参数")),
+        _ => Err(RESPONSE),
+    }
+}
+
+fn text<'a>(value: &'a Value, key: &str) -> Result<&'a str, Failure> {
+    value[key].as_str().filter(|text| !text.is_empty()).ok_or(RESPONSE)
+}
+
+fn input_media<'a>(payload: &'a Value, id: &str, kind: &str) -> Result<&'a Value, Failure> {
+    payload["media"].as_array().into_iter().flatten()
+        .find(|item| item["id"] == id && item["kind"] == kind)
+        .ok_or(INPUT)
+}
+
+fn materialize_references(host: &mut dyn Host, payload: &Value, body: &mut Value) -> Result<(), Failure> {
+    for item in body["content"].as_array_mut().ok_or(INPUT)? {
+        let field = match item["role"].as_str() {
+            Some("reference_audio") => "audio_url",
+            Some("reference_image") => "image_url",
+            _ => continue,
+        };
+        let Some(id) = item[field]["url"].as_str().and_then(|url| url.strip_prefix("media://")) else {
+            continue;
+        };
+        let kind = if field == "audio_url" {"audio"} else {"image"};
+        let media = input_media(payload, id, kind)?;
+        let mime = match text(media, "mime")? {
+            "audio/x-wav" => "audio/wav",
+            "audio/mpeg" => "audio/mp3",
+            mime => mime,
+        };
+        let limit = match mime {
+            "audio/wav" | "audio/mp3" if kind == "audio" => 15_000_000,
+            "image/jpeg" | "image/png" | "image/webp" | "image/bmp" | "image/tiff"
+            | "image/gif" | "image/heic" | "image/heif" if kind == "image" => 10_000_000,
+            _ => return Err(INPUT),
+        };
+        let bytes = read(host, text(media, "handle")?, limit)?;
+        item[field]["url"] = json!(format!("data:{mime};base64,{}", STANDARD.encode(bytes)));
+    }
+    Ok(())
+}
+
+fn download(host: &mut dyn Host, invocation: &Invocation, input: &Value, role: &str, kind: &str) -> Result<Value, Failure> {
+    let url = input.as_str().filter(|url| url.starts_with("https://")).ok_or(RESPONSE)?;
+    let response = request(host, invocation, "GET", url, json!({"kind":"none"}), false)?;
+    let handle = text(&response["payload"], "handle")?;
+    let meta = call(host, "host-media.info", json!({"handle":handle}))?;
+    if meta["kind"] != kind || text(&meta, "byteLength")? == "0" {
+        return Err(RESPONSE);
+    }
+    Ok(json!({"kind":"media","role":role,"media":{
+        "id":meta["id"],"kind":kind,"handle":handle,"mime":meta["mime"],
+        "fileName":meta["fileName"],"byteLength":meta["byteLength"]
+    }}))
+}
+
+fn parse_json(host: &mut dyn Host, response: &Value) -> Result<Value, Failure> {
+    let bytes = read(host, text(&response["payload"], "handle")?, 8_000_000)?;
+    serde_json::from_slice(&bytes).map_err(|_| RESPONSE)
+}
+
+fn generate(host: &mut dyn Host, invocation: &Invocation, payload: &Value) -> Result<Value, Failure> {
+    let operation = text(payload, "operationId")?;
+    let mut body = ark_body(operation, &payload["input"]).map_err(|message| ("INVALID_INPUT", message))?;
+    materialize_references(host, payload, &mut body)?;
+    let bytes = serde_json::to_vec(&body).map_err(|_| INPUT)?;
+    if bytes.len() > 128_000_000 {
+        return Err(("INVALID_INPUT","提交的参考文件总量超出方舟请求限制"));
+    }
+    let handle = write(host, "file", "application/octet-stream", &bytes)?;
+    let response = request(host, invocation, "POST", &format!("{ORIGIN}/api/v3/contents/generations"), json!({"kind":"media","handle":handle}), true)?;
+    let parsed = parse_json(host, &response)?;
+    let content = &parsed["content"];
+    let audios = content["audios"].as_array().filter(|items| !items.is_empty()).ok_or(RESPONSE)?;
+    if audios.len() > if operation == "std/speech.separate" { 6 } else { 1 } {
+        return Err(RESPONSE);
+    }
+    let mut outputs = Vec::new();
+    let mut tracks = Vec::new();
+    for audio in audios {
+        let output = download(host, invocation, &audio["url"], "audio", "audio")?;
+        tracks.push(json!({"mediaId":output["media"]["id"],"type":audio["type"],"description":audio["description"]}));
+        outputs.push(output);
+    }
+    for key in ["subtitles", "subtitles_source"] {
+        for subtitle in content[key].as_array().into_iter().flatten() {
+            outputs.push(download(host, invocation, &subtitle["url"], "subtitle", "file")?);
+        }
+    }
+    if content["video_url"].is_string() {
+        outputs.push(download(host, invocation, &content["video_url"], "dubbed_video", "video")?);
+    }
+    let usage = parsed["usage"]["duration_ms"].as_u64().map(|duration| json!({
+        "measurements":[{"metric":"duration","unit":"milliseconds","amount":duration.to_string(),"source":"reported"}]
+    }));
+    let mut result = json!({"kind":"completed","status":"succeeded","outputs":outputs,"data":{
+        "schemaVersion":1,"attachments":[{"kind":"diagnostic","payload":{"code":"seed_audio_result","details":{
+            "requestId":parsed["id"],"tracks":tracks,"finalDurationMs":parsed["usage"]["final_duration_ms"]
+        }}}]
+    }});
+    if let Some(usage) = usage {
+        result["usage"] = usage;
+    }
+    Ok(result)
+}
+
+fn valid_file_id(id: &str) -> bool {
+    id.starts_with("file-v-") && id.bytes().all(|c| c.is_ascii_alphanumeric() || c == b'-')
+}
+
+fn manage_voice(host: &mut dyn Host, invocation: &Invocation, payload: &Value) -> Result<Value, Failure> {
+    let input = &payload["input"];
+    let endpoint = format!("{ORIGIN}/api/v3/files");
+    let operation = text(payload, "operationId")?;
+    let data = match operation {
+        "std/speech.voice.enroll" => {
+            let media = input_media(payload, text(&input["sampleAudio"], "mediaId")?, "audio")?;
+            let mut parts = vec![
+                json!({"kind":"field","name":"purpose","value":"voice"}),
+                json!({"kind":"field","name":"model","value":"doubao-seed-audio-1-5-261128"}),
+                json!({"kind":"file","name":"file","fileName":text(media,"fileName")?,
+                    "handle":text(media,"handle")?,"mime":text(media,"mime")?}),
+            ];
+            if let Some(description) = input["description"].as_str() {
+                parts.push(json!({"kind":"field","name":"description","value":description}));
+            }
+            if let Some(expires_at) = input["expiresAt"].as_i64() {
+                parts.push(json!({"kind":"field","name":"expire_at","value":expires_at.to_string()}));
+            }
+            let result = request(host, invocation, "POST", &endpoint, json!({"kind":"multipart","parts":parts}), true)?;
+            let reply = parse_json(host, &result)?;
+            let id = text(&reply, "id")?;
+            if !valid_file_id(id) {
+                return Err(RESPONSE);
+            }
+            json!({"schemaVersion":1,"voiceId":id,"voiceUri":format!("file://{id}")})
+        }
+        "std/speech.voice.delete" => {
+            let id = input["voiceId"].as_str().filter(|id| valid_file_id(id)).ok_or(INPUT)?;
+            request(host, invocation, "DELETE", &format!("{endpoint}/{id}"), json!({"kind":"none"}), true)?;
+            json!({"schemaVersion":1,"deleted":true})
+        }
+        _ => return Err(("UNSUPPORTED_FEATURE", "此适配器没有实现该音色操作")),
+    };
+    Ok(json!({"kind":"completed","status":"succeeded","outputs":[],"data":data}))
 }
 
 pub struct SeedAudio15;
@@ -24,51 +232,104 @@ pub struct SeedAudio15;
 impl Adapter for SeedAudio15 {
     fn invoke(request: Invocation, host: &mut dyn Host) -> Response {
         let operation = serde_json::to_value(&request.r#operation).expect("closed operation");
-        if operation.as_str() == Some("capabilities") {
-            let caps = serde_json::from_str::<Value>(include_str!("capabilities.json")).expect("capabilities");
-            return guest::completed_response(&request, &caps).expect("capabilities");
-        }
-        if operation.as_str() != Some("submit") {
-            return fail(&request, "UNSUPPORTED_FEATURE", "这个包只提交 Seed Audio 1.5 任务");
-        }
-        let payload: Value = match serde_json::from_str(&request.r#payload_json) {
-            Ok(value) => value,
-            Err(_) => return fail(&request, "INVALID_INPUT", "提交内容不符合公开语音合同"),
+        let result = match operation.as_str() {
+            Some("capabilities") => serde_json::from_str(include_str!("capabilities.json")).map_err(|_| PACKAGE),
+            Some("probe") => Ok(json!({"packageValid":true,"connection":"not_checked",
+                "authentication":"not_checked","resources":"not_checked","issues":[]})),
+            Some("submit") => serde_json::from_str::<Value>(&request.r#payload_json)
+                .map_err(|_| INPUT)
+                .and_then(|payload| match payload["operationId"].as_str() {
+                    Some("std/speech.synthesize" | "std/speech.separate" | "std/speech.dub") => generate(host, &request, &payload),
+                    _ => manage_voice(host, &request, &payload),
+                }),
+            _ => Err(("UNSUPPORTED_FEATURE", "此适配器没有实现该操作")),
         };
-        let body = match ark_body(payload["operationId"].as_str().unwrap_or(""), &payload["input"]) {
-            Ok(value) => value,
-            Err(message) => return fail(&request, "INVALID_INPUT", message),
-        };
-        let response = match host::call::<_, Value>(
-            host,
-            "host-http.execute",
-            &json!({
-                "plan": {
-                    "method": "POST",
-                    "url": ENDPOINT,
-                    "headers": [{"name": "Content-Type", "value": "application/json"}],
-                    "generatedHeaders": [{"name": "Authorization", "kind": "bearer", "targetField": "Authorization"}],
-                    "body": body,
-                    "sink": {"kind": "buffer", "maxBytes": 8388608},
-                    "timeoutMs": 900000
-                },
-                "credential": CREDENTIAL
-            }),
-        ) {
-            Ok(value) => value,
-            Err(_) => return fail(&request, "UPSTREAM_ERROR", "方舟请求失败"),
-        };
-        if response["status"].as_u64() != Some(200) {
-            return fail(&request, "UPSTREAM_ERROR", "方舟没有返回成功结果");
+        match result {
+            Ok(data) => guest::completed_response(&request, &data).expect("closed result"),
+            Err((code, message)) => serde_json::from_value(json!({
+                "protocolVersion":2,"operation":request.r#operation,
+                "error":{"code":code,"message":message,"retryable":false,"vendorCode":null,"vendorRequestId":null}
+            })).expect("closed error"),
         }
-        guest::completed_response(&request, &json!({
-            "kind": "completed",
-            "status": "succeeded",
-            "outputs": [],
-            "data": {"schemaVersion": 1, "upstream": response}
-        }))
-        .expect("completed")
     }
 }
 
 bgx_adapter_v2_sdk::export_adapter!(SeedAudio15);
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use bgx_adapter_v2_sdk::HostPortCallV2;
+
+    #[derive(Default)]
+    struct FixtureHost {
+        outgoing: Vec<u8>,
+        remote_reply: Vec<u8>,
+        sent: Vec<Value>,
+    }
+
+    impl Host for FixtureHost {
+        fn call(&mut self, request: HostPortCallV2) -> Result<Value, host::HostError> {
+            let request = serde_json::to_value(request).unwrap();
+            let args = &request["args"];
+            Ok(match request["method"].as_str().unwrap() {
+                "host-media.create" => json!("request-body"),
+                "host-media.finish" => Value::Null,
+                "host-media.info" => match args["handle"].as_str() {
+                    Some("response-json") => json!({"byteLength":self.remote_reply.len().to_string()}),
+                    Some("result-audio") => json!({"id":"output","kind":"audio","mime":"audio/wav",
+                        "fileName":"output.wav","byteLength":"44"}),
+                    _ => panic!("unexpected media handle"),
+                },
+                "host-http.execute" => {
+                    self.sent.push(args.clone());
+                    if args["plan"]["method"] == "POST" {
+                        json!({"status":200,"payload":{"handle":"response-json"}})
+                    } else {
+                        json!({"status":200,"payload":{"handle":"result-audio"}})
+                    }
+                }
+                other => panic!("unexpected port {other}"),
+            })
+        }
+
+        fn read_media(&mut self, handle: &str, offset: u64, amount: u32) -> Result<Vec<u8>, host::HostError> {
+            assert_eq!(handle, "response-json");
+            let offset = offset as usize;
+            Ok(self.remote_reply[offset..(offset + amount as usize).min(self.remote_reply.len())].to_vec())
+        }
+
+        fn write_media(&mut self, handle: &str, bytes: &[u8]) -> Result<(), host::HostError> {
+            assert_eq!(handle, "request-body");
+            self.outgoing.extend_from_slice(bytes);
+            Ok(())
+        }
+    }
+
+    #[test]
+    fn synchronous_synthesis_materializes_output_and_counts_original_duration() {
+        let mut host = FixtureHost {
+            remote_reply: serde_json::to_vec(&json!({"id":"test","content":{"audios":[{"url":
+                "https://ark-acg-cn-beijing.tos-cn-beijing.volces.com/demo.wav"}]},
+                "usage":{"duration_ms":1234,"final_duration_ms":700}})).unwrap(),
+            ..FixtureHost::default()
+        };
+        let invocation = serde_json::from_value(json!({
+            "protocolVersion":2,"operation":"submit","profileId":"fixture","bindingId":"fixture",
+            "capabilitySlot":"speech","requestId":"req","budgetMs":10000,
+            "negotiatedVersion":2,"enabledFeatures":[],"payloadJson":"{}"
+        })).unwrap();
+        let payload = json!({"operationId":"std/speech.synthesize","input":{
+            "schemaVersion":1,"text":"你来了。","instruction":"生气地说",
+            "referenceItems":[{"kind":"preset_voice","voiceId":"demo"}]
+        }});
+        let result = generate(&mut host, &invocation, &payload).unwrap();
+        let body: Value = serde_json::from_slice(&host.outgoing).unwrap();
+        assert!(body["content"][0]["text"].as_str().unwrap().contains("生气地说"));
+        assert_eq!(body["content"][1]["audio_url"]["url"], "speaker://demo");
+        assert_eq!(host.sent[0]["credential"], CREDENTIAL);
+        assert!(host.sent[1]["credential"].is_null());
+        assert_eq!(result["outputs"][0]["media"]["handle"], "result-audio");
+        assert_eq!(result["usage"]["measurements"][0]["amount"], "1234");
+    }
+}

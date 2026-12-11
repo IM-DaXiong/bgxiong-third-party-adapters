@@ -5,14 +5,99 @@
       "speech": {
         "schemaVersion": 1,
         "modes": [
-          {"mode": "plain", "support": "supported"},
-          {"mode": "voice_design", "support": "supported"},
-          {"mode": "reference_clone", "support": "supported"},
-          {"mode": "voice_enroll", "support": "supported"},
-          {"mode": "audio_separate", "support": "unsupported"},
-          {"mode": "video_dub", "support": "unsupported"}
+          {
+            "mode": "plain",
+            "support": "supported"
+          },
+          {
+            "mode": "voice_design",
+            "support": "supported"
+          },
+          {
+            "mode": "reference_clone",
+            "support": "supported"
+          },
+          {
+            "mode": "voice_enroll",
+            "support": "supported"
+          },
+          {
+            "mode": "audio_separate",
+            "support": "unsupported"
+          },
+          {
+            "mode": "video_dub",
+            "support": "unsupported"
+          }
         ],
-        "textLimit": {"unit": "unicode_scalars", "max": 3000}
+        "textLimit": {
+          "unit": "unicode_scalars",
+          "max": 3000
+        },
+        "fields": [
+          {
+            "pointer": "/instruction",
+            "support": "supported"
+          },
+          {
+            "pointer": "/voiceId",
+            "support": "supported"
+          },
+          {
+            "pointer": "/referenceItems",
+            "support": "supported"
+          },
+          {
+            "pointer": "/referenceImage",
+            "support": "supported"
+          },
+          {
+            "pointer": "/outputs",
+            "support": "supported"
+          },
+          {
+            "pointer": "/rate",
+            "support": "supported"
+          },
+          {
+            "pointer": "/watermark",
+            "support": "supported"
+          },
+          {
+            "pointer": "/loudness",
+            "support": "supported"
+          },
+          {
+            "pointer": "/pitchSemitones",
+            "support": "supported"
+          },
+          {
+            "pointer": "/outputPreference",
+            "support": "supported"
+          },
+          {
+            "pointer": "/contentAttribution",
+            "support": "supported"
+          }
+        ],
+        "references": {
+          "requiresTranscript": false,
+          "durationMs": {
+            "max": 30000
+          },
+          "mimeTypes": [
+            "audio/wav",
+            "audio/mpeg",
+            "audio/pcm",
+            "audio/ogg"
+          ]
+        },
+        "outputMimeTypes": [
+          "audio/wav",
+          "audio/mpeg",
+          "audio/pcm",
+          "audio/ogg"
+        ]
       }
     }
   ]

@@ -1,4 +1,5 @@
 //! Ark Seed Audio 1.5 request mapping. No host or network calls.
+use alloc::{borrow::ToOwned, format, string::String, vec, vec::Vec};
 use serde_json::{json, Value};
 
 const MODEL: &str = "doubao-seed-audio-1-5-261128";
@@ -20,7 +21,16 @@ fn synthesize(input: &Value) -> Result<Value, &'static str> {
     if text.chars().count() > 10_000 {
         return Err("台词超过 10000 字");
     }
-    let audios = count(input, "referenceAudios");
+    let mut prompt = text.to_owned();
+    if let Some(instruction) = input["instruction"].as_str().map(str::trim).filter(|s| !s.is_empty()) {
+        prompt = format!("表演要求：{instruction}\n台词：{text}");
+    }
+    if prompt.chars().count() > 10_000 {
+        return Err("合并后的生成指令超过 10000 字");
+    }
+    let alts = count(input, "referenceItems");
+    let voice_id = input["voiceId"].as_str().map(str::trim).filter(|s| !s.is_empty());
+    let audios = count(input, "referenceAudios") + alts + usize::from(voice_id.is_some());
     let image = input["referenceImage"]["mediaId"].as_str().is_some()
         || input.get("referenceImageUrl").and_then(|v| v.as_str()).is_some();
     let video = input["referenceVideoUrl"].as_str().map(str::trim).filter(|s| !s.is_empty());
@@ -30,26 +40,48 @@ fn synthesize(input: &Value) -> Result<Value, &'static str> {
     if audios > 6 {
         return Err("参考音频最多 6 条");
     }
-    let mut content = vec![json!({"type": "text", "text": text})];
+    let mut content = vec![json!({"type": "text", "text": prompt})];
+    if let Some(id) = voice_id {
+        content.push(audio_reference(format!("speaker://{id}")));
+    }
+    if let Some(items) = input["referenceItems"].as_array() {
+        for item in items {
+            let url = match item["kind"].as_str() {
+                Some("media") => format!("media://{}", value(&item["media"], "mediaId")?),
+                Some("preset_voice") => format!("speaker://{}", value(item, "voiceId")?),
+                Some("registered_voice") => format!("file://{}", value(item, "voiceId")?),
+                Some("url") => value(item, "url")?.to_owned(),
+                _ => return Err("参考音类型无效"),
+            };
+            content.push(audio_reference(url));
+        }
+    }
     if let Some(items) = input["referenceAudios"].as_array() {
-        for (index, item) in items.iter().enumerate() {
+        for item in items {
             let url = item["url"].as_str().unwrap_or("").trim();
             if url.is_empty() {
                 return Err("参考音频缺少可访问地址");
             }
             content.push(json!({"type": "audio_url", "role": "reference_audio", "audio_url": {"url": url}}));
-            let _ = index;
         }
     }
     if let Some(url) = video {
         content.push(json!({"type": "video_url", "role": "reference_video", "video_url": {"url": url}}));
     }
     if image {
-        let url = input["referenceImageUrl"].as_str().unwrap_or("").trim();
+        let source = input["referenceImage"]["mediaId"].as_str().map(|id| format!("media://{id}"));
+        let url = input["referenceImageUrl"].as_str().or(source.as_deref()).unwrap_or("").trim();
         if url.is_empty() {
             return Err("参考图片缺少可访问地址");
         }
         content.push(json!({"type": "image_url", "role": "reference_image", "image_url": {"url": url}}));
+    }
+    if input["outputs"].as_array().is_some_and(|items| items.iter().any(|item| item == "video"))
+        && (video.is_none() || input.get("rate").is_some()) {
+        return Err("输出配音视频需要视频参考，且不可同时调节语速");
+    }
+    if input["outputs"].as_array().is_some_and(|items| items.iter().any(|item| item.as_str().is_some_and(|item| item.starts_with("source_subtitle")))) {
+        return Err("源语言字幕仅用于视频翻配");
     }
     finish(content, input, true)
 }
@@ -63,7 +95,8 @@ fn separate(input: &Value) -> Result<Value, &'static str> {
     if source.is_empty() {
         return Err("音频分轨需要音频地址");
     }
-    if input.get("audio_config").is_some() || input.get("rate").is_some() {
+    if ["audio_config", "rate", "loudness", "pitchSemitones", "outputs", "include"]
+        .iter().any(|key| input.get(key).is_some()) {
         return Err("音频分轨不能设置语速、音量或音调");
     }
     let content = vec![
@@ -115,8 +148,26 @@ fn dub(input: &Value) -> Result<Value, &'static str> {
 
 fn finish(content: Vec<Value>, input: &Value, allow_audio_config: bool) -> Result<Value, &'static str> {
     let mut body = json!({"model": MODEL, "content": content});
+    let format = match input["outputPreference"]["mime"].as_str() {
+        None | Some("audio/wav") => "wav",
+        Some("audio/mpeg") => "mp3",
+        Some("audio/pcm") => "pcm",
+        Some("audio/ogg") => "ogg_opus",
+        Some(_) => return Err("不支持的输出格式"),
+    };
+    if input["outputPreference"].get("mime").is_some() {
+        body["output_format"] = json!(format);
+    }
+    let mut audio = json!({});
+    if let Some(sample_rate) = input["outputPreference"]["sampleRateHz"].as_u64() {
+        if (format == "ogg_opus" && sample_rate != 48000)
+            || !matches!(sample_rate, 8000 | 16000 | 24000 | 32000 | 44100 | 48000)
+        {
+            return Err("输出格式不支持该采样率");
+        }
+        audio["sample_rate"] = json!(sample_rate);
+    }
     if allow_audio_config {
-        let mut audio = json!({});
         if let Some(value) = input["rate"]["value"].as_f64() {
             audio["speech_rate"] = json!(speed_to_rate(value)?);
         }
@@ -132,17 +183,38 @@ fn finish(content: Vec<Value>, input: &Value, allow_audio_config: bool) -> Resul
             }
             audio["pitch_rate"] = json!(pitch);
         }
-        if audio.as_object().is_some_and(|o| !o.is_empty()) {
-            body["audio_config"] = audio;
-        }
+    }
+    if audio.as_object().is_some_and(|o| !o.is_empty()) {
+        body["audio_config"] = audio;
     }
     if input["watermark"] == true {
         body["watermark"] = json!(true);
     }
-    if let Some(include) = input["include"].as_array() {
-        body["include"] = json!(include);
+    if let Some(outputs) = input["outputs"].as_array() {
+        let include = outputs
+            .iter()
+            .map(|item| match item.as_str() {
+                Some("subtitle_srt") => Ok("subtitles.srt"),
+                Some("subtitle_jsonl") => Ok("subtitles.jsonl"),
+                Some("source_subtitle_srt") => Ok("subtitles_source.srt"),
+                Some("source_subtitle_jsonl") => Ok("subtitles_source.jsonl"),
+                Some("video") => Ok("video_url"),
+                _ => Err("不支持的附加产物"),
+            })
+            .collect::<Result<Vec<_>, _>>()?;
+        if !include.is_empty() {
+            body["include"] = json!(include);
+        }
     }
     Ok(body)
+}
+
+fn value<'a>(input: &'a Value, key: &str) -> Result<&'a str, &'static str> {
+    input[key].as_str().map(str::trim).filter(|s| !s.is_empty()).ok_or("参考音缺少值")
+}
+
+fn audio_reference(url: String) -> Value {
+    json!({"type":"audio_url","role":"reference_audio","audio_url":{"url":url}})
 }
 
 fn count(input: &Value, key: &str) -> usize {
@@ -153,7 +225,8 @@ fn speed_to_rate(ratio: f64) -> Result<i64, &'static str> {
     if !(0.5..=2.0).contains(&ratio) {
         return Err("语速需要在 0.5 到 2 之间");
     }
-    Ok(((ratio - 1.0) * 100.0).round() as i64)
+    let percentage = (ratio - 1.0) * 100.0;
+    Ok((percentage + 0.5f64.copysign(percentage)) as i64)
 }
 
 #[cfg(test)]
@@ -172,6 +245,24 @@ mod tests {
         assert_eq!(body["model"], "doubao-seed-audio-1-5-261128");
         assert_eq!(body["content"][1]["role"], "reference_audio");
         assert_eq!(body["content"][2]["role"], "reference_video");
+    }
+
+    #[test]
+    fn mixed_reference_order_and_attachment_format_are_preserved() {
+        let body = ark_body("std/speech.synthesize", &json!({
+            "text":"你来了。",
+            "instruction":"角色甲用 @音频1 的音色，先压住火气。",
+            "referenceItems":[{"kind":"preset_voice","voiceId":"voice"},{"kind":"media","media":{"mediaId":"clip"}},
+                {"kind":"registered_voice","voiceId":"file-v-sample"}],
+            "outputs":["subtitle_srt","subtitle_jsonl"],
+            "outputPreference":{"mime":"audio/mpeg","sampleRateHz":44100}
+        })).unwrap();
+        assert_eq!(body["content"][1]["audio_url"]["url"], "speaker://voice");
+        assert_eq!(body["content"][2]["audio_url"]["url"], "media://clip");
+        assert_eq!(body["content"][3]["audio_url"]["url"], "file://file-v-sample");
+        assert!(body["content"][0]["text"].as_str().unwrap().ends_with("你来了。"));
+        assert_eq!(body["include"], json!(["subtitles.srt","subtitles.jsonl"]));
+        assert_eq!(body["output_format"], "mp3");
     }
 
     #[test]
