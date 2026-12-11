@@ -5,4 +5,8 @@ extern crate alloc;
 mod map;
 
 #[cfg(feature = "guest")]
+#[path = "../../seed-audio-common/pcm.rs"]
+mod pcm;
+
+#[cfg(feature = "guest")]
 mod guest;

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "pluginId": "local.bgx.seed-audio-10",
-  "pluginVersion": "1.1.4",
+  "pluginVersion": "1.1.5",
   "capabilityContracts": [
     {
       "schemaVersion": 2,
@@ -123,6 +123,18 @@
             {
               "role": "dubbed_video",
               "kind": "video",
+              "minCount": 0,
+              "maxCount": 1
+            },
+            {
+              "role": "raw_audio",
+              "kind": "file",
+              "minCount": 0,
+              "maxCount": 1
+            },
+            {
+              "role": "subtitle_srt",
+              "kind": "file",
               "minCount": 0,
               "maxCount": 1
             }

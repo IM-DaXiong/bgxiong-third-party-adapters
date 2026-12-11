@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "pluginId": "local.bgx.seed-audio-15",
-  "pluginVersion": "1.1.4",
+  "pluginVersion": "1.1.5",
   "capabilityContracts": [
     {
       "schemaVersion": 2,
@@ -154,6 +154,24 @@
               "kind": "video",
               "minCount": 0,
               "maxCount": 1
+            },
+            {
+              "role": "raw_audio",
+              "kind": "file",
+              "minCount": 0,
+              "maxCount": 1
+            },
+            {
+              "role": "subtitle_srt",
+              "kind": "file",
+              "minCount": 0,
+              "maxCount": 1
+            },
+            {
+              "role": "subtitle_jsonl",
+              "kind": "file",
+              "minCount": 0,
+              "maxCount": 1
             }
           ]
         },
@@ -189,6 +207,12 @@
               "role": "audio",
               "kind": "audio",
               "minCount": 1,
+              "maxCount": 6
+            },
+            {
+              "role": "raw_audio",
+              "kind": "file",
+              "minCount": 0,
               "maxCount": 6
             }
           ]
@@ -236,6 +260,36 @@
             {
               "role": "dubbed_video",
               "kind": "video",
+              "minCount": 0,
+              "maxCount": 1
+            },
+            {
+              "role": "raw_audio",
+              "kind": "file",
+              "minCount": 0,
+              "maxCount": 1
+            },
+            {
+              "role": "subtitle_srt",
+              "kind": "file",
+              "minCount": 0,
+              "maxCount": 1
+            },
+            {
+              "role": "subtitle_jsonl",
+              "kind": "file",
+              "minCount": 0,
+              "maxCount": 1
+            },
+            {
+              "role": "source_subtitle_srt",
+              "kind": "file",
+              "minCount": 0,
+              "maxCount": 1
+            },
+            {
+              "role": "source_subtitle_jsonl",
+              "kind": "file",
               "minCount": 0,
               "maxCount": 1
             }

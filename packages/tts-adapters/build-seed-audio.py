@@ -54,6 +54,18 @@ def capabilities(project, sdk, model, plugin, version, operations):
                               if operations.get(op["id"]) == op["version"]]
     if len(contract["operations"]) != len(operations):
         raise ValueError("SDK lacks the required Seed Audio operation versions")
+    formats = {
+        "std/speech.synthesize": ["raw_audio", "subtitle_srt"] if plugin.endswith("-10")
+            else ["raw_audio", "subtitle_srt", "subtitle_jsonl"],
+        "std/speech.separate": ["raw_audio"],
+        "std/speech.dub": ["raw_audio", "subtitle_srt", "subtitle_jsonl",
+                           "source_subtitle_srt", "source_subtitle_jsonl"],
+    }
+    for operation in contract["operations"]:
+        operation["outputSlots"].extend({
+            "role": role, "kind": "file", "minCount": 0,
+            "maxCount": 6 if operation["id"] == "std/speech.separate" else 1,
+        } for role in formats.get(operation["id"], []))
     write(project / "src/capabilities.json", {
         "schemaVersion": 2, "pluginId": plugin, "pluginVersion": version,
         "capabilityContracts": [contract],
@@ -79,6 +91,7 @@ def build(args, code):
             shutil.copyfile(source / name, project / name)
         for name in ("src", "vendor-sdk"):
             shutil.copytree(source / name, project / name)
+        shutil.copytree(HERE / "seed-audio-common", stage / "seed-audio-common")
         envelope = load(source / "installation/adapter-install.template.json")
         origins = envelope["hostConfig"]["network"]["origins"]
         envelope["hostConfig"]["configuration"] = {}

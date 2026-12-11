@@ -123,9 +123,17 @@ fn materialize_references(host: &mut dyn Host, payload: &Value, body: &mut Value
 }
 
 fn download(host: &mut dyn Host, invocation: &Invocation, input: &Value, role: &str, kind: &str) -> Result<Value, Failure> {
+    let handle = download_handle(host, invocation, input)?;
+    media_output(host, &handle, role, kind)
+}
+
+fn download_handle(host: &mut dyn Host, invocation: &Invocation, input: &Value) -> Result<String, Failure> {
     let url = input.as_str().filter(|url| url.starts_with("https://")).ok_or(RESPONSE)?;
     let response = request(host, invocation, "GET", url, json!({"kind":"none"}), false)?;
-    let handle = text(&response["payload"], "handle")?;
+    Ok(text(&response["payload"], "handle")?.to_owned())
+}
+
+fn media_output(host: &mut dyn Host, handle: &str, role: &str, kind: &str) -> Result<Value, Failure> {
     let meta = call(host, "host-media.info", json!({"handle":handle}))?;
     if meta["kind"] != kind || text(&meta, "byteLength")? == "0" {
         return Err(RESPONSE);
@@ -159,18 +167,53 @@ fn generate(host: &mut dyn Host, invocation: &Invocation, payload: &Value) -> Re
     }
     let mut outputs = Vec::new();
     let mut tracks = Vec::new();
+    let format = parsed["output_format"].as_str().or_else(|| body["output_format"].as_str());
+    let rate = parsed["audio_config"]["sample_rate"].as_u64()
+        .or_else(|| body["audio_config"]["sample_rate"].as_u64()).unwrap_or(44_100) as u32;
     for audio in audios {
-        let output = download(host, invocation, &audio["url"], "audio", "audio")?;
+        let output = if format == Some("pcm") {
+            let downloaded = download_handle(host, invocation, &audio["url"])?;
+            let samples = read(host, &downloaded, 120_000_000)?;
+            let playback = crate::pcm::wrap_for_playback(&samples, rate).ok_or(RESPONSE)?;
+            let wav = write(host, "audio", "audio/wav", &playback)?;
+            let raw = write(host, "file", "application/octet-stream", &samples)?;
+            outputs.push(media_output(host, &raw, "raw_audio", "file")?);
+            media_output(host, &wav, "audio", "audio")?
+        } else {
+            download(host, invocation, &audio["url"], "audio", "audio")?
+        };
         tracks.push(json!({"mediaId":output["media"]["id"],"type":audio["type"],"description":audio["description"]}));
         outputs.push(output);
     }
     for key in ["subtitles", "subtitles_source"] {
         for subtitle in content[key].as_array().into_iter().flatten() {
-            outputs.push(download(host, invocation, &subtitle["url"], "subtitle", "file")?);
+            let role = match (key, subtitle["format"].as_str()) {
+                ("subtitles", Some("srt")) => "subtitle_srt",
+                ("subtitles", Some("jsonl")) => "subtitle_jsonl",
+                ("subtitles_source", Some("srt")) => "source_subtitle_srt",
+                ("subtitles_source", Some("jsonl")) => "source_subtitle_jsonl",
+                _ => return Err(RESPONSE),
+            };
+            outputs.push(download(host, invocation, &subtitle["url"], role, "file")?);
         }
     }
     if content["video_url"].is_string() {
         outputs.push(download(host, invocation, &content["video_url"], "dubbed_video", "video")?);
+    }
+    for include in body["include"].as_array().into_iter().flatten() {
+        let custom_subtitle = body["dubbing_config"]["custom_subtitle"].is_object();
+        let role = match include.as_str() {
+            Some("video_url") => "dubbed_video",
+            Some(_) if custom_subtitle => continue,
+            Some("subtitles.srt") => "subtitle_srt",
+            Some("subtitles.jsonl") => "subtitle_jsonl",
+            Some("subtitles_source.srt") => "source_subtitle_srt",
+            Some("subtitles_source.jsonl") => "source_subtitle_jsonl",
+            _ => return Err(INPUT),
+        };
+        if !outputs.iter().any(|output| output["role"] == role) {
+            return Err(RESPONSE);
+        }
     }
     let usage = parsed["usage"]["duration_ms"].as_u64().map(|duration| json!({
         "measurements":[{"metric":"duration","unit":"milliseconds","amount":duration.to_string(),"source":"reported"}]
@@ -345,6 +388,10 @@ mod tests {
                     Some("response-json") => json!({"byteLength":self.remote_reply.len().to_string()}),
                     Some("result-audio") => json!({"id":"output","kind":"audio","mime":"audio/wav",
                         "fileName":"output.wav","byteLength":"44"}),
+                    Some("result-file") => json!({"id":"caption","kind":"file","mime":"application/octet-stream",
+                        "fileName":"caption.bin","byteLength":"14"}),
+                    Some("result-video") => json!({"id":"video","kind":"video","mime":"video/mp4",
+                        "fileName":"output.mp4","byteLength":"100"}),
                     _ => panic!("unexpected media handle"),
                 },
                 "host-http.execute" => {
@@ -353,7 +400,11 @@ mod tests {
                         || args["plan"]["url"].as_str().is_some_and(|url| url.starts_with(&format!("{ORIGIN}/api/v3/files"))) {
                         json!({"status":200,"payload":{"handle":"response-json"}})
                     } else {
-                        json!({"status":200,"payload":{"handle":"result-audio"}})
+                        let url = args["plan"]["url"].as_str().unwrap();
+                        let handle = if url.ends_with(".mp4") { "result-video" }
+                            else if url.ends_with(".srt") || url.ends_with(".jsonl") { "result-file" }
+                            else { "result-audio" };
+                        json!({"status":200,"payload":{"handle":handle}})
                     }
                 }
                 other => panic!("unexpected port {other}"),
@@ -428,5 +479,36 @@ mod tests {
         assert_eq!(result["data"]["items"], json!([{
             "voiceId":"file-v-test","voiceUri":"file://file-v-test","label":"sample.wav","status":"active","expiresAt":-1
         }]));
+    }
+
+    #[test]
+    fn video_dub_requires_requested_attachments_and_distinguishes_caption_roles() {
+        let domain = "https://ark-acg-cn-beijing.tos-cn-beijing.volces.com";
+        let reply = json!({"id":"test","content":{
+            "audios":[{"url":format!("{domain}/test.wav")}],
+            "subtitles":[{"format":"jsonl","url":format!("{domain}/target.jsonl")}],
+            "subtitles_source":[{"format":"srt","url":format!("{domain}/source.srt")}],
+            "video_url":format!("{domain}/test.mp4")
+        }});
+        let mut host = FixtureHost { remote_reply: serde_json::to_vec(&reply).unwrap(), ..FixtureHost::default() };
+        let invocation = serde_json::from_value(json!({
+            "protocolVersion":2,"operation":"submit","profileId":"fixture","bindingId":"fixture",
+            "capabilitySlot":"speech","requestId":"req","budgetMs":10000,
+            "negotiatedVersion":2,"enabledFeatures":[],"payloadJson":"{}"
+        })).unwrap();
+        let payload = json!({"operationId":"std/speech.dub","input":{
+            "schemaVersion":1,"videoUrl":format!("{domain}/input.mp4"),"targetLanguage":"en",
+            "outputs":["subtitle_jsonl","source_subtitle_srt","video"]
+        }});
+        let result = generate(&mut host, &invocation, &payload).unwrap();
+        let roles: Vec<_> = result["outputs"].as_array().unwrap().iter()
+            .map(|item| item["role"].as_str().unwrap()).collect();
+        assert_eq!(roles, ["audio","subtitle_jsonl","source_subtitle_srt","dubbed_video"]);
+        let _: bgx_adapter_v2_sdk::SubmitCompletedV2 = serde_json::from_value(result).unwrap();
+        assert!(host.sent[1..].iter().all(|call| call["credential"].is_null()));
+        let mut incomplete = reply;
+        incomplete["content"].as_object_mut().unwrap().remove("video_url");
+        host.remote_reply = serde_json::to_vec(&incomplete).unwrap();
+        assert_eq!(generate(&mut host, &invocation, &payload), Err(RESPONSE));
     }
 }

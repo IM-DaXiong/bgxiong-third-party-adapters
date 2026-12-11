@@ -281,21 +281,29 @@ fn execute(request: &Invocation, host: &mut dyn Host, payload: &Value) -> Result
         Some("pcm") => "audio/pcm",
         _ => "audio/wav",
     };
+    let sample_rate = body["audio_config"]["sample_rate"].as_u64().unwrap_or(40_000) as u32;
     let expect_subtitle = body["audio_config"]["enable_subtitle"] == true;
     let (parsed, response) = post(request, host, "create", body)?;
     let bytes = STANDARD.decode(text(&parsed,"audio").map_err(|_| RESPONSE)?).map_err(|_| RESPONSE)?;
     if bytes.is_empty() {
         return Err(RESPONSE);
     }
-    let handle = write(host, "audio", mime, &bytes)?;
-    let mut outputs = vec![output(host, "audio", "audio", &handle)?];
+    let mut outputs = if mime == "audio/pcm" {
+        let playback = crate::pcm::wrap_for_playback(&bytes, sample_rate).ok_or(RESPONSE)?;
+        let wav = write(host, "audio", "audio/wav", &playback)?;
+        let raw = write(host, "file", "application/octet-stream", &bytes)?;
+        vec![output(host, "audio", "audio", &wav)?, output(host, "file", "raw_audio", &raw)?]
+    } else {
+        let handle = write(host, "audio", mime, &bytes)?;
+        vec![output(host, "audio", "audio", &handle)?]
+    };
     if expect_subtitle {
         let srt = subtitles(&parsed["subtitle"]);
         if srt.is_empty() {
             return Err(RESPONSE);
         }
         let handle = write(host, "file", "application/octet-stream", srt.as_bytes())?;
-        outputs.push(output(host, "file", "subtitle", &handle)?);
+        outputs.push(output(host, "file", "subtitle_srt", &handle)?);
     }
     let request_id = response["headers"].as_array().into_iter().flatten()
         .find(|entry| entry["name"].as_str().is_some_and(|name| name.eq_ignore_ascii_case("X-Tt-Logid")))
