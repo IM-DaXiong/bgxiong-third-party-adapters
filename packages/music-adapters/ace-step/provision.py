@@ -28,10 +28,10 @@ def prepare_snapshots(archive: Path, library: Path, names: list[str]) -> None:
                 if name.endswith(".whl") and name.split("-", 1)[0] in BOOTSTRAP_WHEELS:
                     (wheels / name).write_bytes(zipped.read(entry))
         packages = wheels / "packages"
-        subprocess.run([sys.executable, "-m", "pip", "--disable-pip-version-check", "install",
-                        "--no-index", "--find-links", wheels, "--target", packages,
+        subprocess.run([sys.executable, "-I", "-m", "pip", "--disable-pip-version-check", "install",
+                        "--ignore-installed", "--no-index", "--find-links", wheels, "--target", packages,
                         "requests", "filelock"], check=True)
-        subprocess.run([sys.executable, DISTRIBUTION / "prepare_models.py", "--library", library,
+        subprocess.run([sys.executable, "-s", "-X", "utf8", DISTRIBUTION / "prepare_models.py", "--library", library,
                         *(arg for name in names for arg in ("--model", name))],
                        check=True, env={**os.environ, "PYTHONPATH": str(packages), "PYTHONNOUSERSITE": "1"})
 
