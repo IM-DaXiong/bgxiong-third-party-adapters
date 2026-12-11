@@ -449,9 +449,12 @@ def run_index(args, zip_directory=None, packer=None):
     if args.check and not args.prepare_upload:
         print(f'Validated {len(packages)} online packages')
         return 0
-    if not args.pubkey:
-        raise ValueError('--pubkey is required')
-    public = Path(args.pubkey).read_text(encoding='utf-8-sig').strip()
+    public_path = Path(args.pubkey) if args.pubkey else None
+    if public_path is None and args.private_key_path is not None:
+        public_path = args.private_key_path.with_name(args.private_key_path.name + '.pub')
+    if public_path is None or not public_path.is_file():
+        raise ValueError('--pubkey or the public .pub companion of --private-key-path is required')
+    public = public_path.read_text(encoding='utf-8-sig').strip()
     output = archive_checkout(ROOT)/'artifacts/cdn-index'
     latest_path = output/'latest.json'
     if args.commit_receipt:

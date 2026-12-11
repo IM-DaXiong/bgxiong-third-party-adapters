@@ -239,6 +239,22 @@
     "local.bgx.qwen-38-max-1.3.5.zip": {
       "bytes": 316331,
       "sha256": "ac149032d8069efc6543a808a1b6a52df668e4793fd558b4b8e67166ce9c0614"
+    },
+    "local.bgx.seed-audio-10-1.0.0.zip": {
+      "bytes": 215664,
+      "sha256": "50de9c3c6e52b55bf1afe38de7792571f64396e53756d9303f9801de452bc272"
+    },
+    "local.bgx.seed-audio-10-1.1.5.zip": {
+      "bytes": 221853,
+      "sha256": "5e198e5ef25b4a405a664bc19559a6a43d5cdadd363424090b30a358533bbc59"
+    },
+    "local.bgx.seed-audio-15-1.0.0.zip": {
+      "bytes": 217219,
+      "sha256": "c9708463f2634e2bcf2349ab9dd72bc3cbc75df32ec1bb583f15ac392491714e"
+    },
+    "local.bgx.seed-audio-15-1.1.6.zip": {
+      "bytes": 223407,
+      "sha256": "615d23536fcad36d007eaf33bb197f23f27902143fa4baaf133019bbb7d067b2"
     }
   },
   "schemaVersion": 1

@@ -784,6 +784,32 @@
       "hostVersionRange": ">=0.6.1125",
       "upgradeFrom": [],
       "evidence": "release/evidence/20261211-h3-qwen-precision-adapters-online-authorization.json"
+    },
+    {
+      "pluginId": "local.bgx.seed-audio-10",
+      "version": "1.1.5",
+      "newInstall": true,
+      "hostVersionRange": "=0.6.1212",
+      "upgradeFrom": [
+        {
+          "version": "1.0.0",
+          "manifestSha256": "0610bd26e3a54b58fc60037689b9c66e423c8350688c28cf9493e6d502960bb5"
+        }
+      ],
+      "evidence": "release/evidence/20261211-seed-audio-10-online-qualification.json"
+    },
+    {
+      "pluginId": "local.bgx.seed-audio-15",
+      "version": "1.1.6",
+      "newInstall": true,
+      "hostVersionRange": "=0.6.1212",
+      "upgradeFrom": [
+        {
+          "version": "1.0.0",
+          "manifestSha256": "e28338f31d74c607fa1d43183402c89476c5784868f9211bdae69cee42ebba07"
+        }
+      ],
+      "evidence": "release/evidence/20261211-seed-audio-15-online-qualification.json"
     }
   ]
 }

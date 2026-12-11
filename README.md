@@ -6,6 +6,14 @@
 
 比格熊官网 [www.bgxiong.com](https://www.bgxiong.com)｜微信公众号：天途影像｜[比格熊开发治理 Skill](https://www.bgxiong.com/goods/9p65SRB2Sl)
 
+## 豆包 Seed Audio
+
+比格熊 `0.6.1212` 可在线安装或从两个原版 `1.0.0` 升级。两版均支持参考音、预置音色与自由表演，1.5 还支持分离音轨与视频翻配。
+
+- [Seed Audio 1.0 适配器 1.1.5](https://r.bgxiong.com/client/ai-story/bgxiong-third-party-adapters/local.bgx.seed-audio-10-1.1.5.zip)
+- [Seed Audio 1.5 适配器 1.1.6](https://r.bgxiong.com/client/ai-story/bgxiong-third-party-adapters/local.bgx.seed-audio-15-1.1.6.zip)
+- [SHA-256 校验表](https://r.bgxiong.com/client/ai-story/bgxiong-third-party-adapters/SHA256SUMS.txt)
+
 ## RunningHub 默认名称更新
 
 - **RunningHub-MiniMax-H3 1.0.8**。9 项默认工作流名称。[下载 ZIP](https://github.com/IM-DaXiong/bgxiong-third-party-adapters/releases/download/runninghub-default-names-20261126/local.thirdparty.runninghub-h3-all-1.0.8.zip)

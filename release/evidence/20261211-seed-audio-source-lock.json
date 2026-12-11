@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 1,
+  "packages": [
+    {
+      "pluginId": "local.bgx.seed-audio-10",
+      "version": "1.0.0",
+      "kind": "installable",
+      "validation": "sdk_package_and_install_envelope_validated",
+      "sourceManifest": "packages/tts-adapters/seed-audio-10/tts-bundle.json",
+      "files": [
+        {
+          "path": "adapter-install.json",
+          "source": "artifacts/current/local.bgx.seed-audio-10/1.0.0/adapter-install.json",
+          "sha256": "797dc5d1856622e29c012042853c20c58b5e79b2ec8db112e99ebcbdf1e347c7"
+        },
+        {
+          "path": "LICENSE",
+          "source": "artifacts/current/local.bgx.seed-audio-10/1.0.0/LICENSE",
+          "sha256": "167618679a782bcde34af87d1f7c45afa2d11677d8c5d9f3ff540d4e5935a504"
+        },
+        {
+          "path": "model-presentation.json",
+          "source": "artifacts/current/local.bgx.seed-audio-10/1.0.0/model-presentation.json",
+          "sha256": "e45ba9267e9fba8195075e91353f3276a7ce1bee460e7b4f66d6e6fa4188db8d"
+        },
+        {
+          "path": "package/adapter.wasm",
+          "source": "artifacts/current/local.bgx.seed-audio-10/1.0.0/package/adapter.wasm",
+          "sha256": "cc17699cbdeea510c19f6690e8ba6a1f8ed2f6bcedec5a98c7a3c4825d774eeb"
+        },
+        {
+          "path": "package/manifest.json",
+          "source": "artifacts/current/local.bgx.seed-audio-10/1.0.0/package/manifest.json",
+          "sha256": "0610bd26e3a54b58fc60037689b9c66e423c8350688c28cf9493e6d502960bb5"
+        },
+        {
+          "path": "package/manifest.sha256",
+          "source": "artifacts/current/local.bgx.seed-audio-10/1.0.0/package/manifest.sha256",
+          "sha256": "23a1e77428597fa1f2a5592e5931e297843a99e197b9d536119560c82e540172"
+        },
+        {
+          "path": "README.txt",
+          "source": "artifacts/current/local.bgx.seed-audio-10/1.0.0/README.txt",
+          "sha256": "61ceee5701e7e1a844155eedf1d6b3a59decf1a9276e7ae513d6ec6521166384"
+        },
+        {
+          "path": "tts-bundle.json",
+          "source": "artifacts/current/local.bgx.seed-audio-10/1.0.0/tts-bundle.json",
+          "sha256": "b00cba421871bc7a8d29b9c46104f873a466fc4c41acb6abf25b5fd19bbd2e46"
+        },
+        {
+          "path": "安装说明.txt",
+          "source": "artifacts/current/local.bgx.seed-audio-10/1.0.0/安装说明.txt",
+          "sha256": "fbd838d105ca4048a7661fdb1b715f2a0a5fa5e5e2c2e7b68ce8a22410cf70e4"
+        }
+      ]
+    },
+    {
+      "pluginId": "local.bgx.seed-audio-15",
+      "version": "1.0.0",
+      "kind": "installable",
+      "validation": "sdk_package_and_install_envelope_validated",
+      "sourceManifest": "packages/tts-adapters/seed-audio-15/tts-bundle.json",
+      "files": [
+        {
+          "path": "adapter-install.json",
+          "source": "artifacts/current/local.bgx.seed-audio-15/1.0.0/adapter-install.json",
+          "sha256": "d9e42fed2c6649a3960651afda93b99c629ce7c3c1b4bdac4b36310d71e9eda1"
+        },
+        {
+          "path": "LICENSE",
+          "source": "artifacts/current/local.bgx.seed-audio-15/1.0.0/LICENSE",
+          "sha256": "167618679a782bcde34af87d1f7c45afa2d11677d8c5d9f3ff540d4e5935a504"
+        },
+        {
+          "path": "model-presentation.json",
+          "source": "artifacts/current/local.bgx.seed-audio-15/1.0.0/model-presentation.json",
+          "sha256": "4a01c99ac90bd885dac1a891dde70a7aa9903f941be97594a65d255e74e0d436"
+        },
+        {
+          "path": "package/adapter.wasm",
+          "source": "artifacts/current/local.bgx.seed-audio-15/1.0.0/package/adapter.wasm",
+          "sha256": "5c03e1d97d7d8591ba5fb1364f159b6277b1883e318ea9b00ca0d113fab2b929"
+        },
+        {
+          "path": "package/manifest.json",
+          "source": "artifacts/current/local.bgx.seed-audio-15/1.0.0/package/manifest.json",
+          "sha256": "e28338f31d74c607fa1d43183402c89476c5784868f9211bdae69cee42ebba07"
+        },
+        {
+          "path": "package/manifest.sha256",
+          "source": "artifacts/current/local.bgx.seed-audio-15/1.0.0/package/manifest.sha256",
+          "sha256": "eb171ee84e0c7f07ebe750f4897765f28bc6645136d85732dca2454f95c522b3"
+        },
+        {
+          "path": "README.txt",
+          "source": "artifacts/current/local.bgx.seed-audio-15/1.0.0/README.txt",
+          "sha256": "97669dc02762c3183c40c0b308c643a3fc4ad4db356e9cf003e5c405fdd1fa2f"
+        },
+        {
+          "path": "tts-bundle.json",
+          "source": "artifacts/current/local.bgx.seed-audio-15/1.0.0/tts-bundle.json",
+          "sha256": "4e26809c8deb998ccef7da4969c75684a5211bfa987b86cb7ab95e3b84ea185f"
+        },
+        {
+          "path": "安装说明.txt",
+          "source": "artifacts/current/local.bgx.seed-audio-15/1.0.0/安装说明.txt",
+          "sha256": "0fc789ba2d1539fcb809b72d77ffa677cbd8c1d1302ed123bccb5593f3af48ce"
+        }
+      ]
+    }
+  ]
+}

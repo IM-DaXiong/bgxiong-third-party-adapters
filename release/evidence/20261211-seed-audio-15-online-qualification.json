@@ -1,0 +1,35 @@
+{
+  "pluginId": "local.bgx.seed-audio-15",
+  "targetZipBytes": 223407,
+  "targetZipSha256": "615d23536fcad36d007eaf33bb197f23f27902143fa4baaf133019bbb7d067b2",
+  "hostVersion": "0.6.1212",
+  "hostExeSha256": "e7b48a42fe06ca6d11d2983986f26f8897c9ce728b0bf02d2b1fa0e5e29c4cbd",
+  "phase": "done",
+  "indexSequence": 1,
+  "exitCode": 0,
+  "newInstallQualified": true,
+  "version": "1.1.6",
+  "schemaVersion": 1,
+  "sourceLock": "release/evidence/20261211-seed-audio-source-lock.json",
+  "installedUpgradeRuns": [
+    {
+      "pluginId": "local.bgx.seed-audio-15",
+      "targetZipBytes": 223407,
+      "targetZipSha256": "615d23536fcad36d007eaf33bb197f23f27902143fa4baaf133019bbb7d067b2",
+      "hostVersion": "0.6.1212",
+      "hostExeSha256": "e7b48a42fe06ca6d11d2983986f26f8897c9ce728b0bf02d2b1fa0e5e29c4cbd",
+      "phase": "done",
+      "indexSequence": 1,
+      "exitCode": 0,
+      "kind": "installedSourceOnlineUpgrade",
+      "sourceVersion": "1.0.0",
+      "sourceManifestSha256": "e28338f31d74c607fa1d43183402c89476c5784868f9211bdae69cee42ebba07",
+      "targetVersion": "1.1.6",
+      "currentSelectionMigrated": true,
+      "validatedHostRange": "=0.6.1212",
+      "testBinarySha256": "e7b48a42fe06ca6d11d2983986f26f8897c9ce728b0bf02d2b1fa0e5e29c4cbd",
+      "evidenceSha256": "9e8a65fd260ce27777762aa0a36d58154cc74455b8816e16014a908a077b37b7"
+    }
+  ],
+  "testScriptSha256": "9899973a33c3a9c95e984a3abe79b0b89b4c292d0347fb36607a3376639cadb3"
+}
