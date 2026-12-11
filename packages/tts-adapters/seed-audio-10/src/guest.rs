@@ -6,6 +6,7 @@ use serde_json::{json, Value};
 use crate::map::openspeech_body;
 
 const ORIGIN: &str = "https://openspeech.bytedance.com";
+const DEMO_ORIGIN: &str = "https://lf6-lab-speech-tt-sign.bytespeech.com/";
 const CHUNK: usize = 512 * 1024;
 const CREDENTIAL: &str = "seed-audio-10-key";
 
@@ -178,24 +179,96 @@ fn subtitles(value: &Value) -> String {
     output
 }
 
+fn design_preview(request: &Invocation, host: &mut dyn Host, url: &str) -> Result<Value, Failure> {
+    if !url.starts_with(DEMO_ORIGIN) {
+        return Err(RESPONSE);
+    }
+    let response: Value = host::call(host, "host-http.execute", &json!({
+        "plan":{"method":"GET","url":url,"headers":[],"generatedHeaders":[],
+            "body":{"kind":"none"},"sink":{"kind":"media"},"timeoutMs":request.r#budget_ms},
+        "credential":null
+    })).map_err(|_| STORAGE)?;
+    if response["status"] != 200 {
+        return Err(STORAGE);
+    }
+    let bytes = read(host, text(&response["payload"],"handle")?, 15_000_000)?;
+    let mime = if bytes.starts_with(b"RIFF") && bytes.get(8..12) == Some(b"WAVE") {
+        "audio/wav"
+    } else if bytes.starts_with(b"ID3") || bytes.get(..2).is_some_and(|header| header[0] == 0xFF && header[1] & 0xE0 == 0xE0) {
+        "audio/mpeg"
+    } else if bytes.starts_with(b"OggS") {
+        "audio/ogg"
+    } else {
+        return Err(RESPONSE);
+    };
+    let handle = write(host, "audio", mime, &bytes)?;
+    output(host, "audio", "audio", &handle)
+}
+
+fn enroll_voice(request: &Invocation, host: &mut dyn Host, payload: &Value) -> Result<Value, Failure> {
+    let input = &payload["input"];
+    let design = &input["design"];
+    let voice = text(design, "voiceId")?;
+    let preview_text = text(design, "previewText")?;
+    let description = text(input, "prompt")?;
+    if !voice.starts_with("S_") || !(3..=128).contains(&voice.len())
+        || !voice.bytes().all(|c| c.is_ascii_alphanumeric() || c == b'_')
+        || preview_text.chars().count() > 300 || description.chars().count() > 200 {
+        return Err(INVALID);
+    }
+    let mut prompt = json!({"text_prompt":description});
+    if let Some(id) = design["image"]["mediaId"].as_str() {
+        if !design["imageUrl"].is_null() {
+            return Err(INVALID);
+        }
+        let media = payload["media"].as_array().into_iter().flatten()
+            .find(|item| item["id"] == id && item["kind"] == "image").ok_or(INVALID)?;
+        if !matches!(media["mime"].as_str(), Some("image/png" | "image/jpeg" | "image/webp")) {
+            return Err(INVALID);
+        }
+        let bytes = read(host, text(media,"handle")?, 10_000_000)?;
+        prompt["image_prompt"] = json!({"image_bytes":STANDARD.encode(bytes)});
+    } else if let Some(url) = design["imageUrl"].as_str() {
+        prompt["image_prompt"] = json!({"image_url":url});
+    }
+    let (reply, _) = post(request, host, "voice_design", json!({
+        "speaker_id":voice,"text":preview_text,"language":u8::from(input["language"] == "en"),
+        "prompt":prompt
+    }))?;
+    if reply["speaker_id"] != voice {
+        return Err(RESPONSE);
+    }
+    let status = match reply["status"].as_u64() {
+        Some(1) => "processing",
+        Some(2 | 4) => "active",
+        Some(3) => "failed",
+        Some(0) => "unavailable",
+        _ => return Err(RESPONSE),
+    };
+    let mut outputs = vec![];
+    if let Some(url) = reply["demo_audio"].as_str().filter(|value| !value.is_empty()) {
+        outputs.push(design_preview(request, host, url)?);
+    } else if reply["status"] == 2 {
+        return Err(RESPONSE);
+    }
+    let mut asset = json!({"voiceId":voice,"voiceUri":format!("speaker://{voice}"),"status":status});
+    if let Some(count) = reply["available_training_times"].as_u64() {
+        asset["remainingUses"] = json!(count);
+    }
+    if let Some(created) = reply["create_time"].as_u64() {
+        asset["createdAt"] = json!(created / 1000);
+    }
+    if let Some(label) = input["displayName"].as_str().filter(|value| !value.is_empty()) {
+        asset["label"] = json!(label);
+    }
+    Ok(json!({"kind":"completed","vendorTaskId":null,"appliedParams":null,"usage":null,
+        "outputs":outputs,"data":{"schemaVersion":1,"asset":asset}}))
+}
+
 fn execute(request: &Invocation, host: &mut dyn Host, payload: &Value) -> Result<Value, Failure> {
     let input = &payload["input"];
     if payload["operationId"] == "std/speech.voice.enroll" {
-        let voice = text(&input["design"], "voiceId")?;
-        if !voice.starts_with("S_") || !voice.bytes().all(|c| c.is_ascii_alphanumeric() || c == b'_') {
-            return Err(INVALID);
-        }
-        let (parsed, _) = post(request, host, "voice_design", json!({
-            "speaker_id":voice,"text":text(&input["design"], "previewText")?,
-            "language":u8::from(input["language"] == "en"),
-            "prompt":{"text_prompt":text(input,"prompt")?}
-        }))?;
-        if parsed["speaker_id"] != voice || parsed["status"].as_i64().is_none() {
-            return Err(RESPONSE);
-        }
-        return Ok(json!({"kind":"completed","status":"succeeded","outputs":[],"data":{
-            "schemaVersion":1,"voiceId":voice,"voiceUri":format!("speaker://{voice}")
-        }}));
+        return enroll_voice(request, host, payload);
     }
     if payload["operationId"] != "std/speech.synthesize" {
         return Err(("UNSUPPORTED_FEATURE","火山语音 1.0 不支持所选任务"));
@@ -227,15 +300,12 @@ fn execute(request: &Invocation, host: &mut dyn Host, payload: &Value) -> Result
     let request_id = response["headers"].as_array().into_iter().flatten()
         .find(|entry| entry["name"].as_str().is_some_and(|name| name.eq_ignore_ascii_case("X-Tt-Logid")))
         .map(|entry| &entry["value"]);
-    let mut result = json!({"kind":"completed","status":"succeeded","outputs":outputs,"data":{
+    let usage = usage_from_duration(parsed.get("original_duration"));
+    let result = json!({"kind":"completed","vendorTaskId":null,"appliedParams":null,"usage":usage,"outputs":outputs,"data":{
         "schemaVersion":1,"attachments":[{"kind":"diagnostic","payload":{"code":"seed_audio_result","details":{
             "requestId":request_id,"finalDurationSeconds":parsed["duration"]
         }}}]
     }});
-    let usage = usage_from_duration(parsed.get("original_duration"));
-    if !usage.is_null() {
-        result["usage"] = usage;
-    }
     Ok(result)
 }
 
@@ -331,11 +401,43 @@ mod tests {
             "media":[{"id":"sample","kind":"audio","mime":"audio/wav","handle":"reference"}]
         });
         let result = execute(&invocation, &mut host, &payload).unwrap();
+        let _: bgx_adapter_v2_sdk::SubmitCompletedV2 = serde_json::from_value(result.clone()).unwrap();
         let body: Value = serde_json::from_slice(&host.sent).unwrap();
         assert_eq!(body["references"], json!([{"audio_data":STANDARD.encode(&bytes)}]));
         assert!(body["text_prompt"].as_str().unwrap().contains("开心"));
         assert_eq!(result["outputs"][0]["media"]["handle"], "output");
         assert_eq!(result["usage"]["measurements"][0]["amount"], "1.25");
         assert_eq!(host.wrote, bytes);
+    }
+
+    #[test]
+    fn voice_design_reports_processing_and_preserves_owned_speaker_id() {
+        let mut host = FixtureHost {
+            audio: vec![],
+            provider_reply: serde_json::to_vec(&json!({
+                "speaker_id":"S_trial","status":1,"available_training_times":4,"create_time":1796989000000u64
+            })).unwrap(),
+            sent: vec![],
+            wrote: vec![],
+        };
+        let invocation = serde_json::from_value(json!({
+            "protocolVersion":2,"operation":"submit","profileId":"fixture","bindingId":"fixture",
+            "capabilitySlot":"speech","requestId":"req","budgetMs":10000,
+            "negotiatedVersion":2,"enabledFeatures":[],"payloadJson":"{}"
+        })).unwrap();
+        let response = execute(&invocation, &mut host, &json!({
+            "operationId":"std/speech.voice.enroll","operationVersion":3,"input":{
+                "schemaVersion":1,"prompt":"缓慢、平静","design":{"voiceId":"S_trial","previewText":"明天见。"}
+            }
+        })).unwrap();
+        let _: bgx_adapter_v2_sdk::SubmitCompletedV2 = serde_json::from_value(response.clone()).unwrap();
+        let body: Value = serde_json::from_slice(&host.sent).unwrap();
+        assert_eq!(body["speaker_id"], "S_trial");
+        assert_eq!(body["prompt"]["text_prompt"], "缓慢、平静");
+        assert_eq!(response["data"]["asset"], json!({
+            "voiceId":"S_trial","voiceUri":"speaker://S_trial","status":"processing",
+            "remainingUses":4,"createdAt":1796989000
+        }));
+        assert_eq!(response["outputs"], json!([]));
     }
 }

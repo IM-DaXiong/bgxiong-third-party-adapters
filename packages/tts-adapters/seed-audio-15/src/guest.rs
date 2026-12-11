@@ -175,19 +175,75 @@ fn generate(host: &mut dyn Host, invocation: &Invocation, payload: &Value) -> Re
     let usage = parsed["usage"]["duration_ms"].as_u64().map(|duration| json!({
         "measurements":[{"metric":"duration","unit":"milliseconds","amount":duration.to_string(),"source":"reported"}]
     }));
-    let mut result = json!({"kind":"completed","status":"succeeded","outputs":outputs,"data":{
+    let result = json!({"kind":"completed","vendorTaskId":parsed["id"].as_str(),"appliedParams":null,
+        "usage":usage,"outputs":outputs,"data":{
         "schemaVersion":1,"attachments":[{"kind":"diagnostic","payload":{"code":"seed_audio_result","details":{
             "requestId":parsed["id"],"tracks":tracks,"finalDurationMs":parsed["usage"]["final_duration_ms"]
         }}}]
     }});
-    if let Some(usage) = usage {
-        result["usage"] = usage;
-    }
     Ok(result)
 }
 
 fn valid_file_id(id: &str) -> bool {
-    id.starts_with("file-v-") && id.bytes().all(|c| c.is_ascii_alphanumeric() || c == b'-')
+    id.starts_with("file-v-") && (8..=128).contains(&id.len())
+        && id.bytes().all(|c| c.is_ascii_alphanumeric() || c == b'-')
+}
+
+fn voice_asset(reply: &Value) -> Result<Value, Failure> {
+    let id = reply["id"].as_str().filter(|id| valid_file_id(id)).ok_or(RESPONSE)?;
+    if reply["purpose"] != "voice" {
+        return Err(RESPONSE);
+    }
+    let status = match reply["status"].as_str() {
+        Some("active") => "active",
+        Some("processing") => "processing",
+        Some("failed") => "failed",
+        _ => "unavailable",
+    };
+    let mut asset = json!({"voiceId":id,"voiceUri":format!("file://{id}"),"status":status});
+    for (vendor, wire) in [("filename","label"),("description","description")] {
+        if let Some(value) = reply[vendor].as_str().filter(|value| !value.is_empty()) {
+            asset[wire] = json!(value);
+        }
+    }
+    for (vendor, wire, minimum) in [("created_at","createdAt",0),("expire_at","expiresAt",-1)] {
+        if let Some(value) = reply[vendor].as_i64().filter(|value| *value >= minimum) {
+            asset[wire] = json!(value);
+        }
+    }
+    Ok(asset)
+}
+
+fn read_voice_page(host: &mut dyn Host, invocation: &Invocation, endpoint: &str, input: &Value) -> Result<Value, Failure> {
+    let limit = input["limit"].as_u64().unwrap_or(40);
+    if !(1..=100).contains(&limit) {
+        return Err(INPUT);
+    }
+    // The generic Files API may paginate over other uses, so filter the authoritative
+    // response and keep its cursor even when the current page has no voice entries.
+    let mut url = format!("{endpoint}?limit={limit}&purpose=voice");
+    if let Some(cursor) = input["cursor"].as_str() {
+        if cursor.is_empty() || cursor.len() > 128
+            || !cursor.bytes().all(|byte| byte.is_ascii_alphanumeric() || byte == b'-' || byte == b'_') {
+            return Err(INPUT);
+        }
+        url.push_str("&after=");
+        url.push_str(cursor);
+    }
+    let response = request(host, invocation, "GET", &url, json!({"kind":"none"}), true)?;
+    let reply = parse_json(host, &response)?;
+    let mut items = Vec::new();
+    for file in reply["data"].as_array().ok_or(RESPONSE)? {
+        if file["purpose"] == "voice" {
+            items.push(voice_asset(file)?);
+        }
+    }
+    let next = if reply["has_more"] == true {
+        json!(text(&reply, "last_id").map_err(|_| RESPONSE)?)
+    } else {
+        Value::Null
+    };
+    Ok(json!({"schemaVersion":1,"items":items,"nextCursor":next}))
 }
 
 fn manage_voice(host: &mut dyn Host, invocation: &Invocation, payload: &Value) -> Result<Value, Failure> {
@@ -197,6 +253,10 @@ fn manage_voice(host: &mut dyn Host, invocation: &Invocation, payload: &Value) -
     let data = match operation {
         "std/speech.voice.enroll" => {
             let media = input_media(payload, text(&input["sampleAudio"], "mediaId")?, "audio")?;
+            if !matches!(media["mime"].as_str(), Some("audio/wav" | "audio/x-wav" | "audio/mpeg"))
+                || text(media, "byteLength")?.parse::<u64>().ok().is_none_or(|n| n == 0 || n > 15_000_000) {
+                return Err(INPUT);
+            }
             let mut parts = vec![
                 json!({"kind":"field","name":"purpose","value":"voice"}),
                 json!({"kind":"field","name":"model","value":"doubao-seed-audio-1-5-261128"}),
@@ -211,11 +271,17 @@ fn manage_voice(host: &mut dyn Host, invocation: &Invocation, payload: &Value) -
             }
             let result = request(host, invocation, "POST", &endpoint, json!({"kind":"multipart","parts":parts}), true)?;
             let reply = parse_json(host, &result)?;
-            let id = text(&reply, "id")?;
-            if !valid_file_id(id) {
+            json!({"schemaVersion":1,"asset":voice_asset(&reply)?})
+        }
+        "std/speech.voices.list" => read_voice_page(host, invocation, &endpoint, input)?,
+        "std/speech.voice.get" => {
+            let id = input["voiceId"].as_str().filter(|id| valid_file_id(id)).ok_or(INPUT)?;
+            let response = request(host, invocation, "GET", &format!("{endpoint}/{id}"), json!({"kind":"none"}), true)?;
+            let reply = parse_json(host, &response)?;
+            if reply["id"] != id {
                 return Err(RESPONSE);
             }
-            json!({"schemaVersion":1,"voiceId":id,"voiceUri":format!("file://{id}")})
+            json!({"schemaVersion":1,"asset":voice_asset(&reply)?})
         }
         "std/speech.voice.delete" => {
             let id = input["voiceId"].as_str().filter(|id| valid_file_id(id)).ok_or(INPUT)?;
@@ -224,7 +290,7 @@ fn manage_voice(host: &mut dyn Host, invocation: &Invocation, payload: &Value) -
         }
         _ => return Err(("UNSUPPORTED_FEATURE", "此适配器没有实现该音色操作")),
     };
-    Ok(json!({"kind":"completed","status":"succeeded","outputs":[],"data":data}))
+    Ok(json!({"kind":"completed","vendorTaskId":null,"appliedParams":null,"usage":null,"outputs":[],"data":data}))
 }
 
 pub struct SeedAudio15;
@@ -283,7 +349,8 @@ mod tests {
                 },
                 "host-http.execute" => {
                     self.sent.push(args.clone());
-                    if args["plan"]["method"] == "POST" {
+                    if args["plan"]["method"] == "POST"
+                        || args["plan"]["url"].as_str().is_some_and(|url| url.starts_with(&format!("{ORIGIN}/api/v3/files"))) {
                         json!({"status":200,"payload":{"handle":"response-json"}})
                     } else {
                         json!({"status":200,"payload":{"handle":"result-audio"}})
@@ -324,6 +391,7 @@ mod tests {
             "referenceItems":[{"kind":"preset_voice","voiceId":"demo"}]
         }});
         let result = generate(&mut host, &invocation, &payload).unwrap();
+        let _: bgx_adapter_v2_sdk::SubmitCompletedV2 = serde_json::from_value(result.clone()).unwrap();
         let body: Value = serde_json::from_slice(&host.outgoing).unwrap();
         assert!(body["content"][0]["text"].as_str().unwrap().contains("生气地说"));
         assert_eq!(body["content"][1]["audio_url"]["url"], "speaker://demo");
@@ -331,5 +399,34 @@ mod tests {
         assert!(host.sent[1]["credential"].is_null());
         assert_eq!(result["outputs"][0]["media"]["handle"], "result-audio");
         assert_eq!(result["usage"]["measurements"][0]["amount"], "1234");
+    }
+
+    #[test]
+    fn ark_voice_list_preserves_cursor_and_filters_non_voice_files() {
+        let mut host = FixtureHost {
+            remote_reply: serde_json::to_vec(&json!({
+                "data":[{"id":"file-v-test","purpose":"voice","status":"active","expire_at":-1,"filename":"sample.wav"},
+                    {"id":"file-other","purpose":"user_data","status":"active"}],
+                "has_more":true,"last_id":"file-other"
+            })).unwrap(),
+            ..FixtureHost::default()
+        };
+        let invocation = serde_json::from_value(json!({
+            "protocolVersion":2,"operation":"submit","profileId":"fixture","bindingId":"fixture",
+            "capabilitySlot":"speech","requestId":"req","budgetMs":10000,
+            "negotiatedVersion":2,"enabledFeatures":[],"payloadJson":"{}"
+        })).unwrap();
+        let result = manage_voice(&mut host, &invocation, &json!({
+            "operationId":"std/speech.voices.list","operationVersion":2,
+            "input":{"schemaVersion":1,"cursor":"file-prev","limit":12}
+        })).unwrap();
+        let _: bgx_adapter_v2_sdk::SubmitCompletedV2 = serde_json::from_value(result.clone()).unwrap();
+        assert_eq!(host.sent[0]["plan"]["method"], "GET");
+        assert_eq!(host.sent[0]["credential"], CREDENTIAL);
+        assert!(host.sent[0]["plan"]["url"].as_str().unwrap().ends_with("?limit=12&purpose=voice&after=file-prev"));
+        assert_eq!(result["data"]["nextCursor"], "file-other");
+        assert_eq!(result["data"]["items"], json!([{
+            "voiceId":"file-v-test","voiceUri":"file://file-v-test","label":"sample.wav","status":"active","expiresAt":-1
+        }]));
     }
 }

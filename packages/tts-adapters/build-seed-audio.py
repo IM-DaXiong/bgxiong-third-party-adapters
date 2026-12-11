@@ -14,10 +14,11 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 PROFILES = {
     "10": ("seed-audio-1.0", "openspeech.bytedance.com", "custom-header",
-           {"std/speech.synthesize": 3, "std/speech.voice.enroll": 2}),
+           {"std/speech.synthesize": 3, "std/speech.voice.enroll": 3}),
     "15": ("doubao-seed-audio-1-5-261128", "ark.cn-beijing.volces.com", "bearer",
            {"std/speech.synthesize": 3, "std/speech.separate": 2,
-            "std/speech.dub": 2, "std/speech.voice.enroll": 2, "std/speech.voice.delete": 1}),
+            "std/speech.dub": 2, "std/speech.voice.enroll": 3, "std/speech.voice.delete": 1,
+            "std/speech.voices.list": 2, "std/speech.voice.get": 1}),
 }
 
 

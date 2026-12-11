@@ -10,7 +10,7 @@
       "credentialRef": "seed-audio-10-key"
     },
     "network": {
-      "origins": ["https://openspeech.bytedance.com"],
+      "origins": ["https://openspeech.bytedance.com", "https://lf6-lab-speech-tt-sign.bytespeech.com"],
       "allowPrivate": false,
       "allowEmbeddedAuthorization": false,
       "deniedHosts": [],
