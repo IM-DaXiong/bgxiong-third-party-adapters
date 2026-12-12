@@ -202,6 +202,7 @@ fn describe(op: Op, schema: &mut Value, controls: &mut Vec<Value>) -> Vec<Value>
             schema["properties"]["referenceAudioSources"] = json!({"type":"string","maxLength":12000});
             controls.push(control("/referenceImages", "media", "参考图片", None));
             controls.push(control(VIDEO_SOURCES, "multiline", "参考视频地址", None));
+            slots.push(super::audio::declare(schema, controls, 10));
             controls.push(control(AUDIO_SOURCES, "multiline", "参考音频地址", None));
             slots.push(json!({"inputPointer":"/referenceImages","role":"reference_image","mediaKind":"image","minCount":0,"maxCount":50}));
         }
@@ -376,7 +377,8 @@ pub(crate) fn material(
                 media.push(json!({"type":"reference_image","mediaId":id}));
             }
             push_urls(&mut media, input, VIDEO_SOURCES, "reference_video", 0, 10)?;
-            push_urls(&mut media, input, AUDIO_SOURCES, "reference_audio", 0, 10)?;
+            let count = super::audio::append(&mut media, input, 10)?;
+            push_urls(&mut media, input, AUDIO_SOURCES, "reference_audio", 0, 10 - count)?;
             if media.is_empty() && prompt.is_none() {
                 return Err(("/referenceImages", "请提供提示词或至少一项参考素材"));
             }
@@ -433,7 +435,7 @@ pub(crate) fn submit(host: &mut dyn Host, payload: &Value, budget: u64) -> Resul
     if payload["preparation"]["material"] != request {
         return Err(Failure::new("INVALID_INPUT", "HappyWan 提交与原预检不一致"));
     }
-    let needs_oss = convert(host, &mut request, &payload["media"])?;
+    let needs_oss = convert(host, &mut request, payload, budget)?;
     let mut headers = vec![json!({"name":"X-DashScope-Async","value":"enable"})];
     if needs_oss {
         headers.push(json!({"name":"X-DashScope-OssResourceResolve","value":"enable"}));

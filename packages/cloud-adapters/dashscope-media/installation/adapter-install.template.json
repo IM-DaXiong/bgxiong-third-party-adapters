@@ -10,7 +10,7 @@
       "credentialRef": "dashscope-wan-key"
     },
     "network": {
-      "origins": [],
+      "origins": ["https://dashscope-instant.oss-cn-beijing.aliyuncs.com"],
       "allowPrivate": false,
       "allowEmbeddedAuthorization": false,
       "deniedHosts": [],

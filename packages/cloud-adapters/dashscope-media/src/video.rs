@@ -7,6 +7,7 @@ use media_inputs::{control, Operation, OPERATIONS};
 
 mod media_inputs;
 mod happywan;
+mod audio;
 
 const MODELS: [&str; 2] = ["wan3.0-video", "wan3.0-video-prime"];
 const QUERY: &str = "/api/v1/tasks";
@@ -160,7 +161,7 @@ pub(crate) fn submit(host: &mut dyn Host, payload: &Value, budget: u64) -> Resul
     if payload["preparation"]["material"] != request {
         return Err(Failure::new("INVALID_INPUT", "万相提交与原预检不一致"));
     }
-    let needs_oss = media_inputs::convert(host, &mut request, &payload["media"])?;
+    let needs_oss = media_inputs::convert(host, &mut request, payload, budget)?;
     let mut headers = vec![json!({"name":"X-DashScope-Async","value":"enable"})];
     if needs_oss {
         headers.push(json!({"name":"X-DashScope-OssResourceResolve","value":"enable"}));

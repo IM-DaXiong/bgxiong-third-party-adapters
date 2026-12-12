@@ -53,6 +53,7 @@ if ($LASTEXITCODE -ne 0) { throw 'SDK package check failed.' }
 
 $envelope = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'installation/adapter-install.template.json') -Raw -Encoding UTF8 | ConvertFrom-Json -AsHashtable
 $envelope.manifestSha256 = (Get-FileHash -LiteralPath $frozenManifest -Algorithm SHA256).Hash.ToLowerInvariant()
+$results = @(@($envelope.hostConfig.network.origins) + $results | Select-Object -Unique)
 $envelope.hostConfig.network.origins = $results
 $binding = 'selectedAccountOrigin'
 if ($api) {

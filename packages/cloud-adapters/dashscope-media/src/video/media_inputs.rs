@@ -145,6 +145,7 @@ impl Operation {
             require(schema, &VIDEO_SOURCES[1..]);
             return slots;
         }
+        slots.push(super::audio::declare(schema, controls, 5));
         add_source(schema, controls, AUDIO_SOURCES, "参考音频地址", "multiline");
         add_source(schema, controls, DOCUMENT_SOURCE, "参考文件地址", "text");
         add_source(schema, controls, PAGE_SOURCE, "参考网页地址", "text");
@@ -185,13 +186,14 @@ impl Operation {
                     5,
                     true,
                 )?;
+                let count = super::audio::append(&mut media, input, 5)?;
                 push_sources(
                     &mut media,
                     input,
                     AUDIO_SOURCES,
                     "reference_audio",
                     0,
-                    5,
+                    5 - count,
                     true,
                 )?;
                 let files = push_sources(&mut media, input, DOCUMENT_SOURCE, "file", 0, 1, true)?;
@@ -309,8 +311,11 @@ fn approved_source(url: &str, allow_oss: bool) -> bool {
 pub(crate) fn convert(
     host: &mut dyn Host,
     request: &mut Value,
-    media: &Value,
+    payload: &Value,
+    budget: u64,
 ) -> Result<bool, Failure> {
+    let media = &payload["media"];
+    let happy = request["model"].as_str().is_some_and(|s| s.starts_with("happywan"));
     let Some(items) = request
         .pointer_mut("/input/media")
         .and_then(Value::as_array_mut)
@@ -319,6 +324,7 @@ pub(crate) fn convert(
     };
     let mut oss = false;
     let mut image_bytes = 0;
+    super::audio::convert(host, payload, budget, items, happy, &mut image_bytes)?;
     for item in items {
         if let Some(id) = item["mediaId"].as_str() {
             let handle = media
@@ -412,7 +418,7 @@ mod tests {
             {"id":"last","kind":"image","handle":"last-handle"},
             {"id":"first","kind":"image","handle":"first-handle"}
         ]);
-        assert!(!convert(&mut OwnedImages, &mut request, &leases)
+        assert!(!convert(&mut OwnedImages, &mut request, &json!({"media":leases}), 1000)
             .unwrap_or_else(|error| panic!("{}", error.message)));
         assert_eq!(
             request["input"]["media"],
@@ -422,7 +428,7 @@ mod tests {
             ])
         );
         let mut text_request = json!({"input":{"prompt":"isolated text request"}});
-        assert!(!convert(&mut OwnedImages, &mut text_request, &json!([])).unwrap());
+        assert!(!convert(&mut OwnedImages, &mut text_request, &json!({}), 1000).unwrap());
         assert!(text_request["input"].get("media").is_none());
     }
 
