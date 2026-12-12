@@ -7,10 +7,11 @@
     "bindingRevision": 1,
     "configurationRef": "dashscope-media",
     "configuration": {
-      "credentialRef": "dashscope-wan-key"
+      "credentialRef": "dashscope-wan-key",
+      "tempMedia": {"kind":"audio","models":["wan3.0-video","wan3.0-video-prime"]}
     },
     "network": {
-      "origins": ["https://dashscope-instant.oss-cn-beijing.aliyuncs.com"],
+      "origins": ["https://www.bgxiong.com"],
       "allowPrivate": false,
       "allowEmbeddedAuthorization": false,
       "deniedHosts": [],

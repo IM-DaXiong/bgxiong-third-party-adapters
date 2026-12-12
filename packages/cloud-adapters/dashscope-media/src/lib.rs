@@ -14,7 +14,7 @@ use sha2::{Digest, Sha256};
 use http::{download, exchange, media_bytes, media_output, put_media, Failure};
 
 const PLUGIN: &str = "local.bgx.dashscope-media";
-const CONFIG: &str = r#"{"type":"object","additionalProperties":false,"required":["endpointBaseUrl","credentialRef"],"properties":{"endpointBaseUrl":{"type":"string","minLength":1},"credentialRef":{"type":"string","minLength":1}}}"#;
+const CONFIG: &str = r#"{"type":"object","additionalProperties":false,"required":["endpointBaseUrl","credentialRef"],"properties":{"tempMedia":{"type":"object","properties":{"kind":{"type":"string"},"models":{"type":"array","items":{"type":"string"}}}},"endpointBaseUrl":{"type":"string","minLength":1},"credentialRef":{"type":"string","minLength":1}}}"#;
 
 fn schema(id: &str, source: &str) -> Value {
     let digest: String = Sha256::digest(source.as_bytes())

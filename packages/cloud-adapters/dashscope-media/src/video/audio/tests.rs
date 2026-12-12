@@ -66,8 +66,12 @@ impl Host for Mock {
     fn call(&mut self, call: HostPortCallV2) -> Result<Value, HostError> {
         let call = serde_json::to_value(call).unwrap();
         let a = &call["args"];
-        let policy=serde_json::to_vec(&json!({"data":{"upload_host":"https://dashscope-instant.oss-cn-beijing.aliyuncs.com","upload_dir":"dashscope-instant/test","oss_access_key_id":"key","signature":"signed","policy":"test","x_oss_object_acl":"private","x_oss_forbid_overwrite":"true"}})).unwrap();
-        let policy_read = a["handle"] == "policy";
+        let policy_read = a["handle"] == "resolve" || a["handle"] == "ready";
+        let policy = if a["handle"] == "resolve" && self.status != 208 {
+            serde_json::to_vec(&json!({"state":"upload","uploadId":"b".repeat(48)})).unwrap()
+        } else {
+            serde_json::to_vec(&json!({"state":"ready","url":format!("https://r.bgxiong.com/temp-media/v1/{}/1800000000/{}","a".repeat(64),"b".repeat(64))})).unwrap()
+        };
         match call["method"].as_str().unwrap() {
             "host-media.info" => Ok(if policy_read {
                 json!({"byteLength":policy.len().to_string()})
@@ -94,20 +98,29 @@ impl Host for Mock {
                 Ok(Value::Null)
             }
             "host-media.finish" => Ok(Value::Null),
-            "host-http.execute" if a["plan"]["method"] == "GET" => {
-                assert_eq!(a["credential"], "workspace");
-                assert!(a["plan"]["url"]
-                    .as_str()
-                    .unwrap()
-                    .ends_with("model=wan3.0-video-prime"));
-                Ok(json!({"status":200,"payload":{"handle":"policy"}}))
-            }
             "host-http.execute" => {
+                assert_eq!(a["credential"], "bgx-temp-media");
+                assert_eq!(a["plan"]["generatedHeaders"][0]["kind"], "bearer");
+                let url = a["plan"]["url"].as_str().unwrap();
+                if a["plan"]["method"] == "POST" {
+                    assert_eq!(url, "https://www.bgxiong.com/client/v1/temp-media/resolve");
+                    let spec: Value = serde_json::from_slice(&self.body).unwrap();
+                    assert_eq!(spec["kind"], "audio");
+                    assert_eq!(spec["bytes"], sample(self.seconds).len());
+                    self.body.clear();
+                    return Ok(json!({"status":200,"payload":{"handle":"resolve"}}));
+                }
+                assert_eq!(a["plan"]["method"], "PUT");
+                assert_eq!(
+                    url,
+                    format!(
+                        "https://www.bgxiong.com/client/v1/temp-media/objects/{}",
+                        "b".repeat(48)
+                    )
+                );
                 self.uploads += 1;
-                assert!(a["credential"].is_null());
-                assert_eq!(a["plan"]["generatedHeaders"], json!([]));
-                assert!(self.body.windows(4).any(|w| w == b"RIFF"));
-                Ok(json!({"status":self.status}))
+                assert_eq!(self.body, sample(self.seconds));
+                Ok(json!({"status":self.status,"payload":{"handle":"ready"}}))
             }
             _ => panic!("unexpected call"),
         }
@@ -122,6 +135,7 @@ fn transports_and_limits() {
         (false, 1, 1, 200, true),
         (false, 8, 2, 200, false),
         (false, 1, 1, 403, false),
+        (false, 1, 1, 208, true), // cache hit
     ] {
         let mut h = Mock {
             seconds,
@@ -133,12 +147,15 @@ fn transports_and_limits() {
         let mut items = vec![json!({"type":"reference_audio","mediaId":"a"}); count];
         let r = convert(&mut h, &payload, 10000, &mut items, happy, &mut 0);
         assert_eq!(r.is_ok(), ok, "{r:?}");
-        assert_eq!(h.uploads, usize::from(!happy && seconds == 1));
+        assert_eq!(
+            h.uploads,
+            usize::from(!happy && seconds == 1 && status != 208)
+        );
         if ok {
             assert!(items[0]["url"].as_str().unwrap().starts_with(if happy {
                 "data:audio/wav;base64,UklG"
             } else {
-                "oss://dashscope-instant/"
+                "https://r.bgxiong.com/temp-media/v1/"
             }))
         }
     }

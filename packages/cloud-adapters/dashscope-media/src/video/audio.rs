@@ -165,7 +165,7 @@ pub(super) fn convert(
         let url = if happy {
             format!("data:audio/{ext};base64,{}", STANDARD.encode(bytes))
         } else {
-            upload::upload(host, payload, budget, &bytes, ext, index)?
+            upload::upload(host, budget, &bytes)?
         };
         items[index] = json!({"type":"reference_audio","url":url});
     }

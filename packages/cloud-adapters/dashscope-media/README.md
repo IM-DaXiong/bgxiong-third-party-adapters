@@ -4,13 +4,13 @@
 
 使用阿里云百炼以 `https://<WorkspaceId>.<Region>.maas.aliyuncs.com` 为源站的绑定。API Key 的授权范围是工作空间 API 源站。保存成果所需的对象存储源站单独授予只读下载，使用 SDK 的受管网络与媒体租约。
 
-## 1.2.4 开发候选 · 多模态参考音频
+## 1.2.5 开发候选 · 多模态参考音频
 
 万相 3.0、HappyWan 及各自优速版可绑定画布 WAV / MP3，按画布顺序在前、地址逐行在后合并。万相最多 5 段，单段至少 1 秒，合计最多 15 秒。HappyWan 最多 10 段，单段至少 2 秒，合计最多 45 秒。单文件最多 15 MB。外部地址时长由百炼校验。首尾帧不混用参考音频。
 
-HappyWan 使用音频 Data URL。万相本地音频走[百炼临时存储](https://help.aliyun.com/zh/model-studio/get-temporary-file-url)，有效期 48 小时，阿里云明确提示不适用于生产。仅用于开发验证，工作空间须支持申请上传凭证，且返回的存储源站须有随包授权。失败时停止提交，保留已有 HTTPS 和临时 OSS 地址输入。
+HappyWan 使用音频 Data URL。万相本地参考音频改用比格熊临时媒体服务，需要支持文件级授权的桌面端和有效比格熊登录。通过 https://www.bgxiong.com/client/v1/temp-media/ 查重及上传，只向百炼传递 https://r.bgxiong.com/temp-media/v1/ 的短期签名地址。默认同账号保留 24 小时，命中不续期。上传失败停止生成，保留已有 HTTPS 和临时 OSS 地址输入。
 
-自有上传服务上线时，仅在本包替换 `src/video/audio/upload.rs` 的上传、认证和回执处理，返回限时可读 HTTPS URL，同版更新 `installation/adapter-install.template.json` 的精确源站和凭证授权。不得把百炼令牌发往存储或自有服务。复验授权、过期清理、失败不提交、HTTPS 不加 OSS 解析头以及旧任务续查。使用现有 SDK 受管 HTTP 与媒体端口，宿主无需保存上传地址。
+上传协议由本包 src/video/audio/upload.rs 和安装信封维护，短票引用 bgx-temp-media 仅限 www 源站。旧版阿里云临时存储不适用于生产，1.2.5 不再申请该上传凭证，也不自动回退。云端开通并联验前不发布。
 
 ## HappyWan（1.2.0）
 
