@@ -879,6 +879,27 @@
         }
       ],
       "evidence": "release/evidence/20261212-media-0.1.2-install-and-upgrade.json"
+    },
+    {
+      "pluginId": "local.bgx.dashscope-media",
+      "version": "1.2.5",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1213",
+      "upgradeFrom": [
+        {
+          "version": "1.2.0",
+          "manifestSha256": "e72591a9dae3e45363dbd8d074aec1a6c2299758083d8b2c713d1d8eb5dd1407"
+        },
+        {
+          "version": "1.2.1",
+          "manifestSha256": "b7fb71ba17e1d02e85a37e96967d8fbce5583da5e3b8cb7e8c518e0dd0ef5634"
+        },
+        {
+          "version": "1.2.3",
+          "manifestSha256": "3a4517b7ad914df8f4205117dbdd77873f1ab899f3bf6b7582ce5fd5ff0017f1"
+        }
+      ],
+      "evidence": "release/evidence/20261213-dashscope-media-1.2.5-online.json"
     }
   ]
 }

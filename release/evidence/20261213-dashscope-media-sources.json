@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "packages": [
+    {
+      "pluginId": "local.bgx.dashscope-media",
+      "version": "1.2.1",
+      "kind": "installable",
+      "files": [
+        {
+          "path": "package/manifest.json",
+          "sha256": "b7fb71ba17e1d02e85a37e96967d8fbce5583da5e3b8cb7e8c518e0dd0ef5634",
+          "source": "artifacts/current/local.bgx.dashscope-media/1.2.1/package/manifest.json"
+        }
+      ]
+    },
+    {
+      "pluginId": "local.bgx.dashscope-media",
+      "version": "1.2.0",
+      "kind": "installable",
+      "files": [
+        {
+          "path": "package/manifest.json",
+          "sha256": "e72591a9dae3e45363dbd8d074aec1a6c2299758083d8b2c713d1d8eb5dd1407",
+          "source": "artifacts/current/local.bgx.dashscope-media/1.2.0/package/manifest.json"
+        }
+      ]
+    }
+  ]
+}

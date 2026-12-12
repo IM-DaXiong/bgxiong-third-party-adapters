@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "kind": "ownerAuthorizedBeforeOnlineAcceptance",
+  "authorization": "用户 2026-12-13 要求云端部署并推送 CDN。此批限已接入临时媒体短票的 0.6.1213 及以上宿主。已验 SDK 与本地模拟，桌面升级和真实计费实呼待验。",
+  "packages": [
+    {
+      "pluginId": "local.bgx.dashscope-media",
+      "version": "1.2.5",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1213",
+      "upgradeFrom": [
+        {
+          "version": "1.2.0",
+          "manifestSha256": "e72591a9dae3e45363dbd8d074aec1a6c2299758083d8b2c713d1d8eb5dd1407"
+        },
+        {
+          "version": "1.2.1",
+          "manifestSha256": "b7fb71ba17e1d02e85a37e96967d8fbce5583da5e3b8cb7e8c518e0dd0ef5634"
+        },
+        {
+          "version": "1.2.3",
+          "manifestSha256": "3a4517b7ad914df8f4205117dbdd77873f1ab899f3bf6b7582ce5fd5ff0017f1"
+        }
+      ],
+      "targetZipBytes": 266048,
+      "targetZipSha256": "baee3d8fc2a07f94f63d20194d922e0e08f4644011ae87e175bf2433e668d449"
+    }
+  ],
+  "sourceLock": "release/evidence/20261213-dashscope-media-sources.json"
+}
