@@ -263,6 +263,10 @@
     "local.bgx.media-relay-0.1.1.zip": {
       "bytes": 197581,
       "sha256": "bcb6a38c354d89ba430ef5b7c8485a4897b6678e70909bcd992014bb75b68340"
+    },
+    "local.bgx.media-relay-0.1.2.zip": {
+      "bytes": 197798,
+      "sha256": "24b2e89cc2ba59c42dbc806cd666131575b2a4923b63be648e360059e9c15bc1"
     }
   },
   "schemaVersion": 1

@@ -1,0 +1,13 @@
+{
+  "pluginId": "local.bgx.media-relay",
+  "version": "0.1.2",
+  "newInstallQualified": true,
+  "exitCode": 0,
+  "targetZipBytes": 197798,
+  "targetZipSha256": "24b2e89cc2ba59c42dbc806cd666131575b2a4923b63be648e360059e9c15bc1",
+  "test": "real_online_first_install",
+  "hostVersion": "0.6.1212",
+  "hostTestSha256": "d9e8669ab8f9a27230270565141c313c07f3f1163ba4d67e51f0f33e37f9d34b",
+  "sdkReceiptSha256": "17c176332bacee054fc211303d6c59bce2dfe1a060a5f3e5f4dc76d8257e0a28",
+  "productionTraffic": false
+}

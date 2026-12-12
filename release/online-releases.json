@@ -869,11 +869,11 @@
     },
     {
       "pluginId": "local.bgx.media-relay",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "newInstall": true,
       "hostVersionRange": ">=0.6.1212",
       "upgradeFrom": [],
-      "evidence": "release/evidence/20261212-local.bgx.media-relay-0.1.1-first-install.json"
+      "evidence": "release/evidence/20261212-local.bgx.media-relay-0.1.2-first-install.json"
     }
   ]
 }
