@@ -17,6 +17,7 @@ from pathlib import Path
 
 import uvicorn
 
+from host_config import host_config
 from companion.sidecar_server import MODELS, application
 
 ROOT = Path(__file__).resolve().parent
@@ -80,17 +81,11 @@ def submit(runtime, root, model, quality, backing, origin):
     (work / "inputs").mkdir(exist_ok=True)
     media = work / "inputs/source.wav"
     audio(media)
-    instance = {"schemaVersion":1,"origin":origin,"instanceId":"local","credentialSlot":"none"}
-    config = {
-        "bindingId":"speech-managed","bindingRevision":1,"configurationRef":"speech-managed","configuration":instance,
-        "trust":{"publishers":[],"revokedPlugins":[],"revokedVersions":[],"revokedKeys":[],"denylistedHosts":[],"isFresh":False,"supportedFeatures":[]},
-        "network":{"origins":[origin],"allowPrivate":True,"allowEmbeddedAuthorization":False,"deniedHosts":[],"deniedNetworks":[]},
-        "credentials":[],"mediaTtlMs":600000,"transport":{"handshakeTimeoutMs":5000,"writeTimeoutMs":5000,"shutdownTimeoutMs":5000,"cancelGraceMs":100},
-        "probe":None,"media":[{"id":"source","kind":"audio","path":str(media)}],
-    }
+    config = host_config(origin, "local")
+    config["media"] = [{"id":"source","kind":"audio","path":str(media)}]
     payload = {
         "schemaVersion":2,"modelId":model,"capabilityKey":"audio.synthesize","operationId":op["id"],"operationVersion":3,
-        "inputSchemaDigest":op["inputSchema"]["digest"],"configuration":instance,
+        "inputSchemaDigest":op["inputSchema"]["digest"],"configuration":config["configuration"],
         "input":{"schemaVersion":1,"source":{"mediaId":"source"},"quality":quality,"outputInstrumental":backing},
         "media":[{"id":"source","kind":"audio","handle":"pending","mime":"audio/x-wav","fileName":hashlib.sha256(media.read_bytes()).hexdigest()+".wav","byteLength":str(media.stat().st_size)}],
         "uploads":[],

@@ -1,5 +1,5 @@
 {
-  "artifactSha256": "d8054a8a297bbe6ca0bd7ed8af9866e07fdeb093e16a58327bfea3b364fe10d4",
+  "artifactSha256": "b3472c6b9edf26c40c298723bfe712a79f928e78f262123ad46d3f7c9eb80ff8",
   "displayName": "本地干声分离",
   "entry": "adapter.wasm",
   "language": "rust",
@@ -35,5 +35,5 @@
   },
   "requiredFeatures": [],
   "schemaVersion": 2,
-  "version": "0.1.0"
+  "version": "0.1.1"
 }

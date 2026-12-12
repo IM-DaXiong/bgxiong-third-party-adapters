@@ -1,1 +1,6 @@
 * text eol=lf
+# Preserve the audited guest and runtime ZIP bytes across fresh checkouts.
+adapter/src/capabilities.json text eol=crlf
+companion/inference.py text eol=crlf
+companion/sidecar_server.py text eol=crlf
+companion/start-sidecar.ps1 text eol=crlf

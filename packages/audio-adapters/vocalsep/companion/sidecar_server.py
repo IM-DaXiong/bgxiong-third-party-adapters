@@ -48,7 +48,8 @@ def application(models: Path, execute=infer):
     @app.get("/health")
     def health():
         ready = [model for model, name in MODELS.items() if (models / name).is_file()]
-        return {"status": "ok" if ready else "missing", "modelLoaded": bool(ready), "models": ready}
+        return {"status": "ok" if ready else "missing", "modelLoaded": bool(ready), "models": ready,
+                "instanceId": os.getenv("BGX_MANAGED_INSTANCE_ID")}
 
     @app.post("/split/{model}/{quality}/{backing}")
     def split(model: str, quality: Literal["standard", "fine"], backing: bool, file: UploadFile):
