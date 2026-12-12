@@ -2256,6 +2256,84 @@
           "sha256": "97a8e484606b122e3cc731ad1012fcce2a5e67c988b9047ebdb5d9975423d004"
         }
       ]
+    },
+    {
+      "pluginId": "local.bgx.text-relay",
+      "version": "0.1.1",
+      "kind": "installable",
+      "validation": "sdk_package_and_install_envelope_validated",
+      "sourceManifest": "packages/cloud-adapters/bgxiong-text-relay/manifest.json",
+      "files": [
+        {
+          "path": "LICENSE",
+          "source": "artifacts/current/local.bgx.text-relay/0.1.1/LICENSE",
+          "sha256": "167618679a782bcde34af87d1f7c45afa2d11677d8c5d9f3ff540d4e5935a504"
+        },
+        {
+          "path": "README.md",
+          "source": "artifacts/current/local.bgx.text-relay/0.1.1/README.md",
+          "sha256": "c3fd49d91ce12452a57a106118079f5ff49bc789621321091bc9fd02b281d03a"
+        },
+        {
+          "path": "adapter-install.json",
+          "source": "artifacts/current/local.bgx.text-relay/0.1.1/adapter-install.json",
+          "sha256": "fccc8a8869bc22636804b47f5c3141daf552d4db9d276d7d93aa0f3508d8e75c"
+        },
+        {
+          "path": "package/adapter.wasm",
+          "source": "artifacts/current/local.bgx.text-relay/0.1.1/package/adapter.wasm",
+          "sha256": "25975b9a4061402f300aece2e5edde1a33291cdac1a7137cb8aa5ac064d09342"
+        },
+        {
+          "path": "package/manifest.json",
+          "source": "artifacts/current/local.bgx.text-relay/0.1.1/package/manifest.json",
+          "sha256": "264fe4ebc3c7d7e31faeb77d121c60cfab9ccb9b5afd1c0e8a6ed87093eda11b"
+        },
+        {
+          "path": "package/manifest.sha256",
+          "source": "artifacts/current/local.bgx.text-relay/0.1.1/package/manifest.sha256",
+          "sha256": "475f2659f5ee50dce484e8bbd5ae30640c735e9e5cd977a49db79ffa5375df75"
+        }
+      ]
+    },
+    {
+      "pluginId": "local.bgx.media-relay",
+      "version": "0.1.1",
+      "kind": "installable",
+      "validation": "sdk_package_and_install_envelope_validated",
+      "sourceManifest": "packages/cloud-adapters/bgxiong-media-relay/manifest.json",
+      "files": [
+        {
+          "path": "LICENSE",
+          "source": "artifacts/current/local.bgx.media-relay/0.1.1/LICENSE",
+          "sha256": "167618679a782bcde34af87d1f7c45afa2d11677d8c5d9f3ff540d4e5935a504"
+        },
+        {
+          "path": "README.md",
+          "source": "artifacts/current/local.bgx.media-relay/0.1.1/README.md",
+          "sha256": "2a8362a56a2f2c6e22f829928af6c6381f1997c0f93e0ef3bc8e059499b81f9a"
+        },
+        {
+          "path": "adapter-install.json",
+          "source": "artifacts/current/local.bgx.media-relay/0.1.1/adapter-install.json",
+          "sha256": "602a2d44e394f6a669086ac4d99044e61345936475a628662f8477ddece8659f"
+        },
+        {
+          "path": "package/adapter.wasm",
+          "source": "artifacts/current/local.bgx.media-relay/0.1.1/package/adapter.wasm",
+          "sha256": "e59766546e42e0ffab1ff8bcc746da799fedfbcac2ad45af410a6c9dc2df4ce4"
+        },
+        {
+          "path": "package/manifest.json",
+          "source": "artifacts/current/local.bgx.media-relay/0.1.1/package/manifest.json",
+          "sha256": "03cf6a7858d56b1aa27bfeeaf6acd1706f2e2af9c1ac1c49ac93ea515547b22d"
+        },
+        {
+          "path": "package/manifest.sha256",
+          "source": "artifacts/current/local.bgx.media-relay/0.1.1/package/manifest.sha256",
+          "sha256": "c2472dd7d07e68e30e738041d5891c4abe0b0a6d141af0d615e41cd73bdfe0f5"
+        }
+      ]
     }
   ],
   "unpublishable": [

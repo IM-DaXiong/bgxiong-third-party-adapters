@@ -858,6 +858,22 @@
       ],
       "managedMusic": true,
       "evidence": "release/evidence/20261212-ace-step-1.0.20-windows.json"
+    },
+    {
+      "pluginId": "local.bgx.text-relay",
+      "version": "0.1.1",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1212",
+      "upgradeFrom": [],
+      "evidence": "release/evidence/20261212-local.bgx.text-relay-0.1.1-first-install.json"
+    },
+    {
+      "pluginId": "local.bgx.media-relay",
+      "version": "0.1.1",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1212",
+      "upgradeFrom": [],
+      "evidence": "release/evidence/20261212-local.bgx.media-relay-0.1.1-first-install.json"
     }
   ]
 }

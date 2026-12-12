@@ -255,6 +255,14 @@
     "local.bgx.seed-audio-15-1.1.6.zip": {
       "bytes": 223407,
       "sha256": "615d23536fcad36d007eaf33bb197f23f27902143fa4baaf133019bbb7d067b2"
+    },
+    "local.bgx.text-relay-0.1.1.zip": {
+      "bytes": 198923,
+      "sha256": "d68a20f36176774564eade5143933474187de76ea9d408cf227e67624a9f7f1f"
+    },
+    "local.bgx.media-relay-0.1.1.zip": {
+      "bytes": 197581,
+      "sha256": "bcb6a38c354d89ba430ef5b7c8485a4897b6678e70909bcd992014bb75b68340"
     }
   },
   "schemaVersion": 1
