@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "packageDirectory": "package",
+  "manifestSha256": "PENDING_AFTER_PACK",
+  "hostConfig": {
+    "bindingId": "bgxiong-text-relay",
+    "bindingRevision": 1,
+    "configurationRef": "text-relay-v1",
+    "configuration": {
+      "endpointBaseUrl": "https://www.bgxiong.com",
+      "credentialRef": "bgx-text-relay-grant"
+    },
+    "network": {
+      "origins": ["https://www.bgxiong.com"],
+      "allowPrivate": false,
+      "allowEmbeddedAuthorization": false,
+      "deniedHosts": [],
+      "deniedNetworks": []
+    },
+    "credentials": [],
+    "trust": {
+      "publishers": [],
+      "revokedPlugins": [],
+      "revokedVersions": [],
+      "revokedKeys": [],
+      "denylistedHosts": [],
+      "isFresh": false,
+      "supportedFeatures": ["dynamic-model-catalog-v1"]
+    },
+    "mediaTtlMs": 180000,
+    "transport": {
+      "handshakeTimeoutMs": 10000,
+      "writeTimeoutMs": 15000,
+      "shutdownTimeoutMs": 10000,
+      "cancelGraceMs": 100
+    },
+    "budgetMs": {
+      "capabilities": 15000,
+      "probe": 30000,
+      "submit": 90000,
+      "query": 30000,
+      "cancel": 15000
+    },
+    "probe": null
+  },
+  "authentication": { "source": "none" },
+  "managedMediaProbe": false
+}

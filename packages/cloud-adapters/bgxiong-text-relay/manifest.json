@@ -1,0 +1,40 @@
+{
+  "artifactSha256": "25975b9a4061402f300aece2e5edde1a33291cdac1a7137cb8aa5ac064d09342",
+  "displayName": "比格熊文本推理",
+  "entry": "adapter.wasm",
+  "language": "rust",
+  "limits": {
+    "fuel": 1000000000,
+    "memoryBytes": 67108864,
+    "outputBytes": 2097152,
+    "wallMs": 120000
+  },
+  "optionalFeatures": [],
+  "pluginId": "local.bgx.text-relay",
+  "protocolRange": {
+    "max": 2,
+    "min": 2
+  },
+  "publisherId": null,
+  "publisherKeyId": null,
+  "requestedCapabilities": {
+    "allowPrivateNetwork": false,
+    "auth": [
+      "bearer"
+    ],
+    "embeddedHeaders": [],
+    "endpointPolicy": [
+      "staticHosts"
+    ],
+    "mediaSlots": [],
+    "networkHosts": [
+      "www.bgxiong.com"
+    ],
+    "stateBytes": 0
+  },
+  "requiredFeatures": [
+    "dynamic-model-catalog-v1"
+  ],
+  "schemaVersion": 2,
+  "version": "0.1.1"
+}

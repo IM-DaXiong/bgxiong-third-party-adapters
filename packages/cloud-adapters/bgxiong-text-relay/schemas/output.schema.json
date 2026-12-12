@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bgxiong.local/vendor-adapter/v2/text-relay/complete.output.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "finishReason"
+  ],
+  "properties": {
+    "finishReason": {
+      "type": "string"
+    },
+    "textRelayReceipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "requestId": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "credits": {
+          "type": "string"
+        }
+      }
+    },
+    "answer": {
+      "type": "string"
+    }
+  }
+}

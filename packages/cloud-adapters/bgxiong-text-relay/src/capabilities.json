@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 2,
+  "pluginId": "local.bgx.text-relay",
+  "pluginVersion": "0.1.1",
+  "capabilityContracts": [
+    {
+      "schemaVersion": 2,
+      "localId": "text-relay",
+      "capabilityKey": "text.generate",
+      "transportSlot": "text",
+      "modelSource": {
+        "kind": "adapterProbe",
+        "probeMethod": "GET",
+        "probePath": "/client/ai-service/v1/text/models",
+        "credentialRef": "bgx-text-relay-grant"
+      },
+      "configurationSchema": {
+        "id": "https://bgxiong.local/vendor-adapter/v2/text-relay/config.schema.json",
+        "digest": "85568c00878883fb26108f95a02a43cef56dff66d65adac744a64f1cd28ac7ac"
+      },
+      "operations": [
+        {
+          "id": "local.bgx.text-relay/complete",
+          "version": 1,
+          "label": "比格熊文本推理",
+          "inputSchema": {
+            "id": "https://bgxiong.local/vendor-adapter/v2/text-relay/complete.input.schema.json",
+            "digest": "c15f165cb306a155d9f983ecfa5b7b1c8d015386ad2260b7c3c56bade86820fb"
+          },
+          "outputSchema": {
+            "id": "https://bgxiong.local/vendor-adapter/v2/text-relay/complete.output.schema.json",
+            "digest": "af6be6c4229483f1be024fb85a2e701b9684c12c93ea5b8d17b8f46964e9cd9c"
+          },
+          "resumeSchema": {
+            "id": "https://bgxiong.local/vendor-adapter/v2/text-relay/complete.resume.schema.json",
+            "digest": "2313393ec02dce61dada292b5881ca2b3c1c7f48d70aa680086e42cc2038da85"
+          },
+          "uiSchema": {
+            "controls": [
+              {
+                "fieldPointer": "/messages",
+                "widget": "repeat",
+                "label": "消息",
+                "description": "",
+                "group": "输入"
+              },
+              {
+                "fieldPointer": "/parameters/maxTokens",
+                "widget": "integer",
+                "label": "最大输出",
+                "description": "",
+                "group": "参数"
+              },
+              {
+                "fieldPointer": "/parameters/thinking",
+                "widget": "toggle",
+                "label": "思考",
+                "description": "",
+                "group": "参数"
+              },
+              {
+                "fieldPointer": "/parameters/effort",
+                "widget": "select",
+                "label": "思考强度",
+                "description": "",
+                "group": "参数"
+              }
+            ]
+          },
+          "mediaSlots": [],
+          "outputSlots": [
+            {
+              "role": "answer",
+              "kind": "text",
+              "minCount": 1,
+              "maxCount": 1
+            }
+          ],
+          "execution": {
+            "mode": "asynchronous",
+            "streaming": false,
+            "cancellation": "unsupported",
+            "resumable": true,
+            "remoteIdempotency": true
+          }
+        }
+      ],
+      "schemas": [
+        {
+          "id": "https://bgxiong.local/vendor-adapter/v2/text-relay/complete.resume.schema.json",
+          "digest": "2313393ec02dce61dada292b5881ca2b3c1c7f48d70aa680086e42cc2038da85",
+          "schemaJson": "{\"type\":\"object\",\"additionalProperties\":false,\"properties\":{\"schemaVersion\":{\"type\":\"integer\",\"const\":1},\"clientRequestId\":{\"type\":\"string\"}},\"required\":[\"schemaVersion\",\"clientRequestId\"],\"$id\":\"https://bgxiong.local/vendor-adapter/v2/text-relay/complete.resume.schema.json\"}"
+        },
+        {
+          "id": "https://bgxiong.local/vendor-adapter/v2/text-relay/config.schema.json",
+          "digest": "85568c00878883fb26108f95a02a43cef56dff66d65adac744a64f1cd28ac7ac",
+          "schemaJson": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"$id\":\"https://bgxiong.local/vendor-adapter/v2/text-relay/config.schema.json\",\"type\":\"object\",\"additionalProperties\":false,\"properties\":{\"endpointBaseUrl\":{\"type\":\"string\",\"const\":\"https://www.bgxiong.com\"},\"credentialRef\":{\"type\":\"string\",\"const\":\"bgx-text-relay-grant\"},\"submission\":{\"type\":\"object\",\"required\":[\"modelId\",\"quoteId\",\"clientRequestId\"],\"properties\":{\"modelId\":{\"type\":\"string\",\"minLength\":1},\"clientRequestId\":{\"type\":\"string\",\"minLength\":1},\"quoteId\":{\"type\":\"string\",\"minLength\":1},\"catalogRevision\":{\"type\":\"string\",\"minLength\":1},\"entryRevision\":{\"type\":\"string\",\"minLength\":1}},\"additionalProperties\":false}},\"required\":[\"endpointBaseUrl\",\"credentialRef\"]}"
+        },
+        {
+          "id": "https://bgxiong.local/vendor-adapter/v2/text-relay/complete.input.schema.json",
+          "digest": "c15f165cb306a155d9f983ecfa5b7b1c8d015386ad2260b7c3c56bade86820fb",
+          "schemaJson": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"$id\":\"https://bgxiong.local/vendor-adapter/v2/text-relay/complete.input.schema.json\",\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"messages\"],\"properties\":{\"messages\":{\"type\":\"array\",\"minItems\":1,\"items\":{\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"role\",\"content\"],\"properties\":{\"role\":{\"type\":\"string\",\"enum\":[\"system\",\"user\",\"assistant\"]},\"content\":{\"type\":\"string\",\"minLength\":1}}}},\"parameters\":{\"type\":\"object\",\"additionalProperties\":false,\"properties\":{\"maxTokens\":{\"type\":\"integer\",\"minimum\":1,\"maximum\":32768},\"temperature\":{\"type\":\"number\",\"minimum\":0,\"maximum\":2},\"thinking\":{\"type\":\"boolean\"},\"effort\":{\"type\":\"string\",\"enum\":[\"low\",\"medium\",\"high\",\"max\"]}}}}}"
+        },
+        {
+          "id": "https://bgxiong.local/vendor-adapter/v2/text-relay/complete.output.schema.json",
+          "digest": "af6be6c4229483f1be024fb85a2e701b9684c12c93ea5b8d17b8f46964e9cd9c",
+          "schemaJson": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"$id\":\"https://bgxiong.local/vendor-adapter/v2/text-relay/complete.output.schema.json\",\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"finishReason\"],\"properties\":{\"finishReason\":{\"type\":\"string\"},\"textRelayReceipt\":{\"type\":\"object\",\"additionalProperties\":false,\"properties\":{\"id\":{\"type\":\"string\"},\"requestId\":{\"type\":\"string\"},\"status\":{\"type\":\"string\"},\"credits\":{\"type\":\"string\"}}},\"answer\":{\"type\":\"string\"}}}"
+        }
+      ]
+    }
+  ]
+}

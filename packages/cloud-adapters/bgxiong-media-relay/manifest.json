@@ -1,0 +1,42 @@
+{
+  "artifactSha256": "e59766546e42e0ffab1ff8bcc746da799fedfbcac2ad45af410a6c9dc2df4ce4",
+  "displayName": "比格熊媒体中转",
+  "entry": "adapter.wasm",
+  "language": "rust",
+  "limits": {
+    "fuel": 1000000000,
+    "memoryBytes": 134217728,
+    "outputBytes": 8388608,
+    "wallMs": 300000
+  },
+  "optionalFeatures": [],
+  "pluginId": "local.bgx.media-relay",
+  "protocolRange": {
+    "max": 2,
+    "min": 2
+  },
+  "publisherId": null,
+  "publisherKeyId": null,
+  "requestedCapabilities": {
+    "allowPrivateNetwork": false,
+    "auth": [
+      "bearer"
+    ],
+    "embeddedHeaders": [],
+    "endpointPolicy": [
+      "staticHosts"
+    ],
+    "mediaSlots": [
+      "image"
+    ],
+    "networkHosts": [
+      "www.bgxiong.com"
+    ],
+    "stateBytes": 0
+  },
+  "requiredFeatures": [
+    "dynamic-model-catalog-v1"
+  ],
+  "schemaVersion": 2,
+  "version": "0.1.1"
+}

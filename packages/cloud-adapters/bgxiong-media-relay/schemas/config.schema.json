@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bgxiong.local/vendor-adapter/v2/media-relay/config.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "endpointBaseUrl": {
+      "type": "string",
+      "const": "https://www.bgxiong.com"
+    },
+    "credentialRef": {
+      "type": "string",
+      "const": "bgx-media-relay-grant"
+    },
+    "submission": {
+      "type": "object",
+      "required": [
+        "modelId",
+        "quoteId",
+        "clientRequestId"
+      ],
+      "properties": {
+        "modelId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "clientRequestId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "quoteId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "catalogRevision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "entryRevision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "referenceAssetIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "endpointBaseUrl",
+    "credentialRef"
+  ]
+}

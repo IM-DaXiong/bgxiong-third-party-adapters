@@ -1,0 +1,17 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "clientRequestId": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "clientRequestId"
+  ]
+}
