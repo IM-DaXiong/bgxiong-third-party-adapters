@@ -30,7 +30,7 @@ dependencies = [
 
 [[package]]
 name = "bgx-comfy-workflow-adapter"
-version = "0.1.10"
+version = "0.1.11"
 dependencies = [
  "bgx-adapter-v2-sdk",
  "bgx-comfy-workflow",

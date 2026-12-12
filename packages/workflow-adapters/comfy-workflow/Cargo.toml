@@ -4,7 +4,7 @@ exclude = ["vendor-sdk/sdk/rust"]
 
 [package]
 name = "bgx-comfy-workflow-adapter"
-version = "0.1.10"
+version = "0.1.11"
 edition = "2021"
 license = "LicenseRef-Proprietary"
 publish = false

@@ -15,10 +15,10 @@
       "sources": [
         {
           "path": "sdk/rust/src/generated.rs",
-          "sha256": "b11d55ae9bbea9c1d88906c756087cbbc011ffaf32873c817fa6596e703bfc24"
+          "sha256": "c164539d7d4c18461714abb386c1b65201095b90dacc9877bfb09c3b6370beac"
         }
       ],
-      "sha256": "b11d55ae9bbea9c1d88906c756087cbbc011ffaf32873c817fa6596e703bfc24",
+      "sha256": "c164539d7d4c18461714abb386c1b65201095b90dacc9877bfb09c3b6370beac",
       "transform": "byte-copy"
     },
     {
@@ -37,10 +37,10 @@
       "sources": [
         {
           "path": "sdk/rust/src/host.rs",
-          "sha256": "4526cad02b5530cf84e1665a72c98af53e4f46c631a7b9a21834021decce6158"
+          "sha256": "1b23f99a57a80bd0e791c1e1c6dfcd119941d1514fe4cd289362bd7d4fd05d7e"
         }
       ],
-      "sha256": "4526cad02b5530cf84e1665a72c98af53e4f46c631a7b9a21834021decce6158",
+      "sha256": "1b23f99a57a80bd0e791c1e1c6dfcd119941d1514fe4cd289362bd7d4fd05d7e",
       "transform": "byte-copy"
     },
     {
@@ -48,10 +48,10 @@
       "sources": [
         {
           "path": "sdk/rust/src/lib.rs",
-          "sha256": "39b786bdf4f1367504df323088118060cff7337835c45b601a1ff5b6772c4817"
+          "sha256": "4e26f027691c3d64bfe69006f2a877fe721919fa0332597bcb6e176a06dd29df"
         }
       ],
-      "sha256": "39b786bdf4f1367504df323088118060cff7337835c45b601a1ff5b6772c4817",
+      "sha256": "4e26f027691c3d64bfe69006f2a877fe721919fa0332597bcb6e176a06dd29df",
       "transform": "byte-copy"
     },
     {
