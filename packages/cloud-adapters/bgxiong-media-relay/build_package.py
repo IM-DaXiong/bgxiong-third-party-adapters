@@ -18,7 +18,7 @@ def main():
     caps = json.loads((ROOT / "src/capabilities.json").read_bytes())
     version = manifest["version"]
     if (manifest["pluginId"] != PLUGIN or caps["pluginId"] != PLUGIN
-            or caps["pluginVersion"] != version or version != "0.1.1"
+            or caps["pluginVersion"] != version or version != "0.1.2"
             or manifest["artifactSha256"] != digest(ROOT / "adapter.wasm")):
         raise ValueError("Build identity mismatch")
     hashes = {name: sha for sha, name in

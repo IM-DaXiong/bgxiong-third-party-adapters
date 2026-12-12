@@ -1,6 +1,6 @@
 {
-  "artifactSha256": "e59766546e42e0ffab1ff8bcc746da799fedfbcac2ad45af410a6c9dc2df4ce4",
-  "displayName": "比格熊媒体中转",
+  "artifactSha256": "3dcd0899ce8823635c57ad1b8d9882f48823addae0357d7ab6fcddcbee41d07a",
+  "displayName": "比格熊媒体生成",
   "entry": "adapter.wasm",
   "language": "rust",
   "limits": {
@@ -38,5 +38,5 @@
     "dynamic-model-catalog-v1"
   ],
   "schemaVersion": 2,
-  "version": "0.1.1"
+  "version": "0.1.2"
 }

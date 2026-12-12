@@ -281,20 +281,20 @@ impl Adapter for BgXiongMediaRelay {
     fn invoke(request: Invocation, host: &mut dyn Host) -> Response {
         match invoke(&request, host) {
             Ok(data) => {
-                guest::completed_response(&request, &data).expect("bounded media-relay response")
+                guest::completed_response(&request, &data).expect("bounded media generation response")
             }
             Err(code) => serde_json::from_value(json!({
                 "protocolVersion": 2,
                 "operation": request.r#operation,
                 "error": {
                     "code": code,
-                    "message": "比格熊媒体中转请求未完成",
+                    "message": "比格熊媒体生成请求未完成",
                     "retryable": false,
                     "vendorCode": null,
                     "vendorRequestId": null
                 }
             }))
-            .expect("media-relay error response"),
+            .expect("media generation error response"),
         }
     }
 }
