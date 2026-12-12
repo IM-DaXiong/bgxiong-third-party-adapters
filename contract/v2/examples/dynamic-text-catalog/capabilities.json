@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 2,
+  "pluginId": "local.examples.dynamic-text-catalog",
+  "pluginVersion": "0.1.0",
+  "capabilityContracts": [
+    {
+      "schemaVersion": 2,
+      "localId": "author-text",
+      "capabilityKey": "text.generate",
+      "transportSlot": "text",
+      "modelSource": {
+        "kind": "adapterProbe",
+        "probeMethod": "GET",
+        "probePath": "/engines"
+      },
+      "configurationSchema": {
+        "id": "https://examples.local/dynamic-text-catalog/config.schema.json",
+        "digest": "f859d7b022903e9c75be59ccfbcb1c838eac81669beb5be23839abc1cbf56ca1"
+      },
+      "operations": [
+        {
+          "id": "local.examples.dynamic-text-catalog/complete",
+          "version": 1,
+          "label": "Author text complete",
+          "inputSchema": {
+            "id": "https://examples.local/dynamic-text-catalog/input.schema.json",
+            "digest": "080bf0147a53c7a78ff98f1114cdf54c5da8405a06a2d436373b4613de9bee9c"
+          },
+          "outputSchema": {
+            "id": "https://examples.local/dynamic-text-catalog/output.schema.json",
+            "digest": "dbcf4849b24af44bf034ef70bbcf89ecab64182d2b998c54066f1ce433be69a4"
+          },
+          "resumeSchema": null,
+          "uiSchema": {
+            "controls": []
+          },
+          "mediaSlots": [],
+          "outputSlots": [
+            {
+              "role": "answer",
+              "kind": "text",
+              "minCount": 1,
+              "maxCount": 1
+            }
+          ],
+          "execution": {
+            "mode": "synchronous",
+            "streaming": false,
+            "cancellation": "unsupported",
+            "resumable": false,
+            "remoteIdempotency": false
+          }
+        }
+      ],
+      "schemas": [
+        {
+          "id": "https://examples.local/dynamic-text-catalog/config.schema.json",
+          "digest": "f859d7b022903e9c75be59ccfbcb1c838eac81669beb5be23839abc1cbf56ca1",
+          "schemaJson": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"$id\":\"https://examples.local/dynamic-text-catalog/config.schema.json\",\"type\":\"object\",\"additionalProperties\":false,\"properties\":{\"endpointBaseUrl\":{\"type\":\"string\"}},\"required\":[\"endpointBaseUrl\"]}"
+        },
+        {
+          "id": "https://examples.local/dynamic-text-catalog/input.schema.json",
+          "digest": "080bf0147a53c7a78ff98f1114cdf54c5da8405a06a2d436373b4613de9bee9c",
+          "schemaJson": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"$id\":\"https://examples.local/dynamic-text-catalog/input.schema.json\",\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"messages\"],\"properties\":{\"messages\":{\"type\":\"array\",\"minItems\":1,\"items\":{\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"role\",\"content\"],\"properties\":{\"role\":{\"type\":\"string\",\"enum\":[\"system\",\"user\",\"assistant\"]},\"content\":{\"type\":\"string\",\"minLength\":1}}}}}}"
+        },
+        {
+          "id": "https://examples.local/dynamic-text-catalog/output.schema.json",
+          "digest": "dbcf4849b24af44bf034ef70bbcf89ecab64182d2b998c54066f1ce433be69a4",
+          "schemaJson": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"$id\":\"https://examples.local/dynamic-text-catalog/output.schema.json\",\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"finishReason\"],\"properties\":{\"finishReason\":{\"type\":\"string\"}}}"
+        }
+      ]
+    }
+  ]
+}

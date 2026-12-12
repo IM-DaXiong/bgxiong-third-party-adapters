@@ -1,0 +1,21 @@
+[workspace]
+members = ["."]
+
+[package]
+name = "bgx-example-dynamic-text-catalog"
+version = "0.1.0"
+edition = "2021"
+license = "LicenseRef-Proprietary"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+bgx-adapter-v2-sdk = { path = "../../../../../bgxiong-adapter-sdk/sdk/rust" }
+serde_json = { version = "=1.0.149", default-features = false, features = ["alloc", "arbitrary_precision"] }
+
+[profile.release]
+panic = "abort"
+debug = 0
+incremental = false

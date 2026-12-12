@@ -228,3 +228,17 @@ SDK 说明文档自 2026-11-11 起采用 [MIT 许可](https://github.com/IM-DaXi
 ## 操作预检源码实施（未发行）
 
 隔离语音驱动任务新增 `probe.kind=operation_preflight`。必须要求 `operation-preflight-v1`；语音驱动视频还必须要求 `video-speech-v1`。选择已发现操作的模型/操作/schema身份，传入包schema允许的input、冻结configuration和媒体摘要。运行时只允许诊断日志，服务/模型就绪未知必须阻断；不授权上传、生成或checkpoint写入。详见[语音驱动profile](profiles/video-speech-v1/README.zh-CN.md)。本批未编译未测试，生成类型和公开SDK发行尚待后续。
+
+## 动态模型目录（dynamic-model-catalog-v1）
+
+外部作者可用 `modelSource.kind=adapterProbe` 声明动态目录，不必在 capabilities 预置 `modelIds`。
+
+1. 包 `requiredFeatures` 含 `dynamic-model-catalog-v1`。
+2. `probe(kind=model_catalog)` 经 `host-http` 读取作者自己的目录（示例为 `GET /engines`），转换为标准 `{kind:"model_catalog",sourceRevision,sourceExpiresAt,models[]}`。
+3. 宿主只缓存并投影该快照；`submit` 使用冻结目录中的公开 `modelId`，不得在 submit 时再次刷新目录。
+4. 参考示例：`examples/dynamic-text-catalog/`；本地假服务：`tests/mock_service.py`（`GET /engines`、`POST /reply`）。
+5. 打包仍走公开 SDK 作者工具；安装后在桌面模型选择器刷新该来源即可看到新引擎，无需主仓 PR。
+
+先在示例目录生成 Cargo.lock，再用 SDK build 和 check。进入 contract/v2，传入含 runtime/ 的 SDK 发行目录执行下列命令。测试临时监听随机回环端口，不需要凭据。
+
+    python tests/test_dynamic_catalog.py <SDK_RELEASE> examples/dynamic-text-catalog
