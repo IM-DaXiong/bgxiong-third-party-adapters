@@ -1,0 +1,39 @@
+{
+  "artifactSha256": "d8054a8a297bbe6ca0bd7ed8af9866e07fdeb093e16a58327bfea3b364fe10d4",
+  "displayName": "本地干声分离",
+  "entry": "adapter.wasm",
+  "language": "rust",
+  "limits": {
+    "fuel": 100000000,
+    "memoryBytes": 33554432,
+    "outputBytes": 33554432,
+    "wallMs": 600000
+  },
+  "optionalFeatures": [],
+  "pluginId": "local.audio.vocalsep",
+  "protocolRange": {
+    "max": 2,
+    "min": 2
+  },
+  "publisherId": null,
+  "publisherKeyId": null,
+  "requestedCapabilities": {
+    "allowPrivateNetwork": true,
+    "auth": [
+      "none"
+    ],
+    "embeddedHeaders": [],
+    "endpointPolicy": [
+      "userConfigurable",
+      "allowPrivateNetwork"
+    ],
+    "mediaSlots": [
+      "audio"
+    ],
+    "networkHosts": [],
+    "stateBytes": 0
+  },
+  "requiredFeatures": [],
+  "schemaVersion": 2,
+  "version": "0.1.0"
+}
