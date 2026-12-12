@@ -1,0 +1,34 @@
+{
+  "pluginId": "local.bgx.media-relay",
+  "version": "0.1.2",
+  "newInstallQualified": true,
+  "exitCode": 0,
+  "targetZipBytes": 197798,
+  "targetZipSha256": "24b2e89cc2ba59c42dbc806cd666131575b2a4923b63be648e360059e9c15bc1",
+  "test": "real_online_first_install",
+  "hostVersion": "0.6.1212",
+  "hostTestSha256": "d9e8669ab8f9a27230270565141c313c07f3f1163ba4d67e51f0f33e37f9d34b",
+  "sdkReceiptSha256": "17c176332bacee054fc211303d6c59bce2dfe1a060a5f3e5f4dc76d8257e0a28",
+  "productionTraffic": false,
+  "sourceLock": "release/evidence/20261212-media-0.1.1-source-lock.json",
+  "installedUpgradeRuns": [
+    {
+      "kind": "installedSourceOnlineUpgrade",
+      "pluginId": "local.bgx.media-relay",
+      "targetVersion": "0.1.2",
+      "sourceVersion": "0.1.1",
+      "sourceManifestSha256": "03cf6a7858d56b1aa27bfeeaf6acd1706f2e2af9c1ac1c49ac93ea515547b22d",
+      "targetZipBytes": 197798,
+      "targetZipSha256": "24b2e89cc2ba59c42dbc806cd666131575b2a4923b63be648e360059e9c15bc1",
+      "validatedHostRange": ">=0.6.1212",
+      "hostVersion": "0.6.1212",
+      "hostExeSha256": "7e604127747aacf37c1aba1075659facab1841aeabb9df5ced26ebc4993870ce",
+      "testBinarySha256": "7e604127747aacf37c1aba1075659facab1841aeabb9df5ced26ebc4993870ce",
+      "evidence": "release/evidence/20261212-media-0.1.2-dynamic-qa.json",
+      "evidenceSha256": "9716c61dc42d459d3d44cb6f61535dc649aba0fd8dfc9d37089a7e6e07e98d97",
+      "phase": "done",
+      "currentSelectionMigrated": true,
+      "selectionHandling": "stable binding, dynamic image and video choices preserved after activation and source cleanup"
+    }
+  ]
+}

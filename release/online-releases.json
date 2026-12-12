@@ -872,8 +872,13 @@
       "version": "0.1.2",
       "newInstall": true,
       "hostVersionRange": ">=0.6.1212",
-      "upgradeFrom": [],
-      "evidence": "release/evidence/20261212-local.bgx.media-relay-0.1.2-first-install.json"
+      "upgradeFrom": [
+        {
+          "version": "0.1.1",
+          "manifestSha256": "03cf6a7858d56b1aa27bfeeaf6acd1706f2e2af9c1ac1c49ac93ea515547b22d"
+        }
+      ],
+      "evidence": "release/evidence/20261212-media-0.1.2-install-and-upgrade.json"
     }
   ]
 }
