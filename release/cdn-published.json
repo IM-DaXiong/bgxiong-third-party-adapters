@@ -275,6 +275,10 @@
     "local.bgx.dashscope-media-1.2.5.zip": {
       "bytes": 266048,
       "sha256": "baee3d8fc2a07f94f63d20194d922e0e08f4644011ae87e175bf2433e668d449"
+    },
+    "local.thirdparty.runninghub-qwen-image-21-0.1.8.zip": {
+      "bytes": 241909,
+      "sha256": "d5431d99195b44c86f85343ba7e639c61b1c1fd48e45a647e854cdee580afaf5"
     }
   },
   "schemaVersion": 1
