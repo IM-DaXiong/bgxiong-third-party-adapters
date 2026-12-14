@@ -1,5 +1,5 @@
 {
-  "artifactSha256": "ffe95e415d7829423ef277588cebdb37bd20787e372e0a19d0faa77687de2aad",
+  "artifactSha256": "23093b2a140b4246245ab85f2366bdb3e2aa23e425a46d88a298f88b4bac6971",
   "displayName": "RunningHub-千问-Image-2.1",
   "entry": "adapter.wasm",
   "language": "rust",
@@ -37,5 +37,5 @@
     "operation-input-preflight-v2"
   ],
   "schemaVersion": 2,
-  "version": "0.1.7"
+  "version": "0.1.8"
 }

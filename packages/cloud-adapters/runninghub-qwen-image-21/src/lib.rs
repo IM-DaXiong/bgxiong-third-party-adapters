@@ -142,7 +142,8 @@ fn persist(h: &mut dyn Host, r: &Invocation, a: &Value) -> Result<()> {
     Ok(())
 }
 /// Only the independent adapter knows this failure happened before the billable request.
-fn reject_before_submission(
+fn record_rejection(
+    basis: &str,
     h: &mut dyn Host,
     r: &Invocation,
     reason: &str,
@@ -157,7 +158,7 @@ fn reject_before_submission(
         serde_json::from_str(text(&read, "valueJson")?).map_err(|_| malformed())?;
     let candidate = bgx_adapter_v2_sdk::submission_rejection::checkpoint_candidate(
         &checkpoint,
-        "before_submission",
+        basis,
         reason,
         &evidence,
     )
@@ -177,6 +178,7 @@ fn reject_before_submission(
 fn usage(v: &Value) -> Value {
     let mut m = Vec::new();
     for (key, metric, unit) in [
+        ("chargedPoint", "charged_point", "points"),
         ("consumeCoins", "credits", "RH_coin"),
         ("consumeMoney", "money", "vendor_currency"),
         (
@@ -699,7 +701,7 @@ fn submit(h: &mut dyn Host, r: &Invocation, p: &Value) -> Result<Value> {
                 } else {
                     "参考图上传失败，生成尚未提交"
                 };
-                reject_before_submission(
+                record_rejection("before_submission",
                     h,
                     r,
                     reason,
@@ -734,7 +736,7 @@ fn submit(h: &mut dyn Host, r: &Invocation, p: &Value) -> Result<Value> {
     ) {
         Ok(reply) => reply,
         Err(mut e) if is_dns_resolution_failure(&e) => {
-            reject_before_submission(
+            record_rejection("before_submission",
                 h,
                 r,
                 "厂商域名 DNS 解析失败，请求尚未发出",
@@ -759,7 +761,7 @@ fn submit(h: &mut dyn Host, r: &Invocation, p: &Value) -> Result<Value> {
             } else {
                 "RunningHub 鉴权失败，请求未受理"
             };
-            reject_before_submission(
+            record_rejection("service_rejected",
                 h,
                 r,
                 reason,
@@ -770,6 +772,28 @@ fn submit(h: &mut dyn Host, r: &Invocation, p: &Value) -> Result<Value> {
         }
         Err(_) => return Err(response_unknown()),
     };
+    // RunningHub returns HTTP 200 even for a refused API queue slot.
+    // An existing task or contradictory evidence must never permit resubmission.
+    if (v["errorCode"] == "421" || v["errorCode"] == 421)
+        && (v["taskId"].is_null() || v["taskId"] == "")
+        && (v["status"].is_null() || v["status"] == "" || v["status"] == "FAILED")
+        && (v["results"].is_null() || v["results"].as_array().is_some_and(Vec::is_empty))
+        && v["usage"].is_null()
+    {
+        let reason = "RunningHub 账号并发已满（421），本次未受理。请等正在运行的任务结束后重试，或降低账号并发数。";
+        record_rejection(
+            "service_rejected",
+            h,
+            r,
+            reason,
+            json!({"phase":"workflow_submit","httpStatus":reply["status"],"vendorCode":"421"}),
+        )
+        .map_err(|_| response_unknown())?;
+        let mut error = fail("RATE_LIMITED", reason);
+        error.vendor = Some("421".into());
+        error.retryable = true;
+        return Err(error);
+    }
     if v["status"] == "FAILED" && task_id(&v["taskId"]).is_none() {
         let mut e = fail("UPSTREAM_ERROR", "RunningHub 拒绝此工作流");
         e.vendor = vendor_code(&v["errorCode"]).map(ToString::to_string);
@@ -1025,7 +1049,7 @@ mod tests {
                     "requestId": "req-1",
                     "revision": "1",
                     "state": "acceptance_unknown",
-                    "package": {"pluginId": PLUGIN, "version": "0.1.7", "digest": "abc"},
+                    "package": {"pluginId": PLUGIN, "version": "0.1.8", "digest": "abc"},
                     "bindingId": "b1",
                     "requestDigest": "d1",
                     "operationId": TEXT.operation(),
@@ -1154,6 +1178,54 @@ mod tests {
         assert_eq!(wire["error"]["code"], "ACCEPTANCE_UNKNOWN");
         assert_eq!(wire["error"]["retryable"], false);
         assert!(host.writes.is_empty());
+    }
+
+    #[test]
+    fn point_settlement_preserves_decimal_and_explicit_zero() {
+        for value in [json!("19.04"), json!(19.04), json!("0")] {
+            let parsed = usage(&json!({"usage":{"settleMode":"POINT","chargedPoint":value}}));
+            let m = &parsed["measurements"][0];
+            assert_eq!(m["metric"], format!("{PLUGIN}/charged_point"));
+            assert_eq!(m["unit"], format!("{PLUGIN}/points"));
+            assert_eq!(m["amount"], if value == "0" { "0" } else { "19.04" });
+        }
+        assert!(usage(&json!({"usage":{"chargedPoint":null}})).is_null());
+    }
+
+    fn submit_reply(body: Value) -> (MockHost, Value) {
+        let mut host = MockHost::new(move |_| {
+            Ok(json!({"status":200,"headers":[],
+                "payload":{"kind":"buffered","bytes":serde_json::to_vec(&body).unwrap()}}))
+        });
+        let resp = RunningHubQwen::invoke(submit_invocation(TEXT), &mut host);
+        (host, serde_json::to_value(resp).unwrap())
+    }
+
+    #[test]
+    fn queue_full_is_a_durable_service_rejection() {
+        for code in [json!("421"), json!(421)] {
+            let (host, wire) = submit_reply(json!({"taskId":"","status":"","errorCode":code,
+                "errorMessage":"api queue limit reached","results":null,"usage":null}));
+            assert_eq!(wire["error"]["code"], "RATE_LIMITED");
+            assert_eq!(wire["error"]["vendorCode"], "421");
+            assert_eq!(wire["error"]["retryable"], true);
+            assert_eq!(host.writes.len(), 1);
+            assert_eq!(host.checkpoint["state"], "rejected");
+            assert_eq!(host.checkpoint["submissionRejection"]["basis"], "service_rejected");
+        }
+    }
+
+    #[test]
+    fn queue_code_cannot_override_a_task_or_ambiguous_receipt() {
+        let (host, _) = submit_reply(json!({"taskId":"123","errorCode":"421"}));
+        assert_eq!(host.checkpoint["vendorTaskId"], "123");
+        for body in [json!({"errorCode":"999"}), json!({"errorCode":"421","status":"RUNNING"}),
+            json!({"errorCode":"421","results":[{}]}), json!({"errorCode":"421","taskId":123})] {
+            let (host, wire) = submit_reply(body);
+            assert!(host.writes.is_empty());
+            assert_eq!(wire["error"]["code"], "ACCEPTANCE_UNKNOWN");
+            assert_eq!(wire["error"]["retryable"], false);
+        }
     }
 
     #[test]
