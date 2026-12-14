@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "engine": "seed-vc-singing-44k",
+  "status": "candidate_evaluation",
+  "operations": [
+    "std/singing.convert"
+  ],
+  "weights": []
+}

@@ -351,3 +351,45 @@ fn composition_inputs_match_task_and_preserve_explicit_values() {
     assert!(cover.contains_key("flow_edit_morph"));
     assert!(!cover.contains_key("repaint_mode"));
 }
+
+#[test]
+fn xl_sft_cover_outbound_matches_structured_contract_across_bpm_and_strength_tiers() {
+    let tier_a = request_fields(&json!({
+        "modelId": "acestep-v15-xl-sft",
+        "operationId": "local.music.acestep/music.cover.xl-sft",
+        "input": {
+            "bpm": 98,
+            "timeSignature": "6/8",
+            "key": "D minor",
+            "prompt": "jazz, piano, swing",
+            "quality": { "coverStrength": 0.55 }
+        }
+    }))
+    .unwrap();
+    assert_eq!(tier_a["task_type"], "cover");
+    assert_eq!(tier_a["bpm"], 98);
+    assert_eq!(tier_a["time_signature"], 6);
+    assert_eq!(tier_a["key_scale"], "D minor");
+    assert_eq!(tier_a["audio_cover_strength"], 0.55);
+    assert_eq!(tier_a["cover_noise_strength"], 0.55);
+    assert_eq!(tier_a["prompt"], "jazz, piano, swing");
+
+    let tier_b = request_fields(&json!({
+        "modelId": "acestep-v15-xl-sft",
+        "operationId": "local.music.acestep/music.cover.xl-sft",
+        "input": {
+            "bpm": 128,
+            "timeSignature": "4/4",
+            "key": "C major",
+            "prompt": "synthwave, driving bass",
+            "quality": { "coverStrength": 0.85, "coverNoiseStrength": 0.28 }
+        }
+    }))
+    .unwrap();
+    assert_eq!(tier_b["bpm"], 128);
+    assert_eq!(tier_b["time_signature"], 4);
+    assert_eq!(tier_b["key_scale"], "C major");
+    assert_eq!(tier_b["audio_cover_strength"], 0.85);
+    assert_eq!(tier_b["cover_noise_strength"], 0.28);
+    assert_eq!(tier_b["prompt"], "synthwave, driving bass");
+}

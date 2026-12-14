@@ -26,17 +26,6 @@ fn reference(resource: &Value) -> Value {
     json!({"id":resource["id"],"digest":resource["digest"]})
 }
 
-fn compatible_quality(quality: &Value) -> Value {
-    json!({
-        "type":"object","additionalProperties":false,
-        "properties":{"quality":{"type":"object","additionalProperties":false,"properties":{
-            "inferenceSteps":{"type":"integer"},"planning":{"type":"boolean"},"plannerModel":{"type":"string"},"planStyle":{"type":"boolean"},
-            "planLanguage":{"type":"boolean"},"planMetadata":{"type":"boolean"}
-        }}},
-        "default":{"quality":quality}
-    })
-}
-
 fn analysis_operation(model: &str, name: &str, label: &str, resume: &Value) -> (Value, Value, Value) {
     let operation = format!("local.music.acestep/music.{name}");
     let formatting = name == "format-text";
@@ -121,9 +110,6 @@ fn main() {
     let sdk = env::var_os("BGX_ACE_STEP_SDK_SOURCE").map(PathBuf::from).unwrap_or_else(|| {
         PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").unwrap()).join("../../../../../bgxiong-adapter-sdk")
     });
-    println!("cargo:rerun-if-changed=previous-quality-digests.json");
-    let previous_quality: BTreeMap<String, BTreeMap<String, Value>> = serde_json::from_str(include_str!("previous-quality-digests.json"))
-        .expect("released music quality schema identities");
     let profile = sdk.join("profiles/music-v1");
     let mut resources = BTreeMap::new();
     for operation in [
@@ -182,22 +168,6 @@ fn main() {
             ));
             document["properties"]["quality"] = json!({"type":"object","additionalProperties":false,
           "properties":supported.iter().map(|field| (field["key"].as_str().unwrap().to_owned(), field["schema"].clone())).collect::<serde_json::Map<_, _>>()});
-            let previous = format!(
-                "bgx-compatible-input-{}",
-                original_input["digest"].as_str().unwrap()
-            );
-            let operation_id = format!("local.music.acestep/music.{name}.{model}");
-            let mut old_quality = if name == "generate" {
-                json!({"planning":false,"planMetadata":false,"planStyle":false,"planLanguage":false})
-            } else { json!({}) };
-            for (digest, historical_quality) in previous_quality.get(&operation_id).into_iter().flatten() {
-                document["$defs"][format!("bgx-compatible-input-{digest}")] =
-                    compatible_quality(historical_quality);
-            }
-            if supported.iter().any(|field| field["key"] == "inferenceSteps") {
-                old_quality["inferenceSteps"] = json!(quality::TURBO_STEPS);
-            }
-            document["$defs"][previous] = compatible_quality(&old_quality);
             document["$defs"]["bgx-workbench-operation"] = json!({"const":standard_id});
             (
                 format!("local.music.acestep/music.{name}.{model}"),

@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "engine": "yingmusic-singer-plus",
+  "capabilityVersion": 2,
+  "operations": [
+    "std/singing.align",
+    "std/singing.relyrics"
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "engine": "soulx-singer",
+  "status": "candidate",
+  "operations": [
+    "std/singing.convert",
+    "std/singing.relyrics"
+  ],
+  "weights": []
+}
