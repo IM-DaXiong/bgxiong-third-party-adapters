@@ -615,6 +615,7 @@ fn submit(route: &Route, h: &mut dyn Host, r: &Invocation, p: &Value) -> Result<
 fn usage(v: &Value) -> Value {
     let mut m = Vec::new();
     for (key, metric, unit) in [
+        ("chargedPoint", "charged_point", "points"),
         ("consumeCoins", "credits", "RH_coin"),
         ("consumeMoney", "money", "vendor_currency"),
         (

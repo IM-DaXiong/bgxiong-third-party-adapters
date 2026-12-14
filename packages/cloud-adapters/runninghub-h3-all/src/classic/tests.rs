@@ -450,3 +450,16 @@ fn missing_acceptance_is_not_faked_or_retried() {
 fn schema_identity_normalizes_line_endings() {
     assert_eq!(schema("input", "{\n}\n"), schema("input", "{\r\n}\r\n"));
 }
+
+#[test]
+fn preserves_runninghub_points_and_explicit_zero() {
+    for (value, expected) in [(json!("19.04"), "19.04"), (json!(0), "0")] {
+        let u = usage(&json!({"usage":{"chargedPoint":value,"taskCostTime":"12"}}));
+        let rows = u["measurements"].as_array().unwrap();
+        assert_eq!(rows.len(), 2);
+        assert_eq!(rows[0]["amount"], expected);
+        assert_eq!(rows[0]["metric"],format!("{PLUGIN}/charged_point"));
+        assert_eq!(rows[0]["unit"],format!("{PLUGIN}/points"));
+    }
+    assert!(usage(&json!({"usage":{"chargedPoint":null}})).is_null());
+}

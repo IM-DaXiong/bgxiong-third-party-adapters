@@ -1,5 +1,5 @@
 {
-  "artifactSha256": "a71f5f8e040243812c0f6d0a43eb4abd5bbb024b277f0db85c37c180242df0c6",
+  "artifactSha256": "3783118c3903d3b0caeac362d2cd13bd8322e873648e970c7c2f86ea5be02aa2",
   "displayName": "RunningHub-MiniMax-H3",
   "entry": "adapter.wasm",
   "language": "rust",
@@ -38,5 +38,5 @@
     "operation-input-preflight-v2"
   ],
   "schemaVersion": 2,
-  "version": "1.0.9"
+  "version": "1.0.10"
 }
