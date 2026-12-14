@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "packages": [
+    {
+      "pluginId": "local.thirdparty.kling4-omni",
+      "version": "1.0.2",
+      "kind": "installable",
+      "validation": "sdk_package_and_install_envelope_validated",
+      "sourceManifest": "packages/cloud-adapters/kling4-omni/manifest.json",
+      "files": [
+        {
+          "path": "LICENSE",
+          "source": "artifacts/current/local.thirdparty.kling4-omni/1.0.2/LICENSE",
+          "sha256": "167618679a782bcde34af87d1f7c45afa2d11677d8c5d9f3ff540d4e5935a504"
+        },
+        {
+          "path": "README.md",
+          "source": "artifacts/current/local.thirdparty.kling4-omni/1.0.2/README.md",
+          "sha256": "463019cfa820a3572a8989b534c94b5e011b54e64afc634ed472d870c54678e8"
+        },
+        {
+          "path": "adapter-install.json",
+          "source": "artifacts/current/local.thirdparty.kling4-omni/1.0.2/adapter-install.json",
+          "sha256": "f8abff042f0a0d4f7ad4a87bc87d695ef8b36789a879053e87ca49d1e0065603"
+        },
+        {
+          "path": "model-presentation.json",
+          "source": "artifacts/current/local.thirdparty.kling4-omni/1.0.2/model-presentation.json",
+          "sha256": "8cc7f9235b1b0c5b061b4b0730baf1b29412ca1f824ab53214697c7c02c732ca"
+        },
+        {
+          "path": "package/adapter.wasm",
+          "source": "artifacts/current/local.thirdparty.kling4-omni/1.0.2/package/adapter.wasm",
+          "sha256": "c3050343131e47d9b3ce2424529d74f7d3d6d244dba3c474e7d3bafc93a60c5e"
+        },
+        {
+          "path": "package/manifest.json",
+          "source": "artifacts/current/local.thirdparty.kling4-omni/1.0.2/package/manifest.json",
+          "sha256": "fd8cd0f73ff8d5bdd0e1755ecf0415d2678291c275eb73e98d4df8ecbbad5d28"
+        },
+        {
+          "path": "package/manifest.sha256",
+          "source": "artifacts/current/local.thirdparty.kling4-omni/1.0.2/package/manifest.sha256",
+          "sha256": "a40ce6f1b4310a5a2231bce7cecc60640a43730de0cc8d81adc8fd0179872040"
+        }
+      ]
+    }
+  ]
+}

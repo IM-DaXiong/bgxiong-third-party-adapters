@@ -279,6 +279,10 @@
     "local.thirdparty.runninghub-qwen-image-21-0.1.8.zip": {
       "bytes": 241909,
       "sha256": "d5431d99195b44c86f85343ba7e639c61b1c1fd48e45a647e854cdee580afaf5"
+    },
+    "local.thirdparty.kling4-omni-1.0.2.zip": {
+      "bytes": 285063,
+      "sha256": "41bc4d3615023b8dc196862594bc2097f7a412f8b0c3df4d1708155b671767fe"
     }
   },
   "schemaVersion": 1

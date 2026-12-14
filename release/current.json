@@ -1964,50 +1964,6 @@
       ]
     },
     {
-      "pluginId": "local.thirdparty.kling4-omni",
-      "version": "1.0.2",
-      "kind": "installable",
-      "validation": "sdk_package_and_install_envelope_validated",
-      "sourceManifest": "packages/cloud-adapters/kling4-omni/manifest.json",
-      "files": [
-        {
-          "path": "LICENSE",
-          "source": "artifacts/current/local.thirdparty.kling4-omni/1.0.2/LICENSE",
-          "sha256": "167618679a782bcde34af87d1f7c45afa2d11677d8c5d9f3ff540d4e5935a504"
-        },
-        {
-          "path": "README.md",
-          "source": "artifacts/current/local.thirdparty.kling4-omni/1.0.2/README.md",
-          "sha256": "463019cfa820a3572a8989b534c94b5e011b54e64afc634ed472d870c54678e8"
-        },
-        {
-          "path": "adapter-install.json",
-          "source": "artifacts/current/local.thirdparty.kling4-omni/1.0.2/adapter-install.json",
-          "sha256": "f8abff042f0a0d4f7ad4a87bc87d695ef8b36789a879053e87ca49d1e0065603"
-        },
-        {
-          "path": "model-presentation.json",
-          "source": "artifacts/current/local.thirdparty.kling4-omni/1.0.2/model-presentation.json",
-          "sha256": "8cc7f9235b1b0c5b061b4b0730baf1b29412ca1f824ab53214697c7c02c732ca"
-        },
-        {
-          "path": "package/adapter.wasm",
-          "source": "artifacts/current/local.thirdparty.kling4-omni/1.0.2/package/adapter.wasm",
-          "sha256": "c3050343131e47d9b3ce2424529d74f7d3d6d244dba3c474e7d3bafc93a60c5e"
-        },
-        {
-          "path": "package/manifest.json",
-          "source": "artifacts/current/local.thirdparty.kling4-omni/1.0.2/package/manifest.json",
-          "sha256": "fd8cd0f73ff8d5bdd0e1755ecf0415d2678291c275eb73e98d4df8ecbbad5d28"
-        },
-        {
-          "path": "package/manifest.sha256",
-          "source": "artifacts/current/local.thirdparty.kling4-omni/1.0.2/package/manifest.sha256",
-          "sha256": "a40ce6f1b4310a5a2231bce7cecc60640a43730de0cc8d81adc8fd0179872040"
-        }
-      ]
-    },
-    {
       "pluginId": "local.bgx.seed-audio-15",
       "version": "1.1.6",
       "kind": "installable",
@@ -2337,6 +2293,84 @@
           "path": "package/manifest.sha256",
           "source": "artifacts/current/local.bgx.media-relay/0.1.2/package/manifest.sha256",
           "sha256": "294b79b0fc5e60a27e88e4ebeb7b81e460dfc0cb4691165d440529de35b13ee0"
+        }
+      ]
+    },
+    {
+      "pluginId": "local.thirdparty.kling4-omni",
+      "version": "1.0.3",
+      "kind": "installable",
+      "validation": "sdk_package_and_install_envelope_validated",
+      "sourceManifest": "packages/cloud-adapters/kling4-omni/manifest.json",
+      "files": [
+        {
+          "path": "adapter-install.json",
+          "source": "artifacts/current/local.thirdparty.kling4-omni/1.0.3/adapter-install.json",
+          "sha256": "e4706c91063342804572ac661086cca67617b54ae3391107ee072250a2cd4878"
+        },
+        {
+          "path": "LICENSE",
+          "source": "artifacts/current/local.thirdparty.kling4-omni/1.0.3/LICENSE",
+          "sha256": "167618679a782bcde34af87d1f7c45afa2d11677d8c5d9f3ff540d4e5935a504"
+        },
+        {
+          "path": "model-presentation.json",
+          "source": "artifacts/current/local.thirdparty.kling4-omni/1.0.3/model-presentation.json",
+          "sha256": "6226a4b4ea0a6c930d1be5b62bd01d4945d5dbd971eab72e31556f8dd08dd193"
+        },
+        {
+          "path": "package/adapter.wasm",
+          "source": "artifacts/current/local.thirdparty.kling4-omni/1.0.3/package/adapter.wasm",
+          "sha256": "dd55b0a7b261c9b1333c4c3dca09087028efa54c83479ac764106981f8fee187"
+        },
+        {
+          "path": "package/manifest.json",
+          "source": "artifacts/current/local.thirdparty.kling4-omni/1.0.3/package/manifest.json",
+          "sha256": "4299fd8aa1488b10bfef3243a52aecb67a534da47b473ac6e2cd9741c2dbf952"
+        },
+        {
+          "path": "package/manifest.sha256",
+          "source": "artifacts/current/local.thirdparty.kling4-omni/1.0.3/package/manifest.sha256",
+          "sha256": "6d9feb067cea238570235120d82f62e41f2e0f4b5c00e077903194eaa404f76e"
+        },
+        {
+          "path": "README.md",
+          "source": "artifacts/current/local.thirdparty.kling4-omni/1.0.3/README.md",
+          "sha256": "301e706b8b7f24089d0b27dbd7af93e230d44ebb9ac319099dcc01800f7abec3"
+        }
+      ]
+    },
+    {
+      "pluginId": "local.bgx.seedance-video",
+      "version": "0.1.4",
+      "kind": "installable",
+      "validation": "sdk_package_and_install_envelope_validated",
+      "sourceManifest": "packages/cloud-adapters/seedance-video/manifest.json",
+      "files": [
+        {
+          "path": "adapter-install.json",
+          "source": "artifacts/current/local.bgx.seedance-video/0.1.4/adapter-install.json",
+          "sha256": "5209c7177313e83733fc7cc4fa96f2cef1a4ffedb67d081b046eb5805e96c7cd"
+        },
+        {
+          "path": "package/adapter.wasm",
+          "source": "artifacts/current/local.bgx.seedance-video/0.1.4/package/adapter.wasm",
+          "sha256": "a23d314f5e4fd0cc726d2cd60926eefca78aa8aadb774f775725bd719f891558"
+        },
+        {
+          "path": "package/manifest.json",
+          "source": "artifacts/current/local.bgx.seedance-video/0.1.4/package/manifest.json",
+          "sha256": "6f2e7e7c8bc1f54353e5d334c931e06613996f55e9910488775d443b1f89a150"
+        },
+        {
+          "path": "package/manifest.sha256",
+          "source": "artifacts/current/local.bgx.seedance-video/0.1.4/package/manifest.sha256",
+          "sha256": "48c7e0b1396082bcb6b4248b315ed048d62a4d650eeef2afae383a9401bf5054"
+        },
+        {
+          "path": "README.md",
+          "source": "artifacts/current/local.bgx.seedance-video/0.1.4/README.md",
+          "sha256": "eee26938a27947944de992252de783bea2dba8deba395020695a1efcf260e2c9"
         }
       ]
     }

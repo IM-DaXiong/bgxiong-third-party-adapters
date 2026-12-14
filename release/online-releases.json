@@ -904,6 +904,27 @@
         }
       ],
       "evidence": "release/evidence/20261213-dashscope-media-1.2.5-online.json"
+    },
+    {
+      "pluginId": "local.thirdparty.kling4-omni",
+      "version": "1.0.3",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1215",
+      "upgradeFrom": [
+        {
+          "version": "1.0.2",
+          "manifestSha256": "fd8cd0f73ff8d5bdd0e1755ecf0415d2678291c275eb73e98d4df8ecbbad5d28"
+        }
+      ],
+      "evidence": "release/evidence/20261215-repaint-online-authorization.json"
+    },
+    {
+      "pluginId": "local.bgx.seedance-video",
+      "version": "0.1.4",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1215",
+      "upgradeFrom": [],
+      "evidence": "release/evidence/20261215-repaint-online-authorization.json"
     }
   ]
 }

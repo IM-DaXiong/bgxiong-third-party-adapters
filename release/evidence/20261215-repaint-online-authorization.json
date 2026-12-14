@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "kind": "ownerAuthorizedBeforeOnlineAcceptance",
+  "authorization": "用户于 2026-12-15 要求“把计划里的内容全部完成，该部署的就部署。”本批仅覆盖视频重绘两包的首次安装和可灵已知旧版本升级。仅离线验收，未付费生成、未上传真人素材。",
+  "packages": [
+    {
+      "pluginId": "local.thirdparty.kling4-omni",
+      "version": "1.0.3",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1215",
+      "upgradeFrom": [
+        {
+          "version": "1.0.2",
+          "manifestSha256": "fd8cd0f73ff8d5bdd0e1755ecf0415d2678291c275eb73e98d4df8ecbbad5d28"
+        }
+      ],
+      "targetZipBytes": 302164,
+      "targetZipSha256": "58892333c1cbd9ccacc390b70f8298e8cac9339bfac3a41cb065ffdecf5e7bec"
+    },
+    {
+      "pluginId": "local.bgx.seedance-video",
+      "version": "0.1.4",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1215",
+      "upgradeFrom": [],
+      "targetZipBytes": 325468,
+      "targetZipSha256": "1c17d7fadb32a28b445fbbab961df7d42997e76064729b2adafd3711f8c0f22e"
+    }
+  ],
+  "sourceLock": "release/evidence/20261215-repaint-sources.json"
+}
