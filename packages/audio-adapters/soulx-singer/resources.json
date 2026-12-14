@@ -1,10 +1,55 @@
 {
   "schemaVersion": 1,
+  "packageId": "local.singing.soulx",
+  "version": "1.0.0",
   "engine": "soulx-singer",
-  "status": "candidate",
+  "upstreamRepo": "https://github.com/Soul-AILab/SoulX-Singer",
   "operations": [
     "std/singing.convert",
     "std/singing.relyrics"
   ],
-  "weights": []
+  "runtime": {
+    "autoRestart": true,
+    "maxRestarts": 3,
+    "restartWindowSec": 300,
+    "healthPath": "/health"
+  },
+  "resources": [
+    {
+      "id": "soulx-singer-config",
+      "kind": "file",
+      "target": "checkpoints/soulx-singer/config.yaml",
+      "source": "https://hf-mirror.com/Soul-AILab/SoulX-Singer/resolve/main/config.yaml",
+      "mirrors": [
+        "https://huggingface.co/Soul-AILab/SoulX-Singer/resolve/main/config.yaml"
+      ],
+      "sha256": "d164c978dde6f57e1075bc21ef5f9b7b27895267f35b735cebe863418492be38",
+      "byteLength": "579",
+      "resumable": true
+    },
+    {
+      "id": "soulx-singer-svc-weights",
+      "kind": "file",
+      "target": "checkpoints/soulx-singer/model-svc.pt",
+      "source": "https://hf-mirror.com/Soul-AILab/SoulX-Singer/resolve/main/model-svc.pt",
+      "mirrors": [
+        "https://huggingface.co/Soul-AILab/SoulX-Singer/resolve/main/model-svc.pt"
+      ],
+      "sha256": "38e72d9e15be6eef3cc937daaf81421a7b5b546816786530bb9aa346cee5d43c",
+      "byteLength": "2793965154",
+      "resumable": true
+    },
+    {
+      "id": "soulx-singer-relyrics-weights",
+      "kind": "file",
+      "target": "checkpoints/soulx-singer/model.pt",
+      "source": "https://hf-mirror.com/Soul-AILab/SoulX-Singer/resolve/main/model.pt",
+      "mirrors": [
+        "https://huggingface.co/Soul-AILab/SoulX-Singer/resolve/main/model.pt"
+      ],
+      "sha256": "447eaf41f91a6b6659d55e9ec3c9b809221724fb8592aebaec35a23751a5b500",
+      "byteLength": "2818092278",
+      "resumable": true
+    }
+  ]
 }
