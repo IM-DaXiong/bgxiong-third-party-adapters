@@ -7,6 +7,8 @@ extern crate std;
 pub mod host;
 pub mod guest;
 pub mod submission_rejection;
+pub mod text_tools;
+pub mod text_stream;
 pub use host::Host;
 pub use guest::Adapter;
 
@@ -30,10 +32,29 @@ mod generated;
 pub use generated::*;
 
 pub const OPERATION_INPUT_PREFLIGHT_KIND: &str = "operation_input_preflight";
+pub const MODEL_CATALOG_PROBE_KIND: &str = "model_catalog";
 
 /// Both metadata-only probe kinds may log but must not use execution ports.
 pub fn is_metadata_only_probe(payload: &serde_json::Value) -> bool {
     payload["kind"] == OPERATION_INPUT_PREFLIGHT_KIND || payload["kind"] == "operation_preflight"
+}
+
+/// A form lookup has no task, media or state authority. Credentials can be attached
+/// by the HTTP broker under normal binding and origin restrictions.
+pub fn form_options_port_allowed(call: &serde_json::Value) -> bool {
+    if call["method"] == "host-log.log" { return true; }
+    let plan = &call["args"]["plan"];
+    call["method"] == "host-http.execute" && plan["method"] == "GET" && plan["body"]["kind"] == "none"
+        && plan["sink"]["kind"] == "buffer" && plan["sink"]["maxBytes"].as_u64().is_some_and(|n| n <= 4_194_304)
+}
+
+/// Dynamic model catalog discovery is strictly read-only: bounded buffered GET
+/// (<= 256 KiB) or diagnostic logging; no POST, upload, state or checkpoint ports.
+pub fn model_catalog_port_allowed(call: &serde_json::Value) -> bool {
+    if call["method"] == "host-log.log" { return true; }
+    let plan = &call["args"]["plan"];
+    call["method"] == "host-http.execute" && plan["method"] == "GET" && plan["body"]["kind"] == "none"
+        && plan["sink"]["kind"] == "buffer" && plan["sink"]["maxBytes"].as_u64().is_some_and(|n| n <= 262_144)
 }
 
 /// Required nullable fields must be present even when their value is null.

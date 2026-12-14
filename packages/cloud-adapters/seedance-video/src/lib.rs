@@ -5,6 +5,7 @@ extern crate alloc;
 mod media;
 mod parameters;
 mod provider;
+mod repaint;
 
 use alloc::{
     format,
@@ -54,7 +55,8 @@ fn capability(operation: &Operation) -> Value {
 }
 
 pub fn capabilities() -> Value {
-    let contracts: Vec<_> = OPERATIONS.iter().map(capability).collect();
+    let mut contracts: Vec<_> = OPERATIONS.iter().map(capability).collect();
+    contracts.push(repaint::capability());
     json!({"schemaVersion":2,"pluginId":PLUGIN,"pluginVersion":env!("CARGO_PKG_VERSION"),"capabilityContracts":contracts})
 }
 
@@ -90,15 +92,19 @@ fn respond(request: &Invocation, invocation: &Value, host: &mut dyn Host) -> Res
         Some("probe") if payload["kind"] == "connectivity" => {
             provider::probe(host, request.r#budget_ms, &payload)
         }
+        Some("submit") if repaint::selected(&payload) => {
+            let body = repaint::body(host, &payload)?;
+            provider::create(host, request.r#budget_ms, &payload, &body)
+        }
         Some("submit") => {
             let operation =
                 parameters::operation(&payload).ok_or(Failure::invalid("Seedance 操作身份无效"))?;
             provider::submit(host, request.r#budget_ms, operation, &payload)
         }
-        Some("query") if parameters::operation(&payload).is_some() => {
+        Some("query") if repaint::selected(&payload) || parameters::operation(&payload).is_some() => {
             provider::query(host, request.r#budget_ms, &payload)
         }
-        Some("cancel") if parameters::operation(&payload).is_some() => {
+        Some("cancel") if repaint::selected(&payload) || parameters::operation(&payload).is_some() => {
             provider::cancel(host, request.r#budget_ms, &payload)
         }
         _ => Err(Failure::new(

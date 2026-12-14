@@ -1,0 +1,20 @@
+{
+  "type":"object","additionalProperties":false,
+  "required":["source","sourceRange","prompt","width","height","fps","audio","advanced"],
+  "properties":{
+    "source":{"$ref":"#/$defs/mediaRef","x-mediaKind":"video"},
+    "sourceRange":{"type":"object","additionalProperties":false,"required":["mediaId","startMs","endMs"],
+      "properties":{"mediaId":{"type":"string","minLength":1},"startMs":{"type":"integer","const":0},"endMs":{"type":"integer","minimum":3000,"maximum":30000}}},
+    "backgroundImage":{"$ref":"#/$defs/mediaRef","x-mediaKind":"image","title":"背景图"},
+    "outfitImage":{"$ref":"#/$defs/mediaRef","x-mediaKind":"image","title":"服装图"},
+    "prompt":{"type":"string","minLength":1},
+    "width":{"type":"integer","minimum":2,"multipleOf":2,"default":1280,"x-portraitDefault":720},
+    "height":{"type":"integer","minimum":2,"multipleOf":2,"default":720,"x-portraitDefault":1280},
+    "fps":{"type":"integer","minimum":24,"maximum":24,"default":24},
+    "audio":{"type":"string","enum":["source","none"],"default":"source"},
+    "advanced":{"type":"object","additionalProperties":false,"properties":{
+      "resolution":{"type":"string","enum":["720p","1080p"],"default":"720p","title":"清晰度"}
+    }}
+  },
+  "$defs":{"mediaRef":{"type":"object","additionalProperties":false,"required":["mediaId"],"properties":{"mediaId":{"type":"string","minLength":1}}}}
+}

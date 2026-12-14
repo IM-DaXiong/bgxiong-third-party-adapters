@@ -74,6 +74,12 @@ fn buffered(body: Value) -> Value {
     })
 }
 
+const BINDING: &str = r#"{"url":"https://media.example.test/src.mp4?sig=fake"}"#;
+fn binding_lease() -> Value {
+    json!({"id":"repaintBinding","kind":"file","mime":"application/octet-stream",
+        "handle":"binding","byteLength":BINDING.len().to_string()})
+}
+
 impl Host for Fixture {
     fn call(&mut self, request: HostPortCallV2) -> core::result::Result<Value, HostError> {
         let request = serde_json::to_value(request).unwrap();
@@ -102,6 +108,8 @@ impl Host for Fixture {
                     Some(serde_json::from_str(args["valueJson"].as_str().unwrap()).unwrap());
                 json!({"revision": "1"})
             }
+            "host-media.info" if args["handle"] == "binding" => binding_lease(),
+            "host-media.read" if args["handle"] == "binding" => json!(BINDING.as_bytes()),
             "host-media.info" if args["handle"] == "image-handle" => json!({
                 "id": "photo",
                 "kind": "image",
@@ -217,7 +225,7 @@ impl Host for Fixture {
 fn capabilities_declare_model_specific_video_and_image_operations() {
     let caps = contracts::capabilities();
     let list = caps["capabilityContracts"].as_array().unwrap();
-    assert_eq!(list.len(), 18);
+    assert_eq!(list.len(), 19);
     assert_eq!(
         list.iter()
             .filter(|c| c["capabilityKey"] == "video.generate")
@@ -232,6 +240,7 @@ fn capabilities_declare_model_specific_video_and_image_operations() {
     );
     assert!(list
         .iter()
+        .filter(|c| c["capabilityKey"] != "video.edit")
         .all(|c| c["operations"][0]["inputProfile"] == "operation-input-v1"));
     assert!(!list.iter().any(|c| c["localId"] == "kling4-video-first-last-frame-flash"));
 }
@@ -524,4 +533,81 @@ fn missing_task_id_preserves_unknown_and_local_rejection_never_posts() {
         .calls
         .iter()
         .all(|c| c["method"] != "host-http.execute"));
+}
+
+fn repaint_payload() -> Value {
+    let contract = video_contract("repaint");
+    let op = &contract["operations"][0];
+    assert_eq!(op["label"], "视频重绘");
+    assert_eq!(contract["capabilityKey"], "video.edit");
+    json!({
+        "modelId":"kling-4.0","operationId":op["id"],"operationVersion":op["version"],
+        "capabilityKey":contract["capabilityKey"],"inputSchemaDigest":op["inputSchema"]["digest"],
+        "input":{"source":{"mediaId":"source"},"sourceRange":{"mediaId":"source","startMs":0,"endMs":8500},
+            "prompt":"改成蓝色","width":1280,"height":720,"fps":24,"audio":"source","advanced":{"resolution":"720p"}},
+        "configuration":{"endpointBaseUrl":API,"credentialRef":"managed-test-key"},
+        "media":[{"id":"source","kind":"video","handle":"clip"},binding_lease()]
+    })
+}
+
+#[test]
+fn repaint_sends_one_managed_source_and_resumes_without_its_url() {
+    let mut p = repaint_payload();
+    let mut host = Fixture::default();
+    let accepted = video::submit(&mut host, &invocation("submit", &p), &p).unwrap();
+    let sent = host.posted.as_ref().unwrap();
+    assert_eq!(
+        sent["contents"],
+        json!([
+            {"type":"prompt","text":"编辑 @video_1。改成蓝色"},
+            {"type":"base_video","id":"video_1","url":"https://media.example.test/src.mp4?sig=fake"}
+        ])
+    );
+    assert_eq!(
+        sent["settings"],
+        json!({"resolution":"720p","aspect_ratio":"adaptive","audio":"original","duration":9})
+    );
+    assert!(!host
+        .checkpoint
+        .as_ref()
+        .unwrap()
+        .to_string()
+        .contains("sig=fake"));
+    p["vendorTaskId"] = accepted["vendorTaskId"].clone();
+    p["resumeToken"] = accepted["resumeToken"].clone();
+    p["media"] = json!([]);
+    assert_eq!(
+        video::query(&mut host, &invocation("query", &p), &p).unwrap()["status"],
+        "succeeded"
+    );
+    p["modelId"] = json!("kling-4.0-flash");
+    assert!(video::query(&mut host, &invocation("query", &p), &p).is_err());
+}
+
+#[test]
+fn repaint_binds_only_selected_images_and_rejects_bad_range_or_missing_lease() {
+    let mut p = repaint_payload();
+    p["input"]["outfitImage"] = json!({"mediaId":"outfitImage"});
+    let mat = video::material(&p, &p["input"]).unwrap();
+    assert_eq!(mat["prompt"], "编辑 @video_1。服装图 @image_1。改成蓝色");
+    p["input"]["backgroundImage"] = json!({"mediaId":"backgroundImage"});
+    let mat = video::material(&p, &p["input"]).unwrap();
+    assert_eq!(
+        mat["prompt"],
+        "编辑 @video_1。背景图 @image_1。服装图 @image_2。改成蓝色"
+    );
+    assert_eq!(mat["images"][1]["mediaId"], "outfitImage");
+    for ms in [2999, 3000, 30000, 30001] {
+        p["input"]["sourceRange"]["endMs"] = json!(ms);
+        assert_eq!(
+            video::material(&p, &p["input"]).is_ok(),
+            (3000..=30000).contains(&ms)
+        );
+    }
+    let mut p = repaint_payload();
+    p["media"].as_array_mut().unwrap().pop();
+    p["input"]["baseVideoSource"] = json!("https://media.example.test/untrusted.mp4");
+    let mut host = Fixture::default();
+    assert!(video::submit(&mut host, &invocation("submit", &p), &p).is_err());
+    assert!(host.posted.is_none());
 }

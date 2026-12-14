@@ -8,3 +8,9 @@
 - 启用「返回尾帧」后，SDK 保留方舟返回的可用尾帧原件和视频原件。
 
 [火山方舟创建视频生成任务](https://docs.volcengine.com/docs/ark/create-video-generation-task-api?lang=zh)
+
+## 0.1.4 视频重绘（离线候选）
+
+独立的 `video.edit` 操作 `local.bgx.seedance-video/repaint` 使用当前已裁剪的 4–30 秒视频，支持背景图和服装图各一张。宿主核实同一账号、选区、素材版本与授权后，提交时通过 `repaintBinding` 文件租约传入对应的方舟视频素材 ID。没有有效绑定时会在生成前停止。重绘界面不接收视频网址。原有 `video.generate` 操作及其输入保持独立。
+
+重绘请求固定使用 edit、adaptive 和 -1，默认 720p，可选 1080p。云端不生成新声音，保留原声由宿主合成。图片按背景、服装顺序附加，提示词模板位于 `src/repaint-prompt.txt`。当前只验证离线请求与模拟回包，尚未验证真人授权、云端出片和账单。

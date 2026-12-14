@@ -1,6 +1,6 @@
 use alloc::{
     format,
-    string::{String, ToString},
+    string::String,
     vec::Vec,
 };
 use base64::{engine::general_purpose::STANDARD, Engine};
@@ -27,6 +27,9 @@ pub(crate) fn data_url(host: &mut dyn Host, medium: &Value, kind: &str) -> Resul
         .and_then(|value| value.parse::<usize>().ok())
         .filter(|count| *count > 0)
         .ok_or(Failure::invalid("素材为空或长度无效"))?;
+    if kind == "image" && length >= 30_000_000 {
+        return Err(Failure::invalid("方舟单张图片须小于 30 MB"));
+    }
     let mut content = Vec::new();
     content
         .try_reserve_exact(length)
@@ -52,6 +55,9 @@ pub(crate) fn data_url(host: &mut dyn Host, medium: &Value, kind: &str) -> Resul
 
 pub(crate) fn request_body(host: &mut dyn Host, value: &Value) -> Result<String> {
     let bytes = serde_json::to_vec(value).map_err(|_| Failure::invalid("无法编码请求"))?;
+    if bytes.len() > 64_000_000 {
+        return Err(Failure::invalid("方舟请求超过 64 MB，请缩小参考素材"));
+    }
     let handle = port(
         host,
         "host-media.create",

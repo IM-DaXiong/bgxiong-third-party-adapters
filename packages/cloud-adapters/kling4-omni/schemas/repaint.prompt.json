@@ -1,0 +1,5 @@
+{
+  "instruction": "编辑 @video_1。",
+  "backgroundImage": "背景图 @{id}。",
+  "outfitImage": "服装图 @{id}。"
+}

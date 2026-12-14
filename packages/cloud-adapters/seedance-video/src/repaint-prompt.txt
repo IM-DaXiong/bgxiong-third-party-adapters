@@ -1,0 +1,1 @@
+编辑视频 @video1，{references}{prompt}

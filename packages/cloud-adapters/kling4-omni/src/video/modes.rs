@@ -325,6 +325,13 @@ pub(super) fn endpoint_path(model: &str) -> Option<&'static str> {
 }
 
 pub(super) fn selected_mode(selection: &Value, include_input: bool) -> Option<(VideoMode, &'static str)> {
+    if selection["capabilityKey"] == "video.edit" {
+        return (selection["operationId"] == super::repaint::ID
+            && selection["modelId"] == STANDARD
+            && selection["operationVersion"] == 1
+            && (!include_input || selection["inputSchemaDigest"] == super::repaint::input_schema()["digest"]))
+            .then_some((VideoMode::Edit, endpoint_path(STANDARD)?));
+    }
     if selection["capabilityKey"] != "video.generate" || selection["operationVersion"] != 1 {
         return None;
     }
@@ -349,7 +356,7 @@ pub(crate) fn capabilities() -> Vec<Value> {
     VIDEO_MODES.into_iter().flat_map(|mode| {
         [Some(contract(mode, false)), (mode != VideoMode::FirstLastFrame).then(|| contract(mode, true))]
             .into_iter().flatten()
-    }).collect()
+    }).chain(core::iter::once(super::repaint::contract())).collect()
 }
 
 fn contract(mode: VideoMode, flash: bool) -> Value {

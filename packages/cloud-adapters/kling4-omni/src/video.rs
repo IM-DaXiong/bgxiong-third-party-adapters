@@ -16,6 +16,7 @@ use crate::{
 };
 
 mod modes;
+mod repaint;
 
 pub(crate) use modes::capabilities;
 use modes::{output_specs, resume_token, selected_mode, VideoMode, ASPECT_RATIOS, FLASH};
@@ -32,6 +33,9 @@ pub(crate) fn material(
 ) -> core::result::Result<Value, (&'static str, &'static str)> {
     let (mode, path) =
         selected_mode(selection, true).ok_or(("/inputMode", "可灵 4.0 视频操作身份已改变"))?;
+    if selection["capabilityKey"] == "video.edit" {
+        return repaint::material(input);
+    }
     if input["inputMode"] != mode.input_mode() {
         return Err(("/inputMode", "所选可灵视频操作与生成方式不一致"));
     }
@@ -242,11 +246,14 @@ pub(crate) fn submit(h: &mut dyn Host, r: &Invocation, p: &Value) -> Result<Valu
     let prepare = (|| {
         let (_, path) =
             selected_mode(p, true).ok_or_else(|| invalid("可灵视频模型、操作或参数合同已改变"))?;
-        let mat = material(p, &p["input"]).map_err(|(_, message)| invalid(message))?;
+        let mut mat = material(p, &p["input"]).map_err(|(_, message)| invalid(message))?;
         if p.get("preparation").is_some_and(|prep| !prep.is_null())
             && p["preparation"]["material"] != mat
         {
             return Err(invalid("可灵视频请求与冻结预检不一致"));
+        }
+        if p["capabilityKey"] == "video.edit" {
+            repaint::bind(h, p, &mut mat)?;
         }
         let auth = authorization(h, p)?;
         let external_id = digest(r.r#request_id.as_bytes());

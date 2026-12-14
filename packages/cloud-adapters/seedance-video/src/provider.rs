@@ -113,6 +113,9 @@ impl<'a> Endpoint<'a> {
             .unwrap_or_default();
         let parsed = serde_json::from_slice::<Value>(&bytes);
         if !(200..300).contains(&status) {
+            if method == "POST" && (status >= 500 || status == 408) {
+                return Err(Failure::new("ACCEPTANCE_UNKNOWN", "方舟提交结果未确认"));
+            }
             let code = match status {
                 401 | 403 => "UNAUTHORIZED",
                 429 => "RATE_LIMITED",
@@ -237,7 +240,11 @@ pub(crate) fn submit(
     let mut body = Value::Object(fields);
     body["model"] = json!(MODEL);
     body["content"] = json!(content);
-    let response = Endpoint::new(payload, budget)?.request(host, "POST", None, Some(&body))?;
+    create(host, budget, payload, &body)
+}
+
+pub(crate) fn create(host: &mut dyn Host, budget: u64, payload: &Value, body: &Value) -> Result<Value> {
+    let response = Endpoint::new(payload, budget)?.request(host, "POST", None, Some(body))?;
     let Some(id) = response["id"].as_str().filter(|id| !id.trim().is_empty()) else {
         let mut failure = Failure::new("ACCEPTANCE_UNKNOWN", "方舟提交回执缺少任务编号");
         failure.vendor_code = response["error"]["code"].as_str().map(String::from);
@@ -252,7 +259,7 @@ pub(crate) fn submit(
 pub(crate) fn query(host: &mut dyn Host, budget: u64, payload: &Value) -> Result<Value> {
     let id = task_id(payload)?;
     let response = Endpoint::new(payload, budget)?.request(host, "GET", Some(id), None)?;
-    if response.get("id").is_some_and(|actual| actual != id) {
+    if response["id"] != id {
         return Err(Failure::new("UPSTREAM_ERROR", "方舟任务回执身份不一致"));
     }
     let mut outputs = Vec::new();
@@ -269,6 +276,7 @@ pub(crate) fn query(host: &mut dyn Host, budget: u64, payload: &Value) -> Result
             if let Some(frame) = response
                 .pointer("/content/last_frame_url")
                 .and_then(Value::as_str)
+                .filter(|_| !crate::repaint::selected(payload))
             {
                 outputs.push(media::download(host, frame, "image", "last-frame", budget)?);
             }
@@ -298,7 +306,14 @@ pub(crate) fn query(host: &mut dyn Host, budget: u64, payload: &Value) -> Result
 
 pub(crate) fn cancel(host: &mut dyn Host, budget: u64, payload: &Value) -> Result<Value> {
     let id = task_id(payload)?;
-    Endpoint::new(payload, budget)?.request(host, "DELETE", Some(id), None)?;
+    let endpoint = Endpoint::new(payload, budget)?;
+    if crate::repaint::selected(payload) {
+        let current = endpoint.request(host, "GET", Some(id), None)?;
+        if current["id"] != id || current["status"] != "queued" {
+            return Err(Failure::new("UNSUPPORTED_FEATURE", "只能取消排队中的原视频任务"));
+        }
+    }
+    endpoint.request(host, "DELETE", Some(id), None)?;
     Ok(json!({"outcome":"remote_requested"}))
 }
 
@@ -309,6 +324,7 @@ mod tests {
 
     #[derive(Default)]
     struct ArkFixture {
+        binding: Vec<u8>,
         request_bytes: Vec<u8>,
         http_calls: Vec<Value>,
     }
@@ -318,6 +334,10 @@ mod tests {
             let call = serde_json::to_value(call).unwrap();
             let args = &call["args"];
             let value = match call["method"].as_str().unwrap() {
+                "host-media.info" if args["handle"] == "proof" => json!({
+                    "kind":"file","mime":"application/octet-stream","byteLength":self.binding.len().to_string()
+                }),
+                "host-media.read" if args["handle"] == "proof" => json!(self.binding),
                 "host-media.info" if args["handle"] == "ref" => json!({
                     "kind":"image","mime":"image/jpeg","byteLength":"3","id":"source","fileName":"ref.jpg"
                 }),
@@ -435,5 +455,73 @@ mod tests {
             "remote_requested"
         );
         assert_eq!(host.http_calls[3]["plan"]["method"], "DELETE");
+    }
+
+    fn repaint_payload() -> Value {
+        let caps = crate::capabilities();
+        let contracts = caps["capabilityContracts"].as_array().unwrap();
+        assert_eq!(contracts.iter().filter(|op|op["capabilityKey"]=="video.generate").count(),6);
+        let op = &contracts.iter().find(|op|op["capabilityKey"]=="video.edit").unwrap()["operations"][0];
+        assert_eq!(op["label"], "视频重绘");
+        json!({"modelId":MODEL,"capabilityKey":"video.edit","operationId":op["id"],"operationVersion":op["version"],
+            "input":{"source":{"mediaId":"source"},"sourceRange":{"mediaId":"source","startMs":0,"endMs":4000},
+                "outfitImage":{"mediaId":"outfitImage"},"width":1920,"height":1080,"fps":24,"audio":"source",
+                "prompt":"换黑色西装","advanced":{"resolution":"1080p"}},
+            "media":[{"id":"source","kind":"video","handle":"clip"},{"id":"repaintBinding","kind":"file","handle":"proof"},
+                {"id":"outfitImage","kind":"image","handle":"ref"}],
+            "configuration":{"endpointBaseUrl":"https://ark.example.test/api/v3","credentialRef":"key"}})
+    }
+
+    fn invoke(host:&mut ArkFixture, operation:&str, payload:&Value) -> Result<Value>{
+        let req = json!({"protocolVersion":2,"operation":operation,"profileId":"test","bindingId":"test",
+            "capabilitySlot":"video","requestId":"test-request","budgetMs":5000,"negotiatedVersion":2,
+            "enabledFeatures":[],"payloadJson":payload.to_string()});
+        crate::respond(&serde_json::from_value(req.clone()).unwrap(),&req,host)
+    }
+
+    #[test]
+    fn repaint_authorized_video_orders_images_and_resumes_original_task() {
+        let mut host = ArkFixture { binding: br#"{"url":"asset://mock-clip"}"#.to_vec(), ..Default::default() };
+        let mut p = repaint_payload();
+        let result = invoke(&mut host,"submit",&p).unwrap_or_else(|e|panic!("{}",e.message));
+        let sent:Value = serde_json::from_slice(&host.request_bytes).unwrap();
+        assert_eq!(sent,json!({"model":MODEL,"duration":-1,"ratio":"adaptive","resolution":"1080p",
+            "omni_reference_task_type":"edit","generate_audio":false,
+            "content":[{"type":"text","text":"编辑视频 @video1，服装参考 @image1，换黑色西装"},
+                {"type":"image_url","role":"reference_image","image_url":{"url":"data:image/jpeg;base64,/9j/"}},
+                {"type":"video_url","role":"reference_video","video_url":{"url":"asset://mock-clip"}}]}));
+        p["vendorTaskId"]=result["vendorTaskId"].clone();
+        p["resumeToken"]=result["resumeToken"].clone();
+        p["media"]=json!([]);
+        let done=invoke(&mut host,"query",&p).unwrap_or_else(|e|panic!("{}",e.message));
+        assert_eq!(done["status"],"succeeded");
+        assert_eq!(done["outputs"][0]["role"],"video");
+        assert_eq!(host.http_calls.len(),3);
+        assert!(host.http_calls[2]["credential"].is_null());
+        assert!(invoke(&mut host,"cancel",&p).is_err());
+        assert_eq!(host.http_calls.last().unwrap()["plan"]["method"],"GET");
+    }
+
+    #[test]
+    fn repaint_requires_verified_binding_and_exact_range_before_http() {
+        let mut p=repaint_payload();
+        let mut host=ArkFixture::default();
+        for url in ["https://media.example.test/clip.mp4","asset://","asset://bad?signature=1","asset://bad/path"] {
+            host.binding=serde_json::to_vec(&json!({"url":url})).unwrap();
+            assert!(invoke(&mut host,"submit",&p).is_err());
+        }
+        host.binding=br#"{"url":"asset://mock-clip"}"#.to_vec();
+        for end in [3999,30001] {
+            p["input"]["sourceRange"]["endMs"]=json!(end);
+            assert!(invoke(&mut host,"submit",&p).is_err());
+        }
+        p["input"]["sourceRange"]["endMs"]=json!(30000);
+        p["input"]["backgroundImage"]=json!({"mediaId":"backgroundImage"});
+        p["media"].as_array_mut().unwrap().push(json!({"id":"backgroundImage","kind":"image","handle":"ref"}));
+        let body=crate::repaint::body(&mut host,&p).unwrap_or_else(|e|panic!("{}",e.message));
+        assert_eq!(body["content"][0]["text"],"编辑视频 @video1，背景参考 @image1，服装参考 @image2，换黑色西装");
+        p["input"]["prompt"]=json!(" ");
+        assert!(invoke(&mut host,"submit",&p).is_err());
+        assert!(host.http_calls.is_empty());
     }
 }

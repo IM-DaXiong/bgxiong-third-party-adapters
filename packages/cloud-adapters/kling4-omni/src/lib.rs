@@ -200,7 +200,7 @@ impl Adapter for KlingOmni {
                 ),
                 Some("probe") if p["kind"] == "operation_input_preflight" => {
                     match p["selection"]["capabilityKey"].as_str() {
-                        Some("video.generate") => Ok(video::preflight(&p)),
+                        Some("video.generate" | "video.edit") => Ok(video::preflight(&p)),
                         Some("image.generate") => Ok(image::preflight(&p)),
                         _ => Ok(json!({
                             "kind": "operation_input_preflight",
@@ -218,10 +218,10 @@ impl Adapter for KlingOmni {
                     image::submit(h, &r, &p)
                 }
                 Some("query") if p["capabilityKey"] == "image.generate" => image::query(h, &r, &p),
-                Some("submit") if p["capabilityKey"] == "video.generate" => {
+                Some("submit") if matches!(p["capabilityKey"].as_str(), Some("video.generate" | "video.edit")) => {
                     video::submit(h, &r, &p)
                 }
-                Some("query") if p["capabilityKey"] == "video.generate" => video::query(h, &r, &p),
+                Some("query") if matches!(p["capabilityKey"].as_str(), Some("video.generate" | "video.edit")) => video::query(h, &r, &p),
                 Some("cancel") => Ok(json!({"outcome":"unsupported"})),
                 _ => Err(failure("UNSUPPORTED_FEATURE", "可灵接口未开放此操作")),
             }
