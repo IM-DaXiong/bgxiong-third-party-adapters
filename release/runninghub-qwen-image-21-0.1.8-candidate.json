@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "status": "public-development-candidate",
+  "pluginId": "local.thirdparty.runninghub-qwen-image-21",
+  "version": "0.1.8",
+  "sourceCommit": "1d54ff66dd4691ba44e9f4499e8482cf7fa55357",
+  "sdkCommit": "188004adbaeb331e5e44b071b124ee6662a6aadf",
+  "tag": "runninghub-qwen-image-21-0.1.8-candidate",
+  "downloadUrl": "https://github.com/IM-DaXiong/bgxiong-third-party-adapters/releases/download/runninghub-qwen-image-21-0.1.8-candidate/local.thirdparty.runninghub-qwen-image-21-0.1.8.zip",
+  "sha256": "0a9f03d7f949c5957256cd8db94c205329ccdd840231f98f772e0d78005f6780",
+  "bytes": 245141,
+  "manifestSha256": "922669e2fedcf55052f970547d4afdaad5ba131482557b79e537c2b85085e6bf",
+  "acceptance": "13 Rust tests, build/check/pack/check and release download hash passed. Direct API observed HTTP 200 + errorCode 421 with empty taskId and POINT chargedPoint on success. Installed upgrade and live GUI pending."
+}
