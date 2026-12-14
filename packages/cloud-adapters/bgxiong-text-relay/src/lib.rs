@@ -129,6 +129,20 @@ fn probe_model_catalog(
     }))
 }
 
+fn contract_submission(submitted: &Value, input: &Value) -> Result<Value, &'static str> {
+    let digest = submitted["requestDigest"].as_str().filter(|s| s.len() == 64 &&
+        s.bytes().all(|b| b.is_ascii_hexdigit() && !b.is_ascii_uppercase())).ok_or("INVALID_INPUT")?;
+    if submitted["contractVersion"] != 2 || !input["messages"].is_array()
+        || input["maxTokens"].as_u64().is_none() {
+        return Err("INVALID_INPUT");
+    }
+    Ok(json!({
+        "contractVersion":2,"operation":"text.generate","variantId":"standard",
+        "quoteId":submitted["quoteId"],"clientRequestId":submitted["clientRequestId"],
+        "requestDigest":digest,"input":{"messages":input["messages"],"maxTokens":input["maxTokens"]}
+    }))
+}
+
 fn submit_complete(
     host: &mut dyn Host,
     request: &Invocation,
@@ -152,6 +166,24 @@ fn submit_complete(
         return Err("INVALID_INPUT");
     }
     let quote_id = submitted["quoteId"].as_str().ok_or("INVALID_INPUT")?;
+    if submitted.get("contractVersion").is_some() || quote_id.starts_with("q2_") {
+        let body = contract_submission(submitted, input)?;
+        let (status, receipt) = http(host, config, "POST", "/completions", Some(&body), 1048576)?;
+        if !(200..300).contains(&status) {
+            return Err(if status == 402 && receipt["code"] == "INSUFFICIENT_CREDIT" {
+                "INSUFFICIENT_CREDIT"
+            } else if status == 402 { "INVALID_RESPONSE" } else { map_http_err(status) });
+        }
+        if receipt["contractVersion"] != 2 || receipt["operation"] != "text.generate"
+            || receipt["variantId"] != "standard" || !receipt["taskId"].is_string() {
+            return Err("INVALID_RESPONSE");
+        }
+        // 只有已登录宿主可读取正文。适配器仅返回已受理，宿主按原请求号查单。
+        return Ok(json!({
+            "kind":"accepted","vendorTaskId":request.r#request_id,"appliedParams":null,
+            "resumeToken":{"schemaVersion":1,"clientRequestId":request.r#request_id},"usage":null
+        }));
+    }
     let body = json!({
         "modelId": model_id,
         "quoteId": quote_id,
