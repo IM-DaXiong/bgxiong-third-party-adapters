@@ -1,0 +1,13 @@
+{
+  "pluginId": "local.bgx.text-relay",
+  "version": "0.1.2",
+  "newInstallQualified": true,
+  "exitCode": 0,
+  "targetZipBytes": 200844,
+  "targetZipSha256": "063a19352deec0cc1aa5e16acdbc4b719d466a27671a5510beeabd3b84267416",
+  "test": "real_online_first_install",
+  "hostVersion": "0.6.1215",
+  "hostTestSha256": "853865714d589c9b2af500574ca6440be799361c25cb85dd191a1872b1092e5e",
+  "sdkReceiptSha256": "0993a1550b751496f7fbc957001893cfed3aa6a3fdaa7ffe276860466c4c1868",
+  "productionTraffic": false
+}
