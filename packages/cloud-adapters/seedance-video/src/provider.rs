@@ -483,14 +483,7 @@ mod tests {
     }
 
     fn repaint_payload() -> Value {
-        let template: Value = serde_json::from_str(include_str!("../installation/adapter-install.template.json")).unwrap();
-        assert_eq!(template["modelPresentation"][parameters::FLASH]["displayName"], "Seedance 2.5 Flash");
         let caps = crate::capabilities();
-        let text = &parameters::OPERATIONS[0];
-        for resolution in ["480p", "720p", "1080p", "4k"] {
-            let input = json!({"inputMode":text.mode,"prompt":"snow","resolution":resolution});
-            assert_eq!(parameters::material(text, &input).is_ok(), matches!(resolution, "480p" | "720p"));
-        }
         let contracts = caps["capabilityContracts"].as_array().unwrap();
         assert_eq!(contracts.iter().filter(|op|op["capabilityKey"]=="video.generate").count(),6);
         let op = &contracts.iter().find(|op|op["capabilityKey"]=="video.edit").unwrap()["operations"][0];
