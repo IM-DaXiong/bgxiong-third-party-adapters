@@ -41,6 +41,12 @@
         },
         "watermark": {
           "type": "boolean"
+        },
+        "megapixels": {
+          "type": "integer"
+        },
+        "negativePrompt": {
+          "type": "string"
         }
       }
     }

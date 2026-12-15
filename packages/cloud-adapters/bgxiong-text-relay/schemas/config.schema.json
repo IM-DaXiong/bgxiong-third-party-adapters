@@ -39,9 +39,24 @@
         "entryRevision": {
           "type": "string",
           "minLength": 1
+        },
+        "contractVersion": {
+          "const": 2
+        },
+        "requestDigest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "dependentRequired": {
+        "contractVersion": [
+          "requestDigest"
+        ],
+        "requestDigest": [
+          "contractVersion"
+        ]
+      }
     }
   },
   "required": [

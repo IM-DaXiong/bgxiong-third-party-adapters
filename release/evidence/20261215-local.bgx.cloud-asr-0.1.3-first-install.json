@@ -1,0 +1,13 @@
+{
+  "pluginId": "local.bgx.cloud-asr",
+  "version": "0.1.3",
+  "newInstallQualified": true,
+  "exitCode": 0,
+  "targetZipBytes": 188167,
+  "targetZipSha256": "c1e0d5a30347147f817114a13d61e0aac81e262d87f7df7228668148e5248d8c",
+  "test": "real_online_first_install",
+  "hostVersion": "0.6.1215",
+  "hostTestSha256": "853865714d589c9b2af500574ca6440be799361c25cb85dd191a1872b1092e5e",
+  "sdkReceiptSha256": "0993a1550b751496f7fbc957001893cfed3aa6a3fdaa7ffe276860466c4c1868",
+  "productionTraffic": false
+}

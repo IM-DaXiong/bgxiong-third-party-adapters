@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "pluginId": "local.bgx.media-relay",
-  "pluginVersion": "0.1.2",
+  "pluginVersion": "0.1.3",
   "capabilityContracts": [
     {
       "schemaVersion": 2,
@@ -16,7 +16,7 @@
       },
       "configurationSchema": {
         "id": "https://bgxiong.local/vendor-adapter/v2/media-relay/config.schema.json",
-        "digest": "c794913afa1cf261f388e00dd89ed7b2ca9f69ae67b030e4466a6659739881b5"
+        "digest": "f9a52b834b3ef3569c687bf008bfbc068db0ac5dbccf61ba50a699e768bb02a1"
       },
       "operations": [
         {
@@ -25,7 +25,7 @@
           "label": "比格熊图片生成",
           "inputSchema": {
             "id": "https://bgxiong.local/vendor-adapter/v2/media-relay/image.input.schema.json",
-            "digest": "8e86bdd102ffe4c539e27e32ca4e3027c6d1d5aff68d64982503de5013fabee4"
+            "digest": "bae4e4b36a80c9a598857c0a1ee13f6315a1139f083ed450c034ef93a3fe1306"
           },
           "outputSchema": {
             "id": "https://bgxiong.local/vendor-adapter/v2/media-relay/image.output.schema.json",
@@ -64,13 +64,13 @@
         },
         {
           "id": "https://bgxiong.local/vendor-adapter/v2/media-relay/config.schema.json",
-          "digest": "c794913afa1cf261f388e00dd89ed7b2ca9f69ae67b030e4466a6659739881b5",
-          "schemaJson": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"$id\":\"https://bgxiong.local/vendor-adapter/v2/media-relay/config.schema.json\",\"type\":\"object\",\"additionalProperties\":false,\"properties\":{\"endpointBaseUrl\":{\"type\":\"string\",\"const\":\"https://www.bgxiong.com\"},\"credentialRef\":{\"type\":\"string\",\"const\":\"bgx-media-relay-grant\"},\"submission\":{\"type\":\"object\",\"required\":[\"modelId\",\"quoteId\",\"clientRequestId\"],\"properties\":{\"modelId\":{\"type\":\"string\",\"minLength\":1},\"clientRequestId\":{\"type\":\"string\",\"minLength\":1},\"quoteId\":{\"type\":\"string\",\"minLength\":1},\"catalogRevision\":{\"type\":\"string\",\"minLength\":1},\"entryRevision\":{\"type\":\"string\",\"minLength\":1},\"referenceAssetIds\":{\"type\":\"array\",\"items\":{\"type\":\"string\",\"minLength\":1}}},\"additionalProperties\":false}},\"required\":[\"endpointBaseUrl\",\"credentialRef\"]}"
+          "digest": "f9a52b834b3ef3569c687bf008bfbc068db0ac5dbccf61ba50a699e768bb02a1",
+          "schemaJson": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"$id\":\"https://bgxiong.local/vendor-adapter/v2/media-relay/config.schema.json\",\"type\":\"object\",\"additionalProperties\":false,\"properties\":{\"endpointBaseUrl\":{\"type\":\"string\",\"const\":\"https://www.bgxiong.com\"},\"credentialRef\":{\"type\":\"string\",\"const\":\"bgx-media-relay-grant\"},\"submission\":{\"type\":\"object\",\"required\":[\"modelId\",\"quoteId\",\"clientRequestId\"],\"properties\":{\"modelId\":{\"type\":\"string\",\"minLength\":1},\"clientRequestId\":{\"type\":\"string\",\"minLength\":1},\"quoteId\":{\"type\":\"string\",\"minLength\":1},\"catalogRevision\":{\"type\":\"string\",\"minLength\":1},\"entryRevision\":{\"type\":\"string\",\"minLength\":1},\"referenceAssetIds\":{\"type\":\"array\",\"items\":{\"type\":\"string\",\"minLength\":1}},\"requestDigest\":{\"type\":\"string\",\"pattern\":\"^[a-f0-9]{64}$\"}},\"additionalProperties\":false},\"contractVersion\":{\"type\":\"integer\",\"const\":2}},\"required\":[\"endpointBaseUrl\",\"credentialRef\"]}"
         },
         {
           "id": "https://bgxiong.local/vendor-adapter/v2/media-relay/image.input.schema.json",
-          "digest": "8e86bdd102ffe4c539e27e32ca4e3027c6d1d5aff68d64982503de5013fabee4",
-          "schemaJson": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"$id\":\"https://bgxiong.local/vendor-adapter/v2/media-relay/image.input.schema.json\",\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"prompt\"],\"properties\":{\"prompt\":{\"type\":\"string\",\"minLength\":1},\"parameters\":{\"type\":\"object\",\"additionalProperties\":false,\"properties\":{\"width\":{\"type\":\"integer\"},\"height\":{\"type\":\"integer\"},\"size\":{\"type\":\"string\"},\"resolution\":{\"type\":\"string\"},\"aspectRatio\":{\"type\":\"string\"},\"count\":{\"type\":\"integer\"},\"duration\":{\"type\":\"integer\"},\"seed\":{\"type\":\"integer\"},\"watermark\":{\"type\":\"boolean\"}}}}}"
+          "digest": "bae4e4b36a80c9a598857c0a1ee13f6315a1139f083ed450c034ef93a3fe1306",
+          "schemaJson": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"$id\":\"https://bgxiong.local/vendor-adapter/v2/media-relay/image.input.schema.json\",\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"prompt\"],\"properties\":{\"prompt\":{\"type\":\"string\",\"minLength\":1},\"parameters\":{\"type\":\"object\",\"additionalProperties\":false,\"properties\":{\"width\":{\"type\":\"integer\"},\"height\":{\"type\":\"integer\"},\"size\":{\"type\":\"string\"},\"resolution\":{\"type\":\"string\"},\"aspectRatio\":{\"type\":\"string\"},\"count\":{\"type\":\"integer\"},\"duration\":{\"type\":\"integer\"},\"seed\":{\"type\":\"integer\"},\"watermark\":{\"type\":\"boolean\"},\"megapixels\":{\"type\":\"integer\"},\"negativePrompt\":{\"type\":\"string\"}}}}}"
         },
         {
           "id": "https://bgxiong.local/vendor-adapter/v2/media-relay/image.output.schema.json",
@@ -92,7 +92,7 @@
       },
       "configurationSchema": {
         "id": "https://bgxiong.local/vendor-adapter/v2/media-relay/config.schema.json",
-        "digest": "c794913afa1cf261f388e00dd89ed7b2ca9f69ae67b030e4466a6659739881b5"
+        "digest": "f9a52b834b3ef3569c687bf008bfbc068db0ac5dbccf61ba50a699e768bb02a1"
       },
       "operations": [
         {
@@ -101,7 +101,7 @@
           "label": "比格熊视频生成",
           "inputSchema": {
             "id": "https://bgxiong.local/vendor-adapter/v2/media-relay/video.input.schema.json",
-            "digest": "f1f8a41fd3f6410b4de7fc924965b25f7a526e9f8cfd87f47abfff075146d6c5"
+            "digest": "665e546973a1a5ae735639641598adc5c9e789ca66c5cdc37179425a5b9ce53c"
           },
           "outputSchema": {
             "id": "https://bgxiong.local/vendor-adapter/v2/media-relay/video.output.schema.json",
@@ -140,13 +140,13 @@
         },
         {
           "id": "https://bgxiong.local/vendor-adapter/v2/media-relay/config.schema.json",
-          "digest": "c794913afa1cf261f388e00dd89ed7b2ca9f69ae67b030e4466a6659739881b5",
-          "schemaJson": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"$id\":\"https://bgxiong.local/vendor-adapter/v2/media-relay/config.schema.json\",\"type\":\"object\",\"additionalProperties\":false,\"properties\":{\"endpointBaseUrl\":{\"type\":\"string\",\"const\":\"https://www.bgxiong.com\"},\"credentialRef\":{\"type\":\"string\",\"const\":\"bgx-media-relay-grant\"},\"submission\":{\"type\":\"object\",\"required\":[\"modelId\",\"quoteId\",\"clientRequestId\"],\"properties\":{\"modelId\":{\"type\":\"string\",\"minLength\":1},\"clientRequestId\":{\"type\":\"string\",\"minLength\":1},\"quoteId\":{\"type\":\"string\",\"minLength\":1},\"catalogRevision\":{\"type\":\"string\",\"minLength\":1},\"entryRevision\":{\"type\":\"string\",\"minLength\":1},\"referenceAssetIds\":{\"type\":\"array\",\"items\":{\"type\":\"string\",\"minLength\":1}}},\"additionalProperties\":false}},\"required\":[\"endpointBaseUrl\",\"credentialRef\"]}"
+          "digest": "f9a52b834b3ef3569c687bf008bfbc068db0ac5dbccf61ba50a699e768bb02a1",
+          "schemaJson": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"$id\":\"https://bgxiong.local/vendor-adapter/v2/media-relay/config.schema.json\",\"type\":\"object\",\"additionalProperties\":false,\"properties\":{\"endpointBaseUrl\":{\"type\":\"string\",\"const\":\"https://www.bgxiong.com\"},\"credentialRef\":{\"type\":\"string\",\"const\":\"bgx-media-relay-grant\"},\"submission\":{\"type\":\"object\",\"required\":[\"modelId\",\"quoteId\",\"clientRequestId\"],\"properties\":{\"modelId\":{\"type\":\"string\",\"minLength\":1},\"clientRequestId\":{\"type\":\"string\",\"minLength\":1},\"quoteId\":{\"type\":\"string\",\"minLength\":1},\"catalogRevision\":{\"type\":\"string\",\"minLength\":1},\"entryRevision\":{\"type\":\"string\",\"minLength\":1},\"referenceAssetIds\":{\"type\":\"array\",\"items\":{\"type\":\"string\",\"minLength\":1}},\"requestDigest\":{\"type\":\"string\",\"pattern\":\"^[a-f0-9]{64}$\"}},\"additionalProperties\":false},\"contractVersion\":{\"type\":\"integer\",\"const\":2}},\"required\":[\"endpointBaseUrl\",\"credentialRef\"]}"
         },
         {
           "id": "https://bgxiong.local/vendor-adapter/v2/media-relay/video.input.schema.json",
-          "digest": "f1f8a41fd3f6410b4de7fc924965b25f7a526e9f8cfd87f47abfff075146d6c5",
-          "schemaJson": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"$id\":\"https://bgxiong.local/vendor-adapter/v2/media-relay/video.input.schema.json\",\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"prompt\"],\"properties\":{\"prompt\":{\"type\":\"string\",\"minLength\":1},\"parameters\":{\"type\":\"object\",\"additionalProperties\":false,\"properties\":{\"width\":{\"type\":\"integer\"},\"height\":{\"type\":\"integer\"},\"size\":{\"type\":\"string\"},\"resolution\":{\"type\":\"string\"},\"aspectRatio\":{\"type\":\"string\"},\"count\":{\"type\":\"integer\"},\"duration\":{\"type\":\"integer\"},\"seed\":{\"type\":\"integer\"},\"watermark\":{\"type\":\"boolean\"}}}}}"
+          "digest": "665e546973a1a5ae735639641598adc5c9e789ca66c5cdc37179425a5b9ce53c",
+          "schemaJson": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"$id\":\"https://bgxiong.local/vendor-adapter/v2/media-relay/video.input.schema.json\",\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"prompt\"],\"properties\":{\"prompt\":{\"type\":\"string\",\"minLength\":1},\"parameters\":{\"type\":\"object\",\"additionalProperties\":false,\"properties\":{\"width\":{\"type\":\"integer\"},\"height\":{\"type\":\"integer\"},\"size\":{\"type\":\"string\"},\"resolution\":{\"type\":\"string\"},\"aspectRatio\":{\"type\":\"string\"},\"count\":{\"type\":\"integer\"},\"duration\":{\"type\":\"integer\"},\"seed\":{\"type\":\"integer\"},\"watermark\":{\"type\":\"boolean\"},\"durationSeconds\":{\"type\":\"integer\"}}}}}"
         },
         {
           "id": "https://bgxiong.local/vendor-adapter/v2/media-relay/video.output.schema.json",

@@ -13,11 +13,28 @@ impl Host for Recorder {
         let response = if plan["method"] == "GET" {
             json!({"catalogRevision":"cat","expiresAt":"2030-01-01T00:00:00Z",
                 "models":[{"id":"m1","displayName":"Alias","order":9,"entryRevision":"r4","modality":"text","parameters":{"supportsThinking":true,"defaultThinking":true,"effortLevels":["low","medium","high"]}}]})
+        } else if plan["body"]["bytes"].as_array().is_some_and(|_| {
+            let bytes: Vec<u8> = serde_json::from_value(plan["body"]["bytes"].clone()).unwrap();
+            serde_json::from_slice::<Value>(&bytes).unwrap()["contractVersion"]==2
+        }) {
+            json!({"contractVersion":2,"operation":"text.generate","variantId":"standard","taskId":"t1","state":"SETTLED"})
         } else {
             json!({"jobId":"j1","clientRequestId":"r1"})
         };
         Ok(json!({"status":202,"payload":{"bytes":serde_json::to_vec(&response).unwrap()}}))
     }
+}
+
+#[test]
+fn contract_v2_uses_only_signed_submission_fields() {
+    let submitted=json!({"contractVersion":2,"requestDigest":"a".repeat(64),"quoteId":"q2_abc","clientRequestId":"r1"});
+    let input=json!({"messages":[{"role":"user","content":"test"}],"maxTokens":128,"price":1});
+    let body=contract_submission(&submitted,&input).unwrap();
+    assert_eq!(body["input"]["maxTokens"],128);
+    assert!(body["input"].get("price").is_none());
+    assert_eq!(body["clientRequestId"],"r1");
+    assert_eq!(body["operation"],"text.generate");
+    assert!(contract_submission(&json!({"contractVersion":2}),&input).is_err());
 }
 
 #[test]
@@ -53,6 +70,26 @@ fn catalog_and_authorized_submit() {
         Err("INVALID_INPUT")
     );
     assert_eq!(host.0.len(), 2);
+    payload["configuration"]["submission"]=json!({"modelId":"m1","quoteId":"q2_abc",
+        "clientRequestId":"r1","contractVersion":2,"requestDigest":"a".repeat(64)});
+    payload["input"]["maxTokens"]=json!(128);
+    let result=submit_complete(&mut host,&request,&payload).unwrap();
+    assert_eq!(result["kind"],"accepted");
+    assert_eq!(host.0.len(),3);
+    let bytes: Vec<u8>=serde_json::from_value(host.0[2]["body"]["bytes"].clone()).unwrap();
+    let wire: Value=serde_json::from_slice(&bytes).unwrap();
+    assert_eq!(wire["input"]["messages"],payload["input"]["messages"]);
+    assert_eq!(wire["requestDigest"],"a".repeat(64));
+    assert!(wire.get("modelId").is_none());
+    assert!(wire.get("grantToken").is_none());
+    if let Ok(path)=std::env::var("BGX_TEXT_CONTRACT_FIXTURE") {
+        let fixture: Value=serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap();
+        let mut expected=fixture["submit"].clone();
+        expected["quoteId"]=json!("q2_abc");
+        expected["clientRequestId"]=json!("r1");
+        expected["input"]["messages"]=payload["input"]["messages"].clone();
+        assert_eq!(wire,expected);
+    }
 }
 
 #[test]

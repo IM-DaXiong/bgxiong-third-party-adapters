@@ -36,7 +36,7 @@ fn http(
     if config["credentialRef"] != CREDENTIAL_REF {
         return Err("INVALID_CONFIGURATION");
     }
-    let (body, headers) = if let Some(input) = input {
+    let (body, mut headers) = if let Some(input) = input {
         let request_id = config["submission"]["clientRequestId"]
             .as_str()
             .filter(|id| {
@@ -54,6 +54,14 @@ fn http(
     } else {
         (json!({"kind":"none"}), json!([]))
     };
+    if config["contractVersion"] == 2 {
+        headers
+            .as_array_mut()
+            .ok_or("INVALID_INPUT")?
+            .push(json!({"name":"X-Relay-Contract","value":"2"}));
+    } else if config.get("contractVersion").is_some() {
+        return Err("INVALID_CONFIGURATION");
+    }
     let response: Value = host::call(
         host,
         "host-http.execute",
@@ -166,19 +174,56 @@ fn submit_media(
         .get("referenceAssetIds")
         .cloned()
         .unwrap_or(json!([]));
-    let body = json!({
+    let v2 = config["contractVersion"] == 2;
+    let body = if v2 {
+        let digest = submitted["requestDigest"]
+            .as_str()
+            .filter(|s| {
+                s.len() == 64
+                    && s.bytes()
+                        .all(|b| b.is_ascii_hexdigit() && !b.is_ascii_uppercase())
+            })
+            .ok_or("INVALID_INPUT")?;
+        let variant = match (modality, refs.as_array().ok_or("INVALID_INPUT")?.len()) {
+            ("image", 0) => "text-to-image",
+            ("image", 1) => "image-to-image",
+            ("video", 0) => "standard",
+            _ => return Err("INVALID_INPUT"),
+        };
+        if !quote_id.starts_with("q2_")
+            || !input["parameters"].is_object()
+            || !input["prompt"].is_string()
+        {
+            return Err("INVALID_INPUT");
+        }
+        json!({"contractVersion":2,"operation":operation,"variantId":variant,
+            "clientRequestId":request.r#request_id,"quoteId":quote_id,"requestDigest":digest,
+            "input":{"prompt":input["prompt"],"parameters":input["parameters"],"referenceAssetIds":refs}})
+    } else {
+        if quote_id.starts_with("q2_") || submitted.get("requestDigest").is_some() {
+            return Err("INVALID_INPUT");
+        }
+        json!({
         "modality": modality,
         "modelId": model_id,
         "operation": operation,
         "quoteId": quote_id,
         "input": input,
         "referenceAssetIds": refs
-    });
+        })
+    };
     let (status, resp) = http(host, config, "POST", "/jobs", Some(&body), 262144)?;
     if !(200..300).contains(&status) {
         return Err(map_http_err(status));
     }
-    let job_id = resp["jobId"]
+    if v2
+        && (resp["contractVersion"] != 2
+            || resp["operation"] != operation
+            || resp["variantId"] != body["variantId"])
+    {
+        return Err("INVALID_RESPONSE");
+    }
+    let job_id = resp[if v2 { "taskId" } else { "jobId" }]
         .as_str()
         .filter(|id| valid_task_id(id))
         .ok_or("INVALID_RESPONSE")?;
@@ -280,9 +325,8 @@ struct BgXiongMediaRelay;
 impl Adapter for BgXiongMediaRelay {
     fn invoke(request: Invocation, host: &mut dyn Host) -> Response {
         match invoke(&request, host) {
-            Ok(data) => {
-                guest::completed_response(&request, &data).expect("bounded media generation response")
-            }
+            Ok(data) => guest::completed_response(&request, &data)
+                .expect("bounded media generation response"),
             Err(code) => serde_json::from_value(json!({
                 "protocolVersion": 2,
                 "operation": request.r#operation,

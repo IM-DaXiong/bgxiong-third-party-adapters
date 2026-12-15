@@ -7,7 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 PLUGIN = "local.bgx.cloud-asr"
-VERSION = "0.1.2"
+VERSION = "0.1.3"
 ORIGIN = "https://www.bgxiong.com"
 
 
