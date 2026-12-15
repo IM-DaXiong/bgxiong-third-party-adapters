@@ -201,7 +201,7 @@ impl Host for Fixture {
                     .is_some_and(|u| u.ends_with("/tasks?task_ids=task-71"))
                 {
                     let output = if self.draft { json!({"type":"video","id":"draft_123","expires_at":1796781696000u64,"url":"https://v2-kling.klingai.com/result.mp4","duration":"4.7"}) } else if self.nested_video_output {
-                        json!({"type": "video", "video": {"url": "https://v2-kling.klingai.com/result.mp4?sig=synthetic", "duration": "8.0"}})
+                        json!({"type": "video", "video": {"url": "https://v4-fdl.kechuangai.com/result.mp4?sig=synthetic", "duration": "8.0"}})
                     } else {
                         json!({"type": "video", "url": "https://p2-kling.klingai.com/result.mp4?sig=synthetic", "duration": "5.0"})
                     };
@@ -707,3 +707,25 @@ fn driving_audio_preserves_recording_and_resumes_without_resending() {
 }
 
 mod preview;
+
+#[test]
+fn download_hosts_match_the_installation_without_expanding_credential_scope() {
+    use crate::authentication::{is_allowed_download_url, ALLOWED_DOWNLOAD_HOSTS};
+    let manifest: Value = serde_json::from_str(include_str!("../manifest.json")).unwrap();
+    let install: Value = serde_json::from_str(include_str!("../installation-template.json")).unwrap();
+    assert_eq!(manifest["requestedCapabilities"]["networkHosts"], json!(ALLOWED_DOWNLOAD_HOSTS));
+    let origins: Vec<_> = ALLOWED_DOWNLOAD_HOSTS.iter().map(|h| format!("https://{h}")).collect();
+    assert_eq!(install["hostConfig"]["network"]["origins"], json!(origins));
+    assert_eq!(install["authentication"]["fields"][0]["origins"], json!([API]));
+    for host in ALLOWED_DOWNLOAD_HOSTS {
+        assert!(is_allowed_download_url(&format!("https://{host}/result?sig=synthetic")));
+        for url in [
+            format!("http://{host}/result"),
+            format!("https://{host}.example.invalid/result"),
+            format!("https://{host}@example.invalid/result"),
+            format!("https://{host}:8443/result"),
+        ] {
+            assert!(!is_allowed_download_url(&url));
+        }
+    }
+}

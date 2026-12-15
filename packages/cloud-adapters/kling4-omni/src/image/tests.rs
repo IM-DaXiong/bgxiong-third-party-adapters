@@ -503,7 +503,7 @@ fn kling4_image_single_series_reference_and_long_image_work_end_to_end() {
                             "id": "k4-img-99",
                             "status": "succeeded",
                             "outputs": [
-                                {"type": "image", "url": "https://p1-kling.klingai.com/out1.png"},
+                                {"type": "image", "url": "https://p4-fdl.klingai.com/out1.png?sig=synthetic"},
                                 {"type": "image", "image": {"url": "https://p2-kling.klingai.com/out2.png"}}
                             ],
                             "billing": [{"amount": "1.5", "currency": "unit"}]
@@ -511,6 +511,9 @@ fn kling4_image_single_series_reference_and_long_image_work_end_to_end() {
                     }))
                 }
                 "host-http.execute" => {
+                    assert!(args["credential"].is_null());
+                    assert_eq!(plan["generatedHeaders"], json!([]));
+                    assert_eq!(plan["headers"], json!([{"name":"Referer","value":"https://www.klingai.com/"}]));
                     let handle = if plan["url"].as_str().unwrap().contains("out1") {
                         "img-1"
                     } else {

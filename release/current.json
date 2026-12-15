@@ -2298,45 +2298,45 @@
     },
     {
       "pluginId": "local.thirdparty.kling4-omni",
-      "version": "1.2.0",
+      "version": "1.2.1",
       "kind": "installable",
       "validation": "sdk_package_and_install_envelope_validated",
       "sourceManifest": "packages/cloud-adapters/kling4-omni/manifest.json",
       "files": [
         {
           "path": "adapter-install.json",
-          "source": "artifacts/current/local.thirdparty.kling4-omni/1.2.0/adapter-install.json",
-          "sha256": "e2fc60bc674116e3a2095cee7c77620c90e9a52dc755c969f181a0259a57359a"
+          "source": "artifacts/current/local.thirdparty.kling4-omni/1.2.1/adapter-install.json",
+          "sha256": "70361d1399610e8a7fced9ed81a06919a7d6039abfd36b79860b2670285854bd"
         },
         {
           "path": "LICENSE",
-          "source": "artifacts/current/local.thirdparty.kling4-omni/1.2.0/LICENSE",
+          "source": "artifacts/current/local.thirdparty.kling4-omni/1.2.1/LICENSE",
           "sha256": "167618679a782bcde34af87d1f7c45afa2d11677d8c5d9f3ff540d4e5935a504"
         },
         {
           "path": "model-presentation.json",
-          "source": "artifacts/current/local.thirdparty.kling4-omni/1.2.0/model-presentation.json",
+          "source": "artifacts/current/local.thirdparty.kling4-omni/1.2.1/model-presentation.json",
           "sha256": "12926ae40c4d60e6f24e697229a519d9cce1db4d525f335239426e44aceeeca9"
         },
         {
           "path": "package/adapter.wasm",
-          "source": "artifacts/current/local.thirdparty.kling4-omni/1.2.0/package/adapter.wasm",
-          "sha256": "fffd8c306704839790ecef0e14e40a81153b537476dc463d92fb58f68b9f96c7"
+          "source": "artifacts/current/local.thirdparty.kling4-omni/1.2.1/package/adapter.wasm",
+          "sha256": "55b20d74201be37ef362d329a8e66ea70fa0b2c9ff47b89c4f05861866ba5cd8"
         },
         {
           "path": "package/manifest.json",
-          "source": "artifacts/current/local.thirdparty.kling4-omni/1.2.0/package/manifest.json",
-          "sha256": "d7072aac6c60454c0e4e3b04083889bf79a3201699beee0460b7d5d28bca11d0"
+          "source": "artifacts/current/local.thirdparty.kling4-omni/1.2.1/package/manifest.json",
+          "sha256": "e2e39e4536c8ea62217d3c2f9536388ff4552e6bdee76515eb303de789655902"
         },
         {
           "path": "package/manifest.sha256",
-          "source": "artifacts/current/local.thirdparty.kling4-omni/1.2.0/package/manifest.sha256",
-          "sha256": "3abc0c9303a26f3d9b61109c8038641c8f44ad0e02912b3ee2a596b34e4540b0"
+          "source": "artifacts/current/local.thirdparty.kling4-omni/1.2.1/package/manifest.sha256",
+          "sha256": "cd77d840b2465551c2532f01fcd60b13977a700f0dd40fd66927b0b93a704d3d"
         },
         {
           "path": "README.md",
-          "source": "artifacts/current/local.thirdparty.kling4-omni/1.2.0/README.md",
-          "sha256": "835e73e52ec25bc0700e68802516c1df3fa6b72a8ac07ef3f0f56adc9f768c8a"
+          "source": "artifacts/current/local.thirdparty.kling4-omni/1.2.1/README.md",
+          "sha256": "ae3b891c44a84ce0c30102c125586c510c8e96690c610c1e17bd4f120022371f"
         }
       ]
     },

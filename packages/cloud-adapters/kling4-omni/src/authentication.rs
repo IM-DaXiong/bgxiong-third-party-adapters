@@ -22,6 +22,8 @@ pub(crate) const ALLOWED_DOWNLOAD_HOSTS: &[&str] = &[
     "s16-kling.klingai.com",
     "cdn.klingai.com",
     "kcdn.klingai.com",
+    "p4-fdl.klingai.com",
+    "v4-fdl.kechuangai.com",
 ];
 
 pub(crate) enum Authorization<'a> {
