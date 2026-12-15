@@ -3,6 +3,7 @@
   "packageId": "local.singing.seed-vc",
   "version": "1.0.0",
   "engine": "seed-vc-singing-44k",
+  "engineFamily": "seed-vc-44k",
   "upstreamRepo": "https://github.com/Plachta/seed-vc",
   "operations": [
     "std/singing.convert"
@@ -17,7 +18,10 @@
     {
       "id": "seed-vc-44k-config",
       "kind": "file",
-      "target": "checkpoints/seed-vc-44k/config_dit_mel_seed_uvit_whisper_base_f0_44k.yml",
+      "target": "singing/seed-vc-44k/config_dit_mel_seed_uvit_whisper_base_f0_44k.yml",
+      "operations": [
+        "std/singing.convert"
+      ],
       "source": "https://hf-mirror.com/Plachta/Seed-VC/resolve/main/config_dit_mel_seed_uvit_whisper_base_f0_44k.yml",
       "mirrors": [
         "https://huggingface.co/Plachta/Seed-VC/resolve/main/config_dit_mel_seed_uvit_whisper_base_f0_44k.yml"
@@ -29,7 +33,10 @@
     {
       "id": "seed-vc-44k-singing-weights",
       "kind": "file",
-      "target": "checkpoints/seed-vc-44k/DiT_seed_v2_uvit_whisper_base_f0_44k_bigvgan_pruned_ft_ema_v2.pth",
+      "target": "singing/seed-vc-44k/DiT_seed_v2_uvit_whisper_base_f0_44k_bigvgan_pruned_ft_ema_v2.pth",
+      "operations": [
+        "std/singing.convert"
+      ],
       "source": "https://hf-mirror.com/Plachta/Seed-VC/resolve/main/DiT_seed_v2_uvit_whisper_base_f0_44k_bigvgan_pruned_ft_ema_v2.pth",
       "mirrors": [
         "https://huggingface.co/Plachta/Seed-VC/resolve/main/DiT_seed_v2_uvit_whisper_base_f0_44k_bigvgan_pruned_ft_ema_v2.pth"

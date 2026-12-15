@@ -3,6 +3,7 @@
   "packageId": "local.singing.soulx",
   "version": "1.0.0",
   "engine": "soulx-singer",
+  "engineFamily": "soulx-singer",
   "upstreamRepo": "https://github.com/Soul-AILab/SoulX-Singer",
   "operations": [
     "std/singing.convert",
@@ -18,7 +19,11 @@
     {
       "id": "soulx-singer-config",
       "kind": "file",
-      "target": "checkpoints/soulx-singer/config.yaml",
+      "target": "singing/soulx-singer/config.yaml",
+      "operations": [
+        "std/singing.convert",
+        "std/singing.relyrics"
+      ],
       "source": "https://hf-mirror.com/Soul-AILab/SoulX-Singer/resolve/main/config.yaml",
       "mirrors": [
         "https://huggingface.co/Soul-AILab/SoulX-Singer/resolve/main/config.yaml"
@@ -30,7 +35,10 @@
     {
       "id": "soulx-singer-svc-weights",
       "kind": "file",
-      "target": "checkpoints/soulx-singer/model-svc.pt",
+      "target": "singing/soulx-singer/model-svc.pt",
+      "operations": [
+        "std/singing.convert"
+      ],
       "source": "https://hf-mirror.com/Soul-AILab/SoulX-Singer/resolve/main/model-svc.pt",
       "mirrors": [
         "https://huggingface.co/Soul-AILab/SoulX-Singer/resolve/main/model-svc.pt"
@@ -42,7 +50,10 @@
     {
       "id": "soulx-singer-relyrics-weights",
       "kind": "file",
-      "target": "checkpoints/soulx-singer/model.pt",
+      "target": "singing/soulx-singer/model.pt",
+      "operations": [
+        "std/singing.relyrics"
+      ],
       "source": "https://hf-mirror.com/Soul-AILab/SoulX-Singer/resolve/main/model.pt",
       "mirrors": [
         "https://huggingface.co/Soul-AILab/SoulX-Singer/resolve/main/model.pt"

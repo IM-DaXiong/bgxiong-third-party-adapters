@@ -1,9 +1,15 @@
 {
   "schemaVersion": 1,
+  "packageId": "local.singing.yingmusic-plus",
+  "version": "1.0.4",
   "engine": "yingmusic-singer-plus",
+  "engineFamily": "yingmusic-plus",
   "capabilityVersion": 2,
   "operations": [
     "std/singing.align",
     "std/singing.relyrics"
-  ]
+  ],
+  "managedBy": "yingmusic_runtime",
+  "weightsLayout": "singing/yingmusic-plus/<rev8>/",
+  "alignmentLayout": "singing/mms-fa/<digest>/"
 }
