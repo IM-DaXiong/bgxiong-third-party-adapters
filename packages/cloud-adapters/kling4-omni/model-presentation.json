@@ -1,4 +1,11 @@
 {
+  "kling-4.5-preview": {
+    "displayName": "可灵 4.5 Preview",
+    "vendor": "可灵",
+    "summary": "文生视频、首帧或首尾帧生视频，支持先出 480p 样片，再凭样片 ID 转 1080p 正片。",
+    "pricing": "按官方返回的目标时长计费。样片与转正片分开扣费，每次转正片单独计费。",
+    "limits": "3–45 秒，默认 30 秒。precision 需企业白名单。样片转正片需同账号且通常在生成成功后 14 天内，以样片截止时间为准。"
+  },
   "kling-avatar": {
     "displayName": "可灵语音驱动视频",
     "vendor": "可灵",

@@ -64,6 +64,7 @@ struct Fixture {
     unknown_submit: bool,
     deny_download: bool,
     nested_video_output: bool,
+    draft: bool,
     signatures: usize,
 }
 
@@ -199,7 +200,7 @@ impl Host for Fixture {
                     .as_str()
                     .is_some_and(|u| u.ends_with("/tasks?task_ids=task-71"))
                 {
-                    let output = if self.nested_video_output {
+                    let output = if self.draft { json!({"type":"video","id":"draft_123","expires_at":1796781696000u64,"url":"https://v2-kling.klingai.com/result.mp4","duration":"4.7"}) } else if self.nested_video_output {
                         json!({"type": "video", "video": {"url": "https://v2-kling.klingai.com/result.mp4?sig=synthetic", "duration": "8.0"}})
                     } else {
                         json!({"type": "video", "url": "https://p2-kling.klingai.com/result.mp4?sig=synthetic", "duration": "5.0"})
@@ -236,12 +237,12 @@ impl Host for Fixture {
 fn capabilities_declare_model_specific_video_and_image_operations() {
     let caps = contracts::capabilities();
     let list = caps["capabilityContracts"].as_array().unwrap();
-    assert_eq!(list.len(), 22);
+    assert_eq!(list.len(), 26);
     assert_eq!(
         list.iter()
             .filter(|c| c["capabilityKey"] == "video.generate")
             .count(),
-        13
+        17
     );
     assert_eq!(
         list.iter()
@@ -704,3 +705,5 @@ fn driving_audio_preserves_recording_and_resumes_without_resending() {
         assert!(video_speech::preflight(&p).is_err());
     }
 }
+
+mod preview;

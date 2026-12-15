@@ -1,5 +1,5 @@
 {
-  "artifactSha256": "51beec3f08e2831c9a989bc993294d9ff002ac059d61d9195f83e7b8ba6015fc",
+  "artifactSha256": "fffd8c306704839790ecef0e14e40a81153b537476dc463d92fb58f68b9f96c7",
   "displayName": "可灵",
   "entry": "adapter.wasm",
   "language": "rust",
@@ -60,5 +60,5 @@
     "operation-input-preflight-v2"
   ],
   "schemaVersion": 2,
-  "version": "1.1.0"
+  "version": "1.2.0"
 }

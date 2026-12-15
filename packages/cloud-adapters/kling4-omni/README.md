@@ -1,8 +1,17 @@
-# 可灵（Kling 4.0 全能力适配器）
+# 可灵（Kling 4.5 Preview 与 4.0 适配器）
 
 本适配器在同一包内完整接入可灵 4.0 全系列视频与图像能力，并保留兼容可灵 V3 / Omni 经典图像能力，全部操作复用账号中心同一个可灵账号。
 
-## 已接入能力清单（8 模型 · 22 操作）
+## 已接入能力清单（9 模型 · 26 操作）
+
+### 4.5 Preview 视频生成
+
+使用同一模型 `kling-4.5-preview`，按操作选择以下入口。任务通过 `GET /tasks?task_ids=...` 查询，按 `usage.output_duration` 记录目标计费时长，区分下载视频的实际时长。
+
+- [文生视频](https://klingai.com/document-api/api/video/4-5-preview/text-to-video/create-text-to-video.md)支持自适应与六种指定画幅。
+- [图生视频](https://klingai.com/document-api/api/video/4-5-preview/image-to-video/create-image-to-video.md)支持首帧、首尾帧。首帧必填，尾帧可选，每张 JPEG/PNG 不超过 30 MB，宽高各至少 300 px，宽高比 2:5 至 5:2。提示词用 @image_1、@image_2 按顺序引用。
+- 文生和图生均支持 480p 样片或 1080p 正片。时长可选 3–45 整数秒，默认 30 秒，选 -1 由服务按提示词决定。默认 director，precision 需企业白名单。英文和非英文字符的数量分别除以 52000 和 22000 后相加不得大于 1。
+- [样片生正片](https://klingai.com/document-api/api/video/4-5-preview/draft-to-video/create-draft-to-video.md)在提示词框只填同账号的样片 ID，来源为样片结果 `outputs[].id`，不能填任务 ID。按样片截止时间（通常成功后 14 天）提交。正片沿用原时长与画幅，只生成 1080p。样片与每次转正片均单独计费，不自动转正或重发。
 
 ### 人物图与录音生成视频（video.speech）
 

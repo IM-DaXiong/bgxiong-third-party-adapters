@@ -16,6 +16,7 @@ use crate::{
 };
 
 mod modes;
+mod preview;
 mod repaint;
 
 pub(crate) use modes::capabilities;
@@ -32,13 +33,14 @@ pub(crate) fn material(
     input: &Value,
 ) -> core::result::Result<Value, (&'static str, &'static str)> {
     let (mode, path) =
-        selected_mode(selection, true).ok_or(("/inputMode", "可灵 4.0 视频操作身份已改变"))?;
+        selected_mode(selection, true).ok_or(("/inputMode", "可灵视频操作身份已改变"))?;
     if selection["capabilityKey"] == "video.edit" {
         return repaint::material(input);
     }
     if input["inputMode"] != mode.input_mode() {
         return Err(("/inputMode", "所选可灵视频操作与生成方式不一致"));
     }
+    if selection["modelId"] == preview::MODEL { return preview::material(path,mode,input); }
     let prompt = input["prompt"]
         .as_str()
         .filter(|text| !text.trim().is_empty())
@@ -261,6 +263,7 @@ pub(crate) fn submit(h: &mut dyn Host, r: &Invocation, p: &Value) -> Result<Valu
             "external_task_id": &external_id[..32],
             "watermark_info": {"enabled": mat["watermarkEnabled"].as_bool().unwrap_or(false)}
         });
+        if let Some(body) = preview::direct_body(path,&mat,&options) { return Ok((path,auth,body)); }
         let images_array = mat["images"].as_array().ok_or_else(malformed)?;
         let mut image_tuples = Vec::with_capacity(images_array.len());
         for item in images_array {
@@ -448,14 +451,14 @@ pub(crate) fn query(h: &mut dyn Host, r: &Invocation, p: &Value) -> Result<Value
         }))
     })
     .collect();
+    let mut data = json!({"remoteTaskId":id,"downloadedCount":outputs.len(),"actualDuration":actual_duration});
+    if state == "succeeded" && p["modelId"] == preview::MODEL && !p["operationId"].as_str().is_some_and(|s| s.ends_with("/kling45-video-draft")) {
+        preview::record_draft(row, &mut data);
+    }
     Ok(json!({
         "status": state,
         "outputs": outputs,
-        "data": {
-            "remoteTaskId": id,
-            "downloadedCount": outputs.len(),
-            "actualDuration": actual_duration
-        },
+        "data": data,
         "usage": if measurements.is_empty() { Value::Null } else { json!({"measurements": measurements}) },
         "progress": null,
         "terminalFailure": if state == "failed" {

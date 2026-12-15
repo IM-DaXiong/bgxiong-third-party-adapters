@@ -362,6 +362,7 @@ pub(super) fn selected_mode(selection: &Value, include_input: bool) -> Option<(V
         return None;
     }
     let model = selection["modelId"].as_str()?;
+    if model == super::preview::MODEL { return super::preview::selected(selection, include_input); }
     let path = endpoint_path(model)?;
     let flash = model == FLASH;
     let mode = VIDEO_MODES.into_iter().find(|mode| {
@@ -383,7 +384,7 @@ pub(crate) fn capabilities() -> Vec<Value> {
     VIDEO_MODES.into_iter().flat_map(|mode| {
         [Some(contract(mode, false)), mode.supports_flash().then(|| contract(mode, true))]
             .into_iter().flatten()
-    }).chain(core::iter::once(super::repaint::contract())).collect()
+    }).chain(core::iter::once(super::repaint::contract())).chain(super::preview::capabilities()).collect()
 }
 
 fn contract(mode: VideoMode, flash: bool) -> Value {
