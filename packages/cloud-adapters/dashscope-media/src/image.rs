@@ -16,14 +16,24 @@ const OUTPUT_SCHEMA: &str = r#"{"type":"object","additionalProperties":false,"re
 enum Operation {
     QwenText,
     QwenEdit,
-    QwenEditPlus,
+    ProText,
+    ProEdit,
+    TurboText,
+    TurboEdit,
+    WanText,
+    WanEdit,
     ZImageText,
 }
 
-const OPERATIONS: [Operation; 4] = [
+const OPERATIONS: [Operation; 9] = [
     Operation::QwenText,
     Operation::QwenEdit,
-    Operation::QwenEditPlus,
+    Operation::ProText,
+    Operation::ProEdit,
+    Operation::TurboText,
+    Operation::TurboEdit,
+    Operation::WanText,
+    Operation::WanEdit,
     Operation::ZImageText,
 ];
 
@@ -32,7 +42,12 @@ impl Operation {
         match self {
             Self::QwenText => "image-text",
             Self::QwenEdit => "image-edit",
-            Self::QwenEditPlus => "image-edit-plus",
+            Self::ProText => "qwen-image-2.1-pro-text",
+            Self::ProEdit => "qwen-image-2.1-pro-edit",
+            Self::TurboText => "qwen-image-2.1-turbo-text",
+            Self::TurboEdit => "qwen-image-2.1-turbo-edit",
+            Self::WanText => "wan2.7-image-pro-text",
+            Self::WanEdit => "wan2.7-image-pro-edit",
             Self::ZImageText => "image-z-text",
         }
     }
@@ -41,7 +56,12 @@ impl Operation {
         match self {
             Self::QwenText => "千问图像 3.0 文生图",
             Self::QwenEdit => "千问图像 3.0 图像编辑",
-            Self::QwenEditPlus => "千问图像编辑 Plus",
+            Self::ProText => "qwen-image-2.1-pro",
+            Self::ProEdit => "qwen-image-2.1-pro",
+            Self::TurboText => "qwen-image-2.1-turbo",
+            Self::TurboEdit => "qwen-image-2.1-turbo",
+            Self::WanText => "wan2.7-image-pro",
+            Self::WanEdit => "wan2.7-image-pro",
             Self::ZImageText => "Z-Image Turbo 文生图",
         }
     }
@@ -49,13 +69,36 @@ impl Operation {
     fn models(self) -> &'static [&'static str] {
         match self {
             Self::QwenText | Self::QwenEdit => QWEN_MODELS,
-            Self::QwenEditPlus => &["qwen-image-edit-plus"],
+            Self::ProText => &["qwen-image-2.1-pro"],
+            Self::ProEdit => &["qwen-image-2.1-pro"],
+            Self::TurboText => &["qwen-image-2.1-turbo"],
+            Self::TurboEdit => &["qwen-image-2.1-turbo"],
+            Self::WanText => &["wan2.7-image-pro"],
+            Self::WanEdit => &["wan2.7-image-pro"],
             Self::ZImageText => &["z-image-turbo"],
         }
     }
 
     fn accepts_references(self) -> bool {
-        matches!(self, Self::QwenEdit | Self::QwenEditPlus)
+        self.reference_limit() > 0
+    }
+    fn reference_limit(self) -> usize {
+        match self {
+            Self::QwenEdit => 3,
+            Self::ProEdit | Self::TurboEdit => 10,
+            Self::WanEdit => 9,
+            _ => 0,
+        }
+    }
+    fn wan(self) -> bool {
+        matches!(self, Self::WanText | Self::WanEdit)
+    }
+    fn pixel_range(self) -> core::ops::RangeInclusive<u64> {
+        match self {
+            Self::WanText => 768 * 768..=4096 * 4096,
+            Self::WanEdit => 768 * 768..=2048 * 2048,
+            _ => 512 * 512..=2048 * 2048,
+        }
     }
 
     fn uses_extend_modes(self) -> bool {
@@ -78,11 +121,14 @@ impl Operation {
             properties["prompt"]["maxLength"] = json!(800);
             properties["size"]["default"] = json!("1024*1536");
         } else {
-            properties["negativePrompt"] = json!({"type": "string", "maxLength": 500});
+            if self.uses_extend_modes() {
+                properties["negativePrompt"] = json!({"type": "string", "maxLength": 500});
+            }
             properties["watermark"] = json!({"type": "boolean", "default": false});
         }
-        if self == Self::QwenEditPlus {
-            properties["size"]["default"] = json!("2048*2048");
+        if self.wan() {
+            properties.as_object_mut().unwrap().remove("promptExtend");
+            properties["prompt"]["maxLength"] = json!(5000);
         }
         if self.uses_extend_modes() {
             let modes: &[&str] = if self == Self::QwenText {
@@ -94,7 +140,7 @@ impl Operation {
                 json!({"type": "string", "enum": modes, "default": "direct"});
         }
         if self.accepts_references() {
-            properties["referenceImages"] = json!({"type": "array", "minItems": 1, "maxItems": 3,
+            properties["referenceImages"] = json!({"type": "array", "minItems": 1, "maxItems": self.reference_limit(),
                 "items": {"type": "string", "minLength": 1}});
             input["required"] = json!(["prompt", "referenceImages"]);
         }
@@ -106,10 +152,14 @@ impl Operation {
             control("/prompt", "multiline", "提示词", Some("prompt")),
             control("/size", "text", "尺寸", None),
             control("/seed", "number", "随机种子", None),
-            control("/promptExtend", "toggle", "提示词改写", None),
         ];
+        if !self.wan() {
+            controls.push(control("/promptExtend", "toggle", "提示词改写", None));
+        }
         if self != Self::ZImageText {
-            controls.push(control("/negativePrompt", "multiline", "反向提示词", None));
+            if self.uses_extend_modes() {
+                controls.push(control("/negativePrompt", "multiline", "反向提示词", None));
+            }
             controls.push(control("/watermark", "toggle", "水印", None));
         }
         if self.uses_extend_modes() {
@@ -128,7 +178,7 @@ impl Operation {
         let slots = if self.accepts_references() {
             vec![
                 json!({"inputPointer": "/referenceImages", "role": "reference-image",
-                "mediaKind": "image", "minCount": 1, "maxCount": 3}),
+                "mediaKind": "image", "minCount": 1, "maxCount": self.reference_limit()}),
             ]
         } else {
             Vec::new()
@@ -185,15 +235,19 @@ pub(crate) fn material(
         .filter(|prompt| !prompt.trim().is_empty())
         .ok_or(("/prompt", "请输入提示词"))?;
     let references = input["referenceImages"].as_array().map_or(0, Vec::len);
-    if (op.accepts_references() && !(1..=3).contains(&references))
+    if (op.accepts_references() && !(1..=op.reference_limit()).contains(&references))
         || (!op.accepts_references() && references != 0)
     {
         return Err(("/referenceImages", "参考图片数量不符合操作声明"));
     }
-    let mut parameters = json!({"prompt_extend": input["promptExtend"].as_bool().unwrap_or_else(|| op.extend_by_default())});
+    let mut parameters = json!({});
+    if !op.wan() {
+        parameters["prompt_extend"] = json!(input["promptExtend"]
+            .as_bool()
+            .unwrap_or_else(|| op.extend_by_default()));
+    }
     match input["size"].as_str().unwrap_or("auto") {
         "auto" if op == Operation::ZImageText => parameters["size"] = json!("1024*1536"),
-        "auto" if op == Operation::QwenEditPlus => parameters["size"] = json!("2048*2048"),
         "auto" => (),
         size => {
             let (width, height) = size
@@ -204,11 +258,11 @@ pub(crate) fn material(
                 .filter(|(width, height)| {
                     width
                         .checked_mul(*height)
-                        .is_some_and(|area| (512 * 512..=2048 * 2048).contains(&area))
+                        .is_some_and(|area| op.pixel_range().contains(&area))
                 })
                 .ok_or(("/size", "尺寸须在百炼支持的像素面积范围内"))?;
             if op != Operation::ZImageText && width.max(height) > 8 * width.min(height) {
-                return Err(("/size", "千问图像尺寸的长短边比不能超过 8:1"));
+                return Err(("/size", "图像尺寸的长短边比不能超过 8:1"));
             }
             parameters["size"] = json!(format!("{width}*{height}"));
         }
@@ -223,6 +277,9 @@ pub(crate) fn material(
             .as_str()
             .filter(|prompt| !prompt.trim().is_empty())
         {
+            if !op.uses_extend_modes() {
+                return Err(("/negativePrompt", "该模型不支持反向提示词"));
+            }
             parameters["negative_prompt"] = json!(prompt);
         }
     }
@@ -300,6 +357,7 @@ fn usage(value: &Value) -> Value {
 
 pub(crate) fn submit(host: &mut dyn Host, payload: &Value, budget: u64) -> Result<Value, Failure> {
     let input = &payload["input"];
+    let wan = operation(payload).is_some_and(Operation::wan);
     let mut body =
         material(payload, input).map_err(|(_, message)| Failure::new("INVALID_INPUT", message))?;
     if payload["preparation"]["material"] != body {
@@ -318,8 +376,17 @@ pub(crate) fn submit(host: &mut dyn Host, payload: &Value, budget: u64) -> Resul
                 .find(|item| item["id"] == *reference && item["kind"] == "image")
                 .and_then(|item| item["handle"].as_str())
                 .ok_or_else(|| Failure::new("INVALID_INPUT", "缺少百炼参考图片资源"))?;
-            let bytes = media_bytes(host, handle, MAX_IMAGE_BYTES)?;
+            let bytes = media_bytes(
+                host,
+                handle,
+                if wan {
+                    20 * 1024 * 1024
+                } else {
+                    MAX_IMAGE_BYTES
+                },
+            )?;
             let mime = image_mime(&bytes)
+                .filter(|mime| !wan || !matches!(*mime, "image/gif" | "image/tiff"))
                 .ok_or_else(|| Failure::new("INVALID_INPUT", "百炼不支持该参考图格式"))?;
             content
                 .push(json!({"image": format!("data:{mime};base64,{}", STANDARD.encode(bytes))}));
@@ -367,6 +434,7 @@ pub(crate) fn submit(host: &mut dyn Host, payload: &Value, budget: u64) -> Resul
                 .decode(encoded)
                 .map_err(|_| Failure::new("UPSTREAM_ERROR", "百炼内联图片编码无效"))?;
             let mime = image_mime(&bytes)
+                .filter(|mime| !wan || !matches!(*mime, "image/gif" | "image/tiff"))
                 .ok_or_else(|| Failure::new("UPSTREAM_ERROR", "百炼内联图片格式无效"))?;
             let handle = put_media(host, "image", mime, &bytes)?;
             media_output(host, &handle, "images")?
@@ -404,7 +472,7 @@ mod tests {
         let input = json!({"prompt": "a small red mug"});
         for retired in [
             "wan2.7-image",
-            "wan2.7-image-pro",
+            "qwen-image-edit-plus",
             "qwen-image-2.0",
             "qwen-image-2.0-pro",
         ] {

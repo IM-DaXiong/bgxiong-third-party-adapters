@@ -1,8 +1,12 @@
 # 百炼图像、万相与 HappyWan 适配包
 
-包以独立操作声明百炼图像、万相 3.0 视频和 HappyWan 全能参考视频。图像覆盖千问图像 3.0、千问图像编辑 Plus、Z-Image Turbo。视频使用工作空间端点异步提交与查询：万相 3.0（`wan3.0-video` / `wan3.0-video-prime`）与 HappyWan（`happywan` / `happywan-prime`）共用同一百炼工作空间账号与 `credentialRef`。
+包以独立操作声明百炼图像、万相 3.0 视频和 HappyWan 全能参考视频。图像覆盖千问图像 3.0、千问图像 2.1 Pro / Turbo、万相 2.7 Image Pro、Z-Image Turbo。视频使用工作空间端点异步提交与查询：万相 3.0（`wan3.0-video` / `wan3.0-video-prime`）与 HappyWan（`happywan` / `happywan-prime`）共用同一百炼工作空间账号与 `credentialRef`。
 
 使用阿里云百炼以 `https://<WorkspaceId>.<Region>.maas.aliyuncs.com` 为源站的绑定。API Key 的授权范围是工作空间 API 源站。保存成果所需的对象存储源站单独授予只读下载，使用 SDK 的受管网络与媒体租约。
+
+## 1.3.0 · 百炼按量图片
+
+文生图和图生图均可选择 3.0、3.0 Pro、2.1 Pro、2.1 Turbo 和 wan2.7-image-pro。图生图分别最多输入 3、3、10、10、9 张图片。万相单张文生图支持最高 4K，图生图最高 2K。旧版 qwen-image-edit-plus 退出新任务。北京区价格见[百炼模型价格](https://help.aliyun.com/zh/model-studio/model-pricing)。
 
 ## 1.2.5 开发候选 · 多模态参考音频
 

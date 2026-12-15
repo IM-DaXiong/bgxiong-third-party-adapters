@@ -1,4 +1,29 @@
 {
+  "qwen-image-3.0": {
+    "displayName": "qwen-image-3.0",
+    "vendor": "阿里百炼",
+    "summary": "文生图与图生图，最多 3 张参考图。北京区输入每张 0.02 元，输出每张 0.18 元。"
+  },
+  "qwen-image-3.0-pro": {
+    "displayName": "qwen-image-3.0-pro",
+    "vendor": "阿里百炼",
+    "summary": "文生图与图生图，最多 3 张参考图。北京区输入每张 0.02 元，1K / 2K 输出每张 0.25 / 0.50 元。"
+  },
+  "qwen-image-2.1-pro": {
+    "displayName": "qwen-image-2.1-pro",
+    "vendor": "阿里百炼",
+    "summary": "文生图与图生图，最多 10 张参考图。北京区每张 0.25 元。"
+  },
+  "qwen-image-2.1-turbo": {
+    "displayName": "qwen-image-2.1-turbo",
+    "vendor": "阿里百炼",
+    "summary": "文生图与图生图，最多 10 张参考图。北京区每张 0.10 元。"
+  },
+  "wan2.7-image-pro": {
+    "displayName": "wan2.7-image-pro",
+    "vendor": "阿里百炼",
+    "summary": "文生图与图生图，最多 9 张参考图。北京区每张 0.50 元。"
+  },
   "wan3.0-video": {
     "displayName": "万相 3.0",
     "vendor": "阿里百炼",

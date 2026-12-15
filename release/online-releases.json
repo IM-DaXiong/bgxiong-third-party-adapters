@@ -886,7 +886,7 @@
     },
     {
       "pluginId": "local.bgx.dashscope-media",
-      "version": "1.2.5",
+      "version": "1.3.0",
       "newInstall": true,
       "hostVersionRange": ">=0.6.1213",
       "upgradeFrom": [
@@ -901,9 +901,13 @@
         {
           "version": "1.2.3",
           "manifestSha256": "3a4517b7ad914df8f4205117dbdd77873f1ab899f3bf6b7582ce5fd5ff0017f1"
+        },
+        {
+          "version": "1.2.5",
+          "manifestSha256": "bff0361e6544d3ba699bef1d03131738a6186de71b9d61238dda6dfc46737d49"
         }
       ],
-      "evidence": "release/evidence/20261213-dashscope-media-1.2.5-online.json"
+      "evidence": "release/evidence/20261215-dashscope-media-1.3.0-online.json"
     },
     {
       "pluginId": "local.thirdparty.kling4-omni",

@@ -92,3 +92,69 @@ fn edit_submits_frozen_reference_order_and_downloads_without_account_credential(
     assert_eq!(result["data"]["providerRequestId"], "paid-frame-1");
     assert_eq!(result["usage"]["measurements"][0]["amount"], "2");
 }
+
+#[test]
+fn new_models_use_one_account_and_enforce_each_lane_limit() {
+    for (text, edit, model, max) in [
+        (
+            Operation::ProText,
+            Operation::ProEdit,
+            "qwen-image-2.1-pro",
+            10,
+        ),
+        (
+            Operation::TurboText,
+            Operation::TurboEdit,
+            "qwen-image-2.1-turbo",
+            10,
+        ),
+        (
+            Operation::WanText,
+            Operation::WanEdit,
+            "wan2.7-image-pro",
+            9,
+        ),
+    ] {
+        for (op, count) in [(text, 0), (edit, max)] {
+            let mut payload = json!({"capabilityKey":"image.generate","operationVersion":1,
+                "operationId":format!("{PLUGIN}/{}",op.key()),"modelId":model,
+                "input":{"prompt":"scene","size":"2048*2048"},
+                "media":[{"id":"first","kind":"image","handle":"original-first"}],
+                "configuration":{"endpointBaseUrl":"https://api.example","credentialRef":"account"}});
+            let schema = op.input_schema();
+            assert!(schema["properties"]["negativePrompt"].is_null());
+            if count > 0 {
+                assert_eq!(schema["properties"]["referenceImages"]["maxItems"], count);
+                assert_eq!(
+                    op.capability()["operations"][0]["mediaSlots"][0]["maxCount"],
+                    count
+                );
+                payload["input"]["referenceImages"] = json!(vec!["first"; count]);
+            }
+            payload["preparation"]["material"] = material(&payload, &payload["input"]).unwrap();
+            let mut host = RecordingHost::default();
+            submit(&mut host, &payload, 10_000).unwrap();
+            let body: Value = serde_json::from_slice(&host.body).unwrap();
+            assert_eq!(body["model"], model);
+            assert_eq!(host.calls[0]["credential"], "account");
+            assert_eq!(
+                body["input"]["messages"][0]["content"]
+                    .as_array()
+                    .unwrap()
+                    .len(),
+                count + 1
+            );
+            assert_eq!(body["parameters"]["prompt_extend"].is_null(), op.wan());
+            payload["input"]["size"] = json!("4096*4096");
+            assert_eq!(
+                material(&payload, &payload["input"]).is_ok(),
+                op == Operation::WanText
+            );
+            payload["input"]["referenceImages"] = json!(vec!["first"; count + 1]);
+            assert_eq!(
+                material(&payload, &payload["input"]).unwrap_err().0,
+                "/referenceImages"
+            );
+        }
+    }
+}
