@@ -2,6 +2,13 @@ use alloc::{format, string::String, vec, vec::Vec};
 use serde_json::{json, Map, Value};
 
 pub(crate) const MODEL: &str = "doubao-seedance-2-5-260628";
+pub(crate) const FLASH: &str = "doubao-seedance-2-5-flash-261115";
+pub(crate) const MODELS: [&str; 2] = [MODEL, FLASH];
+
+pub(crate) fn selected_model(selection: &Value) -> Option<&str> {
+    selection["modelId"].as_str().filter(|model| MODELS.contains(model))
+}
+
 pub(crate) const PLUGIN: &str = "local.bgx.seedance-video";
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -194,7 +201,7 @@ fn control(pointer: &str, widget: &str, label: &str, role: Option<&str>) -> Valu
 }
 
 pub(crate) fn operation(selection: &Value) -> Option<&'static Operation> {
-    if selection["modelId"] != MODEL || selection["capabilityKey"] != "video.generate"
+    if selected_model(selection).is_none() || selection["capabilityKey"] != "video.generate"
     {
         return None;
     }
@@ -237,6 +244,11 @@ pub(crate) fn material(
             .is_none_or(|prompt| prompt.trim().is_empty())
     {
         return Err(("/prompt", "请输入提示词"));
+    }
+    if let Some(resolution) = input.get("resolution") {
+        if !matches!(resolution.as_str(), Some("480p" | "720p")) {
+            return Err(("/resolution", "请选择 480p 或 720p"));
+        }
     }
     let videos = video_sources(input)?;
     if matches!(operation.task_type, Some("edit" | "extend")) && videos.is_empty() {

@@ -60,5 +60,17 @@
       }
     ]
   },
-  "managedMediaProbe": true
+  "managedMediaProbe": true,
+  "modelPresentation": {
+    "doubao-seedance-2-5-260628": {
+      "displayName": "Seedance 2.5",
+      "vendor": "火山方舟",
+      "summary": "支持文生视频、首尾帧、全模态参考、编辑与延长。"
+    },
+    "doubao-seedance-2-5-flash-261115": {
+      "displayName": "Seedance 2.5 Flash",
+      "vendor": "火山方舟",
+      "summary": "支持文生视频、首尾帧、全模态参考、编辑与延长。"
+    }
+  }
 }

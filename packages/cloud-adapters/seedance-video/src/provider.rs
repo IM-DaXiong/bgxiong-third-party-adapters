@@ -8,7 +8,7 @@ use serde_json::{json, Value};
 
 use super::{
     media,
-    parameters::{self, Operation, MODEL},
+    parameters::{self, Operation},
 };
 
 const TASKS: &str = "/contents/generations/tasks";
@@ -238,7 +238,8 @@ pub(crate) fn submit(
         content.push(json!({"type":"video_url","video_url":{"url":url},"role":"reference_video"}));
     }
     let mut body = Value::Object(fields);
-    body["model"] = json!(MODEL);
+    body["model"] = json!(parameters::selected_model(payload)
+        .ok_or(Failure::invalid("Seedance 模型无效"))?);
     body["content"] = json!(content);
     create(host, budget, payload, &body)
 }
@@ -319,6 +320,7 @@ pub(crate) fn cancel(host: &mut dyn Host, budget: u64, payload: &Value) -> Resul
 
 #[cfg(test)]
 mod tests {
+    use crate::parameters::MODEL;
     use super::*;
     use bgx_adapter_v2_sdk::{host::HostError, HostPortCallV2};
 
@@ -385,7 +387,7 @@ mod tests {
         let mut input = json!({"inputMode":"video_edit","durationSeconds":-1,"aspectRatio":"adaptive",
             "referenceVideoSources":"data:video/mp4;base64,AAAA"});
         let mut host = ArkFixture::default();
-        let payload = |input: &Value, material: Value| json!({"input":input,"configuration":configuration,
+        let payload = |input: &Value, material: Value| json!({"modelId":parameters::FLASH,"input":input,"configuration":configuration,
             "preparation":{"material":material},"media":[]});
         assert!(submit(&mut host, 5000, operation, &payload(&input, Value::Null)).is_err());
         assert!(host.http_calls.is_empty());
@@ -394,6 +396,7 @@ mod tests {
         let result = submit(&mut host, 5000, operation, &payload(&input, Value::Object(material)))
             .unwrap_or_else(|error| panic!("{}", error.message));
         let sent: Value = serde_json::from_slice(&host.request_bytes).unwrap();
+        assert_eq!(sent["model"], parameters::FLASH);
         assert_eq!(sent["omni_reference_task_type"], "edit");
         assert_eq!(sent["duration"], -1);
         assert!(sent.get("referenceVideoSources").is_none());
@@ -403,6 +406,27 @@ mod tests {
         ]));
         assert_eq!(result["vendorTaskId"], "cgt-fixture");
         assert_eq!(host.http_calls.len(), 1);
+    }
+
+    #[test]
+    fn generation_contracts_route_both_models() {
+        let template: Value = serde_json::from_str(include_str!("../installation/adapter-install.template.json")).unwrap();
+        assert_eq!(template["modelPresentation"][parameters::FLASH]["displayName"], "Seedance 2.5 Flash");
+        let caps = crate::capabilities();
+        let text = &parameters::OPERATIONS[0];
+        for resolution in ["480p", "720p", "1080p", "4k"] {
+            let input = json!({"inputMode":text.mode,"prompt":"snow","resolution":resolution});
+            assert_eq!(parameters::material(text, &input).is_ok(), matches!(resolution, "480p" | "720p"));
+        }
+        for (index, op) in parameters::OPERATIONS.iter().enumerate() {
+            let contract = &caps["capabilityContracts"][index];
+            assert_eq!(contract["modelIds"], json!(parameters::MODELS));
+            for model in [MODEL, parameters::FLASH, "unknown"] {
+                let selection = json!({"modelId":model,"capabilityKey":"video.generate",
+                    "operationId":op.id(),"operationVersion":op.version()});
+                assert_eq!(parameters::operation(&selection).is_some(), model != "unknown");
+            }
+        }
     }
 
     #[test]
@@ -417,11 +441,12 @@ mod tests {
         let configuration =
             json!({"endpointBaseUrl":"https://ark.example.test/api/v3","credentialRef":"key"});
         let mut host = ArkFixture::default();
-        let result = submit(&mut host, 5000, operation, &json!({"input":input,"configuration":configuration,
+        let result = submit(&mut host, 5000, operation, &json!({"modelId":MODEL,"input":input,"configuration":configuration,
             "preparation":{"material":material},"media":[{"id":"source","handle":"ref","kind":"image"}]}))
             .unwrap_or_else(|error| panic!("{}", error.message));
         assert_eq!(result["vendorTaskId"], "cgt-fixture");
         let sent: Value = serde_json::from_slice(&host.request_bytes).unwrap();
+        assert_eq!(sent["model"], MODEL);
         assert_eq!(
             sent["content"],
             json!([
@@ -458,7 +483,14 @@ mod tests {
     }
 
     fn repaint_payload() -> Value {
+        let template: Value = serde_json::from_str(include_str!("../installation/adapter-install.template.json")).unwrap();
+        assert_eq!(template["modelPresentation"][parameters::FLASH]["displayName"], "Seedance 2.5 Flash");
         let caps = crate::capabilities();
+        let text = &parameters::OPERATIONS[0];
+        for resolution in ["480p", "720p", "1080p", "4k"] {
+            let input = json!({"inputMode":text.mode,"prompt":"snow","resolution":resolution});
+            assert_eq!(parameters::material(text, &input).is_ok(), matches!(resolution, "480p" | "720p"));
+        }
         let contracts = caps["capabilityContracts"].as_array().unwrap();
         assert_eq!(contracts.iter().filter(|op|op["capabilityKey"]=="video.generate").count(),6);
         let op = &contracts.iter().find(|op|op["capabilityKey"]=="video.edit").unwrap()["operations"][0];

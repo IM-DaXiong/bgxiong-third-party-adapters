@@ -44,7 +44,7 @@ fn capability(operation: &Operation) -> Value {
         })
         .collect();
     json!({
-        "schemaVersion":2,"localId":operation.id,"capabilityKey":"video.generate","transportSlot":"video","modelIds":[MODEL],
+        "schemaVersion":2,"localId":operation.id,"capabilityKey":"video.generate","transportSlot":"video","modelIds":parameters::MODELS,
         "configurationSchema":{"id":"config","digest":configuration["digest"]},"schemas":[configuration,input,output,resume],
         "operations":[{"id":operation.id(),"version":operation.version(),"label":operation.label,"inputProfile":"operation-input-v1",
             "inputSchema":{"id":"input","digest":input["digest"]},"outputSchema":{"id":"output","digest":output["digest"]},
