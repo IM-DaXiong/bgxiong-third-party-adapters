@@ -303,6 +303,26 @@
     "local.thirdparty.kling4-omni-1.2.2.zip": {
       "bytes": 336704,
       "sha256": "6306cd3e59708540c463b06d021d5188712d3981fef60d0c76995aa3a9995336"
+    },
+    "local.bgx.dashscope-media-1.3.2.zip": {
+      "bytes": 285518,
+      "sha256": "1dd18737f62e6142428580803d7eb57fde7cfc8d6a52825183a468aaf68c367b"
+    },
+    "local.bgx.minimax-media-1.1.2.zip": {
+      "bytes": 232089,
+      "sha256": "695206a454d161b020e26fbaad5950b1c39b1568e087e767dfaeffebfca6d282"
+    },
+    "local.bgx.seedance-video-0.1.6.zip": {
+      "bytes": 326127,
+      "sha256": "6ddff13799ea85be56186c4027009d3152c1256cc5b3ea0f42ceead023c80c9e"
+    },
+    "local.bgx.seedream-55-image-1.0.9.zip": {
+      "bytes": 331114,
+      "sha256": "cdac9bb7208eecf85726635d04f8f10473d9cc3c9b014283dd7255fa36cdb917"
+    },
+    "local.thirdparty.kling4-omni-1.2.3.zip": {
+      "bytes": 340145,
+      "sha256": "ad6dc80b52e4854fb3521cfeecdcf79eb54b27fd638f32f84a5c26cc3c01d159"
     }
   },
   "schemaVersion": 1
