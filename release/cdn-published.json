@@ -283,6 +283,10 @@
     "local.thirdparty.kling4-omni-1.0.2.zip": {
       "bytes": 285063,
       "sha256": "41bc4d3615023b8dc196862594bc2097f7a412f8b0c3df4d1708155b671767fe"
+    },
+    "local.bgx.dashscope-media-1.3.0.zip": {
+      "bytes": 269484,
+      "sha256": "d65ee127f03ec80a42c0c6591d526909d9cf5bfe3fefb8a375e69b25e57b7b0b"
     }
   },
   "schemaVersion": 1
