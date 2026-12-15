@@ -124,6 +124,7 @@ pub(crate) fn parse_named_lines(
 pub(crate) fn capabilities() -> Value {
     let mut contracts = crate::video::capabilities();
     contracts.extend(crate::image::capabilities());
+    contracts.push(crate::video_speech::contract());
     json!({
         "schemaVersion": 2,
         "pluginId": PLUGIN,

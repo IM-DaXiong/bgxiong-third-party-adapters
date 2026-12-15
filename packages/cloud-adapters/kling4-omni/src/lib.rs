@@ -6,6 +6,7 @@ mod contracts;
 mod image;
 mod media;
 mod video;
+mod video_speech;
 
 use alloc::{
     format,
@@ -133,7 +134,10 @@ pub(crate) fn response_json(response: &Value) -> Result<Value> {
 
 pub(crate) fn api_failure(status: u64, code: Option<i64>) -> Failure {
     let mut result = match (status, code) {
-        (401 | 403, _) | (_, Some(1000..=1103)) => {
+        (_, Some(1102)) => failure("RESOURCE_UNAVAILABLE", "可灵资源包不可用，请核对当前账号对应的图片或视频资源包余额、有效期和适用型号"),
+        (_, Some(1002)) => failure("UNAUTHORIZED", "可灵访问密钥无效，请在账号中心更新当前账号密钥"),
+        (_, Some(1103)) => failure("UNAUTHORIZED", "请核对当前可灵账号的接口权限"),
+        (401 | 403, _) | (_, Some(1000..=1004)) => {
             failure("UNAUTHORIZED", "可灵鉴权或账号权限校验未通过")
         }
         (429, _) | (_, Some(1302 | 1303)) => failure("RATE_LIMITED", "可灵请求频率或并发达到限制"),
@@ -198,6 +202,9 @@ impl Adapter for KlingOmni {
                 Some("probe") if p["kind"] == "package_validation" => Ok(
                     json!({"packageValid":true,"connection":"not_checked","authentication":"not_checked","resources":"not_checked","issues":[]}),
                 ),
+                Some("probe") if p["kind"] == "operation_preflight" => video_speech::preflight(&p),
+                Some("submit") if p["capabilityKey"] == "video.speech" => video_speech::submit(h,&r,&p),
+                Some("query") if p["capabilityKey"] == "video.speech" => video_speech::query(h,&r,&p),
                 Some("probe") if p["kind"] == "operation_input_preflight" => {
                     match p["selection"]["capabilityKey"].as_str() {
                         Some("video.generate" | "video.edit") => Ok(video::preflight(&p)),

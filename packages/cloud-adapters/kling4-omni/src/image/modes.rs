@@ -115,7 +115,7 @@ impl ImageMode {
                 let (min_ref, max_ref) = self.reference_bounds();
                 let mut required = vec![json!("prompt")];
                 let mut properties = json!({
-                    "prompt": {"type": "string", "minLength": 1, "maxLength": 10000},
+                    "prompt": {"type": "string", "minLength": 1, "maxLength": 50000},
                     "size": {"type": "string", "enum": ["2k", "4k", "8k"], "default": "2k"},
                     "aspectRatio": {
                         "type": "string",
@@ -168,7 +168,8 @@ impl ImageMode {
                     "additionalProperties": false,
                     "required": ["prompt"],
                     "properties": {
-                        "prompt": {"type": "string", "minLength": 1, "maxLength": 10000},
+                        "prompt": {"type": "string", "minLength": 1, "maxLength": 166000},
+                        "length": {"type": "string", "enum": ["short", "medium", "long"], "default": "medium"},
                         "skill": {"type": "string", "enum": ["ecommerce", "webpage"], "default": "ecommerce"},
                         "size": {"type": "string", "enum": ["1k", "2k"], "default": "1k"},
                         "referenceImages": {
@@ -251,6 +252,7 @@ impl ImageMode {
             }
             Self::Kling4Long => vec![
                 control("/prompt", "multiline", "提示词", Some("prompt")),
+                control("/length", "select", "电商详情长度", None),
                 control("/skill", "select", "长图场景（电商详情/网页）", None),
                 control("/size", "select", "清晰度", Some("resolution")),
                 control(

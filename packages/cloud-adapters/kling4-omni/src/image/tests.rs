@@ -601,7 +601,7 @@ fn kling4_image_single_series_reference_and_long_image_work_end_to_end() {
         long_host.posted_url.as_deref(),
         Some("https://api-beijing.klingai.com/long-image-generation/kling-4.0")
     );
-    assert_eq!(long_host.posted.unwrap()["settings"], json!({"skill": "ecommerce", "resolution": "2k"}));
+    assert_eq!(long_host.posted.unwrap()["settings"], json!({"skill": "ecommerce", "resolution": "2k", "length":"medium"}));
 
     // Reject ecommerce with 0 reference images
     let mut bad_long = long_payload.clone();
@@ -610,4 +610,28 @@ fn kling4_image_single_series_reference_and_long_image_work_end_to_end() {
         material(&bad_long, &bad_long["input"]).unwrap_err().0,
         "/referenceImages"
     );
+}
+
+#[test]
+fn mixed_prompt_boundary_and_dense_references() {
+    let prompt = "a".repeat(5000) + &"中".repeat(2100);
+    assert!(fits_prompt(&prompt, 10000, 4200));
+    let longer = prompt + "字";
+    assert!(!fits_prompt(&longer, 10000, 4200));
+    let mut input = json!({"prompt":longer, "referenceImages":["1","2","3","4","5","6","7"]});
+    assert!(kling4_image_material(ImageMode::Kling4Reference, &input).is_ok());
+    input["elementIds"] = json!("hero=id_1");
+    assert_eq!(kling4_image_material(ImageMode::Kling4Reference, &input).unwrap_err().0, "/prompt");
+    assert!(fits_prompt(&"中".repeat(71000), 166000, 71000));
+    assert!(!fits_prompt(&"中".repeat(71001), 166000, 71000));
+}
+
+#[test]
+fn ecommerce_lengths_are_never_sent_for_webpage() {
+    for length in ["short", "medium", "long"] {
+        let mut input = json!({"prompt":"测试","skill":"ecommerce","referenceImages":["img"],"length":length});
+        assert_eq!(kling4_long_material(&input).unwrap()["settings"]["length"],length);
+        input["skill"] = json!("webpage");
+        assert!(kling4_long_material(&input).unwrap()["settings"].get("length").is_none());
+    }
 }

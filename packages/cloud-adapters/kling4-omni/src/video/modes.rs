@@ -50,6 +50,16 @@ const FIRST_OPTIONAL: ImageSlot = ImageSlot {
     max: 1,
 };
 
+const MIDDLE: ImageSlot = ImageSlot {
+    field: "middleFrames",
+    pointer: "/middleFrames",
+    role: "middle_frame",
+    content_type: "middle_frame",
+    label: "中间帧",
+    min: 1,
+    max: 10,
+};
+
 const LAST_REQUIRED: ImageSlot = ImageSlot {
     field: "lastFrame",
     pointer: "/lastFrame",
@@ -95,15 +105,19 @@ pub(super) enum VideoMode {
     Text,
     FirstFrame,
     FirstLastFrame,
+    LastFrame,
+    Keyframes,
     MultiImage,
     Omni,
     Edit,
 }
 
-pub(super) const VIDEO_MODES: [VideoMode; 6] = [
+pub(super) const VIDEO_MODES: [VideoMode; 8] = [
     VideoMode::Text,
     VideoMode::FirstFrame,
     VideoMode::FirstLastFrame,
+    VideoMode::LastFrame,
+    VideoMode::Keyframes,
     VideoMode::MultiImage,
     VideoMode::Omni,
     VideoMode::Edit,
@@ -115,6 +129,8 @@ impl VideoMode {
             Self::Text => "kling4-video-text",
             Self::FirstFrame => "kling4-video-first-frame",
             Self::FirstLastFrame => "kling4-video-first-last-frame",
+            Self::LastFrame => "kling4-video-last-frame",
+            Self::Keyframes => "kling4-video-keyframes",
             Self::MultiImage => "kling4-video-multi-image",
             Self::Omni => "kling4-video-omni",
             Self::Edit => "kling4-video-edit",
@@ -135,6 +151,8 @@ impl VideoMode {
             Self::Text => "text_to_video",
             Self::FirstFrame => "image_to_video",
             Self::FirstLastFrame => "first_last_frame",
+            Self::LastFrame => "last_frame_only",
+            Self::Keyframes => "reference_to_video",
             Self::MultiImage => "multi_image_to_video",
             Self::Omni => "reference_to_video",
             Self::Edit => "video_edit",
@@ -148,6 +166,8 @@ impl VideoMode {
             Self::Text => "文生视频",
             Self::FirstFrame => "首帧生视频",
             Self::FirstLastFrame => "首尾帧生视频",
+            Self::LastFrame => "尾帧生视频",
+            Self::Keyframes => "多关键帧生视频",
             Self::MultiImage => "多图参考生视频",
             Self::Omni => "全能参考生视频",
             Self::Edit => "视频编辑",
@@ -155,11 +175,17 @@ impl VideoMode {
         format!("{model} {action}")
     }
 
+    fn supports_flash(self) -> bool {
+        !matches!(self, Self::FirstLastFrame | Self::LastFrame | Self::Keyframes)
+    }
+
     pub(super) fn image_slots(self, flash: bool) -> &'static [ImageSlot] {
         match self {
             Self::Text => &[],
             Self::FirstFrame => &[FIRST_REQUIRED],
             Self::FirstLastFrame => &[FIRST_REQUIRED, LAST_REQUIRED],
+            Self::LastFrame => &[LAST_REQUIRED],
+            Self::Keyframes => &[FIRST_OPTIONAL, MIDDLE, LAST_OPTIONAL],
             Self::MultiImage => &[REF_IMAGES_REQUIRED],
             // Ordered per official K05 rule: first_frame first, refer_image middle, last_frame last.
             Self::Omni if flash => &[FIRST_OPTIONAL, REF_IMAGES_OPTIONAL],
@@ -340,13 +366,14 @@ pub(super) fn selected_mode(selection: &Value, include_input: bool) -> Option<(V
     let flash = model == FLASH;
     let mode = VIDEO_MODES.into_iter().find(|mode| {
         if include_input {
-            (!flash || *mode != VideoMode::FirstLastFrame)
+            (!flash || mode.supports_flash())
                 && selection["operationId"] == mode.operation(flash)
                 && selection["inputSchemaDigest"] == mode.input_schema(flash)["digest"]
         } else {
             // Queries for already accepted 1.0.0 Flash tasks still carry the original operation id.
-            selection["operationId"] == mode.operation(flash)
-                || (flash && selection["operationId"] == mode.operation(false))
+            (!flash || mode.supports_flash() || *mode == VideoMode::FirstLastFrame)
+                && (selection["operationId"] == mode.operation(flash)
+                    || (flash && selection["operationId"] == mode.operation(false)))
         }
     })?;
     Some((mode, path))
@@ -354,7 +381,7 @@ pub(super) fn selected_mode(selection: &Value, include_input: bool) -> Option<(V
 
 pub(crate) fn capabilities() -> Vec<Value> {
     VIDEO_MODES.into_iter().flat_map(|mode| {
-        [Some(contract(mode, false)), (mode != VideoMode::FirstLastFrame).then(|| contract(mode, true))]
+        [Some(contract(mode, false)), mode.supports_flash().then(|| contract(mode, true))]
             .into_iter().flatten()
     }).chain(core::iter::once(super::repaint::contract())).collect()
 }

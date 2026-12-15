@@ -2,9 +2,13 @@
 
 本适配器在同一包内完整接入可灵 4.0 全系列视频与图像能力，并保留兼容可灵 V3 / Omni 经典图像能力，全部操作复用账号中心同一个可灵账号。
 
-## 已接入能力清单（7 模型 · 19 操作）
+## 已接入能力清单（8 模型 · 22 操作）
 
-### 视频重绘（`video.edit`，1.0.3 源码候选）
+### 人物图与录音生成视频（video.speech）
+
+独立语音驱动操作只接受一张人物图和一段原录音，支持 std / pro，采用 /v1/videos/avatar/image2video 接口，独立核对账号权益。支持 2–300 秒、至多 5 MB 的 MP3/WAV/M4A/AAC，实际上传时按编码后字节核对。只支持单段，成片尺寸、帧率和帧数由宿主实测，要求支持 measured 预检的宿主。音色引用和人物图驱动为不同操作。
+
+### 视频重绘（`video.edit`，1.1.0）
 
 可灵 4.0 标准版使用独立操作 `local.thirdparty.kling4-omni/repaint`，接收 3–30 秒源视频、提示词及可选背景图和服装图。清晰度可选 720p、1080p，画幅跟随源片，按最接近的整数秒提交。原声模式发送 `original`，静音模式由宿主移除生成音轨。提示词绑定模板位于 `schemas/repaint.prompt.json`，随适配器编译。
 
@@ -18,7 +22,7 @@
 5. **可灵 4.0 全能参考生视频**（`reference_to_video`，支持首帧、尾帧、最多 10 张参考图、最多 5 条 HTTPS 特征参考视频、最多 7 个已有主体 ID、最多 3 个已有音色 ID，全部参考素材合计 ≤15 个；支持 `native` 原生音频 / `original` 保留视频原声）
 6. **可灵 4.0 视频编辑**（`video_edit`，`base_video` HTTPS 源视频 + 可选参考图/特征视频/主体/音色 + 音轨模式）
 
-- **可灵 4.0**支持上述六种操作，3–30 秒或智能时长，720p / 1080p / 4K，HDR 可用于 1080p 和 4K。
+- **可灵 4.0**支持上述六种操作以及尾帧生视频（last_frame_only）和多关键帧生视频（按 first_frame、middle_frame、last_frame 排列，最多 10 张，至少一张中间帧），3–30 秒或智能时长，720p / 1080p / 4K，HDR 可用于 1080p 和 4K。
 - **可灵 4.0 Flash**支持文生、首帧、多图参考、全能参考和视频编辑，3–20 秒或智能时长，720p SDR。全能参考接受首帧、参考图、参考视频和主体。
 - 两种型号的 Omni 接口均支持 `adaptive` / `21:9` / `16:9` / `9:16` / `1:1` / `4:3` / `3:4` 和水印。智能时长按接口约定省略 `settings.duration`。[可灵 4.0 API](https://kling.ai/document-api/api/video/4-0) · [Flash API](https://kling.ai/document-api/api/video/4-0-flash)
 - **接口路径**：`kling-4.0` 走 `/omni-video/kling-4.0`，`kling-4.0-flash` 走 `/omni-video/kling-4.0-flash`，统一通过 `GET /tasks?task_ids=...` 续查并回收原片与用量。
@@ -26,7 +30,7 @@
 ### 图像生成（`image.generate`）
 7. **可灵 4.0 文生图**（`kling-image-4.0`，`/image-generation/kling-4.0`）：2K / 4K / 8K、单图（1–9 张）或连贯组图（2–10 张或 `-1` 自动）、9 种画幅含 `auto`、水印开关。
 8. **可灵 4.0 多参考图生图**（`kling-image-4.0`，`/image-generation/kling-4.0`）：1–10 张有序参考图（JPEG/PNG ≤30 MB）+ 可选已有主体 ID（合计 ≤10 个）、2K / 4K / 8K、单图/组图。
-9. **可灵 4.0 长图生成**（`kling-image-4.0-long`，`/long-image-generation/kling-4.0`）：电商详情页（`ecommerce`，1–3 张参考图）与网页视觉（`webpage`，0–3 张参考图），1K / 2K。
+9. **可灵 4.0 长图生成**（`kling-image-4.0-long`，`/long-image-generation/kling-4.0`）：电商详情页（`ecommerce`，1–3 张参考图，short / medium / long 三种长度）与网页视觉（`webpage`，0–3 张参考图），1K / 2K。
 10. **可灵 V3 文生图 / 图生图**（`kling-v3`，`/v1/images/generations`）：保留经典文生图（含反向提示词）与单图图生图。
 11. **可灵 Omni 文生图 / 参考图生图**（`kling-image-o1`、`kling-v3-omni`，`/v1/images/omni-image`）：保留文生图与 1–9 张有序参考图生图。
 
@@ -40,7 +44,7 @@
 
 以下能力因上游无公开本地文件上传接口或现有 SDK 2.5.0 协议/宿主能力槽边界，已在独立 SDK 仓形成协议扩充计划（`bgxiong-adapter-sdk/docs/20261206-PLAN-SDK协议扩充-多关键帧受管托管云资产与音效对口型.md`）：
 - 本地视频/音频文件受管临时对象托管直传（当前视频参考与视频编辑支持直接填 HTTPS 视频 URL）。
-- 多关键帧中间帧槽（`middle_frame`）、字体参考槽（`refer_font`）及跨槽 `@id` 可视化绑定。
+- 字体参考槽（`refer_font`）及跨槽 `@id` 可视化绑定。
 - 云端主体（Elements）与自定义音色（Custom Voices）的创建/列表/删除管理（当前支持直接引用已有 ID）。
 - 独立音效能力族（`/v1/audio/text-to-audio`、`/v1/audio/video-to-audio`）、两阶段人脸识别对口型（`/v1/videos/identify-face` + `/v1/videos/advanced-lip-sync`）与云端多能力合包 TTS（`/v1/audio/tts`）。
 

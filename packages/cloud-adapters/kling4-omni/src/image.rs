@@ -40,14 +40,21 @@ fn material(
     }
 }
 
+// Integer arithmetic avoids rounding at the mixed-language boundary, including on wasm32.
+fn fits_prompt(prompt: &str, ascii_limit: u64, other_limit: u64) -> bool {
+    let ascii = prompt.chars().filter(|c| c.is_ascii()).count() as u64;
+    let other = prompt.chars().count() as u64 - ascii;
+    ascii * other_limit + other * ascii_limit <= ascii_limit * other_limit
+}
+
 fn kling4_image_material(
     mode: ImageMode,
     input: &Value,
 ) -> core::result::Result<Value, (&'static str, &'static str)> {
     let prompt = input["prompt"]
         .as_str()
-        .filter(|p| !p.trim().is_empty() && p.chars().count() <= 10000)
-        .ok_or(("/prompt", "请输入 1–10000 个字符的可灵 4.0 提示词"))?;
+        .filter(|p| !p.trim().is_empty())
+        .ok_or(("/prompt", "请输入可灵 4.0 提示词"))?;
     let size = input["size"].as_str().unwrap_or("2k");
     if !matches!(size, "2k" | "4k" | "8k") {
         return Err(("/size", "可灵 4.0 图像清晰度须为 2k、4k 或 8k"));
@@ -120,6 +127,14 @@ fn kling4_image_material(
         }
     }
 
+    let (latin, other) = if images.len() + static_items.len() <= 7 {
+        (50000, 21000)
+    } else {
+        (10000, 4200)
+    };
+    if !fits_prompt(prompt, latin, other) {
+        return Err(("/prompt", "提示词超出当前参考图和主体数量允许的长度，请缩短提示词或减少参考素材"));
+    }
     let watermark = input["watermarkEnabled"].as_bool().unwrap_or(false);
     Ok(json!({
         "kling4": true,
@@ -135,8 +150,8 @@ fn kling4_image_material(
 fn kling4_long_material(input: &Value) -> core::result::Result<Value, (&'static str, &'static str)> {
     let prompt = input["prompt"]
         .as_str()
-        .filter(|p| !p.trim().is_empty() && p.chars().count() <= 10000)
-        .ok_or(("/prompt", "请输入 1–10000 个字符的可灵 4.0 长图提示词"))?;
+        .filter(|p| !p.trim().is_empty() && fits_prompt(p, 166000, 71000))
+        .ok_or(("/prompt", "请输入有效的长图提示词（纯中文最多 71000 字，纯英文最多 166000 字）"))?;
     let skill = input["skill"].as_str().unwrap_or("ecommerce");
     if !matches!(skill, "ecommerce" | "webpage") {
         return Err(("/skill", "长图场景须为 ecommerce 或 webpage"));
@@ -163,16 +178,21 @@ fn kling4_long_material(input: &Value) -> core::result::Result<Value, (&'static 
         images.push(json!({"type": "refer_image", "id": alias, "mediaId": media_id}));
     }
     let watermark = input["watermarkEnabled"].as_bool().unwrap_or(false);
+    let mut settings = json!({"skill":skill,"resolution":size});
+    if skill == "ecommerce" {
+        let length = input["length"].as_str().unwrap_or("medium");
+        if !matches!(length, "short" | "medium" | "long") {
+            return Err(("/length", "请选择有效的电商详情页长度"));
+        }
+        settings["length"] = json!(length);
+    }
     Ok(json!({
         "kling4": true,
         "endpoint": ImageMode::Kling4Long.path(),
         "prompt": prompt,
         "images": images,
         "staticItems": [],
-        "settings": {
-            "skill": skill,
-            "resolution": size
-        },
+        "settings": settings,
         "watermarkEnabled": watermark
     }))
 }

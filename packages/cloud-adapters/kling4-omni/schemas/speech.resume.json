@@ -1,0 +1,47 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "taskId",
+    "receipt"
+  ],
+  "properties": {
+    "taskId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "receipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "portraitMediaId",
+        "drivingAudioMediaId",
+        "drivingAudioSha256",
+        "drivingAudioDurationMs",
+        "audioPolicy"
+      ],
+      "properties": {
+        "portraitMediaId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "drivingAudioMediaId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "drivingAudioSha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "drivingAudioDurationMs": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "audioPolicy": {
+          "const": "preserve_driving_audio"
+        }
+      }
+    }
+  }
+}

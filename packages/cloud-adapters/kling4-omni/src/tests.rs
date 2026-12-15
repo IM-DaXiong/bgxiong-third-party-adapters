@@ -35,7 +35,7 @@ fn video_payload(local_id: &str, model: &str, input: Value, media: Value) -> Val
     let selection = json!({
         "schemaVersion": 2,
         "modelId": model,
-        "capabilityKey": "video.generate",
+        "capabilityKey": contract["capabilityKey"],
         "operationId": op["id"],
         "operationVersion": 1,
         "inputSchemaDigest": op["inputSchema"]["digest"],
@@ -47,6 +47,7 @@ fn video_payload(local_id: &str, model: &str, input: Value, media: Value) -> Val
             "credentialRef": "managed-test-key"
         }
     });
+    if selection["capabilityKey"] == "video.speech" { return selection; }
     let mat = video::material(&selection, &selection["input"]).unwrap();
     let mut payload = selection;
     payload["preparation"] = json!({"material": mat});
@@ -119,6 +120,10 @@ impl Host for Fixture {
                 "width": 1024,
                 "height": 768
             }),
+            "host-media.info" if args["handle"] == "speech-handle" => json!({
+                "id":"speech","kind":"audio","mime":"audio/wav","durationMs":"5000",
+                "byteLength":"3","sha256":"a".repeat(64)
+            }),
             "host-media.info" if args["handle"] == "first-handle" => json!({
                 "id": "first",
                 "kind": "image",
@@ -179,11 +184,17 @@ impl Host for Fixture {
                         serde_json::from_value(plan["body"]["bytes"].clone()).unwrap()
                     };
                     self.posted = Some(serde_json::from_slice(&bytes).unwrap());
-                    if self.unknown_submit {
+                    if plan["url"] == format!("{API}/v1/videos/avatar/image2video") {
+                        buffered(json!({"code":0,"data":{"task_id":"av-1","task_status":"submitted"}}))
+                    } else if self.unknown_submit {
                         buffered(json!({"code": 0, "data": {}}))
                     } else {
                         buffered(json!({"code": 0, "data": {"id": "task-71", "status": "submitted"}}))
                     }
+                } else if plan["url"] == format!("{API}/v1/videos/avatar/image2video/av-1") {
+                    buffered(json!({"code":0,"data":{"task_id":"av-1","task_status":"succeed",
+                        "final_unit_deduction":"1.5",
+                        "task_result":{"videos":[{"url":"https://v2-kling.klingai.com/av.mp4"}]}}}))
                 } else if plan["url"]
                     .as_str()
                     .is_some_and(|u| u.ends_with("/tasks?task_ids=task-71"))
@@ -225,12 +236,12 @@ impl Host for Fixture {
 fn capabilities_declare_model_specific_video_and_image_operations() {
     let caps = contracts::capabilities();
     let list = caps["capabilityContracts"].as_array().unwrap();
-    assert_eq!(list.len(), 19);
+    assert_eq!(list.len(), 22);
     assert_eq!(
         list.iter()
             .filter(|c| c["capabilityKey"] == "video.generate")
             .count(),
-        11
+        13
     );
     assert_eq!(
         list.iter()
@@ -240,7 +251,7 @@ fn capabilities_declare_model_specific_video_and_image_operations() {
     );
     assert!(list
         .iter()
-        .filter(|c| c["capabilityKey"] != "video.edit")
+        .filter(|c| c["capabilityKey"] != "video.edit" && c["capabilityKey"] != "video.speech")
         .all(|c| c["operations"][0]["inputProfile"] == "operation-input-v1"));
     assert!(!list.iter().any(|c| c["localId"] == "kling4-video-first-last-frame-flash"));
 }
@@ -610,4 +621,86 @@ fn repaint_binds_only_selected_images_and_rejects_bad_range_or_missing_lease() {
     let mut host = Fixture::default();
     assert!(video::submit(&mut host, &invocation("submit", &p), &p).is_err());
     assert!(host.posted.is_none());
+}
+
+#[test]
+fn keyframes_preserve_order_and_reject_flash_or_eleven_images() {
+    let mut p = video_payload("kling4-video-keyframes", "kling-4.0", json!({
+        "inputMode":"reference_to_video", "prompt":"镜头推进", "firstFrame":["a"],
+        "middleFrames":["b","c"], "lastFrame":["d"]
+    }), json!([]));
+    let mat = video::material(&p, &p["input"]).unwrap();
+    assert_eq!(mat["images"], json!([
+        {"type":"first_frame","id":"image_1","mediaId":"a"},
+        {"type":"middle_frame","id":"image_2","mediaId":"b"},
+        {"type":"middle_frame","id":"image_3","mediaId":"c"},
+        {"type":"last_frame","id":"image_4","mediaId":"d"}
+    ]));
+    p["modelId"] = json!("kling-4.0-flash");
+    assert!(video::material(&p, &p["input"]).is_err());
+    p["modelId"] = json!("kling-4.0");
+    p["input"]["middleFrames"] = json!(["1","2","3","4","5","6","7","8"]);
+    assert!(video::material(&p, &p["input"]).is_ok());
+    p["input"]["middleFrames"].as_array_mut().unwrap().push(json!("9"));
+    assert!(video::material(&p, &p["input"]).is_err());
+}
+
+#[test]
+fn last_frame_only_submits_original_and_rejects_missing_frame() {
+    let mut p = video_payload("kling4-video-last-frame", "kling-4.0", json!({
+        "inputMode":"last_frame_only", "prompt":"落日在画面右侧", "lastFrame":["last"]
+    }), json!([{"id":"last","kind":"image","mime":"image/jpeg","handle":"last-handle","byteLength":"3"}]));
+    let mut host = Fixture::default();
+    video::submit(&mut host, &invocation("submit", &p), &p).unwrap();
+    assert_eq!(host.posted.unwrap()["contents"][1]["type"], "last_frame");
+    p["input"]["lastFrame"] = json!([]);
+    assert!(video::material(&p, &p["input"]).is_err());
+}
+
+#[test]
+fn package_exhaustion_is_not_a_bad_key_or_a_rate_limit() {
+    let exhausted = api_failure(429, Some(1102));
+    assert_eq!(exhausted.vendor_code.as_deref(), Some("1102"));
+    assert_eq!(exhausted.code, "RESOURCE_UNAVAILABLE");
+    assert!(!exhausted.retryable);
+    assert_eq!(api_failure(401, Some(1002)).code, "UNAUTHORIZED");
+    assert_eq!(api_failure(429, Some(1302)).code, "RATE_LIMITED");
+}
+
+#[test]
+fn driving_audio_preserves_recording_and_resumes_without_resending() {
+    let mut p = video_payload("driving-audio","kling-avatar",json!({
+        "schemaVersion":1,"portrait":[{"mediaId":"first"}],"drivingAudio":[{"mediaId":"speech"}],
+        "audio":{"durationMs":5000,"sampleRateHz":48000,"channels":1,"sha256":"a".repeat(64)},
+        "instruction":"微笑","parameters":{"mode":"pro"}
+    }),json!([
+        {"id":"first","kind":"image","mime":"image/png","handle":"first-handle","byteLength":"3"},
+        {"id":"speech","kind":"audio","mime":"audio/wav","handle":"speech-handle","byteLength":"3"}
+    ]));
+    p["capabilityKey"]=json!("video.speech");
+    p["environmentReady"]=json!(true);
+    p["requestDigest"]=json!("e".repeat(64));
+    let report=video_speech::preflight(&p).unwrap();
+    assert_eq!(report["specification"]["videoSpecMode"], "measured");
+    assert!(report["specification"].get("fps").is_none());
+    let mut host=Fixture::default();
+    let accepted=video_speech::submit(&mut host,&invocation("submit",&p),&p).unwrap();
+    assert_eq!(host.posted.unwrap_or_default(),json!({
+        "image":"AQID","sound_file":STANDARD.encode([19u8;3]),"prompt":"微笑","mode":"pro"
+    }));
+    p["vendorTaskId"]=accepted["vendorTaskId"].clone();
+    p["resumeToken"]=accepted["resumeToken"].clone();
+    p["media"]=json!([]);
+    let mut query=Fixture::default();
+    let result=video_speech::query(&mut query,&invocation("query",&p),&p).unwrap();
+    assert_eq!(result["status"],"succeeded");
+    assert_eq!(result["data"]["receipt"]["drivingAudioSha256"],"a".repeat(64));
+    assert_eq!(result["usage"]["measurements"][0]["amount"],"1.5");
+    assert!(query.posted.is_none());
+    p["vendorTaskId"]=json!("av-2");
+    assert!(video_speech::query(&mut query,&invocation("query",&p),&p).is_err());
+    for ms in [1999,300001] {
+        p["input"]["audio"]["durationMs"]=json!(ms);
+        assert!(video_speech::preflight(&p).is_err());
+    }
 }

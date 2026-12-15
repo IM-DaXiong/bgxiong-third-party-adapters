@@ -289,6 +289,12 @@ pub(crate) fn submit(h: &mut dyn Host, r: &Invocation, p: &Value) -> Result<Valu
             return Err(error);
         }
     };
+    send(h,r,p,path,auth,body,None)
+}
+
+pub(crate) fn send(h: &mut dyn Host, r:&Invocation,p:&Value,path:&str,
+    auth:crate::authentication::AuthContext<'_>, body:Value, speech_receipt:Option<Value>) -> Result<Value> {
+    let id_field = if speech_receipt.is_some() { "task_id" } else { "id" };
     let response = http(
         h,
         r,
@@ -319,7 +325,7 @@ pub(crate) fn submit(h: &mut dyn Host, r: &Invocation, p: &Value) -> Result<Valu
                 | (400, 1200..=1201 | 1300..=1301)
                 | (404, 1202..=1203)
         );
-        if explicitly_rejected && value["data"]["id"].is_null() {
+        if explicitly_rejected && value["data"][id_field].is_null() {
             let error = api_failure(status, Some(code));
             let old = checkpoint(h, r).map_err(|_| unknown())?;
             let next = submission_rejection::checkpoint_candidate(
@@ -334,11 +340,14 @@ pub(crate) fn submit(h: &mut dyn Host, r: &Invocation, p: &Value) -> Result<Valu
         }
         return Err(unknown());
     }
-    let id = value["data"]["id"]
+    let id = value["data"][id_field]
         .as_str()
         .filter(|s| !s.is_empty())
         .ok_or_else(unknown)?;
-    let resume_token = resume_token(p, id);
+    let resume_token = match speech_receipt {
+        Some(receipt) => json!({"taskId":id,"receipt":receipt}),
+        None => resume_token(p,id),
+    };
     let result = json!({
         "kind": "accepted",
         "vendorTaskId": id,
