@@ -1,5 +1,5 @@
 {
-  "artifactSha256": "8b0370a98931b61e4a968cd7c2eeeb786f4e664203fe6db912dbf499b8e046fe",
+  "artifactSha256": "fa0ea7a2899df0dc07ea8301a4aec243ce0fafd98707231e746f38214eda263e",
   "displayName": "Seedream",
   "entry": "adapter.wasm",
   "language": "rust",
@@ -43,5 +43,5 @@
     "synchronous-http-wait-v1"
   ],
   "schemaVersion": 2,
-  "version": "1.0.8"
+  "version": "1.0.9"
 }

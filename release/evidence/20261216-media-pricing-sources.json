@@ -1,0 +1,197 @@
+{
+  "schemaVersion": 1,
+  "packages": [
+    {
+      "pluginId": "local.bgx.seedance-video",
+      "version": "0.1.4",
+      "kind": "installable",
+      "files": [
+        {
+          "path": "package/manifest.json",
+          "sha256": "6f2e7e7c8bc1f54353e5d334c931e06613996f55e9910488775d443b1f89a150",
+          "source": "artifacts/current/local.bgx.seedance-video/0.1.4/package/manifest.json"
+        }
+      ]
+    },
+    {
+      "pluginId": "local.bgx.dashscope-media",
+      "version": "1.2.0",
+      "kind": "installable",
+      "files": [
+        {
+          "path": "package/manifest.json",
+          "sha256": "e72591a9dae3e45363dbd8d074aec1a6c2299758083d8b2c713d1d8eb5dd1407",
+          "source": "artifacts/current/local.bgx.dashscope-media/1.2.0/package/manifest.json"
+        }
+      ]
+    },
+    {
+      "pluginId": "local.bgx.dashscope-media",
+      "version": "1.2.1",
+      "kind": "installable",
+      "files": [
+        {
+          "path": "package/manifest.json",
+          "sha256": "b7fb71ba17e1d02e85a37e96967d8fbce5583da5e3b8cb7e8c518e0dd0ef5634",
+          "source": "artifacts/current/local.bgx.dashscope-media/1.2.1/package/manifest.json"
+        }
+      ]
+    },
+    {
+      "pluginId": "local.bgx.dashscope-media",
+      "version": "1.2.3",
+      "kind": "installable",
+      "files": [
+        {
+          "path": "package/manifest.json",
+          "sha256": "3a4517b7ad914df8f4205117dbdd77873f1ab899f3bf6b7582ce5fd5ff0017f1",
+          "source": "artifacts/current/local.bgx.dashscope-media/1.2.3/package/manifest.json"
+        }
+      ]
+    },
+    {
+      "pluginId": "local.bgx.dashscope-media",
+      "version": "1.2.5",
+      "kind": "installable",
+      "files": [
+        {
+          "path": "package/manifest.json",
+          "sha256": "bff0361e6544d3ba699bef1d03131738a6186de71b9d61238dda6dfc46737d49",
+          "source": "artifacts/current/local.bgx.dashscope-media/1.2.5/package/manifest.json"
+        }
+      ]
+    },
+    {
+      "pluginId": "local.bgx.dashscope-media",
+      "version": "1.3.0",
+      "kind": "installable",
+      "files": [
+        {
+          "path": "package/manifest.json",
+          "sha256": "1ca217cdfc5f305ca4afb56430dd83d859fc651e202eeedfb328b05e37443949",
+          "source": "artifacts/current/local.bgx.dashscope-media/1.3.0/package/manifest.json"
+        }
+      ]
+    },
+    {
+      "pluginId": "local.bgx.dashscope-media",
+      "version": "1.3.1",
+      "kind": "installable",
+      "files": [
+        {
+          "path": "package/manifest.json",
+          "sha256": "5dc52f51954398a14efefa8a049e11231315edd9ae0bd2dbc167f2b2e90ea477",
+          "source": "artifacts/current/local.bgx.dashscope-media/1.3.1/package/manifest.json"
+        }
+      ]
+    },
+    {
+      "pluginId": "local.bgx.seedream-55-image",
+      "version": "1.0.7",
+      "kind": "installable",
+      "files": [
+        {
+          "path": "package/manifest.json",
+          "sha256": "62a7e5860b406a63675894bcbfa7e8cb417e956eddc210095034e148caeacf0d",
+          "source": "artifacts/current/local.bgx.seedream-55-image/1.0.7/package/manifest.json"
+        }
+      ]
+    },
+    {
+      "pluginId": "local.bgx.seedream-55-image",
+      "version": "1.0.8",
+      "kind": "installable",
+      "files": [
+        {
+          "path": "package/manifest.json",
+          "sha256": "32d7b9899630f59cb4f555baa1ffd7a6039a04759de14ce24af6f0b34a1b5161",
+          "source": "artifacts/current/local.bgx.seedream-55-image/1.0.8/package/manifest.json"
+        }
+      ]
+    },
+    {
+      "pluginId": "local.thirdparty.kling4-omni",
+      "version": "1.0.0",
+      "kind": "installable",
+      "files": [
+        {
+          "path": "package/manifest.json",
+          "sha256": "0ab96420f412b62429ae2a42175fbf82fd2a4d8b9c5aab163296bf44e435cba1",
+          "source": "artifacts/current/local.thirdparty.kling4-omni/1.0.0/package/manifest.json"
+        }
+      ]
+    },
+    {
+      "pluginId": "local.thirdparty.kling4-omni",
+      "version": "1.0.2",
+      "kind": "installable",
+      "files": [
+        {
+          "path": "package/manifest.json",
+          "sha256": "fd8cd0f73ff8d5bdd0e1755ecf0415d2678291c275eb73e98d4df8ecbbad5d28",
+          "source": "artifacts/current/local.thirdparty.kling4-omni/1.0.2/package/manifest.json"
+        }
+      ]
+    },
+    {
+      "pluginId": "local.thirdparty.kling4-omni",
+      "version": "1.0.3",
+      "kind": "installable",
+      "files": [
+        {
+          "path": "package/manifest.json",
+          "sha256": "4299fd8aa1488b10bfef3243a52aecb67a534da47b473ac6e2cd9741c2dbf952",
+          "source": "artifacts/current/local.thirdparty.kling4-omni/1.0.3/package/manifest.json"
+        }
+      ]
+    },
+    {
+      "pluginId": "local.thirdparty.kling4-omni",
+      "version": "1.1.0",
+      "kind": "installable",
+      "files": [
+        {
+          "path": "package/manifest.json",
+          "sha256": "73c6b0d866c0f657ebbffc175ea9e5b2c98b4f4bdd1db2220f3d4b52715bfa22",
+          "source": "artifacts/current/local.thirdparty.kling4-omni/1.1.0/package/manifest.json"
+        }
+      ]
+    },
+    {
+      "pluginId": "local.thirdparty.kling4-omni",
+      "version": "1.2.0",
+      "kind": "installable",
+      "files": [
+        {
+          "path": "package/manifest.json",
+          "sha256": "d7072aac6c60454c0e4e3b04083889bf79a3201699beee0460b7d5d28bca11d0",
+          "source": "artifacts/current/local.thirdparty.kling4-omni/1.2.0/package/manifest.json"
+        }
+      ]
+    },
+    {
+      "pluginId": "local.thirdparty.kling4-omni",
+      "version": "1.2.1",
+      "kind": "installable",
+      "files": [
+        {
+          "path": "package/manifest.json",
+          "sha256": "e2e39e4536c8ea62217d3c2f9536388ff4552e6bdee76515eb303de789655902",
+          "source": "artifacts/current/local.thirdparty.kling4-omni/1.2.1/package/manifest.json"
+        }
+      ]
+    },
+    {
+      "pluginId": "local.thirdparty.kling4-omni",
+      "version": "1.2.2",
+      "kind": "installable",
+      "files": [
+        {
+          "path": "package/manifest.json",
+          "sha256": "ebe3f82e4e5f36adf5bfc09b8d3967cf7418db541e83a2d66ab34209e217e159",
+          "source": "artifacts/current/local.thirdparty.kling4-omni/1.2.2/package/manifest.json"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 1,
+  "kind": "ownerAuthorizedBeforeOnlineAcceptance",
+  "authorization": "2026-12-16 用户要求四家图视频模型补充官方费用参考、重新打包并直接上线供用户更新。SDK 602e1cd 包检查、61 项单测和实际 WASM 能力读回通过，26 个模型均有资费。未做用户桌面安装或云端付费调用。",
+  "packages": [
+    {
+      "pluginId": "local.bgx.seedance-video",
+      "version": "0.1.6",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1215",
+      "upgradeFrom": [
+        {
+          "version": "0.1.4",
+          "manifestSha256": "6f2e7e7c8bc1f54353e5d334c931e06613996f55e9910488775d443b1f89a150"
+        }
+      ],
+      "targetZipBytes": 326127,
+      "targetZipSha256": "6ddff13799ea85be56186c4027009d3152c1256cc5b3ea0f42ceead023c80c9e"
+    },
+    {
+      "pluginId": "local.bgx.dashscope-media",
+      "version": "1.3.2",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1213",
+      "upgradeFrom": [
+        {
+          "version": "1.2.0",
+          "manifestSha256": "e72591a9dae3e45363dbd8d074aec1a6c2299758083d8b2c713d1d8eb5dd1407"
+        },
+        {
+          "version": "1.2.1",
+          "manifestSha256": "b7fb71ba17e1d02e85a37e96967d8fbce5583da5e3b8cb7e8c518e0dd0ef5634"
+        },
+        {
+          "version": "1.2.3",
+          "manifestSha256": "3a4517b7ad914df8f4205117dbdd77873f1ab899f3bf6b7582ce5fd5ff0017f1"
+        },
+        {
+          "version": "1.2.5",
+          "manifestSha256": "bff0361e6544d3ba699bef1d03131738a6186de71b9d61238dda6dfc46737d49"
+        },
+        {
+          "version": "1.3.0",
+          "manifestSha256": "1ca217cdfc5f305ca4afb56430dd83d859fc651e202eeedfb328b05e37443949"
+        },
+        {
+          "version": "1.3.1",
+          "manifestSha256": "5dc52f51954398a14efefa8a049e11231315edd9ae0bd2dbc167f2b2e90ea477"
+        }
+      ],
+      "targetZipBytes": 285518,
+      "targetZipSha256": "1dd18737f62e6142428580803d7eb57fde7cfc8d6a52825183a468aaf68c367b"
+    },
+    {
+      "pluginId": "local.bgx.seedream-55-image",
+      "version": "1.0.9",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1125",
+      "upgradeFrom": [
+        {
+          "version": "1.0.7",
+          "manifestSha256": "62a7e5860b406a63675894bcbfa7e8cb417e956eddc210095034e148caeacf0d"
+        },
+        {
+          "version": "1.0.8",
+          "manifestSha256": "32d7b9899630f59cb4f555baa1ffd7a6039a04759de14ce24af6f0b34a1b5161"
+        }
+      ],
+      "targetZipBytes": 331114,
+      "targetZipSha256": "cdac9bb7208eecf85726635d04f8f10473d9cc3c9b014283dd7255fa36cdb917"
+    },
+    {
+      "pluginId": "local.thirdparty.kling4-omni",
+      "version": "1.2.3",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1216",
+      "upgradeFrom": [
+        {
+          "version": "1.0.0",
+          "manifestSha256": "0ab96420f412b62429ae2a42175fbf82fd2a4d8b9c5aab163296bf44e435cba1"
+        },
+        {
+          "version": "1.0.2",
+          "manifestSha256": "fd8cd0f73ff8d5bdd0e1755ecf0415d2678291c275eb73e98d4df8ecbbad5d28"
+        },
+        {
+          "version": "1.0.3",
+          "manifestSha256": "4299fd8aa1488b10bfef3243a52aecb67a534da47b473ac6e2cd9741c2dbf952"
+        },
+        {
+          "version": "1.1.0",
+          "manifestSha256": "73c6b0d866c0f657ebbffc175ea9e5b2c98b4f4bdd1db2220f3d4b52715bfa22"
+        },
+        {
+          "version": "1.2.0",
+          "manifestSha256": "d7072aac6c60454c0e4e3b04083889bf79a3201699beee0460b7d5d28bca11d0"
+        },
+        {
+          "version": "1.2.1",
+          "manifestSha256": "e2e39e4536c8ea62217d3c2f9536388ff4552e6bdee76515eb303de789655902"
+        },
+        {
+          "version": "1.2.2",
+          "manifestSha256": "ebe3f82e4e5f36adf5bfc09b8d3967cf7418db541e83a2d66ab34209e217e159"
+        }
+      ],
+      "targetZipBytes": 340145,
+      "targetZipSha256": "ad6dc80b52e4854fb3521cfeecdcf79eb54b27fd638f32f84a5c26cc3c01d159"
+    },
+    {
+      "pluginId": "local.bgx.minimax-media",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1216",
+      "upgradeFrom": [],
+      "version": "1.1.2",
+      "targetZipBytes": 232089,
+      "targetZipSha256": "695206a454d161b020e26fbaad5950b1c39b1568e087e767dfaeffebfca6d282"
+    }
+  ],
+  "sourceLock": "release/evidence/20261216-media-pricing-sources.json"
+}

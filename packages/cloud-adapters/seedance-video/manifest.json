@@ -1,5 +1,5 @@
 {
-  "artifactSha256": "83647a4bf61dde1db44f2d778ba341c0e37b0098f8127ef6007df4659b192611",
+  "artifactSha256": "bda9af2f6e5de9b56aa8ada918e60feedf1893386a9f49ce4b099878ce6d017e",
   "displayName": "Seedance 2.5",
   "entry": "adapter.wasm",
   "language": "rust",
@@ -39,5 +39,5 @@
     "operation-input-preflight-v2"
   ],
   "schemaVersion": 2,
-  "version": "0.1.5"
+  "version": "0.1.6"
 }

@@ -2,46 +2,61 @@
   "qwen-image-3.0": {
     "displayName": "qwen-image-3.0",
     "vendor": "阿里百炼",
-    "summary": "文生图与图生图，最多 3 张参考图。北京区输入每张 0.02 元，输出每张 0.18 元。"
+    "summary": "文生图与图生图，最多 3 张参考图。",
+    "pricing": "北京区输出约 0.18 元/张，输入另计 0.02 元/张。"
   },
   "qwen-image-3.0-pro": {
     "displayName": "qwen-image-3.0-pro",
     "vendor": "阿里百炼",
-    "summary": "文生图与图生图，最多 3 张参考图。北京区输入每张 0.02 元，1K / 2K 输出每张 0.25 / 0.50 元。"
+    "summary": "文生图与图生图，最多 3 张参考图。",
+    "pricing": "北京区1K、2K 输出约 0.25、0.50 元/张，输入另计 0.02 元/张。"
   },
   "qwen-image-2.1-pro": {
     "displayName": "qwen-image-2.1-pro",
     "vendor": "阿里百炼",
-    "summary": "文生图与图生图，最多 10 张参考图。北京区每张 0.25 元。"
+    "summary": "文生图与图生图，最多 10 张参考图。",
+    "pricing": "北京区输出约 0.25 元/张。"
   },
   "qwen-image-2.1-turbo": {
     "displayName": "qwen-image-2.1-turbo",
     "vendor": "阿里百炼",
-    "summary": "文生图与图生图，最多 10 张参考图。北京区每张 0.10 元。"
+    "summary": "文生图与图生图，最多 10 张参考图。",
+    "pricing": "北京区输出约 0.10 元/张。"
   },
   "wan2.7-image-pro": {
     "displayName": "wan2.7-image-pro",
     "vendor": "阿里百炼",
-    "summary": "文生图与图生图，最多 9 张参考图。北京区每张 0.50 元。"
+    "summary": "文生图与图生图，最多 9 张参考图。",
+    "pricing": "北京区输出约 0.50 元/张。"
   },
   "wan3.0-video": {
     "displayName": "万相 3.0",
     "vendor": "阿里百炼",
-    "summary": "工作空间视频生成模型，支持 480P、720P、1080P 和智能时长。"
+    "summary": "工作空间视频生成模型，支持 480P、720P、1080P 和智能时长。",
+    "pricing": "北京区按输出 480p、720p、1080p 分档，输入和输出视频均约 0.30、0.60、1.20 元/秒。"
   },
   "wan3.0-video-prime": {
     "displayName": "万相 3.0 Prime",
     "vendor": "阿里百炼",
-    "summary": "万相 3.0 Prime，支持 480P、720P、1080P 和智能时长。"
+    "summary": "万相 3.0 Prime，支持 480P、720P、1080P 和智能时长。",
+    "pricing": "北京区按输出 480p、720p、1080p 分档，输入和输出视频均约 0.45、0.90、1.80 元/秒。"
   },
   "happywan": {
     "displayName": "HappyWan",
     "vendor": "阿里百炼",
-    "summary": "全能参考视频模型，支持 480P、720P、1080P 和智能时长。"
+    "summary": "全能参考视频模型，支持 480P、720P、1080P 和智能时长。",
+    "pricing": "北京区按输出 480p、720p、1080p 分档，输入和输出视频均约 0.30、0.60、1.20 元/秒。"
   },
   "happywan-prime": {
     "displayName": "HappyWan Prime",
     "vendor": "阿里百炼",
-    "summary": "HappyWan Prime，支持 480P、720P、1080P 和智能时长。"
+    "summary": "HappyWan Prime，支持 480P、720P、1080P 和智能时长。",
+    "pricing": "北京区按输出 480p、720p、1080p 分档，输出约 0.45、0.90、1.80 元/秒，输入视频另计 0.27、0.54、1.08 元/秒。"
+  },
+  "z-image-turbo": {
+    "displayName": "Z-Image Turbo",
+    "vendor": "阿里百炼",
+    "summary": "文生图。",
+    "pricing": "北京区关闭提示词改写约 0.10 元/张，开启约 0.20 元/张。"
   }
 }

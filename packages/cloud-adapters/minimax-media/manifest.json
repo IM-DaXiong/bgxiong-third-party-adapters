@@ -1,5 +1,5 @@
 {
-  "artifactSha256": "85ceffeead2f1376bdd22174963864f5d0e74e17d503570a6407516e1d810ee5",
+  "artifactSha256": "a279f3fe8bb72c0834b116a98cc0ba745c0191b93e7e2f069a5f4f48554d00ea",
   "displayName": "MiniMax 图像与 MiniMax-H3",
   "entry": "adapter.wasm",
   "language": "rust",
@@ -38,5 +38,5 @@
     "operation-input-preflight-v2"
   ],
   "schemaVersion": 2,
-  "version": "1.1.1"
+  "version": "1.1.2"
 }

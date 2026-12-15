@@ -1,0 +1,14 @@
+{
+  "doubao-seedream-5-5-261028": {
+    "displayName": "Seedream 5.5",
+    "vendor": "火山方舟",
+    "summary": "文生图与参考图生图。",
+    "pricing": "输出不超过 261 万、463 万、830 万像素分档约 0.13、0.23、0.52 元/张，输入另计 0.05 元/张。"
+  },
+  "doubao-seedream-5-0-pro-260628": {
+    "displayName": "Seedream 5.0 Pro",
+    "vendor": "火山方舟",
+    "summary": "文生图与参考图生图。",
+    "pricing": "单图输出不超过 261 万像素约 0.30 元/张，超过约 0.60 元/张。输入首张免费，之后 0.02 元/张。"
+  }
+}

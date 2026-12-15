@@ -1,0 +1,20 @@
+{
+  "image-01": {
+    "displayName": "image-01",
+    "vendor": "MiniMax",
+    "summary": "文生图与人物参考图生图。",
+    "pricing": "国内按量约 0.025 元/张。"
+  },
+  "image-01-live": {
+    "displayName": "image-01-live",
+    "vendor": "MiniMax",
+    "summary": "文生图与人物参考图生图。",
+    "pricing": "国内按量约 0.025 元/张。"
+  },
+  "MiniMax-H3": {
+    "displayName": "MiniMax-H3",
+    "vendor": "MiniMax",
+    "summary": "文生视频。",
+    "pricing": "国内按量 768p、2K 约 0.50、0.80 元/秒。"
+  }
+}
