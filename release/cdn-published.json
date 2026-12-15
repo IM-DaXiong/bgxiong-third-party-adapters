@@ -295,6 +295,10 @@
     "local.thirdparty.kling4-omni-1.0.3.zip": {
       "bytes": 302164,
       "sha256": "58892333c1cbd9ccacc390b70f8298e8cac9339bfac3a41cb065ffdecf5e7bec"
+    },
+    "local.thirdparty.kling4-omni-1.2.1.zip": {
+      "bytes": 338699,
+      "sha256": "10abc6a711afd3164aaf30b3fdeea996dd28ed72ad166b1cf370c5fca81ea1cc"
     }
   },
   "schemaVersion": 1
