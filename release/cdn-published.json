@@ -291,6 +291,10 @@
     "local.bgx.dashscope-media-1.3.1.zip": {
       "bytes": 274411,
       "sha256": "468b85709fd4f7dd337010ca3cc94434792dbd991d03bf492867599d3977eb24"
+    },
+    "local.thirdparty.kling4-omni-1.0.3.zip": {
+      "bytes": 302164,
+      "sha256": "58892333c1cbd9ccacc390b70f8298e8cac9339bfac3a41cb065ffdecf5e7bec"
     }
   },
   "schemaVersion": 1

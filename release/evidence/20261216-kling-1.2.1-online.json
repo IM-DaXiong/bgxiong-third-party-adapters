@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "kind": "ownerAuthorizedBeforeOnlineAcceptance",
+  "authorization": "2026-12-16 用户要求同步可灵到生产 CDN，在线更新后人工验收。已验 SDK 与安装文件，桌面升级与 1.2.1 付费调用待验。",
+  "packages": [
+    {
+      "pluginId": "local.thirdparty.kling4-omni",
+      "version": "1.2.1",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1216",
+      "upgradeFrom": [
+        {
+          "version": "1.0.0",
+          "manifestSha256": "0ab96420f412b62429ae2a42175fbf82fd2a4d8b9c5aab163296bf44e435cba1"
+        },
+        {
+          "version": "1.0.2",
+          "manifestSha256": "fd8cd0f73ff8d5bdd0e1755ecf0415d2678291c275eb73e98d4df8ecbbad5d28"
+        },
+        {
+          "version": "1.0.3",
+          "manifestSha256": "4299fd8aa1488b10bfef3243a52aecb67a534da47b473ac6e2cd9741c2dbf952"
+        },
+        {
+          "version": "1.1.0",
+          "manifestSha256": "73c6b0d866c0f657ebbffc175ea9e5b2c98b4f4bdd1db2220f3d4b52715bfa22"
+        },
+        {
+          "version": "1.2.0",
+          "manifestSha256": "d7072aac6c60454c0e4e3b04083889bf79a3201699beee0460b7d5d28bca11d0"
+        }
+      ],
+      "targetZipBytes": 338699,
+      "targetZipSha256": "10abc6a711afd3164aaf30b3fdeea996dd28ed72ad166b1cf370c5fca81ea1cc"
+    }
+  ],
+  "sourceLock": "release/evidence/20261216-kling-1.2.1-sources.json"
+}
