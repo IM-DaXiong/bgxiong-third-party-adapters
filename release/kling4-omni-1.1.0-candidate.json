@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "status": "public-development-candidate",
+  "pluginId": "local.thirdparty.kling4-omni",
+  "version": "1.1.0",
+  "sourceCommit": "01e4a4ce247eed57fc422ea1c4f476c34b6aa730",
+  "sdkCommit": "602e1cdbb0289d04d9296c2570b1e0228a8fb39c",
+  "tag": "kling4-omni-1.1.0-candidate",
+  "downloadUrl": "https://github.com/IM-DaXiong/bgxiong-third-party-adapters/releases/download/kling4-omni-1.1.0-candidate/local.thirdparty.kling4-omni-1.1.0.zip",
+  "sha256": "c8e27c93dd13386aeaa83facdf7e7d23a55650814ee3cab103e0c9e5ca81e007",
+  "bytes": 322067,
+  "manifestSha256": "73c6b0d866c0f657ebbffc175ea9e5b2c98b4f4bdd1db2220f3d4b52715bfa22",
+  "acceptance": "23 Rust tests and SDK build/check/pack/check passed. ZIP and SHA-256 sidecar verified via release download. tests/verify_model_extension.py verified same worker (SHA256 d696175d19944bd7977bacb2be65df9650b798ee0f2e9d1ea586d0e50ea06abf) with additional fixture model, mock submit and query. No live billing or desktop verification in this receipt."
+}
