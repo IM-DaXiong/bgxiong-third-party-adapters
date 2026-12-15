@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "status": "public-development-candidate",
+  "pluginId": "local.thirdparty.kling4-omni",
+  "version": "1.2.1",
+  "sourceCommit": "2a55184cc432459f5959cf26c71cb8b15895beab",
+  "sdkCommit": "602e1cdbb0289d04d9296c2570b1e0228a8fb39c",
+  "tag": "kling4-omni-1.2.1-candidate",
+  "downloadUrl": "https://github.com/IM-DaXiong/bgxiong-third-party-adapters/releases/download/kling4-omni-1.2.1-candidate/local.thirdparty.kling4-omni-1.2.1.zip",
+  "sha256": "10abc6a711afd3164aaf30b3fdeea996dd28ed72ad166b1cf370c5fca81ea1cc",
+  "bytes": 338699,
+  "manifestSha256": "e2e39e4536c8ea62217d3c2f9536388ff4552e6bdee76515eb303de789655902",
+  "acceptance": "27 Rust tests passed. SDK build/check/pack/check passed. Verified all seven installation files against release/current.json and compared downloaded ZIP and SHA-256 sidecar. Recorded image and video delivery hosts are covered by mocked successful queries with no authorization on either download. Original 1.1.0 media recovered independently using read-only queries. The SDK did not transfer 1.1.0 checkpoints to 1.2.1. No paid generation on 1.2.1 or 4.5 Preview."
+}
