@@ -186,7 +186,7 @@ fn submit_media(
             .ok_or("INVALID_INPUT")?;
         let variant = match (modality, refs.as_array().ok_or("INVALID_INPUT")?.len()) {
             ("image", 0) => "text-to-image",
-            ("image", 1) => "image-to-image",
+            ("image", 1..=10) => "image-to-image",
             ("video", 0) => "standard",
             _ => return Err("INVALID_INPUT"),
         };

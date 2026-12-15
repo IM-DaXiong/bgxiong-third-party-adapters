@@ -47,6 +47,26 @@
         },
         "negativePrompt": {
           "type": "string"
+        },
+        "promptExtend": {
+          "type": "boolean"
+        },
+        "enableThinking": {
+          "type": "boolean"
+        },
+        "promptExtendMode": {
+          "enum": [
+            "direct",
+            "agent"
+          ],
+          "type": "string"
+        },
+        "responseFormat": {
+          "enum": [
+            "url",
+            "b64_json"
+          ],
+          "type": "string"
         }
       }
     }

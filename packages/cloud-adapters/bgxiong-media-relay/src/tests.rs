@@ -101,11 +101,22 @@ fn v2_submit_contract() {
             "quoteId":"q2_test","clientRequestId":"r1","requestDigest":"f".repeat(64),
             "input":{"prompt":"test","parameters":params,"referenceAssetIds":[]}})
         );
+        if op == OP_IMAGE {
+            payload["configuration"]["submission"]["referenceAssetIds"] = json!(vec!["ref";10]);
+            submit_media(&mut host,&request,&payload).unwrap();
+            let bytes: Vec<u8> = serde_json::from_value(host.0.last().unwrap()["body"]["bytes"].clone()).unwrap();
+            let edit: Value = serde_json::from_slice(&bytes).unwrap();
+            assert_eq!(edit["variantId"],"image-to-image");
+            assert_eq!(edit["input"]["referenceAssetIds"].as_array().unwrap().len(),10);
+            payload["configuration"]["submission"]["referenceAssetIds"] = json!(vec!["ref";11]);
+            assert_eq!(submit_media(&mut host,&request,&payload), Err("INVALID_INPUT"));
+            payload["configuration"]["submission"]["referenceAssetIds"] = json!([]);
+        }
         payload["configuration"]["submission"]["requestDigest"] = json!("bad");
         assert_eq!(
             submit_media(&mut host, &request, &payload),
             Err("INVALID_INPUT")
         );
     }
-    assert_eq!(host.0.len(), 3);
+    assert_eq!(host.0.len(), 5);
 }

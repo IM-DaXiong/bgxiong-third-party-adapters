@@ -1,5 +1,5 @@
 {
-  "artifactSha256": "0dc3687edf22fa8616fab63742856292fb309ba26d45eb0d22fd84b9fe164823",
+  "artifactSha256": "69bb0871ab18723f73e37de6ab53e0cd418de736573b5515dc7b9b1a766a339a",
   "displayName": "比格熊媒体生成",
   "entry": "adapter.wasm",
   "language": "rust",
@@ -38,5 +38,5 @@
     "dynamic-model-catalog-v1"
   ],
   "schemaVersion": 2,
-  "version": "0.1.3"
+  "version": "0.1.4"
 }

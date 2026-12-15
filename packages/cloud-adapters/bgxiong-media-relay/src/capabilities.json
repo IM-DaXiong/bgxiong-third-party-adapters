@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "pluginId": "local.bgx.media-relay",
-  "pluginVersion": "0.1.3",
+  "pluginVersion": "0.1.4",
   "capabilityContracts": [
     {
       "schemaVersion": 2,
@@ -25,7 +25,7 @@
           "label": "比格熊图片生成",
           "inputSchema": {
             "id": "https://bgxiong.local/vendor-adapter/v2/media-relay/image.input.schema.json",
-            "digest": "bae4e4b36a80c9a598857c0a1ee13f6315a1139f083ed450c034ef93a3fe1306"
+            "digest": "dec1b02e3e1ddea753dac9735cb426570834c6338f0a06d384243e1ae76d25a7"
           },
           "outputSchema": {
             "id": "https://bgxiong.local/vendor-adapter/v2/media-relay/image.output.schema.json",
@@ -69,8 +69,8 @@
         },
         {
           "id": "https://bgxiong.local/vendor-adapter/v2/media-relay/image.input.schema.json",
-          "digest": "bae4e4b36a80c9a598857c0a1ee13f6315a1139f083ed450c034ef93a3fe1306",
-          "schemaJson": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"$id\":\"https://bgxiong.local/vendor-adapter/v2/media-relay/image.input.schema.json\",\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"prompt\"],\"properties\":{\"prompt\":{\"type\":\"string\",\"minLength\":1},\"parameters\":{\"type\":\"object\",\"additionalProperties\":false,\"properties\":{\"width\":{\"type\":\"integer\"},\"height\":{\"type\":\"integer\"},\"size\":{\"type\":\"string\"},\"resolution\":{\"type\":\"string\"},\"aspectRatio\":{\"type\":\"string\"},\"count\":{\"type\":\"integer\"},\"duration\":{\"type\":\"integer\"},\"seed\":{\"type\":\"integer\"},\"watermark\":{\"type\":\"boolean\"},\"megapixels\":{\"type\":\"integer\"},\"negativePrompt\":{\"type\":\"string\"}}}}}"
+          "digest": "dec1b02e3e1ddea753dac9735cb426570834c6338f0a06d384243e1ae76d25a7",
+          "schemaJson": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"$id\":\"https://bgxiong.local/vendor-adapter/v2/media-relay/image.input.schema.json\",\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"prompt\"],\"properties\":{\"prompt\":{\"type\":\"string\",\"minLength\":1},\"parameters\":{\"type\":\"object\",\"additionalProperties\":false,\"properties\":{\"width\":{\"type\":\"integer\"},\"height\":{\"type\":\"integer\"},\"size\":{\"type\":\"string\"},\"resolution\":{\"type\":\"string\"},\"aspectRatio\":{\"type\":\"string\"},\"count\":{\"type\":\"integer\"},\"duration\":{\"type\":\"integer\"},\"seed\":{\"type\":\"integer\"},\"watermark\":{\"type\":\"boolean\"},\"megapixels\":{\"type\":\"integer\"},\"negativePrompt\":{\"type\":\"string\"},\"promptExtend\":{\"type\":\"boolean\"},\"enableThinking\":{\"type\":\"boolean\"},\"promptExtendMode\":{\"enum\":[\"direct\",\"agent\"],\"type\":\"string\"},\"responseFormat\":{\"enum\":[\"url\",\"b64_json\"],\"type\":\"string\"}}}}}"
         },
         {
           "id": "https://bgxiong.local/vendor-adapter/v2/media-relay/image.output.schema.json",
