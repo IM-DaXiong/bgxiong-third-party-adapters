@@ -7,6 +7,8 @@ const RESPONSE: &[u8] = br#"{"request_id":"paid-frame-1","output":{"choices":[{"
 
 #[derive(Default)]
 struct RecordingHost {
+    inline: bool,
+    artifact: Vec<u8>,
     body: Vec<u8>,
     calls: Vec<Value>,
 }
@@ -16,11 +18,21 @@ impl Host for RecordingHost {
         let call = serde_json::to_value(call).unwrap();
         let args = &call["args"];
         let handle = args["handle"].as_str().unwrap_or_default();
+        let response = if self.inline {
+            br#"{"output":{"choices":[{"message":{"content":[{"image":"data:image/png;base64,iVBORw0KGgpmaXJzdA=="}]}}]}}"# as &[u8]
+        } else {
+            RESPONSE
+        };
         match call["method"].as_str().unwrap() {
+            "host-media.create" if args["kind"] == "image" => Ok(json!("artifact")),
             "host-media.create" => Ok(json!("request")),
             "host-media.write" => {
                 let bytes: Vec<u8> = serde_json::from_value(args["bytes"].clone()).unwrap();
-                self.body.extend(bytes);
+                if handle == "artifact" {
+                    self.artifact.extend(bytes);
+                } else {
+                    self.body.extend(bytes);
+                }
                 Ok(Value::Null)
             }
             "host-media.finish" => Ok(Value::Null),
@@ -28,7 +40,7 @@ impl Host for RecordingHost {
                 let (bytes, kind, mime) = match handle {
                     "original-first" => (FIRST.len(), "image", "image/png"),
                     "original-second" => (SECOND.len(), "image", "image/jpeg"),
-                    "upstream" => (RESPONSE.len(), "file", "application/json"),
+                    "upstream" => (response.len(), "file", "application/json"),
                     "artifact" => (74, "image", "image/png"),
                     _ => panic!("unexpected handle {handle}"),
                 };
@@ -39,7 +51,7 @@ impl Host for RecordingHost {
             "host-media.read" => Ok(json!(match handle {
                 "original-first" => FIRST,
                 "original-second" => SECOND,
-                "upstream" => RESPONSE,
+                "upstream" => response,
                 _ => panic!("unexpected handle {handle}"),
             })),
             "host-http.execute" => {
@@ -157,4 +169,53 @@ fn new_models_use_one_account_and_enforce_each_lane_limit() {
             );
         }
     }
+}
+
+#[test]
+fn qwen_inline_response_and_explicit_portrait_are_applied() {
+    let mut payload = json!({"capabilityKey":"image.generate","operationVersion":1,
+        "operationId":format!("{PLUGIN}/qwen-image-2.1-pro-text"),"modelId":"qwen-image-2.1-pro",
+        "input":{"prompt":"scene","aspectRatio":"9:16","resolution":"1K","responseFormat":"b64_json",
+                 "promptExtendMode":"agent","enableThinking":false},
+        "configuration":{"endpointBaseUrl":"https://api.example","credentialRef":"account"}});
+    payload["preparation"]["material"] = material(&payload, &payload["input"]).unwrap();
+    let mut host = RecordingHost {
+        inline: true,
+        ..Default::default()
+    };
+    submit(&mut host, &payload, 10_000).unwrap();
+    let body: Value = serde_json::from_slice(&host.body).unwrap();
+    assert_eq!(
+        body["parameters"],
+        json!({"n":1,"size":"720*1280","response_format":"b64_json",
+        "prompt_extend":true,"prompt_extend_mode":"agent","enable_thinking":false,"watermark":false})
+    );
+    assert_eq!(host.calls.len(), 1);
+    assert_eq!(host.artifact, FIRST);
+}
+
+#[test]
+fn wan_4k_is_text_only_and_never_sends_qwen_fields() {
+    let id = json!({"capabilityKey":"image.generate","operationVersion":1,
+        "operationId":format!("{PLUGIN}/wan2.7-image-pro-text"),"modelId":"wan2.7-image-pro"});
+    let body = material(
+        &id,
+        &json!({"prompt":"scene","resolution":"4K","aspectRatio":"16:9","thinkingMode":false}),
+    )
+    .unwrap();
+    assert_eq!(
+        body["parameters"],
+        json!({"n":1,"size":"5376*3024","thinking_mode":false,"watermark":false})
+    );
+    let mut edit = id;
+    edit["operationId"] = json!(format!("{PLUGIN}/wan2.7-image-pro-edit"));
+    assert_eq!(
+        material(
+            &edit,
+            &json!({"prompt":"scene","referenceImages":["a"],"resolution":"4K"})
+        )
+        .unwrap_err()
+        .0,
+        "/resolution"
+    );
 }

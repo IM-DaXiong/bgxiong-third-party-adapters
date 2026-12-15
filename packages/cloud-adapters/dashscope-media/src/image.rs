@@ -7,6 +7,8 @@ use super::{
     download, exchange, media_bytes, media_output, put_media, schema, Failure, CONFIG, PLUGIN,
 };
 
+mod size;
+
 const GENERATE_PATH: &str = "/api/v1/services/aigc/multimodal-generation/generation";
 const MAX_IMAGE_BYTES: usize = 10 * 1024 * 1024;
 const QWEN_MODELS: &[&str] = &["qwen-image-3.0", "qwen-image-3.0-pro"];
@@ -101,7 +103,11 @@ impl Operation {
         }
     }
 
-    fn uses_extend_modes(self) -> bool {
+    fn qwen(self) -> bool {
+        !self.wan() && self != Self::ZImageText
+    }
+
+    fn supports_negative(self) -> bool {
         matches!(self, Self::QwenText | Self::QwenEdit)
     }
 
@@ -117,11 +123,11 @@ impl Operation {
             "promptExtend": {"type": "boolean", "default": self.extend_by_default()}
         }});
         let properties = &mut input["properties"];
+        self.declare_sizes(properties);
         if self == Self::ZImageText {
             properties["prompt"]["maxLength"] = json!(800);
-            properties["size"]["default"] = json!("1024*1536");
         } else {
-            if self.uses_extend_modes() {
+            if self.supports_negative() {
                 properties["negativePrompt"] = json!({"type": "string", "maxLength": 500});
             }
             properties["watermark"] = json!({"type": "boolean", "default": false});
@@ -130,12 +136,16 @@ impl Operation {
             properties.as_object_mut().unwrap().remove("promptExtend");
             properties["prompt"]["maxLength"] = json!(5000);
         }
-        if self.uses_extend_modes() {
-            let modes: &[&str] = if self == Self::QwenText {
-                &["direct", "agent"]
-            } else {
-                &["direct"]
-            };
+        if self.qwen() {
+            properties["responseFormat"] =
+                json!({"type":"string","enum":["url","b64_json"],"default":"url"});
+            properties["enableThinking"] = json!({"type":"boolean","default":true});
+        }
+        if self == Self::WanText {
+            properties["thinkingMode"] = json!({"type":"boolean","default":true});
+        }
+        if self.qwen() && !self.accepts_references() {
+            let modes = ["direct", "agent"];
             properties["promptExtendMode"] =
                 json!({"type": "string", "enum": modes, "default": "direct"});
         }
@@ -150,19 +160,28 @@ impl Operation {
     fn controls(self) -> Vec<Value> {
         let mut controls = vec![
             control("/prompt", "multiline", "提示词", Some("prompt")),
-            control("/size", "text", "尺寸", None),
+            control("/aspectRatio", "select", "画幅", Some("aspectRatio")),
+            control("/resolution", "select", "分辨率", Some("resolution")),
+            control("/size", "text", "自定义宽高", Some("size")),
             control("/seed", "number", "随机种子", None),
         ];
         if !self.wan() {
             controls.push(control("/promptExtend", "toggle", "提示词改写", None));
         }
         if self != Self::ZImageText {
-            if self.uses_extend_modes() {
+            if self.supports_negative() {
                 controls.push(control("/negativePrompt", "multiline", "反向提示词", None));
             }
             controls.push(control("/watermark", "toggle", "水印", None));
         }
-        if self.uses_extend_modes() {
+        if self.qwen() {
+            controls.push(control("/responseFormat", "select", "响应格式", None));
+            controls.push(control("/enableThinking", "toggle", "思考模式", None));
+        }
+        if self == Self::WanText {
+            controls.push(control("/thinkingMode", "toggle", "思考模式", None));
+        }
+        if self.qwen() && !self.accepts_references() {
             controls.push(control("/promptExtendMode", "select", "改写方式", None));
         }
         if self.accepts_references() {
@@ -246,25 +265,22 @@ pub(crate) fn material(
             .as_bool()
             .unwrap_or_else(|| op.extend_by_default()));
     }
-    match input["size"].as_str().unwrap_or("auto") {
-        "auto" if op == Operation::ZImageText => parameters["size"] = json!("1024*1536"),
-        "auto" => (),
-        size => {
-            let (width, height) = size
-                .split_once(['*', 'x', 'X'])
-                .and_then(|(width, height)| {
-                    Some((width.parse::<u64>().ok()?, height.parse::<u64>().ok()?))
-                })
-                .filter(|(width, height)| {
-                    width
-                        .checked_mul(*height)
-                        .is_some_and(|area| op.pixel_range().contains(&area))
-                })
-                .ok_or(("/size", "尺寸须在百炼支持的像素面积范围内"))?;
-            if op != Operation::ZImageText && width.max(height) > 8 * width.min(height) {
-                return Err(("/size", "图像尺寸的长短边比不能超过 8:1"));
+    if let Some(size) = op.output_size(input)? {
+        parameters["size"] = json!(size);
+    }
+    if op.qwen() {
+        if let Some(format) = input.get("responseFormat") {
+            parameters["response_format"] = format.clone();
+        }
+        if parameters["prompt_extend"] == true {
+            if let Some(thinking) = input.get("enableThinking") {
+                parameters["enable_thinking"] = thinking.clone();
             }
-            parameters["size"] = json!(format!("{width}*{height}"));
+        }
+    }
+    if op == Operation::WanText {
+        if let Some(thinking) = input.get("thinkingMode") {
+            parameters["thinking_mode"] = thinking.clone();
         }
     }
     if let Some(seed) = input.get("seed") {
@@ -277,19 +293,19 @@ pub(crate) fn material(
             .as_str()
             .filter(|prompt| !prompt.trim().is_empty())
         {
-            if !op.uses_extend_modes() {
+            if !op.supports_negative() {
                 return Err(("/negativePrompt", "该模型不支持反向提示词"));
             }
             parameters["negative_prompt"] = json!(prompt);
         }
     }
     if let Some(mode) = input["promptExtendMode"].as_str() {
-        if !op.uses_extend_modes()
-            || (mode != "direct" && (mode != "agent" || op != Operation::QwenText))
-        {
+        if !op.qwen() || (mode != "direct" && (mode != "agent" || op.accepts_references())) {
             return Err(("/promptExtendMode", "所选操作不支持该提示词改写方式"));
         }
-        parameters["prompt_extend_mode"] = json!(mode);
+        if parameters["prompt_extend"] == true {
+            parameters["prompt_extend_mode"] = json!(mode);
+        }
     }
     Ok(
         json!({"model": selection["modelId"], "input": {"messages": [{"role": "user", "content": [{"text": prompt}]}]},
@@ -421,9 +437,15 @@ pub(crate) fn submit(host: &mut dyn Host, payload: &Value, budget: u64) -> Resul
             .next()
             .filter(|_| images.next().is_none())
             .ok_or_else(|| Failure::new("UPSTREAM_ERROR", "百炼返回的图像数量与请求不符"))?;
-        let artifact = if let Some(url) = image["image"].as_str() {
+        let location = image["image"].as_str();
+        let artifact = if let Some(url) = location.filter(|url| !url.starts_with("data:")) {
             download(host, url, "images", budget)?
-        } else if let Some(encoded) = image["image_base64"].as_str() {
+        } else if let Some(encoded) = location
+            .and_then(|s| s.strip_prefix("data:image/"))
+            .and_then(|s| s.split_once(";base64,"))
+            .map(|(_, data)| data)
+            .or_else(|| image["image_base64"].as_str())
+        {
             if encoded.len() > 40 * 1024 * 1024 {
                 return Err(Failure::new(
                     "RESOURCE_UNAVAILABLE",

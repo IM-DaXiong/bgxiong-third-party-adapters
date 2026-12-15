@@ -160,7 +160,8 @@ pub(crate) fn exchange(
     let handle = response["payload"]["handle"]
         .as_str()
         .ok_or_else(|| Failure::new(intent, "百炼原始响应媒体租约缺失"))?;
-    let bytes = media_bytes(host, handle, 4 * 1024 * 1024)
+    let inline_image = body.is_some_and(|b| b["parameters"]["response_format"]=="b64_json");
+    let bytes = media_bytes(host, handle, if inline_image {41*1024*1024} else {4*1024*1024})
         .map_err(|_| Failure::new(intent, "百炼响应读取失败"))?;
     let value = serde_json::from_slice::<Value>(&bytes);
     let upstream = value.as_ref().ok();
