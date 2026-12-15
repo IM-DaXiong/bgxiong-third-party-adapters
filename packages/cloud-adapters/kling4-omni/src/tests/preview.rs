@@ -5,6 +5,22 @@ const TEXT: &str = "kling45-video-text";
 const DRAFT: &str = "kling45-video-draft";
 
 #[test]
+fn preview_operations_lead_the_video_picker_with_versioned_labels() {
+    let caps = contracts::capabilities();
+    let rows = caps["capabilityContracts"].as_array().unwrap();
+    for (row, label) in rows.iter().take(4).zip([
+        "可灵 4.5 文生视频",
+        "可灵 4.5 首帧生视频",
+        "可灵 4.5 首尾帧生视频",
+        "可灵 4.5 样片生正片（提示词填样片 ID）",
+    ]) {
+        assert_eq!(row["modelIds"][0], PREVIEW);
+        assert_eq!(row["operations"][0]["label"], label);
+    }
+    assert_eq!(rows[4]["modelIds"][0], "kling-4.0");
+}
+
+#[test]
 fn text_and_draft_have_distinct_wire_bodies_and_billing_duration() {
     let mut p = video_payload(
         TEXT,

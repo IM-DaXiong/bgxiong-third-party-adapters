@@ -381,10 +381,14 @@ pub(super) fn selected_mode(selection: &Value, include_input: bool) -> Option<(V
 }
 
 pub(crate) fn capabilities() -> Vec<Value> {
-    VIDEO_MODES.into_iter().flat_map(|mode| {
+    let standard = VIDEO_MODES.into_iter().flat_map(|mode| {
         [Some(contract(mode, false)), mode.supports_flash().then(|| contract(mode, true))]
             .into_iter().flatten()
-    }).chain(core::iter::once(super::repaint::contract())).chain(super::preview::capabilities()).collect()
+    });
+    super::preview::capabilities()
+        .chain(standard)
+        .chain(core::iter::once(super::repaint::contract()))
+        .collect()
 }
 
 fn contract(mode: VideoMode, flash: bool) -> Value {

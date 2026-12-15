@@ -936,7 +936,7 @@
     },
     {
       "pluginId": "local.thirdparty.kling4-omni",
-      "version": "1.2.1",
+      "version": "1.2.2",
       "newInstall": true,
       "hostVersionRange": ">=0.6.1216",
       "upgradeFrom": [
@@ -959,9 +959,13 @@
         {
           "version": "1.2.0",
           "manifestSha256": "d7072aac6c60454c0e4e3b04083889bf79a3201699beee0460b7d5d28bca11d0"
+        },
+        {
+          "version": "1.2.1",
+          "manifestSha256": "e2e39e4536c8ea62217d3c2f9536388ff4552e6bdee76515eb303de789655902"
         }
       ],
-      "evidence": "release/evidence/20261216-kling-1.2.1-online.json"
+      "evidence": "release/evidence/20261216-kling-1.2.2-online.json"
     }
   ]
 }

@@ -45,6 +45,8 @@
 
 ## 账号与鉴权
 
+1.2.2 将可灵 4.5 的四个视频操作排在 4.0 前面，操作名标明版本。
+
 1.2.1 补齐实测返回的原图与原片下载域名。若生成已经完成而下载受阻，保留任务号并续查原单，避免再次付费。
 
 - 默认安装声明采用官方推荐的 **API Key（`credentialMode: "bearer"`）**，绑定北京 API `https://api-beijing.klingai.com`（代码同时支持新加坡域名 `https://api-singapore.klingai.com` 及旧版 AK/SK `jwt-hs256` 签名模式）。

@@ -23,25 +23,25 @@ struct Operation {
 const OPS: [Operation; 4] = [
     Operation {
         local: "kling45-video-text",
-        label: "文生视频",
+        label: "可灵 4.5 文生视频",
         mode: VideoMode::Text,
         path: TEXT_PATH,
     },
     Operation {
         local: "kling45-video-first-frame",
-        label: "首帧生视频",
+        label: "可灵 4.5 首帧生视频",
         mode: VideoMode::FirstFrame,
         path: IMAGE_PATH,
     },
     Operation {
         local: "kling45-video-first-last-frame",
-        label: "首尾帧生视频",
+        label: "可灵 4.5 首尾帧生视频",
         mode: VideoMode::FirstLastFrame,
         path: IMAGE_PATH,
     },
     Operation {
         local: "kling45-video-draft",
-        label: "样片生正片（提示词填样片 ID）",
+        label: "可灵 4.5 样片生正片（提示词填样片 ID）",
         mode: VideoMode::Text,
         path: DRAFT_PATH,
     },

@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "packages": [
+    {
+      "pluginId": "local.thirdparty.kling4-omni",
+      "version": "1.0.0",
+      "kind": "installable",
+      "files": [
+        {
+          "path": "package/manifest.json",
+          "sha256": "0ab96420f412b62429ae2a42175fbf82fd2a4d8b9c5aab163296bf44e435cba1",
+          "source": "artifacts/current/local.thirdparty.kling4-omni/1.0.0/package/manifest.json"
+        }
+      ]
+    },
+    {
+      "pluginId": "local.thirdparty.kling4-omni",
+      "version": "1.0.2",
+      "kind": "installable",
+      "files": [
+        {
+          "path": "package/manifest.json",
+          "sha256": "fd8cd0f73ff8d5bdd0e1755ecf0415d2678291c275eb73e98d4df8ecbbad5d28",
+          "source": "artifacts/current/local.thirdparty.kling4-omni/1.0.2/package/manifest.json"
+        }
+      ]
+    },
+    {
+      "pluginId": "local.thirdparty.kling4-omni",
+      "version": "1.0.3",
+      "kind": "installable",
+      "files": [
+        {
+          "path": "package/manifest.json",
+          "sha256": "4299fd8aa1488b10bfef3243a52aecb67a534da47b473ac6e2cd9741c2dbf952",
+          "source": "artifacts/current/local.thirdparty.kling4-omni/1.0.3/package/manifest.json"
+        }
+      ]
+    },
+    {
+      "pluginId": "local.thirdparty.kling4-omni",
+      "version": "1.1.0",
+      "kind": "installable",
+      "files": [
+        {
+          "path": "package/manifest.json",
+          "sha256": "73c6b0d866c0f657ebbffc175ea9e5b2c98b4f4bdd1db2220f3d4b52715bfa22",
+          "source": "artifacts/current/local.thirdparty.kling4-omni/1.1.0/package/manifest.json"
+        }
+      ]
+    },
+    {
+      "pluginId": "local.thirdparty.kling4-omni",
+      "version": "1.2.0",
+      "kind": "installable",
+      "files": [
+        {
+          "path": "package/manifest.json",
+          "sha256": "d7072aac6c60454c0e4e3b04083889bf79a3201699beee0460b7d5d28bca11d0",
+          "source": "artifacts/current/local.thirdparty.kling4-omni/1.2.0/package/manifest.json"
+        }
+      ]
+    },
+    {
+      "pluginId": "local.thirdparty.kling4-omni",
+      "version": "1.2.1",
+      "kind": "installable",
+      "files": [
+        {
+          "path": "package/manifest.json",
+          "sha256": "e2e39e4536c8ea62217d3c2f9536388ff4552e6bdee76515eb303de789655902",
+          "source": "artifacts/current/local.thirdparty.kling4-omni/1.2.1/package/manifest.json"
+        }
+      ]
+    }
+  ]
+}
