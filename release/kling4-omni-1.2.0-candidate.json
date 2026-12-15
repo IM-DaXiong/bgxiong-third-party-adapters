@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "status": "public-development-candidate",
+  "pluginId": "local.thirdparty.kling4-omni",
+  "version": "1.2.0",
+  "sourceCommit": "226bef27d19e7f31d27ea51a943133ca4e374153",
+  "sdkCommit": "602e1cdbb0289d04d9296c2570b1e0228a8fb39c",
+  "tag": "kling4-omni-1.2.0-candidate",
+  "downloadUrl": "https://github.com/IM-DaXiong/bgxiong-third-party-adapters/releases/download/kling4-omni-1.2.0-candidate/local.thirdparty.kling4-omni-1.2.0.zip",
+  "sha256": "e51e2cbdef7eeb7d6b82fa2d6cd772000513be0cfb4703f4e09e4ed80a994d57",
+  "bytes": 340571,
+  "manifestSha256": "d7072aac6c60454c0e4e3b04083889bf79a3201699beee0460b7d5d28bca11d0",
+  "acceptance": "26 Rust tests passed. SDK build/check/pack/check passed using the same SDK as 1.1.0. Confirmed all seven files against release/current.json, verified ZIP and SHA-256 sidecar via release download. 4.5 Preview requests, draft ID, expiry and billing duration verified against offline fixtures only. No live billing or desktop verification in this receipt."
+}
