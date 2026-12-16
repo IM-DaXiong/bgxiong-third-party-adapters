@@ -101,6 +101,20 @@ fn v2_submit_contract() {
             "quoteId":"q2_test","clientRequestId":"r1","requestDigest":"f".repeat(64),
             "input":{"prompt":"test","parameters":params,"referenceAssetIds":[]}})
         );
+        if op == OP_VIDEO {
+            for roles in [vec!["first_frame"],vec!["first_frame","last_frame"],
+                          vec!["reference_image","reference_audio","reference_video"]] {
+                payload["input"]["parameters"]["inputMode"] = json!(if roles.len()==3 {"reference_to_video"} else {"first_last_frame"});
+                payload["input"]["parameters"]["referenceRoles"] = json!(roles);
+                payload["configuration"]["submission"]["referenceAssetIds"] = json!(vec!["ref"; roles.len()]);
+                submit_media(&mut host,&request,&payload).unwrap();
+                let bytes: Vec<u8> = serde_json::from_value(host.0.last().unwrap()["body"]["bytes"].clone()).unwrap();
+                let video: Value = serde_json::from_slice(&bytes).unwrap();
+                assert_eq!(video["input"]["parameters"]["referenceRoles"],json!(roles));
+                assert_eq!(video["input"]["referenceAssetIds"].as_array().unwrap().len(),roles.len());
+                assert_eq!(video["variantId"],"standard");
+            }
+        }
         if op == OP_IMAGE {
             payload["configuration"]["submission"]["referenceAssetIds"] = json!(vec!["ref";10]);
             submit_media(&mut host,&request,&payload).unwrap();
@@ -118,5 +132,5 @@ fn v2_submit_contract() {
             Err("INVALID_INPUT")
         );
     }
-    assert_eq!(host.0.len(), 5);
+    assert_eq!(host.0.len(), 8);
 }

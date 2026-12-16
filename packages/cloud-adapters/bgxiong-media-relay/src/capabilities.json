@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "pluginId": "local.bgx.media-relay",
-  "pluginVersion": "0.1.4",
+  "pluginVersion": "0.1.5",
   "capabilityContracts": [
     {
       "schemaVersion": 2,
@@ -101,7 +101,7 @@
           "label": "比格熊视频生成",
           "inputSchema": {
             "id": "https://bgxiong.local/vendor-adapter/v2/media-relay/video.input.schema.json",
-            "digest": "665e546973a1a5ae735639641598adc5c9e789ca66c5cdc37179425a5b9ce53c"
+            "digest": "2de5211761920cbd8dcfc9817c49f6953e0194e80715e3376f06352b8545c1bf"
           },
           "outputSchema": {
             "id": "https://bgxiong.local/vendor-adapter/v2/media-relay/video.output.schema.json",
@@ -145,8 +145,8 @@
         },
         {
           "id": "https://bgxiong.local/vendor-adapter/v2/media-relay/video.input.schema.json",
-          "digest": "665e546973a1a5ae735639641598adc5c9e789ca66c5cdc37179425a5b9ce53c",
-          "schemaJson": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"$id\":\"https://bgxiong.local/vendor-adapter/v2/media-relay/video.input.schema.json\",\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"prompt\"],\"properties\":{\"prompt\":{\"type\":\"string\",\"minLength\":1},\"parameters\":{\"type\":\"object\",\"additionalProperties\":false,\"properties\":{\"width\":{\"type\":\"integer\"},\"height\":{\"type\":\"integer\"},\"size\":{\"type\":\"string\"},\"resolution\":{\"type\":\"string\"},\"aspectRatio\":{\"type\":\"string\"},\"count\":{\"type\":\"integer\"},\"duration\":{\"type\":\"integer\"},\"seed\":{\"type\":\"integer\"},\"watermark\":{\"type\":\"boolean\"},\"durationSeconds\":{\"type\":\"integer\"}}}}}"
+          "digest": "2de5211761920cbd8dcfc9817c49f6953e0194e80715e3376f06352b8545c1bf",
+          "schemaJson": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"$id\":\"https://bgxiong.local/vendor-adapter/v2/media-relay/video.input.schema.json\",\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"prompt\"],\"properties\":{\"prompt\":{\"type\":\"string\",\"minLength\":1},\"parameters\":{\"type\":\"object\",\"additionalProperties\":false,\"properties\":{\"width\":{\"type\":\"integer\"},\"height\":{\"type\":\"integer\"},\"size\":{\"type\":\"string\"},\"resolution\":{\"type\":\"string\"},\"aspectRatio\":{\"type\":\"string\"},\"count\":{\"type\":\"integer\"},\"duration\":{\"type\":\"integer\"},\"seed\":{\"type\":\"integer\"},\"watermark\":{\"type\":\"boolean\"},\"durationSeconds\":{\"type\":\"integer\"},\"inputMode\":{\"type\":\"string\",\"enum\":[\"text_to_video\",\"first_last_frame\",\"reference_to_video\"]},\"referenceRoles\":{\"type\":\"array\",\"maxItems\":50,\"items\":{\"type\":\"string\",\"enum\":[\"first_frame\",\"last_frame\",\"reference_image\",\"reference_video\",\"reference_audio\"]}}}}}}"
         },
         {
           "id": "https://bgxiong.local/vendor-adapter/v2/media-relay/video.output.schema.json",

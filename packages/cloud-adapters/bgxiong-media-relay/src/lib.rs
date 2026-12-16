@@ -187,7 +187,7 @@ fn submit_media(
         let variant = match (modality, refs.as_array().ok_or("INVALID_INPUT")?.len()) {
             ("image", 0) => "text-to-image",
             ("image", 1..=10) => "image-to-image",
-            ("video", 0) => "standard",
+            ("video", 0..=50) => "standard",
             _ => return Err("INVALID_INPUT"),
         };
         if !quote_id.starts_with("q2_")
