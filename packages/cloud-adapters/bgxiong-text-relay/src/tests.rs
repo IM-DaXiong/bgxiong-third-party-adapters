@@ -28,10 +28,13 @@ impl Host for Recorder {
 #[test]
 fn contract_v2_uses_only_signed_submission_fields() {
     let submitted=json!({"contractVersion":2,"requestDigest":"a".repeat(64),"quoteId":"q2_abc","clientRequestId":"r1"});
-    let input=json!({"messages":[{"role":"user","content":"test"}],"maxTokens":128,"price":1});
+    let input=json!({"messages":[{"role":"user","content":"test"}],"parameters":{"maxTokens":128,"thinking":true,"effort":"low","temperature":0.1}});
     let body=contract_submission(&submitted,&input).unwrap();
-    assert_eq!(body["input"]["maxTokens"],128);
-    assert!(body["input"].get("price").is_none());
+    assert_eq!(body["input"],input);
+    let mut invalid=input.clone();
+    invalid["price"]=json!(1);
+    assert!(contract_submission(&submitted,&invalid).is_err());
+    assert!(contract_submission(&submitted,&json!({"messages":[],"maxTokens":128})).is_err());
     assert_eq!(body["clientRequestId"],"r1");
     assert_eq!(body["operation"],"text.generate");
     assert!(contract_submission(&json!({"contractVersion":2}),&input).is_err());
@@ -72,13 +75,13 @@ fn catalog_and_authorized_submit() {
     assert_eq!(host.0.len(), 2);
     payload["configuration"]["submission"]=json!({"modelId":"m1","quoteId":"q2_abc",
         "clientRequestId":"r1","contractVersion":2,"requestDigest":"a".repeat(64)});
-    payload["input"]["maxTokens"]=json!(128);
+    payload["input"]["parameters"]=json!({"maxTokens":128,"effort":"low"});
     let result=submit_complete(&mut host,&request,&payload).unwrap();
     assert_eq!(result["kind"],"accepted");
     assert_eq!(host.0.len(),3);
     let bytes: Vec<u8>=serde_json::from_value(host.0[2]["body"]["bytes"].clone()).unwrap();
     let wire: Value=serde_json::from_slice(&bytes).unwrap();
-    assert_eq!(wire["input"]["messages"],payload["input"]["messages"]);
+    assert_eq!(wire["input"],payload["input"]);
     assert_eq!(wire["requestDigest"],"a".repeat(64));
     assert!(wire.get("modelId").is_none());
     assert!(wire.get("grantToken").is_none());

@@ -4,7 +4,8 @@
   "type": "object",
   "additionalProperties": false,
   "required": [
-    "messages"
+    "messages",
+    "parameters"
   ],
   "properties": {
     "messages": {
@@ -40,7 +41,7 @@
         "maxTokens": {
           "type": "integer",
           "minimum": 1,
-          "maximum": 32768
+          "maximum": 2147483647
         },
         "temperature": {
           "type": "number",
@@ -56,15 +57,11 @@
             "low",
             "medium",
             "high",
+            "xhigh",
             "max"
           ]
         }
       }
-    },
-    "maxTokens": {
-      "type": "integer",
-      "minimum": 0,
-      "maximum": 2147483647
     }
   }
 }

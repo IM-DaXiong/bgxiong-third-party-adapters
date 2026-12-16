@@ -133,13 +133,13 @@ fn contract_submission(submitted: &Value, input: &Value) -> Result<Value, &'stat
     let digest = submitted["requestDigest"].as_str().filter(|s| s.len() == 64 &&
         s.bytes().all(|b| b.is_ascii_hexdigit() && !b.is_ascii_uppercase())).ok_or("INVALID_INPUT")?;
     if submitted["contractVersion"] != 2 || !input["messages"].is_array()
-        || input["maxTokens"].as_u64().is_none() {
+        || !input["parameters"].is_object() || input.as_object().map(|v| v.len()) != Some(2) {
         return Err("INVALID_INPUT");
     }
     Ok(json!({
         "contractVersion":2,"operation":"text.generate","variantId":"standard",
         "quoteId":submitted["quoteId"],"clientRequestId":submitted["clientRequestId"],
-        "requestDigest":digest,"input":{"messages":input["messages"],"maxTokens":input["maxTokens"]}
+        "requestDigest":digest,"input":input
     }))
 }
 
