@@ -165,8 +165,8 @@ def main():
                     parameters["thinking"] = name == "m3-thinking-on"
                 p["input"]["parameters"] = parameters
             if name == "agent-long":
-                p["input"] = {"agentTurn": {"profile": "text-tools-v1", "action": "invoke",
-                    "turnJson": json.dumps({"system": "保持原文", "tools": [],
+                p["input"] = {"agentTurn": {"profile": "text-tools-v1", "action": "invoke", "effort": "low",
+                    "turnJson": json.dumps({"system": "保持原文", "tools": [{"name":"submit_result","description":"JSON result","input_schema":{"type":"object"}}],
                         "messages": [{"role": "user", "content": [{"type": "text", "text": original}]}]})}}
             before = len(calls)
             run, response, command = invoke("submit", p, name)
@@ -204,8 +204,9 @@ def main():
                 assert "output_config" not in call["body"]
             else:
                 assert call["body"]["model"] == "MiniMax-M4"
-                if call["scenario"] != "agent-long":
-                    assert call["body"]["output_config"]["effort"] == "low"
+                assert call["body"]["output_config"]["effort"] == "low"
+                if call["scenario"] == "agent-long":
+                    assert call["body"]["tools"][0]["name"] == "submit_result"
             assert call["body"]["max_tokens"] == (262144 if call["scenario"] == "agent-long" else 32)
             assert call["body"]["system"] == "保持原文"
             assert call["body"]["messages"][0]["content"][0]["text"] == original

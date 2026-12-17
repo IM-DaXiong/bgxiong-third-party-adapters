@@ -1,3 +1,5 @@
+1.2.6 为 M4 和 M3.1-Flash 的 agentTurn 声明可选 effort，与普通消息共用档位校验和 output_config.effort。工具与档位可同时发送。M3 仍按开关语义执行。2026-12-17 经公开 SDK 的 CLI、worker 和本机 HTTP 完成 13 项回归，未向厂商付费下单。
+
 1.2.4 读参考图和写入大请求体改走宿主二进制媒体口，避免多图请求在本机耗尽 Guest 指令预算。
 
 1.2.3 在流式 Managed HTTP 失败时保留宿主 code 与 diagnostic（超时/残流/权限分类），不再吞成空壳 ACCEPTANCE_UNKNOWN；wallMs 与宿主 submit 预算对齐为 900000。

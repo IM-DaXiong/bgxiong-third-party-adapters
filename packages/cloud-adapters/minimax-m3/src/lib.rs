@@ -141,7 +141,14 @@ pub fn capabilities() -> Value {
     let output = schema("output", &agent::output_schema(OUTPUT));
     let contracts: Vec<_> = MODELS.iter().map(|spec| {
         let (id, authored) = if spec.effort { ("input-effort", INPUT_EFFORT) } else { ("input", INPUT_M3) };
-        let input = schema(id, &agent::input_schema(authored, spec.max_output_tokens, MAX_IMAGES, MAX_IMAGE_BYTES));
+        let mut declaration = agent::input_schema(authored, spec.max_output_tokens, MAX_IMAGES, MAX_IMAGE_BYTES);
+        if spec.effort {
+            let mut document: Value = serde_json::from_str(&declaration).expect("text input schema");
+            document["properties"]["agentTurn"]["properties"]["effort"] =
+                document["properties"]["parameters"]["properties"]["effort"].clone();
+            declaration = document.to_string();
+        }
+        let input = schema(id, &declaration);
         capability_contract(spec, &input, &config, &output)
     }).collect();
     json!({"schemaVersion":2,"pluginId":PLUGIN,"pluginVersion":env!("CARGO_PKG_VERSION"),"capabilityContracts":contracts})
@@ -332,12 +339,7 @@ fn request_body(host: &mut dyn Host, payload: &Value) -> Result<Value, Failure> 
     };
     body["max_tokens"] = json!(max_tokens);
     if !system_parts.is_empty() { body["system"] = json!(system_parts.join("\n")); }
-    if let Some(effort) = parameters.get("effort") {
-        let value = effort.as_str().ok_or_else(|| invalid("effort must be a documented thinking-depth grade"))?;
-        if value == "none" { return Err(invalid("effort cannot be none; this model requires adaptive thinking")); }
-        if !EFFORTS.contains(&value) { return Err(invalid("effort must be low, medium, high, xhigh, or max")); }
-        body["output_config"] = json!({"effort":value});
-    }
+    apply_effort(spec, parameters.get("effort"), &mut body)?;
     if let Some(temperature) = parameters.get("temperature") {
         if temperature.as_f64() != Some(1.0) { return Err(invalid("This MiniMax model fixes temperature at 1; other values do not take effect")); }
         body["temperature"] = temperature.clone();
@@ -431,13 +433,26 @@ fn managed_http_stream_failure(error: &host::HostError) -> Failure {
     }
 }
 
+fn apply_effort(spec: &ModelSpec, effort: Option<&Value>, body: &mut Value) -> Result<(), Failure> {
+    if let Some(effort) = effort {
+        if !spec.effort { return Err(invalid("This model does not support adjusting thinking depth")); }
+        let value = effort.as_str().ok_or_else(|| invalid("effort must be a documented thinking-depth grade"))?;
+        if value == "none" { return Err(invalid("effort cannot be none; this model requires adaptive thinking")); }
+        if !EFFORTS.contains(&value) { return Err(invalid("effort must be low, medium, high, xhigh, or max")); }
+        body["output_config"] = json!({"effort":value});
+    }
+    Ok(())
+}
+
 fn submit(h: &mut dyn Host, request: &Invocation, payload: &Value) -> Result<Value, Failure> {
     let turn = payload["input"].get("agentTurn");
     let mut body = if let Some(turn) = turn {
         let model = payload["modelId"].as_str().ok_or_else(|| invalid("Missing model"))?;
         let operation = payload["operationId"].as_str().ok_or_else(|| invalid("Missing operation"))?;
         let spec = spec_for(model, operation)?;
-        let mut turn = agent::decode_turn(turn).map_err(|message| invalid(&message))?;
+        let mut record = turn.clone();
+        let effort = record.as_object_mut().ok_or_else(|| invalid("Invalid agentTurn"))?.remove("effort");
+        let mut turn = agent::decode_turn(&record).map_err(|message| invalid(&message))?;
         agent::check_media(&turn,(MAX_IMAGES,MAX_IMAGE_BYTES),(MAX_VIDEOS,MAX_VIDEO_BYTES)).map_err(|msg| invalid(&msg))?;
         agent::resolve_media(&mut turn, |kind,id| {
             let (mime, bytes) = read_lease(h, &payload["media"], id, kind, if kind == "image" { MAX_IMAGE_BYTES } else { MAX_VIDEO_BYTES }).map_err(|e| e.message)?;
@@ -445,6 +460,7 @@ fn submit(h: &mut dyn Host, request: &Invocation, payload: &Value) -> Result<Val
         }).map_err(|message| invalid(&message))?;
         let mut body = agent::request(agent::Wire::Anthropic, model, &turn, spec.max_output_tokens)
             .map_err(|message| invalid(&message))?;
+        apply_effort(spec, effort.as_ref(), &mut body)?;
         if model == MODEL_M3 { body["thinking"] = json!({"type":"disabled"}); }
         text_stream::configure(STREAM_WIRE, &mut body);
         if turn["action"] == "measure" { return Ok(agent::measured(&body)); }
