@@ -151,6 +151,33 @@ fn v2_tool_result_preserves_wire_and_never_falls_back_to_chat() {
     assert_eq!(submit_complete(&mut host, &request, &mixed), Err("INVALID_INPUT"));
     let mut legacy = payload;
     legacy["configuration"]["submission"] = json!({"modelId":"m1","clientRequestId":"r1","quoteId":"q1"});
-    assert_eq!(submit_complete(&mut host, &request, &legacy), Err("INVALID_INPUT"));
     assert_eq!(host.0.len(), 1);
+    let result = submit_complete(&mut host, &request, &legacy).unwrap();
+    assert_eq!(result["kind"], "accepted");
+    assert_eq!(result["vendorTaskId"], "r1");
+    assert_eq!(host.0[1]["url"], host.0[0]["url"]);
+    assert_eq!(host.0[1]["headers"], host.0[0]["headers"]);
+    let bytes: Vec<u8> = serde_json::from_value(host.0[1]["body"]["bytes"].clone()).unwrap();
+    assert_eq!(serde_json::from_slice::<Value>(&bytes).unwrap(), json!({
+        "modelId":"m1","quoteId":"q1","agentTurn":legacy["input"]["agentTurn"],
+        "parameters":{"maxTokens":128}
+    }));
+    struct Immediate(Value);
+    impl Host for Immediate {
+        fn call(&mut self, _: HostPortCallV2) -> Result<Value, HostError> {
+            Ok(json!({"status":200,"payload":{"bytes":serde_json::to_vec(&self.0).unwrap()}}))
+        }
+    }
+    let mut immediate = Immediate(json!({
+        "clientRequestId":"r1", "profile":"text-tools-v1",
+        "agentTurnJson":json!({"content":[{"type":"text","text":"ok"}]}).to_string()
+    }));
+    assert_eq!(submit_complete(&mut immediate, &request, &legacy).unwrap()["kind"], "accepted");
+    immediate.0["clientRequestId"] = json!("other");
+    assert_eq!(submit_complete(&mut immediate, &request, &legacy), Err("INVALID_RESPONSE"));
+    immediate.0 = json!({"clientRequestId":"r1","answer":"wrong path"});
+    assert_eq!(submit_complete(&mut immediate, &request, &legacy), Err("INVALID_RESPONSE"));
+    legacy["configuration"]["submission"]["requestDigest"] = json!("a".repeat(64));
+    assert_eq!(submit_complete(&mut host, &request, &legacy), Err("INVALID_INPUT"));
+    assert_eq!(host.0.len(), 2);
 }

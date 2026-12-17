@@ -135,7 +135,8 @@ fn submit_path(input: &Value) -> Result<&'static str, &'static str> {
         return input["messages"].as_array().filter(|v| !v.is_empty())
             .map(|_| "/completions").ok_or("INVALID_INPUT");
     };
-    if input.get("messages").is_some() || record["action"] != "invoke" {
+    if input.as_object().map(|v| v.len()) != Some(2)
+        || !input["parameters"].is_object() || record["action"] != "invoke" {
         return Err("INVALID_INPUT");
     }
     let turn = bgx_adapter_v2_sdk::text_tools::decode_turn(record).map_err(|_| "INVALID_INPUT")?;
@@ -199,6 +200,30 @@ fn submit_complete(
             return Err("INVALID_RESPONSE");
         }
         // 只有已登录宿主可读取正文。适配器仅返回已受理，宿主按原请求号查单。
+        return Ok(json!({
+            "kind":"accepted","vendorTaskId":request.r#request_id,"appliedParams":null,
+            "resumeToken":{"schemaVersion":1,"clientRequestId":request.r#request_id},"usage":null
+        }));
+    }
+    if let Some(record) = input.get("agentTurn") {
+        if submitted.get("requestDigest").is_some() || quote_id.is_empty() {
+            return Err("INVALID_INPUT");
+        }
+        let body = json!({
+            "modelId":model_id, "quoteId":quote_id,
+            "agentTurn":record, "parameters":input["parameters"]
+        });
+        let (status, reply) = http(host, config, "POST", path, Some(&body), 1048576)?;
+        if !(200..300).contains(&status) {
+            return Err(map_http_err(status));
+        }
+        if reply.get("clientRequestId").is_some_and(|id| id != &request.r#request_id)
+            || (status != 202 && (reply["profile"] != "text-tools-v1"
+                || !reply["agentTurnJson"].as_str().is_some_and(|s| !s.is_empty())))
+        {
+            return Err("INVALID_RESPONSE");
+        }
+        // The authenticated host alone recovers structured content by its original ID.
         return Ok(json!({
             "kind":"accepted","vendorTaskId":request.r#request_id,"appliedParams":null,
             "resumeToken":{"schemaVersion":1,"clientRequestId":request.r#request_id},"usage":null
