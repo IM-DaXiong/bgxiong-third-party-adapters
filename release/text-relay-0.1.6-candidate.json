@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "status": "local-development-candidate",
+  "pluginId": "local.bgx.text-relay",
+  "version": "0.1.6",
+  "sourceCommit": "f40a05543952061d73220f17162626e3de0d155a",
+  "sdkCommit": "602e1cdbb0289d04d9296c2570b1e0228a8fb39c",
+  "archive": "local.bgx.text-relay-0.1.6.zip",
+  "sha256": "162b2272727baf7e2ba1fe553e1428c815a7fea510314bbebc8815e6f9a7bb46",
+  "bytes": 211409,
+  "manifestSha256": "4719b2838026c9610fdb2d55e3b8918fdf51f59e267315e21d0520157b1eb44a",
+  "files": [
+    {
+      "path": "LICENSE",
+      "source": "artifacts/current/local.bgx.text-relay/0.1.6/LICENSE",
+      "sha256": "167618679a782bcde34af87d1f7c45afa2d11677d8c5d9f3ff540d4e5935a504"
+    },
+    {
+      "path": "README.md",
+      "source": "artifacts/current/local.bgx.text-relay/0.1.6/README.md",
+      "sha256": "246a9bc3facfe3b0a5f79036f68af017dacd03cb6e05b64bbc0bc9d537f4e387"
+    },
+    {
+      "path": "adapter-install.json",
+      "source": "artifacts/current/local.bgx.text-relay/0.1.6/adapter-install.json",
+      "sha256": "9166c1f088bbf9095ce5d9f8c33f0102872c8558f1cc57b2a24da54026b6b916"
+    },
+    {
+      "path": "package/adapter.wasm",
+      "source": "artifacts/current/local.bgx.text-relay/0.1.6/package/adapter.wasm",
+      "sha256": "832e26aad0c0102c75d55d1515b345082792480c6eaf42c97e87ef0bad9bac4d"
+    },
+    {
+      "path": "package/manifest.json",
+      "source": "artifacts/current/local.bgx.text-relay/0.1.6/package/manifest.json",
+      "sha256": "4719b2838026c9610fdb2d55e3b8918fdf51f59e267315e21d0520157b1eb44a"
+    },
+    {
+      "path": "package/manifest.sha256",
+      "source": "artifacts/current/local.bgx.text-relay/0.1.6/package/manifest.sha256",
+      "sha256": "145dc31749c09c3a8b7b5290ec2f6bc4d968597bab7ff4a626e6377ba3c23e95"
+    }
+  ],
+  "acceptance": "5 offline Rust tests passed. SDK build, check, pack and packed validation passed. Development host committed both installations, returned 1 operation(s) for this package and confirmed the installed file hashes. No paid calls or public package distribution."
+}

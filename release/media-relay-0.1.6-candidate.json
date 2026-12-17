@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "status": "local-development-candidate",
+  "pluginId": "local.bgx.media-relay",
+  "version": "0.1.6",
+  "sourceCommit": "f40a05543952061d73220f17162626e3de0d155a",
+  "sdkCommit": "602e1cdbb0289d04d9296c2570b1e0228a8fb39c",
+  "archive": "local.bgx.media-relay-0.1.6.zip",
+  "sha256": "667cdf081db9c30d01ad197d7cc056702994b11235265e710be462670135b447",
+  "bytes": 199536,
+  "manifestSha256": "2c8c548f36fe85ca49a6781312446fbd65bf53eccfd9b29af8e31e8ebd92e9c6",
+  "files": [
+    {
+      "path": "LICENSE",
+      "source": "artifacts/current/local.bgx.media-relay/0.1.6/LICENSE",
+      "sha256": "167618679a782bcde34af87d1f7c45afa2d11677d8c5d9f3ff540d4e5935a504"
+    },
+    {
+      "path": "README.md",
+      "source": "artifacts/current/local.bgx.media-relay/0.1.6/README.md",
+      "sha256": "4e0436a47a405143a65bd162b4101023ea1fff92a6b4a743480fd572eb46f7cd"
+    },
+    {
+      "path": "adapter-install.json",
+      "source": "artifacts/current/local.bgx.media-relay/0.1.6/adapter-install.json",
+      "sha256": "78141d43f3ef6dbbc4edf46e62f151f58fa231675434df21c9adf60a52e0d0cc"
+    },
+    {
+      "path": "package/adapter.wasm",
+      "source": "artifacts/current/local.bgx.media-relay/0.1.6/package/adapter.wasm",
+      "sha256": "ec47d939fb682dd11b108fdca69e1160f91adb02ace6fe52dbd5b0651d3b3da3"
+    },
+    {
+      "path": "package/manifest.json",
+      "source": "artifacts/current/local.bgx.media-relay/0.1.6/package/manifest.json",
+      "sha256": "2c8c548f36fe85ca49a6781312446fbd65bf53eccfd9b29af8e31e8ebd92e9c6"
+    },
+    {
+      "path": "package/manifest.sha256",
+      "source": "artifacts/current/local.bgx.media-relay/0.1.6/package/manifest.sha256",
+      "sha256": "0c1ac8d5952d2ff82f2cc077e1633a02ea9be69391a2e09e88f2ff963ae93505"
+    }
+  ],
+  "acceptance": "3 offline Rust tests passed. SDK build, check, pack and packed validation passed. Development host committed both installations, returned 2 operation(s) for this package and confirmed the installed file hashes. No paid calls or public package distribution."
+}
