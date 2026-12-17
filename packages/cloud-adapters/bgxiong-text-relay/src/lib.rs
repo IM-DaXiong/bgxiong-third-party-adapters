@@ -80,10 +80,27 @@ fn http(
     Ok((status, body))
 }
 
+// Only a trusted 402 carrying the credit code may open the recharge flow.
+// Queue rejections confirm non-acceptance and are never replayed in the guest.
+fn submit_error(status: u64, body: &Value) -> &'static str {
+    match (status, body["code"].as_str()) {
+        (402, Some("INSUFFICIENT_CREDIT")) => "INSUFFICIENT_CREDIT",
+        (402, _) => "INVALID_RESPONSE",
+        (429, Some("QUEUE_FULL")) => "QUEUE_FULL",
+        (429, Some("USER_QUEUE_FULL")) => "USER_QUEUE_FULL",
+        (429, Some("BUDGET_EXCEEDED")) => "BUDGET_EXCEEDED",
+        (429, Some("SINGLE_LIMIT_EXCEEDED")) => "SINGLE_LIMIT_EXCEEDED",
+        (503, Some("QUEUE_PAUSED")) => "QUEUE_PAUSED",
+        (503, Some("QUEUE_NOT_CONFIGURED")) => "QUEUE_NOT_CONFIGURED",
+        (409, Some("POLICY_CHANGED")) => "POLICY_CHANGED",
+        _ => map_http_err(status),
+    }
+}
+
 fn map_http_err(status: u64) -> &'static str {
     match status {
         401 | 403 => "AUTH_REQUIRED",
-        402 => "INSUFFICIENT_CREDIT",
+        402 => "INVALID_RESPONSE",
         404 => "NOT_FOUND",
         409 => "REQUEST_CONFLICT",
         422 => "INVALID_INPUT",
@@ -191,9 +208,7 @@ fn submit_complete(
         let body = contract_submission(submitted, input)?;
         let (status, receipt) = http(host, config, "POST", path, Some(&body), 1048576)?;
         if !(200..300).contains(&status) {
-            return Err(if status == 402 && receipt["code"] == "INSUFFICIENT_CREDIT" {
-                "INSUFFICIENT_CREDIT"
-            } else if status == 402 { "INVALID_RESPONSE" } else { map_http_err(status) });
+            return Err(submit_error(status, &receipt));
         }
         if receipt["contractVersion"] != 2 || receipt["operation"] != "text.generate"
             || receipt["variantId"] != "standard" || !receipt["taskId"].is_string() {
@@ -215,9 +230,10 @@ fn submit_complete(
         });
         let (status, reply) = http(host, config, "POST", path, Some(&body), 1048576)?;
         if !(200..300).contains(&status) {
-            return Err(map_http_err(status));
+            return Err(submit_error(status, &reply));
         }
-        if reply.get("clientRequestId").is_some_and(|id| id != &request.r#request_id)
+        if (status == 202 && reply["clientRequestId"] != request.r#request_id)
+            || reply.get("clientRequestId").is_some_and(|id| id != &request.r#request_id)
             || (status != 202 && (reply["profile"] != "text-tools-v1"
                 || !reply["agentTurnJson"].as_str().is_some_and(|s| !s.is_empty())))
         {
@@ -240,7 +256,8 @@ fn submit_complete(
     if status == 202 {
         let request_id = resp["clientRequestId"]
             .as_str()
-            .unwrap_or(request.r#request_id.as_str());
+            .filter(|id| *id == request.r#request_id)
+            .ok_or("INVALID_RESPONSE")?;
         return Ok(json!({
             "kind":"accepted",
             "vendorTaskId": request_id,
@@ -250,7 +267,7 @@ fn submit_complete(
         }));
     }
     if !(200..300).contains(&status) {
-        return Err(map_http_err(status));
+        return Err(submit_error(status, &resp));
     }
     let answer = resp["answer"]
         .as_str()

@@ -89,10 +89,27 @@ fn http(
     Ok((status, body))
 }
 
+// Only a trusted 402 carrying the credit code may open the recharge flow.
+// Queue rejections confirm non-acceptance and are never replayed in the guest.
+fn submit_error(status: u64, body: &Value) -> &'static str {
+    match (status, body["code"].as_str()) {
+        (402, Some("INSUFFICIENT_CREDIT")) => "INSUFFICIENT_CREDIT",
+        (402, _) => "INVALID_RESPONSE",
+        (429, Some("QUEUE_FULL")) => "QUEUE_FULL",
+        (429, Some("USER_QUEUE_FULL")) => "USER_QUEUE_FULL",
+        (429, Some("BUDGET_EXCEEDED")) => "BUDGET_EXCEEDED",
+        (429, Some("SINGLE_LIMIT_EXCEEDED")) => "SINGLE_LIMIT_EXCEEDED",
+        (503, Some("QUEUE_PAUSED")) => "QUEUE_PAUSED",
+        (503, Some("QUEUE_NOT_CONFIGURED")) => "QUEUE_NOT_CONFIGURED",
+        (409, Some("POLICY_CHANGED")) => "POLICY_CHANGED",
+        _ => map_http_err(status),
+    }
+}
+
 fn map_http_err(status: u64) -> &'static str {
     match status {
         401 | 403 => "AUTH_REQUIRED",
-        402 => "INSUFFICIENT_CREDIT",
+        402 => "INVALID_RESPONSE",
         404 => "NOT_FOUND",
         409 => "REQUEST_CONFLICT",
         410 => "EXPIRED",
@@ -214,7 +231,7 @@ fn submit_media(
     };
     let (status, resp) = http(host, config, "POST", "/jobs", Some(&body), 262144)?;
     if !(200..300).contains(&status) {
-        return Err(map_http_err(status));
+        return Err(submit_error(status, &resp));
     }
     if v2
         && (resp["contractVersion"] != 2

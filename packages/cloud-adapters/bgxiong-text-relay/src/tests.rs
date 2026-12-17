@@ -181,3 +181,14 @@ fn v2_tool_result_preserves_wire_and_never_falls_back_to_chat() {
     assert_eq!(submit_complete(&mut host, &request, &legacy), Err("INVALID_INPUT"));
     assert_eq!(host.0.len(), 2);
 }
+
+#[test]
+fn queue_rejections_keep_their_own_identity() {
+    for code in ["QUEUE_FULL","USER_QUEUE_FULL","BUDGET_EXCEEDED","SINGLE_LIMIT_EXCEEDED"] {
+        assert_eq!(submit_error(429,&json!({"code":code})),code);
+    }
+    assert_eq!(submit_error(402,&json!({"code":"QUEUE_FULL"})), "INVALID_RESPONSE");
+    assert_eq!(submit_error(429,&json!({"code":"INSUFFICIENT_CREDIT"})), "RATE_LIMITED");
+    assert_eq!(submit_error(402,&json!({"code":"INSUFFICIENT_CREDIT"})), "INSUFFICIENT_CREDIT");
+    assert_eq!(submit_error(503,&json!({"code":"QUEUE_PAUSED"})), "QUEUE_PAUSED");
+}
