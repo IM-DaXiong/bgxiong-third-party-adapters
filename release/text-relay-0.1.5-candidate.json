@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "status": "local-development-candidate",
+  "pluginId": "local.bgx.text-relay",
+  "version": "0.1.5",
+  "sourceCommit": "d5f367866d4cb314c26015ee194ea3e9de229072",
+  "sdkCommit": "602e1cdbb0289d04d9296c2570b1e0228a8fb39c",
+  "archive": "local.bgx.text-relay-0.1.5.zip",
+  "sha256": "eb558eff1cc06e29cba073895d9da7fca03a24740298f7e9d22b5c94e5eeb90b",
+  "bytes": 212778,
+  "manifestSha256": "e1b01f7c6fd8266aa3817203bd0e7fc1d2c4266146b3048320394b284a006278",
+  "files": [
+    {
+      "path": "LICENSE",
+      "source": "artifacts/current/local.bgx.text-relay/0.1.5/LICENSE",
+      "sha256": "167618679a782bcde34af87d1f7c45afa2d11677d8c5d9f3ff540d4e5935a504"
+    },
+    {
+      "path": "README.md",
+      "source": "artifacts/current/local.bgx.text-relay/0.1.5/README.md",
+      "sha256": "8838dd50f70a8403f8bb6c8be040f9293296b7705563cee1f911d5e00c7ba56e"
+    },
+    {
+      "path": "adapter-install.json",
+      "source": "artifacts/current/local.bgx.text-relay/0.1.5/adapter-install.json",
+      "sha256": "d0a3fc9c7a787be45da323bdc36ff42e2099bc752040e5bc1cccd6ebcb2fe6fb"
+    },
+    {
+      "path": "package/adapter.wasm",
+      "source": "artifacts/current/local.bgx.text-relay/0.1.5/package/adapter.wasm",
+      "sha256": "585d22ae0e3bd08e64568ab69f0eb6ff3e5fcea572b380727b4f1d755623ab67"
+    },
+    {
+      "path": "package/manifest.json",
+      "source": "artifacts/current/local.bgx.text-relay/0.1.5/package/manifest.json",
+      "sha256": "e1b01f7c6fd8266aa3817203bd0e7fc1d2c4266146b3048320394b284a006278"
+    },
+    {
+      "path": "package/manifest.sha256",
+      "source": "artifacts/current/local.bgx.text-relay/0.1.5/package/manifest.sha256",
+      "sha256": "9605f16b1e7a39a3d33706e6d480a40409edd94fe2ef6dcf24e3d2cff03de389"
+    }
+  ],
+  "acceptance": "Offline SDK build/check and 4 tests passed. Host installation and catalog readback verified. Paid inference and public distribution not performed."
+}
