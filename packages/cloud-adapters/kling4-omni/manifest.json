@@ -1,5 +1,5 @@
 {
-  "artifactSha256": "ce6a90445ac79205b09aa648be1a9ccc7b8a117912471c4b635acdf21a138aac",
+  "artifactSha256": "7701c5cc6acfe781237c0fce6d10fbe24ae5ecf7c5d6224e9c024ab4e34e0f74",
   "displayName": "可灵",
   "entry": "adapter.wasm",
   "language": "rust",
@@ -50,6 +50,7 @@
       "s16-kling.klingai.com",
       "cdn.klingai.com",
       "kcdn.klingai.com",
+      "p2-fdl.klingai.com",
       "p4-fdl.klingai.com",
       "v4-fdl.kechuangai.com"
     ],
@@ -62,5 +63,5 @@
     "operation-input-preflight-v2"
   ],
   "schemaVersion": 2,
-  "version": "1.2.3"
+  "version": "1.2.4"
 }

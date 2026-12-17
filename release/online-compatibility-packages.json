@@ -829,6 +829,50 @@
           "sha256": "301e706b8b7f24089d0b27dbd7af93e230d44ebb9ac319099dcc01800f7abec3"
         }
       ]
+    },
+    {
+      "pluginId": "local.thirdparty.kling4-omni",
+      "version": "1.2.3",
+      "kind": "installable",
+      "validation": "sdk_package_and_install_envelope_validated",
+      "sourceManifest": "packages/cloud-adapters/kling4-omni/manifest.json",
+      "files": [
+        {
+          "path": "adapter-install.json",
+          "source": "artifacts/current/local.thirdparty.kling4-omni/1.2.3/adapter-install.json",
+          "sha256": "576e3d45ad31632cce9487702ff2509ca7df45873bc295eac49c5e5c76388dcd"
+        },
+        {
+          "path": "LICENSE",
+          "source": "artifacts/current/local.thirdparty.kling4-omni/1.2.3/LICENSE",
+          "sha256": "167618679a782bcde34af87d1f7c45afa2d11677d8c5d9f3ff540d4e5935a504"
+        },
+        {
+          "path": "model-presentation.json",
+          "source": "artifacts/current/local.thirdparty.kling4-omni/1.2.3/model-presentation.json",
+          "sha256": "5038d4ae004bf5be533d3006aa7ad693212374a2bb619afb7f8ce87d62f2a446"
+        },
+        {
+          "path": "package/adapter.wasm",
+          "source": "artifacts/current/local.thirdparty.kling4-omni/1.2.3/package/adapter.wasm",
+          "sha256": "ce6a90445ac79205b09aa648be1a9ccc7b8a117912471c4b635acdf21a138aac"
+        },
+        {
+          "path": "package/manifest.json",
+          "source": "artifacts/current/local.thirdparty.kling4-omni/1.2.3/package/manifest.json",
+          "sha256": "c7e8812a24c92e1612dd8261aca9e53cc8642193576fefe9db674d0d085d042a"
+        },
+        {
+          "path": "package/manifest.sha256",
+          "source": "artifacts/current/local.thirdparty.kling4-omni/1.2.3/package/manifest.sha256",
+          "sha256": "d7c0385db7f3176380879ecea5bb4353203bd1b68f5e16bb41d1f5a38e7d8509"
+        },
+        {
+          "path": "README.md",
+          "source": "artifacts/current/local.thirdparty.kling4-omni/1.2.3/README.md",
+          "sha256": "a8ac412467c9eeef2da2dde33be79cc60791bc392822c96c9879ad953c97ef35"
+        }
+      ]
     }
   ]
 }

@@ -1,0 +1,172 @@
+{
+  "schemaVersion": 1,
+  "kind": "isolatedHostPackageInstall",
+  "exitCode": 0,
+  "newInstallQualified": true,
+  "hostVersion": "0.6.1219",
+  "test": "real_online_first_install",
+  "sdkSourceCommit": "602e1cdbb0289d04d9296c2570b1e0228a8fb39c",
+  "pluginId": "local.thirdparty.kling4-omni",
+  "version": "1.2.4",
+  "targetZipSha256": "3e9f409818a2fcdf413f902dc8c95f9d46cb34c0c1c05057a0b6eb0865f80e96",
+  "targetZipBytes": 336941,
+  "firstInstallLogSha256": "7e44e5ecb32949a2a9d69588940507daeecfef973a70b9c00484a6a094dae8a8",
+  "excludedUpgrades": [
+    {
+      "sourceVersion": "1.0.0",
+      "reason": "ONLINE_UPDATE_CONTRACT_CHANGED",
+      "evidenceSha256": "653e0615bb55cf4cbe17921b5fed397ad73e1b32ecc4b3717f5248d54402adc1"
+    }
+  ],
+  "upgradeFrom": [
+    {
+      "version": "1.0.2",
+      "manifestSha256": "fd8cd0f73ff8d5bdd0e1755ecf0415d2678291c275eb73e98d4df8ecbbad5d28"
+    },
+    {
+      "version": "1.0.3",
+      "manifestSha256": "4299fd8aa1488b10bfef3243a52aecb67a534da47b473ac6e2cd9741c2dbf952"
+    },
+    {
+      "version": "1.1.0",
+      "manifestSha256": "73c6b0d866c0f657ebbffc175ea9e5b2c98b4f4bdd1db2220f3d4b52715bfa22"
+    },
+    {
+      "version": "1.2.0",
+      "manifestSha256": "d7072aac6c60454c0e4e3b04083889bf79a3201699beee0460b7d5d28bca11d0"
+    },
+    {
+      "version": "1.2.1",
+      "manifestSha256": "e2e39e4536c8ea62217d3c2f9536388ff4552e6bdee76515eb303de789655902"
+    },
+    {
+      "version": "1.2.2",
+      "manifestSha256": "ebe3f82e4e5f36adf5bfc09b8d3967cf7418db541e83a2d66ab34209e217e159"
+    },
+    {
+      "version": "1.2.3",
+      "manifestSha256": "c7e8812a24c92e1612dd8261aca9e53cc8642193576fefe9db674d0d085d042a"
+    }
+  ],
+  "installedUpgradeRuns": [
+    {
+      "kind": "installedSourceOnlineUpgrade",
+      "pluginId": "local.thirdparty.kling4-omni",
+      "sourceVersion": "1.0.2",
+      "sourceManifestSha256": "fd8cd0f73ff8d5bdd0e1755ecf0415d2678291c275eb73e98d4df8ecbbad5d28",
+      "targetVersion": "1.2.4",
+      "targetZipSha256": "3e9f409818a2fcdf413f902dc8c95f9d46cb34c0c1c05057a0b6eb0865f80e96",
+      "targetZipBytes": 336941,
+      "hostVersion": "0.6.1219",
+      "phase": "done",
+      "currentSelectionMigrated": true,
+      "indexSequence": 1,
+      "validatedHostRange": ">=0.6.1219",
+      "testBinarySha256": "f83ce57e9aca761d4b3fbc0d62195a131568336dec83d56b56f44983a285035f",
+      "hostExeSha256": "0c9cb8affd09ffb47f889af4b0496a04d93d2a8c310b5c679718388792befecf",
+      "evidenceSha256": "9229b24d7ff3c7caecf7941e0f68735e0eaa760339e6339e2b8929067cad0ffa"
+    },
+    {
+      "kind": "installedSourceOnlineUpgrade",
+      "pluginId": "local.thirdparty.kling4-omni",
+      "sourceVersion": "1.0.3",
+      "sourceManifestSha256": "4299fd8aa1488b10bfef3243a52aecb67a534da47b473ac6e2cd9741c2dbf952",
+      "targetVersion": "1.2.4",
+      "targetZipSha256": "3e9f409818a2fcdf413f902dc8c95f9d46cb34c0c1c05057a0b6eb0865f80e96",
+      "targetZipBytes": 336941,
+      "hostVersion": "0.6.1219",
+      "phase": "done",
+      "currentSelectionMigrated": true,
+      "indexSequence": 1,
+      "validatedHostRange": ">=0.6.1219",
+      "testBinarySha256": "f83ce57e9aca761d4b3fbc0d62195a131568336dec83d56b56f44983a285035f",
+      "hostExeSha256": "0c9cb8affd09ffb47f889af4b0496a04d93d2a8c310b5c679718388792befecf",
+      "evidenceSha256": "848183ff685571c208c5ae76ee6b413fa1c226534c0492048a171d75ad3db5e1"
+    },
+    {
+      "kind": "installedSourceOnlineUpgrade",
+      "pluginId": "local.thirdparty.kling4-omni",
+      "sourceVersion": "1.1.0",
+      "sourceManifestSha256": "73c6b0d866c0f657ebbffc175ea9e5b2c98b4f4bdd1db2220f3d4b52715bfa22",
+      "targetVersion": "1.2.4",
+      "targetZipSha256": "3e9f409818a2fcdf413f902dc8c95f9d46cb34c0c1c05057a0b6eb0865f80e96",
+      "targetZipBytes": 336941,
+      "hostVersion": "0.6.1219",
+      "phase": "done",
+      "currentSelectionMigrated": true,
+      "indexSequence": 1,
+      "validatedHostRange": ">=0.6.1219",
+      "testBinarySha256": "f83ce57e9aca761d4b3fbc0d62195a131568336dec83d56b56f44983a285035f",
+      "hostExeSha256": "0c9cb8affd09ffb47f889af4b0496a04d93d2a8c310b5c679718388792befecf",
+      "evidenceSha256": "0f595cda73dc4b18b339a2474abca71733095432f846f6e0c310bfddd7cb5344"
+    },
+    {
+      "kind": "installedSourceOnlineUpgrade",
+      "pluginId": "local.thirdparty.kling4-omni",
+      "sourceVersion": "1.2.0",
+      "sourceManifestSha256": "d7072aac6c60454c0e4e3b04083889bf79a3201699beee0460b7d5d28bca11d0",
+      "targetVersion": "1.2.4",
+      "targetZipSha256": "3e9f409818a2fcdf413f902dc8c95f9d46cb34c0c1c05057a0b6eb0865f80e96",
+      "targetZipBytes": 336941,
+      "hostVersion": "0.6.1219",
+      "phase": "done",
+      "currentSelectionMigrated": true,
+      "indexSequence": 1,
+      "validatedHostRange": ">=0.6.1219",
+      "testBinarySha256": "f83ce57e9aca761d4b3fbc0d62195a131568336dec83d56b56f44983a285035f",
+      "hostExeSha256": "0c9cb8affd09ffb47f889af4b0496a04d93d2a8c310b5c679718388792befecf",
+      "evidenceSha256": "e413956b222d7f7cb131f53fcbbe5fd4c449ca1b0d3d2508947afed635e6f7a3"
+    },
+    {
+      "kind": "installedSourceOnlineUpgrade",
+      "pluginId": "local.thirdparty.kling4-omni",
+      "sourceVersion": "1.2.1",
+      "sourceManifestSha256": "e2e39e4536c8ea62217d3c2f9536388ff4552e6bdee76515eb303de789655902",
+      "targetVersion": "1.2.4",
+      "targetZipSha256": "3e9f409818a2fcdf413f902dc8c95f9d46cb34c0c1c05057a0b6eb0865f80e96",
+      "targetZipBytes": 336941,
+      "hostVersion": "0.6.1219",
+      "phase": "done",
+      "currentSelectionMigrated": true,
+      "indexSequence": 1,
+      "validatedHostRange": ">=0.6.1219",
+      "testBinarySha256": "f83ce57e9aca761d4b3fbc0d62195a131568336dec83d56b56f44983a285035f",
+      "hostExeSha256": "0c9cb8affd09ffb47f889af4b0496a04d93d2a8c310b5c679718388792befecf",
+      "evidenceSha256": "e3961775f32b52e3fbd2248f1ae9a0d0c8a63371d12cd2cf0fe4cdf129fc13ef"
+    },
+    {
+      "kind": "installedSourceOnlineUpgrade",
+      "pluginId": "local.thirdparty.kling4-omni",
+      "sourceVersion": "1.2.2",
+      "sourceManifestSha256": "ebe3f82e4e5f36adf5bfc09b8d3967cf7418db541e83a2d66ab34209e217e159",
+      "targetVersion": "1.2.4",
+      "targetZipSha256": "3e9f409818a2fcdf413f902dc8c95f9d46cb34c0c1c05057a0b6eb0865f80e96",
+      "targetZipBytes": 336941,
+      "hostVersion": "0.6.1219",
+      "phase": "done",
+      "currentSelectionMigrated": true,
+      "indexSequence": 1,
+      "validatedHostRange": ">=0.6.1219",
+      "testBinarySha256": "f83ce57e9aca761d4b3fbc0d62195a131568336dec83d56b56f44983a285035f",
+      "hostExeSha256": "0c9cb8affd09ffb47f889af4b0496a04d93d2a8c310b5c679718388792befecf",
+      "evidenceSha256": "569a72427d0ab7bc4df397d913bdba26d74bd4ed06a8f9f0adee5529ee1243b4"
+    },
+    {
+      "kind": "installedSourceOnlineUpgrade",
+      "pluginId": "local.thirdparty.kling4-omni",
+      "sourceVersion": "1.2.3",
+      "sourceManifestSha256": "c7e8812a24c92e1612dd8261aca9e53cc8642193576fefe9db674d0d085d042a",
+      "targetVersion": "1.2.4",
+      "targetZipSha256": "3e9f409818a2fcdf413f902dc8c95f9d46cb34c0c1c05057a0b6eb0865f80e96",
+      "targetZipBytes": 336941,
+      "hostVersion": "0.6.1219",
+      "phase": "done",
+      "currentSelectionMigrated": true,
+      "indexSequence": 1,
+      "validatedHostRange": ">=0.6.1219",
+      "testBinarySha256": "f83ce57e9aca761d4b3fbc0d62195a131568336dec83d56b56f44983a285035f",
+      "hostExeSha256": "0c9cb8affd09ffb47f889af4b0496a04d93d2a8c310b5c679718388792befecf",
+      "evidenceSha256": "3251efb2114c450d08f438618e2952d87b36ab4a78465bdcc00970bd86f64bfc"
+    }
+  ]
+}

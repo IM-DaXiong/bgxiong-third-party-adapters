@@ -504,7 +504,7 @@ fn kling4_image_single_series_reference_and_long_image_work_end_to_end() {
                             "status": "succeeded",
                             "outputs": [
                                 {"type": "image", "url": "https://p4-fdl.klingai.com/out1.png?sig=synthetic"},
-                                {"type": "image", "image": {"url": "https://p2-kling.klingai.com/out2.png"}}
+                                {"type": "image", "image": {"url": "https://p2-fdl.klingai.com/out2.png?sig=synthetic"}}
                             ],
                             "billing": [{"amount": "1.5", "currency": "unit"}]
                         }]
