@@ -4,7 +4,6 @@
   "type": "object",
   "additionalProperties": false,
   "required": [
-    "messages",
     "parameters"
   ],
   "properties": {
@@ -62,6 +61,45 @@
           ]
         }
       }
+    },
+    "agentTurn": {
+      "type": "object",
+      "properties": {
+        "profile": {
+          "type": "string",
+          "const": "text-tools-v1"
+        },
+        "action": {
+          "type": "string",
+          "enum": [
+            "prepare",
+            "measure",
+            "invoke"
+          ]
+        },
+        "turnJson": {
+          "type": "string",
+          "minLength": 2
+        }
+      },
+      "required": [
+        "profile",
+        "action",
+        "turnJson"
+      ],
+      "additionalProperties": false
     }
-  }
+  },
+  "oneOf": [
+    {
+      "required": [
+        "messages"
+      ]
+    },
+    {
+      "required": [
+        "agentTurn"
+      ]
+    }
+  ]
 }

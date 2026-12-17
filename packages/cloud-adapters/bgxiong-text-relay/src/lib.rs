@@ -129,10 +129,33 @@ fn probe_model_catalog(
     }))
 }
 
+// Never convert an invalid tool request to plain chat, including on legacy quotes.
+fn submit_path(input: &Value) -> Result<&'static str, &'static str> {
+    let Some(record) = input.get("agentTurn") else {
+        return input["messages"].as_array().filter(|v| !v.is_empty())
+            .map(|_| "/completions").ok_or("INVALID_INPUT");
+    };
+    if input.get("messages").is_some() || record["action"] != "invoke" {
+        return Err("INVALID_INPUT");
+    }
+    let turn = bgx_adapter_v2_sdk::text_tools::decode_turn(record).map_err(|_| "INVALID_INPUT")?;
+    if !turn["system"].is_string()
+        || !turn["messages"].as_array().is_some_and(|v| !v.is_empty())
+        || !turn["tools"].is_array()
+        || turn.get("maxTokens").is_some_and(|n| {
+            !n.as_u64().is_some_and(|v| v > 0 && v <= i32::MAX as u64)
+                || input["parameters"].get("maxTokens").is_some_and(|limit| limit != n)
+        })
+    {
+        return Err("INVALID_INPUT");
+    }
+    Ok("/tools/submit")
+}
+
 fn contract_submission(submitted: &Value, input: &Value) -> Result<Value, &'static str> {
     let digest = submitted["requestDigest"].as_str().filter(|s| s.len() == 64 &&
         s.bytes().all(|b| b.is_ascii_hexdigit() && !b.is_ascii_uppercase())).ok_or("INVALID_INPUT")?;
-    if submitted["contractVersion"] != 2 || !input["messages"].is_array()
+    if submitted["contractVersion"] != 2
         || !input["parameters"].is_object() || input.as_object().map(|v| v.len()) != Some(2) {
         return Err("INVALID_INPUT");
     }
@@ -157,10 +180,7 @@ fn submit_complete(
     }
     let config = &payload["configuration"];
     let input = &payload["input"];
-    let messages = input["messages"].as_array().ok_or("INVALID_INPUT")?;
-    if messages.is_empty() {
-        return Err("INVALID_INPUT");
-    }
+    let path = submit_path(input)?;
     let submitted = &config["submission"];
     if submitted["modelId"] != model_id || submitted["clientRequestId"] != request.r#request_id {
         return Err("INVALID_INPUT");
@@ -168,7 +188,7 @@ fn submit_complete(
     let quote_id = submitted["quoteId"].as_str().ok_or("INVALID_INPUT")?;
     if submitted.get("contractVersion").is_some() || quote_id.starts_with("q2_") {
         let body = contract_submission(submitted, input)?;
-        let (status, receipt) = http(host, config, "POST", "/completions", Some(&body), 1048576)?;
+        let (status, receipt) = http(host, config, "POST", path, Some(&body), 1048576)?;
         if !(200..300).contains(&status) {
             return Err(if status == 402 && receipt["code"] == "INSUFFICIENT_CREDIT" {
                 "INSUFFICIENT_CREDIT"
@@ -184,6 +204,7 @@ fn submit_complete(
             "resumeToken":{"schemaVersion":1,"clientRequestId":request.r#request_id},"usage":null
         }));
     }
+    let messages = input["messages"].as_array().ok_or("INVALID_INPUT")?;
     let body = json!({
         "modelId": model_id,
         "quoteId": quote_id,

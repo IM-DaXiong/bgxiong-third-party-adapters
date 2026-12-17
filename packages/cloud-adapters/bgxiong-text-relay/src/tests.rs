@@ -102,3 +102,55 @@ fn charges_are_only_reported_after_settlement() {
         assert_eq!(data["credits"], expected);
     }
 }
+
+#[test]
+fn v2_tool_result_preserves_wire_and_never_falls_back_to_chat() {
+    let turn = json!({
+        "system":"read only","maxTokens":128,
+        "tools":[{"name":"resource_search","description":"search","input_schema":{"type":"object"}}],
+        "messages":[
+            {"role":"user","content":"lookup"},
+            {"role":"assistant","content":[{"type":"tool_use","id":"c1","name":"resource_search","input":{}}]},
+            {"role":"user","content":[{"type":"tool_result","tool_use_id":"c1","content":[{"type":"text","text":"s1"}]}]}
+        ]
+    });
+    let payload = json!({
+        "operationId":OP_COMPLETE,"operationVersion":1,"modelId":"m1",
+        "configuration":{"endpointBaseUrl":ORIGIN_PROD,"credentialRef":CREDENTIAL_REF,
+            "submission":{"modelId":"m1","quoteId":"q2_tools","clientRequestId":"r1",
+                "contractVersion":2,"requestDigest":"a".repeat(64)}},
+        "input":{"parameters":{"maxTokens":128},"agentTurn":{
+            "profile":"text-tools-v1","action":"invoke","turnJson":turn.to_string()}}
+    });
+    let request: Invocation = serde_json::from_value(json!({
+        "protocolVersion":2,"operation":"submit","profileId":"p1","capabilitySlot":"text",
+        "requestId":"r1","budgetMs":60000,"payloadJson":payload.to_string(),
+        "bindingId":"b1","negotiatedVersion":2,"enabledFeatures":[]
+    })).unwrap();
+    let mut host = Recorder::default();
+    let result = submit_complete(&mut host, &request, &payload).unwrap();
+    assert_eq!(result["kind"], "accepted");
+    assert_eq!(host.0[0]["url"], "https://www.bgxiong.com/client/ai-service/v1/text/tools/submit");
+    let bytes: Vec<u8> = serde_json::from_value(host.0[0]["body"]["bytes"].clone()).unwrap();
+    let wire: Value = serde_json::from_slice(&bytes).unwrap();
+    assert_eq!(wire["input"], payload["input"]);
+    for (path, value) in [
+        ("/input/agentTurn/action",json!("measure")),
+        ("/input/agentTurn/action",json!("prepare")),
+        ("/input/agentTurn/profile",json!("unknown")),
+        ("/input/agentTurn/turnJson",json!("{}")),
+        ("/input/parameters/maxTokens",json!(64)),
+        ("/configuration/submission/contractVersion",json!(1)),
+    ] {
+        let mut invalid = payload.clone();
+        *invalid.pointer_mut(path).unwrap() = value;
+        assert_eq!(submit_complete(&mut host, &request, &invalid), Err("INVALID_INPUT"));
+    }
+    let mut mixed = payload.clone();
+    mixed["input"]["messages"] = json!([{"role":"user","content":"hi"}]);
+    assert_eq!(submit_complete(&mut host, &request, &mixed), Err("INVALID_INPUT"));
+    let mut legacy = payload;
+    legacy["configuration"]["submission"] = json!({"modelId":"m1","clientRequestId":"r1","quoteId":"q1"});
+    assert_eq!(submit_complete(&mut host, &request, &legacy), Err("INVALID_INPUT"));
+    assert_eq!(host.0.len(), 1);
+}
