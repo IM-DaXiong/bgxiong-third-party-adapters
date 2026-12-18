@@ -1,5 +1,5 @@
 #![cfg_attr(target_arch = "wasm32", no_std)]
-//! local.bgx.comfy-qwen-image-21-i2i-bf16: one native ComfyUI Qwen Image 2.1 single-image edit variant.
+//! local.bgx.comfy-qwen-image-21-i2i-bf16: ComfyUI Qwen Image 2.1 ordered multi-reference editing.
 //! Uses the native Export (API) result; provenance and the single-image derivative are in SOURCE.json.
 //! Platform/node/HTTP semantics stay inside this package. No application source is required.
 extern crate alloc;
@@ -14,13 +14,16 @@ use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 
 const PLUGIN_ID: &str = "local.bgx.comfy-qwen-image-21-i2i-bf16";
+const MAX_REFERENCES: usize = 16;
+const INT8_OPERATION: &str = "local.bgx.comfy-qwen-image-21-i2i-bf16/qwen-i2i-int8";
+const INT8_MODEL: &str = "qwen-image-2.1-edit-int8";
+// Preserve the original BF16 selection identity across upgrades.
 const MODEL_ID: &str = "qwen-image-2.1-single-edit";
 const OPERATION: &str = "local.bgx.comfy-qwen-image-21-i2i-bf16/qwen-i2i";
-/// Native ComfyUI Export (API) graph; exact file digest is recorded in SOURCE.json.
+/// Direct-prompt graph derived from ComfyUI Export (API); exact file digest is recorded in SOURCE.json.
 const GRAPH: &str = include_str!("workflow-api.json");
-const PROMPT_NODE: &str = "459:484"; // ComfySwitchNode(switch=false).on_false feeds the text encoder
-const PROMPT_KEY: &str = "on_false";
-const REWRITE_NODE: &str = "459:500"; // TextGenerate prompt kept identical (disabled branch)
+const PROMPT_NODE: &str = "459:474";
+const PROMPT_KEY: &str = "prompt";
 const SEED_NODE: &str = "459:458"; // KSampler
 const OUTPUT_NODE: &str = "461"; // SaveImageAdvanced
 const MAX_PROMPT: usize = 8000;
@@ -87,25 +90,32 @@ fn capabilities() -> Value {
     let output = schema("output", OUTPUT_SCHEMA);
     let config = schema("config", CONFIG_SCHEMA);
     let resume = schema("resume", RESUME_SCHEMA);
-    json!({"schemaVersion":2,"pluginId":PLUGIN_ID,"pluginVersion":env!("CARGO_PKG_VERSION"),"capabilityContracts":[{
-        "schemaVersion":2,"localId":"qwen-i2i","capabilityKey":"image.generate","transportSlot":"image","modelIds":[MODEL_ID],
-        "configurationSchema":{"id":"config","digest":config["digest"]},
-        "operations":[{"id":OPERATION,"version":1,"label":"千问-Image-2.1 单图编辑-BF16",
-            "inputSchema":{"id":"input","digest":input["digest"]},"outputSchema":{"id":"output","digest":output["digest"]},
-            "resumeSchema":{"id":"resume","digest":resume["digest"]},
-            "uiSchema":{"controls":[
-                {"fieldPointer":"/referenceImages","widget":"repeat","label":"Reference image","description":"One original image; required","group":"Input"},
-                {"fieldPointer":"/prompt","widget":"multiline","label":"Prompt","description":"","group":"Input"},
-                {"fieldPointer":"/seed","widget":"number","label":"Seed","description":"","group":"Input"},
-                {"fieldPointer":"/width","widget":"number","label":"Width","description":"","group":"Input"},
-                {"fieldPointer":"/height","widget":"number","label":"Height","description":"","group":"Input"},
-                {"fieldPointer":"/negativePrompt","widget":"multiline","label":"Negative prompt","description":"","group":"Input"},
-                {"fieldPointer":"/advanced/steps","widget":"number","label":"Steps","description":"","group":"Advanced"}]},
-            "mediaSlots":[{"role":"referenceImages","inputPointer":"/referenceImages","mediaKind":"image","minCount":1,"maxCount":1}],
-            "execution":{"mode":"asynchronous","streaming":false,"cancellation":"unsupported","resumable":true,"remoteIdempotency":false},
-            "outputSlots":[{"role":"artifact","kind":"image","minCount":1,"maxCount":1}]}],
-        "schemas":[input,output,config,resume]
-    }]})
+    let contract = |local: &str, model: &str, operation: &str, label: &str| {
+        json!({
+            "schemaVersion":2,"localId":local,"capabilityKey":"image.generate","transportSlot":"image","modelIds":[model],
+            "configurationSchema":{"id":"config","digest":config["digest"]},
+            "operations":[{"id":operation,"version":1,"label":label,
+                "inputSchema":{"id":"input","digest":input["digest"]},"outputSchema":{"id":"output","digest":output["digest"]},
+                "resumeSchema":{"id":"resume","digest":resume["digest"]},
+                "uiSchema":{"controls":[
+                    {"fieldPointer":"/referenceImages","widget":"repeat","label":"参考图","description":"按顺序提供 1–16 张图片","group":"Input"},
+                    {"fieldPointer":"/prompt","widget":"multiline","label":"Prompt","description":"","group":"Input"},
+                    {"fieldPointer":"/seed","widget":"number","label":"Seed","description":"","group":"Input"},
+                    {"fieldPointer":"/width","widget":"number","label":"Width","description":"","group":"Input"},
+                    {"fieldPointer":"/height","widget":"number","label":"Height","description":"","group":"Input"},
+                    {"fieldPointer":"/negativePrompt","widget":"multiline","label":"Negative prompt","description":"","group":"Input"},
+                    {"fieldPointer":"/advanced/steps","widget":"number","label":"Steps","description":"","group":"Advanced"}]},
+                "mediaSlots":[{"role":"referenceImages","inputPointer":"/referenceImages","mediaKind":"image","minCount":1,"maxCount":MAX_REFERENCES}],
+                "execution":{"mode":"asynchronous","streaming":false,"cancellation":"unsupported","resumable":true,"remoteIdempotency":false},
+                "outputSlots":[{"role":"artifact","kind":"image","minCount":1,"maxCount":1}]}],
+            "schemas":[input,output,config,resume]
+        })
+    };
+    json!({"schemaVersion":2,"pluginId":PLUGIN_ID,"pluginVersion":env!("CARGO_PKG_VERSION"),
+    "capabilityContracts":[
+        contract("qwen-i2i", MODEL_ID, OPERATION, "千问 Image 2.1 BF16 · 图生图"),
+        contract("qwen-i2i-int8", INT8_MODEL, INT8_OPERATION, "千问 Image 2.1 INT8 · 图生图")
+    ]})
 }
 fn base(config: &Value) -> Outcome<String> {
     let b = text(config, "endpointBaseUrl")
@@ -186,11 +196,8 @@ fn probe(h: &mut dyn Host, p: &Value, budget: u64) -> Outcome<Value> {
     }
 }
 /// Validates all mapped inputs before any network effect.
-fn build_graph(input: &Value, reference_name: &str) -> Outcome<Value> {
-    reference_id(input)?;
-    if reference_name.is_empty() {
-        return Err(fail("INVALID_INPUT", "Uploaded reference name is required"));
-    }
+fn build_graph(input: &Value, int8: bool) -> Outcome<Value> {
+    let count = reference_ids(input)?.len();
     let obj = input
         .as_object()
         .ok_or_else(|| fail("INVALID_INPUT", "input must be an object"))?;
@@ -260,11 +267,7 @@ fn build_graph(input: &Value, reference_name: &str) -> Outcome<Value> {
         ));
     }
     let mut g: Value = serde_json::from_str(GRAPH).expect("frozen graph");
-    for (node, key) in [
-        (PROMPT_NODE, PROMPT_KEY),
-        (REWRITE_NODE, "prompt"),
-        (SEED_NODE, "seed"),
-    ] {
+    for (node, key) in [(PROMPT_NODE, PROMPT_KEY), (SEED_NODE, "seed")] {
         if g[node]["inputs"].get(key).is_none() {
             return Err(fail(
                 "INTERNAL_ERROR",
@@ -273,47 +276,97 @@ fn build_graph(input: &Value, reference_name: &str) -> Outcome<Value> {
         }
     }
     g[PROMPT_NODE]["inputs"][PROMPT_KEY] = json!(prompt);
-    g[REWRITE_NODE]["inputs"]["prompt"] = json!(prompt);
     g[SEED_NODE]["inputs"]["seed"] = json!(seed);
     g["459:456"]["inputs"]["width"] = json!(width);
     g["459:456"]["inputs"]["height"] = json!(height);
     g[SEED_NODE]["inputs"]["steps"] = json!(steps);
     g["459:474"]["inputs"]["negative_prompt"] = json!(negative);
-    g["470"]["inputs"]["image"] = json!(reference_name);
+    if int8 {
+        g["459:453"]["inputs"]["clip_name"] = json!("qwen3vl_8b_int8_convrot.safetensors");
+    }
+    // TextEncodeQwenImage21 consumes image_1, image_2, ... in numeric order.
+    for index in 0..count {
+        let node = image_node(index);
+        g[&node] = json!({"class_type":"LoadImage","inputs":{}});
+        g["459:474"]["inputs"][format!("images.image_{}", index + 1)] = json!([node, 0]);
+    }
     g["459:468"]["inputs"]["switch"] = json!(true);
     Ok(g)
 }
-fn reference_id(input: &Value) -> Outcome<&str> {
+fn image_node(index: usize) -> String {
+    if index == 0 {
+        "470".into()
+    } else {
+        (500 + index).to_string()
+    }
+}
+fn reference_ids(input: &Value) -> Outcome<Vec<&str>> {
     let refs = input["referenceImages"]
         .as_array()
-        .filter(|r| r.len() == 1)
-        .ok_or_else(|| fail("INVALID_INPUT", "Exactly one original image is required"))?;
-    let object = refs[0]
-        .as_object()
-        .filter(|r| r.len() == 1)
-        .ok_or_else(|| fail("INVALID_INPUT", "Reference must contain only mediaId"))?;
-    object
-        .get("mediaId")
-        .and_then(Value::as_str)
-        .filter(|s| !s.is_empty())
-        .ok_or_else(|| fail("INVALID_INPUT", "Reference mediaId is required"))
+        .filter(|r| (1..=MAX_REFERENCES).contains(&r.len()))
+        .ok_or_else(|| fail("INVALID_INPUT", "Provide 1 to 16 ordered original images"))?;
+    let mut ids = Vec::new();
+    for reference in refs {
+        let object = reference
+            .as_object()
+            .filter(|r| r.len() == 1)
+            .ok_or_else(|| fail("INVALID_INPUT", "Reference must contain only mediaId"))?;
+        let id = object
+            .get("mediaId")
+            .and_then(Value::as_str)
+            .filter(|s| !s.trim().is_empty())
+            .ok_or_else(|| fail("INVALID_INPUT", "Reference mediaId is required"))?;
+        if ids.contains(&id) {
+            return Err(fail(
+                "INVALID_INPUT",
+                "Each reference needs its own media identity",
+            ));
+        }
+        ids.push(id);
+    }
+    Ok(ids)
 }
-fn upload_reference(h: &mut dyn Host, p: &Value, budget: u64) -> Outcome<String> {
-    let id = reference_id(&p["input"])?;
+/// Verify the complete lease set before the first upload. Input order alone determines roles.
+fn reference_media<'a>(p: &'a Value, ids: &[&str]) -> Outcome<Vec<&'a Value>> {
     let media = p["media"]
         .as_array()
-        .filter(|m| m.len() == 1)
-        .and_then(|m| m.iter().find(|m| m["id"] == id && m["kind"] == "image"))
-        .ok_or_else(|| {
-            fail(
-                "INVALID_INPUT",
-                "The referenced original image has no matching media lease",
-            )
-        })?;
+        .filter(|m| m.len() == ids.len())
+        .ok_or_else(|| fail("INVALID_INPUT", "Every reference requires a media lease"))?;
+    ids.iter()
+        .map(|id| {
+            let matching: Vec<_> = media
+                .iter()
+                .filter(|m| m["id"] == *id && m["kind"] == "image")
+                .collect();
+            if matching.len() != 1 {
+                return Err(fail(
+                    "INVALID_INPUT",
+                    "An original image has no unique matching lease",
+                ));
+            }
+            let item = matching[0];
+            for key in ["fileName", "handle", "mime"] {
+                if text(item, key)?.is_empty() {
+                    return Err(fail(
+                        "INVALID_INPUT",
+                        "Original lease metadata is incomplete",
+                    ));
+                }
+            }
+            Ok(item)
+        })
+        .collect()
+}
+fn upload_reference(
+    h: &mut dyn Host,
+    configuration: &Value,
+    media: &Value,
+    budget: u64,
+) -> Outcome<String> {
     let body = json!({"kind":"multipart","parts":[
         {"kind":"file","name":"image","fileName":text(media,"fileName")?,"handle":text(media,"handle")?,"mime":text(media,"mime")?},
         {"kind":"field","name":"type","value":"input"}]});
-    let args = json!({"plan":{"method":"POST","url":format!("{}/upload/image",base(&p["configuration"])?),
+    let args = json!({"plan":{"method":"POST","url":format!("{}/upload/image",base(configuration)?),
         "headers":[],"generatedHeaders":[],"body":body,"sink":{"kind":"buffer","maxBytes":policy("maxBufferedHttpBytes")},"timeoutMs":budget},"credential":null});
     let response = port(h, "host-http.execute", args).map_err(|_| {
         fail(
@@ -363,14 +416,19 @@ fn persist_accepted(h: &mut dyn Host, request: &Invocation, accepted: &Value) ->
     Ok(())
 }
 fn submit(h: &mut dyn Host, request: &Invocation, p: &Value) -> Outcome<Value> {
-    if text(p, "operationId")? != OPERATION || text(p, "modelId")? != MODEL_ID {
-        return Err(fail("INVALID_INPUT", "Unknown operation or model"));
-    }
-    // Validate every confirmed value before the first upload, then bind the returned file to image_1.
-    let mut graph = build_graph(&p["input"], "pending-upload")?;
-    let uploaded = upload_reference(h, p, request.r#budget_ms)?;
-    graph["470"]["inputs"]["image"] = json!(uploaded);
+    let int8 = match (text(p, "operationId")?, text(p, "modelId")?) {
+        (OPERATION, MODEL_ID) => false,
+        (INT8_OPERATION, INT8_MODEL) => true,
+        _ => return Err(fail("INVALID_INPUT", "Unknown operation or model")),
+    };
+    let mut graph = build_graph(&p["input"], int8)?;
+    let ids = reference_ids(&p["input"])?;
+    let media = reference_media(p, &ids)?;
     let url = format!("{}/prompt", base(&p["configuration"])?);
+    for (index, item) in media.into_iter().enumerate() {
+        let name = upload_reference(h, &p["configuration"], item, request.r#budget_ms)?;
+        graph[image_node(index)]["inputs"]["image"] = json!(name);
+    }
     let body = json!({"prompt":graph,"client_id":request.r#request_id});
     // Exactly one POST; any transport loss or unreadable reply is ACCEPTANCE_UNKNOWN (never resubmitted).
     let r = http(
@@ -518,7 +576,10 @@ fn download(
             Some("PERMISSION_DENIED") => "PERMISSION_DENIED",
             _ => "RESOURCE_UNAVAILABLE",
         };
-        fail(code, "A managed host operation failed; no retry was attempted")
+        fail(
+            code,
+            "A managed host operation failed; no retry was attempted",
+        )
     })?;
     let Some((w, hgt)) = png_dims(&head) else {
         return Err(fail(
@@ -543,7 +604,7 @@ fn download(
     )
 }
 fn query(h: &mut dyn Host, request: &Invocation, p: &Value) -> Outcome<Value> {
-    if text(p, "operationId")? != OPERATION {
+    if !matches!(text(p, "operationId")?, OPERATION | INT8_OPERATION) {
         return Err(fail("INVALID_INPUT", "Unknown operation"));
     }
     let base = base(&p["configuration"])?;
@@ -666,14 +727,14 @@ mod tests {
     #[test]
     fn graph_maps_confirmed_image_inputs() {
         let original: Value = serde_json::from_str(GRAPH).unwrap();
-        let g = build_graph(&input(), "leased-original.png").ok().unwrap();
+        let g = build_graph(&input(), false).ok().unwrap();
         assert_eq!(g[PROMPT_NODE]["inputs"][PROMPT_KEY], "make the book red");
         assert_eq!(g[SEED_NODE]["inputs"]["seed"], 7);
         assert_eq!(g[SEED_NODE]["inputs"]["steps"], 12);
         assert_eq!(g["459:456"]["inputs"]["width"], 768);
         assert_eq!(g["459:456"]["inputs"]["height"], 512);
         assert_eq!(g["459:474"]["inputs"]["negative_prompt"], "blurry");
-        assert_eq!(g["470"]["inputs"]["image"], "leased-original.png");
+        assert!(g["470"]["inputs"].get("image").is_none());
         assert_eq!(g["459:474"]["inputs"]["images.image_1"], json!(["470", 0]));
         assert!(g["459:474"]["inputs"].get("images.image_2").is_none());
         for node in ["459:451", "459:453", "459:454", OUTPUT_NODE] {
@@ -684,7 +745,7 @@ mod tests {
     fn invalid_inputs_rejected_before_network() {
         for (key, value) in [
             ("referenceImages", json!([])),
-            ("referenceImages", json!([{"mediaId":"a"},{"mediaId":"b"}])),
+            ("referenceImages", json!([{"mediaId":"a"},{"mediaId":"a"}])),
             ("prompt", json!("")),
             ("seed", json!(-1)),
             ("width", json!(513)),
@@ -694,18 +755,145 @@ mod tests {
         ] {
             let mut bad = input();
             bad[key] = value;
-            assert!(build_graph(&bad, "leased-original.png").is_err(), "{key}");
+            assert!(build_graph(&bad, false).is_err(), "{key}");
         }
         let mut bad = input();
         bad["unknown"] = json!(1);
-        assert!(build_graph(&bad, "leased-original.png").is_err());
+        assert!(build_graph(&bad, false).is_err());
     }
     #[test]
     fn missing_original_never_becomes_text_to_image() {
         let mut value = input();
         value.as_object_mut().unwrap().remove("referenceImages");
-        assert!(build_graph(&value, "leased-original.png").is_err());
+        assert!(build_graph(&value, false).is_err());
     }
+    #[derive(Default)]
+    struct MockHost {
+        uploads: Vec<String>,
+        prompts: Vec<Value>,
+    }
+    impl Host for MockHost {
+        fn call(
+            &mut self,
+            call: bgx_adapter_v2_sdk::HostPortCallV2,
+        ) -> Result<Value, host::HostError> {
+            let v = serde_json::to_value(call).unwrap();
+            let data = match v["method"].as_str().unwrap() {
+                "host-checkpoint.read" => return Ok(json!({"revision":"1","valueJson":"{}"})),
+                "host-checkpoint.write" => return Ok(json!({})),
+                "host-http.execute" => {
+                    let plan = &v["args"]["plan"];
+                    match plan["url"].as_str().unwrap() {
+                        "http://127.0.0.1:8188/upload/image" => {
+                            let file = &plan["body"]["parts"][0];
+                            self.uploads.push(file["handle"].as_str().unwrap().into());
+                            json!({"name":file["fileName"], "subfolder":"input"})
+                        }
+                        "http://127.0.0.1:8188/prompt" => {
+                            let bytes: Vec<u8> =
+                                serde_json::from_value(plan["body"]["bytes"].clone()).unwrap();
+                            self.prompts.push(
+                                serde_json::from_slice::<Value>(&bytes).unwrap()["prompt"].clone(),
+                            );
+                            json!({"prompt_id":"task-1","node_errors":{}})
+                        }
+                        url => panic!("unexpected url {url}"),
+                    }
+                }
+                method => panic!("unexpected host call {method}"),
+            };
+            Ok(json!({"status":200,"payload":{"bytes":serde_json::to_vec(&data).unwrap()}}))
+        }
+    }
+
+    fn request() -> Invocation {
+        serde_json::from_value(
+            json!({"protocolVersion":2,"operation":"submit","profileId":"test",
+            "capabilitySlot":"image","requestId":"test","budgetMs":60000,"payloadJson":"{}",
+            "bindingId":"test","negotiatedVersion":2,"enabledFeatures":[]}),
+        )
+        .unwrap()
+    }
+    fn payload(n: usize, int8: bool) -> Value {
+        let mut fields = input();
+        fields["referenceImages"] = json!((1..=n)
+            .map(|i| json!({"mediaId":format!("id-{i}")}))
+            .collect::<Vec<_>>());
+        fields["prompt"] = json!("  图1作为底图，图10作为参考。\n保留标牌「ABC」。  ");
+        let media = (1..=n)
+            .rev()
+            .map(|i| {
+                json!({"id":format!("id-{i}"),"kind":"image","handle":format!("handle-{i}"),
+            "mime":"image/png","fileName":format!("{i}.png")})
+            })
+            .collect::<Vec<_>>();
+        json!({"input":fields,"operationId":if int8 { INT8_OPERATION } else { OPERATION },
+            "modelId":if int8 { INT8_MODEL } else { MODEL_ID },"media":media,
+            "configuration":{"endpointBaseUrl":"http://127.0.0.1:8188"}})
+    }
+
+    #[test]
+    fn both_encoders_upload_in_request_order_and_send_the_exact_prompt_once() {
+        for int8 in [false, true] {
+            for n in [1, 2, 9, 10, 16] {
+                let mut h = MockHost::default();
+                let p = payload(n, int8);
+                assert!(submit(&mut h, &request(), &p).is_ok(), "{n}");
+                assert_eq!(h.prompts.len(), 1);
+                let g = &h.prompts[0];
+                assert_eq!(g[PROMPT_NODE]["inputs"]["prompt"], p["input"]["prompt"]);
+                assert!(!g.to_string().contains("TextGenerate"));
+                assert!(!g.to_string().contains("pe_i2i"));
+                assert_eq!(
+                    g["459:453"]["inputs"]["clip_name"],
+                    if int8 {
+                        "qwen3vl_8b_int8_convrot.safetensors"
+                    } else {
+                        "qwen3vl_8b_bf16.safetensors"
+                    }
+                );
+                assert_eq!(h.uploads.len(), n);
+                assert_eq!(
+                    g.as_object()
+                        .unwrap()
+                        .values()
+                        .filter(|node| node["class_type"] == "LoadImage")
+                        .count(),
+                    n
+                );
+                for i in 1..=n {
+                    assert_eq!(h.uploads[i - 1], format!("handle-{i}"));
+                    let node = &g[PROMPT_NODE]["inputs"][format!("images.image_{i}")][0];
+                    assert_eq!(
+                        g[node.as_str().unwrap()]["inputs"]["image"],
+                        format!("input/{i}.png")
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn reject_before_uploading_if_selection_or_last_lease_is_invalid() {
+        let mut missing = payload(10, true);
+        missing["media"][0]["handle"] = json!("");
+        let mut wrong = payload(1, true);
+        wrong["operationId"] = json!(OPERATION);
+        let mut duplicate = payload(2, false);
+        duplicate["input"]["referenceImages"][1]["mediaId"] = json!("id-1");
+        for p in [
+            payload(0, false),
+            payload(17, true),
+            wrong,
+            missing,
+            duplicate,
+        ] {
+            let mut h = MockHost::default();
+            assert!(submit(&mut h, &request(), &p).is_err());
+            assert!(h.uploads.is_empty() && h.prompts.is_empty());
+        }
+    }
+
     #[test]
     fn png_header_matches_real_dimensions() {
         let mut b = vec![0x89, b'P', b'N', b'G', 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 13];

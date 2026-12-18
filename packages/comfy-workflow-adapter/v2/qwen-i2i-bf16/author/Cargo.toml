@@ -4,7 +4,7 @@ exclude = ["vendor-sdk/sdk/rust"]
 
 [package]
 name = "bgx-comfy-qwen-i2i-bf16"
-version = "1.0.0"
+version = "1.1.0"
 edition = "2021"
 license = "LicenseRef-Proprietary"
 publish = false
