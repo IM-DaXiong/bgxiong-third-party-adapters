@@ -2171,55 +2171,55 @@
     },
     {
       "pluginId": "local.bgx.comfy-qwen-image-21-i2i-bf16",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "kind": "installable",
-      "validation": "bf16_text_encoder_installable_from_qwen_i2i_source",
+      "validation": "sdk_package_and_install_envelope_validated",
       "sourceManifest": "packages/comfy-workflow-adapter/v2/qwen-i2i-bf16/author/manifest.json",
       "files": [
         {
           "path": "adapter-install.json",
-          "source": "artifacts/current/local.bgx.comfy-qwen-image-21-i2i-bf16/1.0.0/adapter-install.json",
-          "sha256": "6a9c2ca8964ebd46fb17add60376f089214971cfd3db530027b91989c70fedb5"
+          "source": "artifacts/current/local.bgx.comfy-qwen-image-21-i2i-bf16/1.1.0/adapter-install.json",
+          "sha256": "3dd5b40856b7eeaf51ce57a2a6a1ca14881723af5bd2c92754dae453c23ca2c0"
         },
         {
           "path": "companion/SOURCE.json",
-          "source": "artifacts/current/local.bgx.comfy-qwen-image-21-i2i-bf16/1.0.0/companion/SOURCE.json",
-          "sha256": "24de7b5c5690b7ef51b07853077de07db75366387681568a9c3727eacd6ab1ec"
+          "source": "artifacts/current/local.bgx.comfy-qwen-image-21-i2i-bf16/1.1.0/companion/SOURCE.json",
+          "sha256": "97a0347150762409905ac359f83cfafc5a6fad2b8828981870fa2f5d76ed1b56"
         },
         {
           "path": "companion/workflows/qwen_image_21_i2i_api.json",
-          "source": "artifacts/current/local.bgx.comfy-qwen-image-21-i2i-bf16/1.0.0/companion/workflows/qwen_image_21_i2i_api.json",
-          "sha256": "700b7fa89fe3b4cebae12e0f1c502bea770a8143746dc2fbf214d9c6926c6b72"
+          "source": "artifacts/current/local.bgx.comfy-qwen-image-21-i2i-bf16/1.1.0/companion/workflows/qwen_image_21_i2i_api.json",
+          "sha256": "7b1380c7e5b071b96eb747029a562c5a7aec159c4b903073677cd575c2f14eb8"
         },
         {
           "path": "LICENSE",
-          "source": "artifacts/current/local.bgx.comfy-qwen-image-21-i2i-bf16/1.0.0/LICENSE",
+          "source": "artifacts/current/local.bgx.comfy-qwen-image-21-i2i-bf16/1.1.0/LICENSE",
           "sha256": "167618679a782bcde34af87d1f7c45afa2d11677d8c5d9f3ff540d4e5935a504"
         },
         {
           "path": "package/adapter.wasm",
-          "source": "artifacts/current/local.bgx.comfy-qwen-image-21-i2i-bf16/1.0.0/package/adapter.wasm",
-          "sha256": "bcfd1468ab8755067b75db37975a1ba3db65bb4ccee39d5dadb41e84069ff68e"
+          "source": "artifacts/current/local.bgx.comfy-qwen-image-21-i2i-bf16/1.1.0/package/adapter.wasm",
+          "sha256": "f8029cabb7c26f8acaaa477645c3df6b1a4f559af5630684050c3b11b64ae5a3"
         },
         {
           "path": "package/manifest.json",
-          "source": "artifacts/current/local.bgx.comfy-qwen-image-21-i2i-bf16/1.0.0/package/manifest.json",
-          "sha256": "2806d5afd57ecb13136d1d662a64910709674a375cdbe392278e61f211eb69d5"
+          "source": "artifacts/current/local.bgx.comfy-qwen-image-21-i2i-bf16/1.1.0/package/manifest.json",
+          "sha256": "bad889bf5b90a57a4ff16d4a1f2e82a384c6ee67bca57f7e376e0d4b2de0ddee"
         },
         {
           "path": "package/manifest.sha256",
-          "source": "artifacts/current/local.bgx.comfy-qwen-image-21-i2i-bf16/1.0.0/package/manifest.sha256",
-          "sha256": "c9d5e96a3fbd6d2710c2737f1d3f798d04821264adb68a742e5261ffe128341e"
+          "source": "artifacts/current/local.bgx.comfy-qwen-image-21-i2i-bf16/1.1.0/package/manifest.sha256",
+          "sha256": "d3acaad96665341bbd09e60fea8ff31a4741140d05b530af5ccd95bdb6b4c6c3"
         },
         {
           "path": "README.txt",
-          "source": "artifacts/current/local.bgx.comfy-qwen-image-21-i2i-bf16/1.0.0/README.txt",
-          "sha256": "9d86910d2defded0ca3649a798797988559915b09cac27170041c274c3122675"
+          "source": "artifacts/current/local.bgx.comfy-qwen-image-21-i2i-bf16/1.1.0/README.txt",
+          "sha256": "81ff72e6957130831a500c0cd82e9bf7a6cd498c406ccc33081528f0db1f0cca"
         },
         {
           "path": "SHA256SUMS",
-          "source": "artifacts/current/local.bgx.comfy-qwen-image-21-i2i-bf16/1.0.0/SHA256SUMS",
-          "sha256": "97a8e484606b122e3cc731ad1012fcce2a5e67c988b9047ebdb5d9975423d004"
+          "source": "artifacts/current/local.bgx.comfy-qwen-image-21-i2i-bf16/1.1.0/SHA256SUMS",
+          "sha256": "cc2d9685d2a9a95b0e1ef2c4e7525b0ad817270a32f54bd0f5a6f8d6c4cbbebd"
         }
       ]
     },
