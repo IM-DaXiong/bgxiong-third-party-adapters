@@ -235,10 +235,11 @@ fn upload_reference(
         {"kind":"field","name":"type","value":"input"}]});
     let args = json!({"plan":{"method":"POST","url":format!("{}/upload/image",base(&p["configuration"])?),
         "headers":[],"generatedHeaders":[],"body":body,"sink":{"kind":"buffer","maxBytes":policy("maxBufferedHttpBytes")},"timeoutMs":budget},"credential":null});
-    let response = port(h, "host-http.execute", args).map_err(|_| {
+    // No prompt has been sent during staging. A denied upload cannot represent an accepted job.
+    let response = port(h, "host-http.execute", args).map_err(|err| {
         fail(
-            "ACCEPTANCE_UNKNOWN",
-            "Upload response was lost; no retry was attempted",
+            err.code,
+            "无法上传原图或驱动音频，请核对 ComfyUI 服务地址和访问权限。",
         )
     })?;
     let value = buffered_json(&response).ok_or_else(malformed)?;
@@ -301,7 +302,10 @@ fn submit(h: &mut dyn Host, request: &Invocation, p: &Value) -> Outcome<Value> {
         json!({"kind":"buffer","maxBytes":policy("maxBufferedHttpBytes")}),
         request.r#budget_ms,
     )
-    .map_err(|_| {
+    .map_err(|err| {
+        if matches!(err.code, "PERMISSION_DENIED" | "INVALID_INPUT") {
+            return err;
+        }
         fail(
             "ACCEPTANCE_UNKNOWN",
             "Submit response was lost or interrupted; do not resubmit",

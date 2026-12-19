@@ -1,4 +1,4 @@
-# EchoV3 Flash 0.1.0
+# EchoV3 Flash 0.1.1
 
 使用已配置 EchoMimic V3 Flash、Wan VAE、CLIP 及 CLIP Vision 的 ComfyUI 服务。安装时关联服务。本包不含模型和自定义节点。
 

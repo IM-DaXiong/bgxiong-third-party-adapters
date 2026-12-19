@@ -199,6 +199,28 @@ class Sdk:
         else:
             raise AssertionError("stale preparation accepted")
         assert server.requests == [] and not server.graph
+        original_package = self.package
+        tampered = self.root / 'tampered'
+        shutil.copytree(original_package, tampered)
+        with (tampered / 'adapter.wasm').open('ab') as f:
+            f.write(b"tamper")
+        for mode in ("missing", "tamper", "denied", "worker-missing"):
+            self.package = {"missing": self.root / "missing", "tamper": tampered}.get(mode,original_package)
+            original_network = self.host["network"]["origins"]
+            if mode == "denied": self.host["network"]["origins"] = []
+            runtime = self.sdk
+            if mode == "worker-missing": self.sdk = self.root / "empty-worker"
+            try:
+                self.invoke("submit", case+"-"+mode, payload, staged)
+            except RuntimeError as err:
+                assert "ACCEPTANCE_UNKNOWN" not in str(err), err
+            else:
+                raise AssertionError("unsafe acceptance: "+mode)
+            finally:
+                self.sdk = runtime
+                self.package = original_package
+                self.host["network"]["origins"] = original_network
+            assert server.requests == [], server.requests
         accepted = self.invoke("submit", case, payload, staged)
         assert accepted["kind"] == "accepted" and accepted["vendorTaskId"] == case
         g = server.graph
