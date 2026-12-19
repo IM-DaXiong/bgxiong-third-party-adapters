@@ -75,7 +75,7 @@ fn cancellation_never_interrupts_a_running_or_unrelated_prompt() {
     let queue = json!({"queue_running":[[0,"job",{},{"client_id":"mine"}]],"queue_pending":[[1,"job",{},{"client_id":"other"}]]});
     assert!(!owned_pending(&queue, &p));
     assert!(owned_pending(
-        &json!({"queue_pending":[[1,"job",{},{"client_id":"mine"}]]}),
+        &json!({"queue_running":[],"queue_pending":[[1,"job",{},{"client_id":"mine"}]]}),
         &p
     ));
 }
@@ -207,5 +207,24 @@ fn all_local_models_bind_their_exact_sampler_and_frame_roles() {
             i["referenceAudios"] = json!([{"mediaId":"unexpected"}]);
             assert!(Plan::parse(variant, &i).is_err());
         }
+    }
+}
+
+#[test]
+fn remote_cancel_is_scoped_to_one_queued_prompt() {
+    for c in capabilities()["capabilityContracts"].as_array().unwrap() {
+        assert_eq!(c["operations"][0]["execution"]["cancellation"], "remote");
+    }
+    let task = json!({"vendorTaskId":"job","resumeToken":{"requestId":"mine"}});
+    let row = json!([1,"job",{},{"client_id":"mine"}]);
+    assert!(owned_pending(&json!({"queue_running":[],"queue_pending":[row]}), &task));
+    for q in [
+        json!({"queue_pending":[row]}),
+        json!({"queue_running":[row],"queue_pending":[row]}),
+        json!({"queue_running":[],"queue_pending":[row,row]}),
+        json!({"queue_running":[],"queue_pending":[[1,"job",{},{"client_id":"foreign"}]]}),
+        json!({"queue_running":[],"queue_pending":[]}),
+    ] {
+        assert!(!owned_pending(&q, &task));
     }
 }

@@ -194,7 +194,7 @@ pub(super) fn capabilities() -> Value {
                 "inputProfile":"operation-input-v1","promptProjection":{"profileId":"h3","version":1},
 
  "uiSchema":{"controls":controls},"mediaSlots":slots,
-    "execution":{"mode":"asynchronous","streaming":false,"cancellation":"best_effort","resumable":true,"remoteIdempotency":false},
+    "execution":{"mode":"asynchronous","streaming":false,"cancellation":"remote","resumable":true,"remoteIdempotency":false},
                 "outputSlots":[{"role":"video","kind":"video","minCount":1,"maxCount":1}]}],
             "schemas":[input,output,config,resume]
 })

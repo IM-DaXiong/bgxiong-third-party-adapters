@@ -54,7 +54,7 @@ pub(super) fn capabilities() -> Value {
  "uiSchema":{"controls":controls},
  "mediaSlots":[{"role":"first_frame","mediaKind":"image","inputPointer":"/referenceImages","minCount":1,"maxCount":1},
  {"role":"soundtrack_copy","mediaKind":"audio","inputPointer":"/referenceAudios","minCount":1,"maxCount":1}],
- "execution":{"mode":"asynchronous","streaming":false,"cancellation":"best_effort","resumable":true,"remoteIdempotency":false},
+ "execution":{"mode":"asynchronous","streaming":false,"cancellation":"remote","resumable":true,"remoteIdempotency":false},
  "outputSlots":[{"role":"video","kind":"video","minCount":1,"maxCount":1}]}],
  "schemas":[input,output,config,resume]}]})
 }

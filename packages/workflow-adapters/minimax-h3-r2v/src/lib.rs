@@ -158,9 +158,16 @@ fn owned_pending(queue: &Value, p: &Value) -> bool {
     else {
         return false;
     };
+    let Some(id) = p["vendorTaskId"].as_str().filter(|s| !s.is_empty()) else {
+        return false;
+    };
+    if queue["queue_running"].as_array().is_none_or(|rows| rows.iter().any(|row| row[1] == id)) {
+        return false;
+    }
     queue["queue_pending"].as_array().is_some_and(|rows| {
-        rows.iter()
-            .any(|row| row[1] == p["vendorTaskId"] && row[3]["client_id"] == client)
+        let mut matching = rows.iter().filter(|row| row[1] == id);
+        matching.next().is_some_and(|row| row[3]["client_id"] == client)
+            && matching.next().is_none()
     })
 }
 fn cancel(h: &mut dyn Host, p: &Value, budget: u64) -> Outcome<Value> {
@@ -170,7 +177,7 @@ fn cancel(h: &mut dyn Host, p: &Value, budget: u64) -> Outcome<Value> {
     }
     let url = format!("{}/queue", base(&p["configuration"])?);
     if !owned_pending(&get_json(h, url.clone(), budget)?, p) {
-        return Ok(json!({"outcome":"unsupported"}));
+        return Err(fail("UNSUPPORTED_FEATURE", "未找到属于本任务的唯一等待项，未发送取消请求。"));
     }
     let response = http(
         h,

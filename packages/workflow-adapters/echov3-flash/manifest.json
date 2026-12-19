@@ -1,5 +1,5 @@
 {
-  "artifactSha256": "6863bed0f5099a01c2511c80e004a4ea3cac8dc92540faa7cd04a2680df8aed0",
+  "artifactSha256": "a6e70b862d77fd36a2a4853c9af5dc17ea2122337bb6a723e8de6e6dfab46d63",
   "displayName": "EchoV3 Flash",
   "entry": "adapter.wasm",
   "language": "rust",
@@ -38,5 +38,5 @@
     "operation-preflight-v1"
   ],
   "schemaVersion": 2,
-  "version": "0.1.1"
+  "version": "0.1.2"
 }
