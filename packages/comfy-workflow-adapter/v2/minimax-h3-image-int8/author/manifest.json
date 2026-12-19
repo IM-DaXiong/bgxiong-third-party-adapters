@@ -1,5 +1,5 @@
 {
-  "artifactSha256": "f392ed47af24ae3e3f260aaeb86c647f00caba2875f7bef98db6a2932b986211",
+  "artifactSha256": "419213a4d63406b20012f2e394f0469e6a180808dd54409653aa6c4098852fd5",
   "displayName": "ComfyUI-MiniMax-H3-Image-INT8",
   "entry": "adapter.wasm",
   "language": "rust",
@@ -33,5 +33,5 @@
   },
   "requiredFeatures": [],
   "schemaVersion": 2,
-  "version": "1.0.0"
+  "version": "1.0.1"
 }

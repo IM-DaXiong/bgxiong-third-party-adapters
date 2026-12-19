@@ -195,7 +195,7 @@ fn png_dims(bytes: &[u8]) -> Option<(u64, u64)> {
     let hgt = u32::from_be_bytes([bytes[20], bytes[21], bytes[22], bytes[23]]) as u64;
     Some((w, hgt))
 }
-fn download(h: &mut dyn Host, base: &str, image: &Value, budget: u64, width: u64, height: u64) -> Outcome<Value> {
+fn download(h: &mut dyn Host, base: &str, image: &Value, budget: u64, _width: u64, _height: u64) -> Outcome<Value> {
     if image["type"] != "output" { return Err(fail("UPSTREAM_ERROR", "Selected output is not a saved output image")); }
     let name = text(image, "filename")?;
     let sub = image.get("subfolder").and_then(Value::as_str).unwrap_or("");
@@ -208,8 +208,7 @@ fn download(h: &mut dyn Host, base: &str, image: &Value, budget: u64, width: u64
     let handle = text(&r["payload"], "handle")?.to_string();
     let stat = port(h, "host-media.info", json!({"handle":handle}))?;
     let head: Vec<u8> = serde_json::from_value(port(h, "host-media.read", json!({"handle":handle,"offset":"0","maxBytes":32}))?).map_err(|_| malformed())?;
-    let Some((w, hgt)) = png_dims(&head) else { return Err(fail("UPSTREAM_ERROR", "Downloaded output is not a PNG image")); };
-    if (w, hgt) != (width, height) { return Err(fail("UPSTREAM_ERROR", "Downloaded image size differs from the accepted input dimensions")); }
+    if png_dims(&head).is_none() { return Err(fail("UPSTREAM_ERROR", "Downloaded output is not a PNG image")); }
     if stat["kind"] != "image" || stat["byteLength"] == "0" { return Err(fail("UPSTREAM_ERROR", "Downloaded media is not a non-empty image")); }
     Ok(json!({"kind":"media","role":"artifact","media":{"id":stat["id"],"kind":stat["kind"],"handle":handle,"mime":stat["mime"],"fileName":stat["fileName"],"byteLength":stat["byteLength"]}}))
 }

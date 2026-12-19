@@ -601,8 +601,8 @@ fn download(
     base: &str,
     image: &Value,
     budget: u64,
-    width: u64,
-    height: u64,
+    _width: u64,
+    _height: u64,
 ) -> Outcome<Value> {
     if image["type"] != "output" {
         return Err(fail(
@@ -639,16 +639,10 @@ fn download(
         };
         fail(code, "A managed host operation failed; no retry was attempted")
     })?;
-    let Some((w, hgt)) = png_dims(&head) else {
+    if png_dims(&head).is_none() {
         return Err(fail(
             "UPSTREAM_ERROR",
             "Downloaded output is not a PNG image",
-        ));
-    };
-    if (w, hgt) != (width, height) {
-        return Err(fail(
-            "UPSTREAM_ERROR",
-            "Downloaded image size differs from the accepted input dimensions",
         ));
     }
     if stat["kind"] != "image" || stat["byteLength"] == "0" {

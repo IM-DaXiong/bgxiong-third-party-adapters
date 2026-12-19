@@ -409,6 +409,8 @@ fn polling_and_output_validation_use_the_original_remote_task() {
         let response = invoke("query", &query, &mut host);
         if ["queued", "running"].contains(&fault) {
             assert_eq!(data(&response)["status"], fault);
+        } else if fault == "wrong-size" {
+            assert_eq!(data(&response)["status"], "succeeded");
         } else {
             assert_eq!(response["error"]["code"], "UPSTREAM_ERROR");
         }

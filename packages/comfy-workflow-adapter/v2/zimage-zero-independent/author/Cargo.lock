@@ -22,7 +22,7 @@ dependencies = [
 
 [[package]]
 name = "bgx-zeroauthor-zimage-turbo"
-version = "1.1.0"
+version = "1.1.1"
 dependencies = [
  "bgx-adapter-v2-sdk",
  "serde_json",
