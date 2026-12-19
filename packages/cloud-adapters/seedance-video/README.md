@@ -1,4 +1,8 @@
-# Seedance 2.5
+# Seedance 视频生成
+
+0.1.7 新增 [Seedance 2.6](https://ark.volcengine.com/region:cn-beijing/model/detail?name=doubao-seedance-2-6)（doubao-seedance-2-6-261215）和 [2.6 Flash](https://ark.volcengine.com/region:cn-beijing/model/detail?name=doubao-seedance-2-6-flash)（doubao-seedance-2-6-flash-261215）。两款复用方舟账号和下列六种操作，支持 720p、1080p 和 4–30 秒，标准版另支持 4K。编辑沿用原片时长。独立重绘仍只使用 2.5 标准版。
+
+## Seedance 2.5
 
 视频生成的六种操作支持标准版和 Flash（doubao-seedance-2-5-flash-261115），按所选模型提交。独立视频重绘仍使用标准版。
 

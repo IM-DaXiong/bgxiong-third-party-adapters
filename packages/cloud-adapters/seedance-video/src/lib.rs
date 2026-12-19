@@ -16,7 +16,7 @@ use bgx_adapter_v2_sdk::{guest, Adapter, Host, Invocation, Response};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 
-use parameters::{Operation, MODEL, OPERATIONS, PLUGIN};
+use parameters::{Operation, MODEL, PLUGIN};
 use provider::{Failure, Result};
 
 const CONFIGURATION: &str = r#"{"type":"object","properties":{"endpointBaseUrl":{"type":"string","minLength":1},"credentialRef":{"type":"string","minLength":1}},"required":["endpointBaseUrl","credentialRef"],"additionalProperties":false}"#;
@@ -40,11 +40,11 @@ fn capability(operation: &Operation) -> Value {
         .iter()
         .map(|slot| {
             json!({"inputPointer":format!("/{}",slot.field),"role":slot.role,"mediaKind":slot.kind,
-            "minCount":slot.minimum,"maxCount":slot.maximum})
+            "minCount":slot.minimum,"maxCount":operation.maximum(slot)})
         })
         .collect();
     json!({
-        "schemaVersion":2,"localId":operation.id,"capabilityKey":"video.generate","transportSlot":"video","modelIds":parameters::MODELS,
+        "schemaVersion":2,"localId":operation.local_id(),"capabilityKey":"video.generate","transportSlot":"video","modelIds":operation.profile.models,
         "configurationSchema":{"id":"config","digest":configuration["digest"]},"schemas":[configuration,input,output,resume],
         "operations":[{"id":operation.id(),"version":operation.version(),"label":operation.label,"inputProfile":"operation-input-v1",
             "inputSchema":{"id":"input","digest":input["digest"]},"outputSchema":{"id":"output","digest":output["digest"]},
@@ -55,7 +55,7 @@ fn capability(operation: &Operation) -> Value {
 }
 
 pub fn capabilities() -> Value {
-    let mut contracts: Vec<_> = OPERATIONS.iter().map(capability).collect();
+    let mut contracts: Vec<_> = parameters::operations().map(|op| capability(&op)).collect();
     contracts.push(repaint::capability());
     json!({"schemaVersion":2,"pluginId":PLUGIN,"pluginVersion":env!("CARGO_PKG_VERSION"),"capabilityContracts":contracts})
 }
@@ -67,7 +67,7 @@ fn preflight(payload: &Value) -> Value {
             if payload["environment"]["ready"] != true {
                 return Err(("", "方舟账号或连接尚未就绪"));
             }
-            parameters::material(operation, &payload["input"])
+            parameters::material(&operation, &payload["input"])
         });
     match preparation {
         Ok(material) => {
@@ -99,7 +99,7 @@ fn respond(request: &Invocation, invocation: &Value, host: &mut dyn Host) -> Res
         Some("submit") => {
             let operation =
                 parameters::operation(&payload).ok_or(Failure::invalid("Seedance 操作身份无效"))?;
-            provider::submit(host, request.r#budget_ms, operation, &payload)
+            provider::submit(host, request.r#budget_ms, &operation, &payload)
         }
         Some("query") if repaint::selected(&payload) || parameters::operation(&payload).is_some() => {
             provider::query(host, request.r#budget_ms, &payload)

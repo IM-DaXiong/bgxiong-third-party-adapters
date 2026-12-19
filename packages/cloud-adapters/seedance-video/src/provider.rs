@@ -409,7 +409,7 @@ mod tests {
     }
 
     #[test]
-    fn generation_contracts_route_both_models() {
+    fn generation_contracts_route_only_compatible_models() {
         let template: Value = serde_json::from_str(include_str!("../installation/adapter-install.template.json")).unwrap();
         assert_eq!(template["modelPresentation"][parameters::FLASH]["displayName"], "Seedance 2.5 Flash");
         let caps = crate::capabilities();
@@ -418,13 +418,13 @@ mod tests {
             let input = json!({"inputMode":text.mode,"prompt":"snow","resolution":resolution});
             assert_eq!(parameters::material(text, &input).is_ok(), matches!(resolution, "480p" | "720p"));
         }
-        for (index, op) in parameters::OPERATIONS.iter().enumerate() {
+        for (index, op) in parameters::operations().enumerate() {
             let contract = &caps["capabilityContracts"][index];
-            assert_eq!(contract["modelIds"], json!(parameters::MODELS));
-            for model in [MODEL, parameters::FLASH, "unknown"] {
+            assert_eq!(contract["modelIds"], json!(op.profile.models));
+            for model in [MODEL, parameters::FLASH, parameters::STANDARD26, parameters::FLASH26, "unknown"] {
                 let selection = json!({"modelId":model,"capabilityKey":"video.generate",
                     "operationId":op.id(),"operationVersion":op.version()});
-                assert_eq!(parameters::operation(&selection).is_some(), model != "unknown");
+                assert_eq!(parameters::operation(&selection).is_some(), op.profile.models.contains(&model));
             }
         }
     }
@@ -482,10 +482,56 @@ mod tests {
         assert_eq!(host.http_calls[3]["plan"]["method"], "DELETE");
     }
 
+    #[test]
+    fn seedance26_resolution_and_request_match_selection() {
+        for (model, allowed) in [
+            (parameters::STANDARD26, &["720p", "1080p", "4k"][..]),
+            (parameters::FLASH26, &["720p", "1080p"][..]),
+        ] {
+            let op = parameters::operations()
+                .find(|op| op.id == "text" && op.profile.models.contains(&model)).unwrap();
+            assert_eq!(op.input_schema()["properties"]["resolution"]["enum"], json!(allowed));
+            for resolution in ["480p", "720p", "1080p", "4k"] {
+                let input = json!({"inputMode":op.mode,"prompt":"snow","resolution":resolution,"durationSeconds":30});
+                let material = parameters::material(&op, &input);
+                assert_eq!(material.is_ok(), allowed.contains(&resolution));
+                if let Ok(fields) = material {
+                    let mut host = ArkFixture::default();
+                    let payload = json!({"modelId":model,"input":input,"media":[],
+                        "configuration":{"endpointBaseUrl":"https://ark.example.test/api/v3","credentialRef":"key"},
+                        "preparation":{"material":fields}});
+                    submit(&mut host, 5000, &op, &payload).unwrap_or_else(|e| panic!("{}", e.message));
+                    let sent: Value = serde_json::from_slice(&host.request_bytes).unwrap();
+                    assert_eq!(sent["model"], model);
+                    assert_eq!(sent["resolution"], resolution);
+                    assert_eq!(sent["duration"], 30);
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn flash26_reference_limits_match_schema() {
+        let op = parameters::operations().find(|op| {
+            op.task_type == Some("reference") && op.profile.models == [parameters::FLASH26]
+        }).unwrap();
+        for (key, limit) in [("referenceImages", 10), ("referenceAudios", 5)] {
+            assert_eq!(op.input_schema()["properties"][key]["maxItems"], limit);
+            for count in [limit, limit + 1] {
+                let input = json!({"inputMode":op.mode, (key):vec!["ref"; count]});
+                assert_eq!(parameters::material(&op, &input).is_ok(), count == limit);
+            }
+        }
+        for count in [5, 6] {
+            let input = json!({"inputMode":op.mode,"referenceVideoSources":"asset://ref\n".repeat(count)});
+            assert_eq!(parameters::material(&op, &input).is_ok(), count == 5);
+        }
+    }
+
     fn repaint_payload() -> Value {
         let caps = crate::capabilities();
         let contracts = caps["capabilityContracts"].as_array().unwrap();
-        assert_eq!(contracts.iter().filter(|op|op["capabilityKey"]=="video.generate").count(),6);
+        assert_eq!(contracts.iter().filter(|op|op["capabilityKey"]=="video.generate").count(),18);
         let op = &contracts.iter().find(|op|op["capabilityKey"]=="video.edit").unwrap()["operations"][0];
         assert_eq!(op["label"], "视频重绘");
         json!({"modelId":MODEL,"capabilityKey":"video.edit","operationId":op["id"],"operationVersion":op["version"],

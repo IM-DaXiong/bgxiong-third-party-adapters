@@ -3,7 +3,35 @@ use serde_json::{json, Map, Value};
 
 pub(crate) const MODEL: &str = "doubao-seedance-2-5-260628";
 pub(crate) const FLASH: &str = "doubao-seedance-2-5-flash-261115";
-pub(crate) const MODELS: [&str; 2] = [MODEL, FLASH];
+pub(crate) const STANDARD26: &str = "doubao-seedance-2-6-261215";
+pub(crate) const FLASH26: &str = "doubao-seedance-2-6-flash-261215";
+const MODELS: [&str; 4] = [MODEL, FLASH, STANDARD26, FLASH26];
+
+#[derive(Clone, Copy)]
+pub(crate) struct Profile {
+    prefix: &'static str,
+    pub models: &'static [&'static str],
+    pub resolutions: &'static [&'static str],
+}
+
+const LEGACY: Profile = Profile {
+    prefix: "",
+    models: &[MODEL, FLASH],
+    resolutions: &["480p", "720p"],
+};
+const PROFILES: &[Profile] = &[
+    LEGACY,
+    Profile {
+        prefix: "v26-",
+        models: &[STANDARD26],
+        resolutions: &["720p", "1080p", "4k"],
+    },
+    Profile {
+        prefix: "v26-flash-",
+        models: &[FLASH26],
+        resolutions: &["720p", "1080p"],
+    },
+];
 
 pub(crate) fn selected_model(selection: &Value) -> Option<&str> {
     selection["modelId"].as_str().filter(|model| MODELS.contains(model))
@@ -56,7 +84,9 @@ const AUDIOS: MediaSlot = MediaSlot {
 const VIDEO_SOURCES: &str = "referenceVideoSources";
 const VIDEO_SOURCE_POINTER: &str = "/referenceVideoSources";
 
+#[derive(Clone, Copy)]
 pub(crate) struct Operation {
+    pub profile: Profile,
     pub id: &'static str,
     pub mode: &'static str,
     pub label: &'static str,
@@ -67,58 +97,82 @@ pub(crate) struct Operation {
 
 pub(crate) const OPERATIONS: &[Operation] = &[
     Operation {
+        profile: LEGACY,
         id: "text",
         mode: "text_to_video",
-        label: "Seedance 2.5 文生视频",
+        label: "文生视频",
         slots: &[],
         adaptive_only: false,
         task_type: None,
     },
     Operation {
+        profile: LEGACY,
         id: "first-frame",
         mode: "image_to_video",
-        label: "Seedance 2.5 首帧",
+        label: "首帧",
         slots: &[FIRST],
         adaptive_only: true,
         task_type: None,
     },
     Operation {
+        profile: LEGACY,
         id: "first-last-frame",
         mode: "first_last_frame",
-        label: "Seedance 2.5 首尾帧",
+        label: "首尾帧",
         slots: &[FIRST, LAST],
         adaptive_only: true,
         task_type: None,
     },
     Operation {
+        profile: LEGACY,
         id: "reference",
         mode: "multi_image_to_video",
-        label: "Seedance 2.5 全模态参考",
+        label: "全模态参考",
         slots: &[IMAGES, AUDIOS],
         adaptive_only: false,
         task_type: Some("reference"),
     },
     Operation {
+        profile: LEGACY,
         id: "edit",
         mode: "video_edit",
-        label: "Seedance 2.5 视频编辑",
+        label: "视频编辑",
         slots: &[IMAGES, AUDIOS],
         adaptive_only: true,
         task_type: Some("edit"),
     },
     Operation {
+        profile: LEGACY,
         id: "extend",
         mode: "video_extend",
-        label: "Seedance 2.5 视频延长",
+        label: "视频延长",
         slots: &[IMAGES, AUDIOS],
         adaptive_only: true,
         task_type: Some("extend"),
     },
 ];
 
+pub(crate) fn operations() -> impl Iterator<Item = Operation> {
+    PROFILES.iter().flat_map(|&profile| {
+        OPERATIONS.iter().map(move |op| Operation { profile, ..*op })
+    })
+}
+
 impl Operation {
+    pub(crate) fn local_id(&self) -> String {
+        format!("{}{}", self.profile.prefix, self.id)
+    }
+
+    pub(crate) fn maximum(&self, slot: &MediaSlot) -> u32 {
+        match (self.profile.models, slot.field) {
+            ([FLASH26], "referenceImages") => 10,
+            ([FLASH26], "referenceAudios") => 5,
+            _ => slot.maximum,
+        }
+    }
+
     pub(crate) fn id(&self) -> String {
-        format!("{PLUGIN}/{}", self.id)
+        format!("{PLUGIN}/{}", self.local_id())
     }
 
     pub(crate) fn version(&self) -> u64 {
@@ -128,6 +182,7 @@ impl Operation {
     pub(crate) fn input_schema(&self) -> Value {
         let mut schema: Value = serde_json::from_str(include_str!("../schemas/input.json"))
             .expect("Seedance input schema");
+        schema["properties"]["resolution"]["enum"] = json!(self.profile.resolutions);
         schema["properties"]["inputMode"]["const"] = json!(self.mode);
         schema["properties"]["inputMode"]["enum"] = json!([self.mode]);
         schema["properties"]["inputMode"]["default"] = json!(self.mode);
@@ -152,7 +207,7 @@ impl Operation {
                 .push(json!("prompt"));
         }
         for slot in self.slots {
-            schema["properties"][slot.field] = json!({"type":"array","minItems":slot.minimum,"maxItems":slot.maximum,
+            schema["properties"][slot.field] = json!({"type":"array","minItems":slot.minimum,"maxItems":self.maximum(slot),
                 "items":{"type":"string","minLength":1}});
             if slot.minimum > 0 {
                 schema["required"]
@@ -200,13 +255,14 @@ fn control(pointer: &str, widget: &str, label: &str, role: Option<&str>) -> Valu
     value
 }
 
-pub(crate) fn operation(selection: &Value) -> Option<&'static Operation> {
-    if selected_model(selection).is_none() || selection["capabilityKey"] != "video.generate"
+pub(crate) fn operation(selection: &Value) -> Option<Operation> {
+    let model = selected_model(selection)?;
+    if selection["capabilityKey"] != "video.generate"
     {
         return None;
     }
-    OPERATIONS
-        .iter()
+    operations()
+        .filter(|op| op.profile.models.contains(&model))
         .find(|op| selection["operationId"] == op.id() && selection["operationVersion"] == op.version())
 }
 
@@ -246,11 +302,19 @@ pub(crate) fn material(
         return Err(("/prompt", "请输入提示词"));
     }
     if let Some(resolution) = input.get("resolution") {
-        if !matches!(resolution.as_str(), Some("480p" | "720p")) {
-            return Err(("/resolution", "请选择 480p 或 720p"));
+        if !resolution.as_str().is_some_and(|r| operation.profile.resolutions.contains(&r)) {
+            return Err(("/resolution", "请选择当前模型支持的分辨率"));
+        }
+    }
+    for slot in operation.slots {
+        if input[slot.field].as_array().is_some_and(|items| items.len() > operation.maximum(slot) as usize) {
+            return Err(("", "参考素材数量超过当前模型限制"));
         }
     }
     let videos = video_sources(input)?;
+    if operation.profile.models == [FLASH26] && videos.len() > 5 {
+        return Err((VIDEO_SOURCE_POINTER, "最多提供五条参考视频地址或素材 ID"));
+    }
     if matches!(operation.task_type, Some("edit" | "extend")) && videos.is_empty() {
         return Err((VIDEO_SOURCE_POINTER, "请填写至少一条参考视频地址或素材 ID"));
     }
