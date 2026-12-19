@@ -1,0 +1,133 @@
+{
+  "15": {
+    "class_type": "CLIPVisionLoader",
+    "inputs": {
+      "clip_name": "clip_vision_h_wan.safetensors"
+    }
+  },
+  "20": {
+    "class_type": "Echo_LoadModel",
+    "inputs": {
+      "block_offload": "HighRAM_LowVRAM",
+      "denoising": "audio_drived",
+      "infer_mode": "audio_drived",
+      "lora": "None",
+      "lowvram": true,
+      "teacache_offload": false,
+      "use_mmgp": "None",
+      "vae": "Wan2.1_VAE.pth",
+      "version": "V3_flash"
+    }
+  },
+  "21": {
+    "class_type": "Echo_Sampler",
+    "inputs": {
+      "cfg": 6,
+      "context_frames": 12,
+      "context_overlap": 3,
+      "emb": [
+        "23",
+        0
+      ],
+      "model": [
+        "20",
+        0
+      ],
+      "sample_rate": 16000,
+      "save_video": false,
+      "seed": 917844618,
+      "steps": 8
+    }
+  },
+  "23": {
+    "class_type": "Echo_Predata",
+    "inputs": {
+      "audio": [
+        "9",
+        0
+      ],
+      "clip": [
+        "5",
+        0
+      ],
+      "clip_vision": [
+        "15",
+        0
+      ],
+      "draw_mouse": false,
+      "facecrop_ratio": 0.8,
+      "facemask_ratio": 0.1,
+      "fps": 25,
+      "height": 768,
+      "image": [
+        "8",
+        0
+      ],
+      "info": [
+        "20",
+        1
+      ],
+      "length": 251,
+      "motion_sync_": false,
+      "negative_prompt": " Gesture is bad. Gesture is unclear. Strange and twisted hands. Bad hands. Bad fingers. Unclear and blurry hands. 手部快速摆动, 手指频繁抽搐, 夸张手势, 重复机械性动作.",
+      "partial_video_length": 97,
+      "pose_dir": "pose_01",
+      "prompt": "",
+      "width": 512
+    }
+  },
+  "24": {
+    "class_type": "CreateVideo",
+    "inputs": {
+      "audio": [
+        "9",
+        0
+      ],
+      "bit_depth": "auto",
+      "chroma_subsampling": "auto",
+      "codec": "none",
+      "color_space": "sRGB",
+      "fps": [
+        "21",
+        1
+      ],
+      "images": [
+        "21",
+        0
+      ]
+    }
+  },
+  "25": {
+    "class_type": "SaveVideo",
+    "inputs": {
+      "codec": "auto",
+      "filename_prefix": "video/ComfyUI",
+      "format": "auto",
+      "format.codec": "auto",
+      "video": [
+        "24",
+        0
+      ]
+    }
+  },
+  "5": {
+    "class_type": "CLIPLoader",
+    "inputs": {
+      "clip_name": "umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+      "device": "default",
+      "type": "wan"
+    }
+  },
+  "8": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": ""
+    }
+  },
+  "9": {
+    "class_type": "LoadAudio",
+    "inputs": {
+      "audio": ""
+    }
+  }
+}
