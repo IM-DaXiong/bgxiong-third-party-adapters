@@ -927,6 +927,247 @@
           "sha256": "97a8e484606b122e3cc731ad1012fcce2a5e67c988b9047ebdb5d9975423d004"
         }
       ]
+    },
+    {
+      "pluginId": "local.bgx.text-relay",
+      "version": "0.1.1",
+      "kind": "installable",
+      "validation": "sdk_package_and_install_envelope_validated",
+      "sourceManifest": "packages/cloud-adapters/bgxiong-text-relay/manifest.json",
+      "files": [
+        {
+          "path": "LICENSE",
+          "source": "artifacts/current/local.bgx.text-relay/0.1.1/LICENSE",
+          "sha256": "167618679a782bcde34af87d1f7c45afa2d11677d8c5d9f3ff540d4e5935a504"
+        },
+        {
+          "path": "README.md",
+          "source": "artifacts/current/local.bgx.text-relay/0.1.1/README.md",
+          "sha256": "c3fd49d91ce12452a57a106118079f5ff49bc789621321091bc9fd02b281d03a"
+        },
+        {
+          "path": "adapter-install.json",
+          "source": "artifacts/current/local.bgx.text-relay/0.1.1/adapter-install.json",
+          "sha256": "fccc8a8869bc22636804b47f5c3141daf552d4db9d276d7d93aa0f3508d8e75c"
+        },
+        {
+          "path": "package/adapter.wasm",
+          "source": "artifacts/current/local.bgx.text-relay/0.1.1/package/adapter.wasm",
+          "sha256": "25975b9a4061402f300aece2e5edde1a33291cdac1a7137cb8aa5ac064d09342"
+        },
+        {
+          "path": "package/manifest.json",
+          "source": "artifacts/current/local.bgx.text-relay/0.1.1/package/manifest.json",
+          "sha256": "264fe4ebc3c7d7e31faeb77d121c60cfab9ccb9b5afd1c0e8a6ed87093eda11b"
+        },
+        {
+          "path": "package/manifest.sha256",
+          "source": "artifacts/current/local.bgx.text-relay/0.1.1/package/manifest.sha256",
+          "sha256": "475f2659f5ee50dce484e8bbd5ae30640c735e9e5cd977a49db79ffa5375df75"
+        }
+      ]
+    },
+    {
+      "pluginId": "local.bgx.minimax-media",
+      "version": "1.1.2",
+      "kind": "installable",
+      "validation": "sdk_package_and_install_envelope_validated",
+      "sourceManifest": "packages/cloud-adapters/minimax-media/manifest.json",
+      "files": [
+        {
+          "path": "adapter-install.json",
+          "source": "artifacts/current/local.bgx.minimax-media/1.1.2/adapter-install.json",
+          "sha256": "10532287d3f909f3692bb0d335ab0e0d1c6db64b138c774f715624e0533c5433"
+        },
+        {
+          "path": "LICENSE",
+          "source": "artifacts/current/local.bgx.minimax-media/1.1.2/LICENSE",
+          "sha256": "167618679a782bcde34af87d1f7c45afa2d11677d8c5d9f3ff540d4e5935a504"
+        },
+        {
+          "path": "model-presentation.json",
+          "source": "artifacts/current/local.bgx.minimax-media/1.1.2/model-presentation.json",
+          "sha256": "f93a3d8b6a3014b381b34af95b3a4a812a2b13cf097b509381cfdb4281c2f026"
+        },
+        {
+          "path": "package/adapter.wasm",
+          "source": "artifacts/current/local.bgx.minimax-media/1.1.2/package/adapter.wasm",
+          "sha256": "a279f3fe8bb72c0834b116a98cc0ba745c0191b93e7e2f069a5f4f48554d00ea"
+        },
+        {
+          "path": "package/manifest.json",
+          "source": "artifacts/current/local.bgx.minimax-media/1.1.2/package/manifest.json",
+          "sha256": "2f5f47a8581c70d12110a8090003d113bec30ff3a9655bcafe7686498735afce"
+        },
+        {
+          "path": "package/manifest.sha256",
+          "source": "artifacts/current/local.bgx.minimax-media/1.1.2/package/manifest.sha256",
+          "sha256": "5a8a9a534ab6a67b41b14019fa0ecbe674fdd31fc9daa103f94a7407ca544b7c"
+        },
+        {
+          "path": "README.md",
+          "source": "artifacts/current/local.bgx.minimax-media/1.1.2/README.md",
+          "sha256": "47b004b116bd6dee8985528ca30e9f04b7855d5de79a20fc842dc8c2a6b66e97"
+        }
+      ]
+    },
+    {
+      "pluginId": "local.independent.comfy-h3-continuum",
+      "version": "1.0.4",
+      "kind": "installable",
+      "validation": "sdk_package_and_install_envelope_validated",
+      "sourceManifest": "packages/comfy-workflow-adapter/v2/h3-continuum-independent/author/manifest.json",
+      "files": [
+        {
+          "path": "adapter-install.json",
+          "source": "artifacts/current/local.independent.comfy-h3-continuum/1.0.4/adapter-install.json",
+          "sha256": "74d1f1101f65d916bce46c26bc8302533a8e8b4ca68a262ac0f881bcca7ffc3a"
+        },
+        {
+          "path": "host-config.example.json",
+          "source": "artifacts/current/local.independent.comfy-h3-continuum/1.0.4/host-config.example.json",
+          "sha256": "15aa9562d2a90832f733103fba3c944fe98b649aa0fac7223ca062c4403e60cc"
+        },
+        {
+          "path": "LICENSE",
+          "source": "artifacts/current/local.independent.comfy-h3-continuum/1.0.4/LICENSE",
+          "sha256": "167618679a782bcde34af87d1f7c45afa2d11677d8c5d9f3ff540d4e5935a504"
+        },
+        {
+          "path": "package/adapter.wasm",
+          "source": "artifacts/current/local.independent.comfy-h3-continuum/1.0.4/package/adapter.wasm",
+          "sha256": "740d7f7c3bce0e2f09c6156cb4f61f504964d7df378321f301605c1fe4d7cc9e"
+        },
+        {
+          "path": "package/manifest.json",
+          "source": "artifacts/current/local.independent.comfy-h3-continuum/1.0.4/package/manifest.json",
+          "sha256": "2c36953f0aa6b88f4ae677699ba42caf445872b2696bc2ad799835761b90ace3"
+        },
+        {
+          "path": "package/manifest.sha256",
+          "source": "artifacts/current/local.independent.comfy-h3-continuum/1.0.4/package/manifest.sha256",
+          "sha256": "72e1429eb4bda8d5840ff4d9e0ffca39575e23677be9e5ff2a0279d75a8d91df"
+        },
+        {
+          "path": "README.txt",
+          "source": "artifacts/current/local.independent.comfy-h3-continuum/1.0.4/README.txt",
+          "sha256": "631d2db7f037a59d9fe2c575044ca503735c6361d8479eb356daea94a1478ddc"
+        },
+        {
+          "path": "request-continuum.json",
+          "source": "artifacts/current/local.independent.comfy-h3-continuum/1.0.4/request-continuum.json",
+          "sha256": "0bce54cc4ba0f04c9d121bec159eb586988e6899249ac5ad9bf1643f57f54e1b"
+        },
+        {
+          "path": "SHA256SUMS",
+          "source": "artifacts/current/local.independent.comfy-h3-continuum/1.0.4/SHA256SUMS",
+          "sha256": "94f968d055aa20cbc56363d28fb07ae02f58824c40651f4aa201cf5ff0a15916"
+        },
+        {
+          "path": "workflow/native-api.original.json",
+          "source": "artifacts/current/local.independent.comfy-h3-continuum/1.0.4/workflow/native-api.original.json",
+          "sha256": "8abd8f129d53161a52a622342066d473e52540a0512b5e3fb64955d3572e77ca"
+        },
+        {
+          "path": "workflow/source.json",
+          "source": "artifacts/current/local.independent.comfy-h3-continuum/1.0.4/workflow/source.json",
+          "sha256": "79013e52c63efd4cd11e497615f751e54ecb25572d431203ed6e4c1843438b12"
+        },
+        {
+          "path": "workflow/target-node-definitions.json",
+          "source": "artifacts/current/local.independent.comfy-h3-continuum/1.0.4/workflow/target-node-definitions.json",
+          "sha256": "d60147e13fd9a60e220834aac29f67866c91a951cb790893db48d56a60b9981b"
+        },
+        {
+          "path": "workflow-templates.json",
+          "source": "artifacts/current/local.independent.comfy-h3-continuum/1.0.4/workflow-templates.json",
+          "sha256": "eb7e7f83023258831ff4f1d8ece801dd0cbdf8fdbcd6314211acb4f05996ba10"
+        }
+      ]
+    },
+    {
+      "pluginId": "local.thirdparty.comfy-panorama-image",
+      "version": "1.24.5",
+      "kind": "installable",
+      "validation": "sdk_package_and_install_envelope_validated",
+      "sourceManifest": "packages/workflow-adapters/panorama-image/manifest.json",
+      "files": [
+        {
+          "path": "adapter-install.json",
+          "source": "artifacts/current/local.thirdparty.comfy-panorama-image/1.24.5/adapter-install.json",
+          "sha256": "80ecb2d3c924e197020132d7602084891af45af86b79f3d1cffcdfc55b34b705"
+        },
+        {
+          "path": "comfy-nodes/bgx_panorama_inputs/__init__.py",
+          "source": "artifacts/current/local.thirdparty.comfy-panorama-image/1.24.5/comfy-nodes/bgx_panorama_inputs/__init__.py",
+          "sha256": "97291114658fcb25e1cd164d68302bcbfda5aac030f3a65c9696d4dc13e3090a"
+        },
+        {
+          "path": "editor-bundle.json",
+          "source": "artifacts/current/local.thirdparty.comfy-panorama-image/1.24.5/editor-bundle.json",
+          "sha256": "9bf4a35eccdddff87a0f0c7f62a8a9c3534f77e4e67128b09174ad6b5dfedc65"
+        },
+        {
+          "path": "FONT-LICENSE.txt",
+          "source": "artifacts/current/local.thirdparty.comfy-panorama-image/1.24.5/FONT-LICENSE.txt",
+          "sha256": "05831cfb0b8fbbb02633f7c8968684f43a3b25cb9ea7e45db10b24078ddb922f"
+        },
+        {
+          "path": "LICENSE",
+          "source": "artifacts/current/local.thirdparty.comfy-panorama-image/1.24.5/LICENSE",
+          "sha256": "167618679a782bcde34af87d1f7c45afa2d11677d8c5d9f3ff540d4e5935a504"
+        },
+        {
+          "path": "LICENSE.txt",
+          "source": "artifacts/current/local.thirdparty.comfy-panorama-image/1.24.5/LICENSE.txt",
+          "sha256": "167618679a782bcde34af87d1f7c45afa2d11677d8c5d9f3ff540d4e5935a504"
+        },
+        {
+          "path": "package/adapter.wasm",
+          "source": "artifacts/current/local.thirdparty.comfy-panorama-image/1.24.5/package/adapter.wasm",
+          "sha256": "e8471a942ee223ce5961ee182f523a337a078eb543258bf280a297aabd3f0c7e"
+        },
+        {
+          "path": "package/manifest.json",
+          "source": "artifacts/current/local.thirdparty.comfy-panorama-image/1.24.5/package/manifest.json",
+          "sha256": "d0577f67cca9cc50bfa1f74eb0a165295ca6214c9067dc0054b13568fe9d24ff"
+        },
+        {
+          "path": "package/manifest.sha256",
+          "source": "artifacts/current/local.thirdparty.comfy-panorama-image/1.24.5/package/manifest.sha256",
+          "sha256": "c6cf04dd35016fa335e3c2e9d19543f7d1ee58747daaa2645d4909ca788a877c"
+        },
+        {
+          "path": "PANORAMA-LICENSE.txt",
+          "source": "artifacts/current/local.thirdparty.comfy-panorama-image/1.24.5/PANORAMA-LICENSE.txt",
+          "sha256": "576cd4d129054efd94fb68a65713b88fef660e95a783fc0b474b3b65d7e44903"
+        },
+        {
+          "path": "README.en.md",
+          "source": "artifacts/current/local.thirdparty.comfy-panorama-image/1.24.5/README.en.md",
+          "sha256": "c0c814ed1b5812a5afdb5cb36bc7f0bea804eb5630b659119e9862e683154bb4"
+        },
+        {
+          "path": "README.txt",
+          "source": "artifacts/current/local.thirdparty.comfy-panorama-image/1.24.5/README.txt",
+          "sha256": "8fc621992a0a07f7d1f40662dfcaf66317282a7205ec1dc91edfd2794a678a46"
+        },
+        {
+          "path": "README.zh-CN.md",
+          "source": "artifacts/current/local.thirdparty.comfy-panorama-image/1.24.5/README.zh-CN.md",
+          "sha256": "653f0951e9d550125a3290c042a656454ced968fd494bcaabc6961dd81177dca"
+        },
+        {
+          "path": "upstream.lock.json",
+          "source": "artifacts/current/local.thirdparty.comfy-panorama-image/1.24.5/upstream.lock.json",
+          "sha256": "3adad984412c377501130935855bfa03d0233f5151ea564bf2d34bd06c4c6fec"
+        },
+        {
+          "path": "安装说明.txt",
+          "source": "artifacts/current/local.thirdparty.comfy-panorama-image/1.24.5/安装说明.txt",
+          "sha256": "9772387b8bb507084cae8cbd85db528c2f2a92a00b4eb81001c88bb6f5f94d1b"
+        }
+      ]
     }
   ]
 }

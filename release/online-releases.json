@@ -1049,6 +1049,39 @@
         }
       ],
       "evidence": "release/evidence/20261218-kling4-omni-1.2.4.json"
+    },
+    {
+      "pluginId": "local.bgx.text-relay",
+      "version": "0.1.8",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1221",
+      "upgradeFrom": [
+        {
+          "version": "0.1.1",
+          "manifestSha256": "264fe4ebc3c7d7e31faeb77d121c60cfab9ccb9b5afd1c0e8a6ed87093eda11b"
+        },
+        {
+          "version": "0.1.3",
+          "manifestSha256": "38a8a256e158a8531a56ee844f5ec5b95a3b0923ad76b7b8a71e01a8dfb94f29"
+        },
+        {
+          "version": "0.1.4",
+          "manifestSha256": "fbb53173c95214ec06a9b496899e4d88435c9a74eb6454b091147a5106c3f3ae"
+        },
+        {
+          "version": "0.1.5",
+          "manifestSha256": "e1b01f7c6fd8266aa3817203bd0e7fc1d2c4266146b3048320394b284a006278"
+        },
+        {
+          "version": "0.1.6",
+          "manifestSha256": "4719b2838026c9610fdb2d55e3b8918fdf51f59e267315e21d0520157b1eb44a"
+        },
+        {
+          "version": "0.1.7",
+          "manifestSha256": "e4401673e524ebc2e4f145a8cc5965948ab651b4054784f48ca1aa325767a7b7"
+        }
+      ],
+      "evidence": "release/evidence/20261220-text-relay-0.1.8-online.json"
     }
   ]
 }

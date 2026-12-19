@@ -339,6 +339,18 @@
     "local.bgx.seedance-video-0.1.8.zip": {
       "bytes": 337441,
       "sha256": "48261ed6d33e1a99eb7b29acd363cf8b6c86ff702a41dc55e691c30700552197"
+    },
+    "local.bgx.text-relay-0.1.8.zip": {
+      "bytes": 217351,
+      "sha256": "47cc11776f005f93b925d7cf33ab22ea051e97d93b32e75adbef599b525dff91"
+    },
+    "local.independent.comfy-h3-continuum-1.0.4.zip": {
+      "bytes": 234764,
+      "sha256": "f1a28636cf9298a214bd2fcf070195d73e8454862ecab410f0770f2b0ea7112f"
+    },
+    "local.thirdparty.comfy-panorama-image-1.24.5.zip": {
+      "bytes": 2874067,
+      "sha256": "de5f9a587134383f72427e5aff85d6d362a4e384fd235db66700dbdd9c65d004"
     }
   },
   "schemaVersion": 1
