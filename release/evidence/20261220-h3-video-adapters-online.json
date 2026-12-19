@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "kind": "ownerAuthorizedBeforeOnlineAcceptance",
+  "authorization": "2026-12-20 用户确认是最新的包后，指定将本地 MiniMax H3 视频适配器 0.2.0、H3 Continuum 1.0.5、MiniMax 图像与 MiniMax-H3 1.1.3、全景工作室 1.24.6 直接发布到 CDN，并修改相应发布配置，使客户端能够检查到更新。已核对交付 ZIP 的 package 内容与 release/current.json 冻结摘要一致。线上安装、升级与真实 GPU 出片待人工验收。",
+  "packages": [
+    {
+      "pluginId": "local.bgx.minimax-h3-r2v",
+      "version": "0.2.0",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1221",
+      "upgradeFrom": [],
+      "targetZipBytes": 235543,
+      "targetZipSha256": "d2db94b5f4294f4afdde0707272c5fb54897bef55331ece35d64b5128568a9f6"
+    },
+    {
+      "pluginId": "local.independent.comfy-h3-continuum",
+      "version": "1.0.5",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1221",
+      "upgradeFrom": [
+        {
+          "version": "1.0.4",
+          "manifestSha256": "2c36953f0aa6b88f4ae677699ba42caf445872b2696bc2ad799835761b90ace3"
+        }
+      ],
+      "targetZipBytes": 237988,
+      "targetZipSha256": "e02d338920ded6714bfa607c3d9dc9987e70b21e63c5a116281cb309b447e6ed"
+    },
+    {
+      "pluginId": "local.bgx.minimax-media",
+      "version": "1.1.3",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1221",
+      "upgradeFrom": [
+        {
+          "version": "1.1.2",
+          "manifestSha256": "2f5f47a8581c70d12110a8090003d113bec30ff3a9655bcafe7686498735afce"
+        }
+      ],
+      "targetZipBytes": 244773,
+      "targetZipSha256": "99835a05d02df5ea5d89a27908d0fe3b1ac5704f84f0a03111c388dfd8f4eee3"
+    },
+    {
+      "pluginId": "local.thirdparty.comfy-panorama-image",
+      "version": "1.24.6",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1221",
+      "upgradeFrom": [
+        {
+          "version": "1.24.5",
+          "manifestSha256": "d0577f67cca9cc50bfa1f74eb0a165295ca6214c9067dc0054b13568fe9d24ff"
+        }
+      ],
+      "targetZipBytes": 2903938,
+      "targetZipSha256": "080cb32bfd8af3f0247205362ccb4dbc8f63c8246ca9d2c2759f5ffd8fbbfbaa"
+    }
+  ],
+  "sourceLock": "release/evidence/20261220-h3-video-adapters-sources.json"
+}

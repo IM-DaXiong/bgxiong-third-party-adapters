@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "packages": [
+    {
+      "pluginId": "local.bgx.minimax-media",
+      "version": "1.1.2",
+      "kind": "installable",
+      "files": [
+        {
+          "path": "package/manifest.json",
+          "source": "artifacts/current/local.bgx.minimax-media/1.1.2/package/manifest.json",
+          "sha256": "2f5f47a8581c70d12110a8090003d113bec30ff3a9655bcafe7686498735afce"
+        }
+      ]
+    },
+    {
+      "pluginId": "local.independent.comfy-h3-continuum",
+      "version": "1.0.4",
+      "kind": "installable",
+      "files": [
+        {
+          "path": "package/manifest.json",
+          "source": "artifacts/current/local.independent.comfy-h3-continuum/1.0.4/package/manifest.json",
+          "sha256": "2c36953f0aa6b88f4ae677699ba42caf445872b2696bc2ad799835761b90ace3"
+        }
+      ]
+    },
+    {
+      "pluginId": "local.thirdparty.comfy-panorama-image",
+      "version": "1.24.5",
+      "kind": "installable",
+      "files": [
+        {
+          "path": "package/manifest.json",
+          "source": "artifacts/current/local.thirdparty.comfy-panorama-image/1.24.5/package/manifest.json",
+          "sha256": "d0577f67cca9cc50bfa1f74eb0a165295ca6214c9067dc0054b13568fe9d24ff"
+        }
+      ]
+    }
+  ]
+}
