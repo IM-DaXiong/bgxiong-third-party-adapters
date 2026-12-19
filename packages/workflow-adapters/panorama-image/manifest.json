@@ -1,5 +1,5 @@
 {
-  "artifactSha256": "e8471a942ee223ce5961ee182f523a337a078eb543258bf280a297aabd3f0c7e",
+  "artifactSha256": "a5bd59359706267003080de9339abb80c0c93efe9158011ceecda3420fa04ec8",
   "displayName": "ComfyUI-全景工作室",
   "entry": "adapter.wasm",
   "language": "rust",
@@ -35,8 +35,9 @@
   },
   "requiredFeatures": [
     "media-projection-v1",
-    "opaque-file-upload-name-v1"
+    "opaque-file-upload-name-v1",
+    "operation-input-preflight-v2"
   ],
   "schemaVersion": 2,
-  "version": "1.24.5"
+  "version": "1.24.6"
 }

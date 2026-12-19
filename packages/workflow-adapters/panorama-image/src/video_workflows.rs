@@ -35,10 +35,36 @@ pub fn contract(base: &Value) -> Value {
     let op=&mut c["operations"][0];
     op["id"]=json!(OPERATION); op["label"]=json!("LTX 2.3 · 全景视频");
     op["inputSchema"]=json!({"id":"ltx-input","digest":schema["digest"]});
-    op["uiSchema"]=json!({"controls":[]});op["mediaSlots"]=json!([]);
+    op["inputProfile"]=json!("operation-input-v1");
+    op["uiSchema"]=json!({"controls":[
+        {"fieldPointer":"/prompt","widget":"multiline","label":"提示词","description":"","group":"生成","displayRole":"prompt"},
+        {"fieldPointer":"/negativePrompt","widget":"multiline","label":"负面提示词","description":"","group":"生成","displayRole":"negativePrompt"},
+        {"fieldPointer":"/outputProjection","widget":"select","label":"视频类型","description":"","group":"生成"},
+        {"fieldPointer":"/seed","widget":"integer","label":"随机种子","description":"","group":"生成","displayRole":"seed"},
+        {"fieldPointer":"/advanced/frameCount","widget":"integer","label":"帧数","description":"","group":"生成"},
+        {"fieldPointer":"/advanced/distilledStrength","widget":"number","label":"蒸馏强度","description":"","group":"生成"},
+        {"fieldPointer":"/advanced/panoramaStrength","widget":"number","label":"全景强度","description":"","group":"生成"},
+        {"fieldPointer":"/advanced/crf","widget":"integer","label":"编码质量 CRF","description":"","group":"生成"}
+    ]});op["mediaSlots"]=json!([]);
     op["outputSlots"]=json!([{"role":"result","kind":"video","minCount":1,"maxCount":1}]);
     c["schemas"][0]=schema;c
 }
+pub fn preflight(payload: &Value) -> Value {
+    let input = &payload["input"];
+    let digest = &payload["requestDigest"];
+    if matches(&payload["selection"]) && payload["environment"]["ready"] == true
+        && payload["mediaMetadata"].as_array().is_some_and(|items| items.is_empty())
+        && input["inputMode"] == "text_to_video" && input["aspectRatio"] == "2:1"
+        && graph(input).is_ok()
+    {
+        return json!({"kind":"operation_input_preflight","requestDigest":digest,"status":"ready",
+            "material":{"frameCount":input["advanced"]["frameCount"],"fps":24,"width":2048,"height":1024}});
+    }
+    json!({"kind":"operation_input_preflight","requestDigest":digest,"status":"rejected",
+        "diagnostics":[{"code":"local.thirdparty.comfy-panorama-image/invalid_input","fieldPointer":"",
+            "message":"请检查全景提示词和生成参数，帧数须为 8 的倍数加 1。"}]})
+}
+
 pub fn graph(input: &Value) -> Result<(Value,Value),Failure> {
     let frames=input["advanced"]["frameCount"].as_u64().filter(|n| *n>0 && (*n-1)%8==0)
         .ok_or_else(||Failure::invalid("LTX frameCount must be 8*n+1; frames are never silently rounded"))?;
@@ -72,6 +98,18 @@ mod tests {
     fn ltx_preserves_exact_frames_audio_and_full_sphere_in_all_three_stages() {
         let mut input=json!({"prompt":"a studio","negativePrompt":"","fps":24,"width":2048,"height":1024,"outputProjection":"equirectangular360","seed":12345,
             "advanced":{"frameCount":121,"distilledStrength":0.5,"panoramaStrength":0.6,"crf":19}});
+        input["inputMode"]=json!("text_to_video");
+        input["aspectRatio"]=json!("2:1");
+        let mut request=json!({"selection":{"operationId":OPERATION,"operationVersion":1,"modelId":MODEL,
+            "capabilityKey":"video.generate"},"input":input,"mediaMetadata":[],"environment":{"ready":true},"requestDigest":"example"});
+        let ready=preflight(&request);
+        assert_eq!(ready["status"],"ready");
+        assert_eq!(ready["material"]["frameCount"],121);
+        request["input"]["advanced"]["frameCount"]=json!(120);
+        assert_eq!(preflight(&request)["status"],"rejected");
+        request["input"]=input.clone();
+        request["selection"]["operationId"]=json!(crate::h3_editor_video::OPERATION);
+        assert_eq!(preflight(&request)["status"],"rejected");
         let (g,a)=graph(&input).unwrap();
         assert_eq!(g["112"]["inputs"]["value"],121);
         assert_eq!(g["66"]["inputs"]["images"],json!(["127",0]));

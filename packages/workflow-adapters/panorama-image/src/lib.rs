@@ -281,6 +281,7 @@ fn query(host: &mut dyn Host, request: &Invocation, payload: &Value) -> Result<V
 
 fn probe(host: &mut dyn Host, payload: &Value, budget_ms: u64) -> Result<Value, Failure> {
     match payload.get("kind").and_then(Value::as_str) {
+        Some("operation_input_preflight") => Ok(video_workflows::preflight(payload)),
         Some("package_validation") => Ok(json!({
             "packageValid": true,
             "connection": "not_checked",

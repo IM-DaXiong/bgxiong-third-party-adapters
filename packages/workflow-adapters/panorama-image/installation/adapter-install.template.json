@@ -30,7 +30,9 @@
       "isFresh": false,
       "supportedFeatures": [
         "image-projection-v1",
-        "opaque-file-upload-name-v1"
+        "opaque-file-upload-name-v1",
+        "operation-input-preflight-v2",
+        "media-projection-v1"
       ]
     },
     "mediaTtlMs": 3600000,

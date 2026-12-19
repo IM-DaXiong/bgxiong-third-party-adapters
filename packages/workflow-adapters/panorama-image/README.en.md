@@ -1,6 +1,6 @@
-# Local ComfyUI single-image ERP panorama adapter (1.0.3)
+# Local ComfyUI ERP panorama adapter
 
-Current source is development candidate **1.17.0**. The 1.0.3 inference result below is a retained baseline, not acceptance of every newer feature.
+Development candidate **1.24.6** adds the SDK V2 operation input profile for LTX 2.3 panorama video. Use 8n+1 frames at 24 fps and 2048×1024. Studio and H3 studio video retain their saved editor document bindings. The 1.0.3 inference result below is a retained baseline, not acceptance of every newer feature.
 
 1.17 adds owned image geometry inputs: DA3 mono/multiview, MoGe perspective and MoGe panorama. The compact editor panel discovers model names from the configured resource host, prepares and collects one original task, then explicitly adopts the result. Native undo/redo and reopening retain settings, sources and preview assets. Nested multiview files, depth-grid color proxies and animation metadata are preserved. Differently sized input images are rejected before upload rather than implicitly resized. Unknown extension versions remain read-only.
 
