@@ -1,0 +1,42 @@
+{
+  "artifactSha256": "f4bbfe72d860bdae519c63cb037dbe8e7997c0eba8dddd251dfc6eec57f6f8d2",
+  "displayName": "MiniMax H3 本地视频",
+  "entry": "adapter.wasm",
+  "language": "rust",
+  "limits": {
+    "fuel": 2000000000,
+    "memoryBytes": 134217728,
+    "outputBytes": 1048576,
+    "wallMs": 180000
+  },
+  "optionalFeatures": [],
+  "pluginId": "local.bgx.minimax-h3-r2v",
+  "protocolRange": {
+    "max": 2,
+    "min": 2
+  },
+  "publisherId": null,
+  "publisherKeyId": null,
+  "requestedCapabilities": {
+    "allowPrivateNetwork": true,
+    "auth": [],
+    "embeddedHeaders": [],
+    "endpointPolicy": [
+      "userConfigurable",
+      "allowPrivateNetwork"
+    ],
+    "mediaSlots": [
+      "image",
+      "audio",
+      "video"
+    ],
+    "networkHosts": [],
+    "stateBytes": 0
+  },
+  "requiredFeatures": [
+    "operation-input-preflight-v2",
+    "operation-preflight-v1"
+  ],
+  "schemaVersion": 2,
+  "version": "0.2.0"
+}

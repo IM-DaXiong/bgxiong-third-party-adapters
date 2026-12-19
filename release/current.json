@@ -357,93 +357,6 @@
       ]
     },
     {
-      "pluginId": "local.example.comfy-h3-r2v",
-      "version": "1.0.2",
-      "kind": "sourceExample",
-      "validation": "source_example_version_checked",
-      "sourceManifest": "packages/comfy-workflow-adapter/v2/h3-r2v/sample-source/manifest.json",
-      "files": [
-        {
-          "path": "example.json",
-          "source": "artifacts/current/local.example.comfy-h3-r2v/1.0.2/example.json",
-          "sha256": "106f9380582eccc1e4832906472b40c459f85efd43efb0d7bea2d8b8b542eac4"
-        },
-        {
-          "path": "LICENSE",
-          "source": "artifacts/current/local.example.comfy-h3-r2v/1.0.2/LICENSE",
-          "sha256": "167618679a782bcde34af87d1f7c45afa2d11677d8c5d9f3ff540d4e5935a504"
-        },
-        {
-          "path": "README.txt",
-          "source": "artifacts/current/local.example.comfy-h3-r2v/1.0.2/README.txt",
-          "sha256": "d54a2be28b0a166be71137e053138ae7a0919157c78bcd03ddb137736f8dac19"
-        },
-        {
-          "path": "安装说明.txt",
-          "source": "artifacts/current/local.example.comfy-h3-r2v/1.0.2/安装说明.txt",
-          "sha256": "2a9e25c95ed0738cd0d103ae7c4d7b69a8eaf6a0cb61d4ec892d007ec9fb02a2"
-        }
-      ]
-    },
-    {
-      "pluginId": "local.example.comfy-h3-r2v-audio",
-      "version": "1.0.2",
-      "kind": "sourceExample",
-      "validation": "source_example_version_checked",
-      "sourceManifest": "packages/comfy-workflow-adapter/v2/h3-r2v-audio/sample-source/manifest.json",
-      "files": [
-        {
-          "path": "example.json",
-          "source": "artifacts/current/local.example.comfy-h3-r2v-audio/1.0.2/example.json",
-          "sha256": "3b5142a62830c719f9e2f315d029b63fb534af34c41c2fa8f5ae8b08a2853fa5"
-        },
-        {
-          "path": "LICENSE",
-          "source": "artifacts/current/local.example.comfy-h3-r2v-audio/1.0.2/LICENSE",
-          "sha256": "167618679a782bcde34af87d1f7c45afa2d11677d8c5d9f3ff540d4e5935a504"
-        },
-        {
-          "path": "README.txt",
-          "source": "artifacts/current/local.example.comfy-h3-r2v-audio/1.0.2/README.txt",
-          "sha256": "b0c926aacc32fa0ccfc3073584651e214e9f259d41de8d4b44326ea997e600cf"
-        },
-        {
-          "path": "安装说明.txt",
-          "source": "artifacts/current/local.example.comfy-h3-r2v-audio/1.0.2/安装说明.txt",
-          "sha256": "cf8ec054115ca40c8a2681cbaf03365bb0499ebf7e24bfdb97eb106ef8bf80c5"
-        }
-      ]
-    },
-    {
-      "pluginId": "local.example.comfy-h3-t2v",
-      "version": "1.0.2",
-      "kind": "sourceExample",
-      "validation": "source_example_version_checked",
-      "sourceManifest": "packages/comfy-workflow-adapter/v2/h3-t2v/sample-source/manifest.json",
-      "files": [
-        {
-          "path": "example.json",
-          "source": "artifacts/current/local.example.comfy-h3-t2v/1.0.2/example.json",
-          "sha256": "774d8a80fc78593dbb588a4154d05110fb87c92e3adf2e71cf4defe0733c14cd"
-        },
-        {
-          "path": "LICENSE",
-          "source": "artifacts/current/local.example.comfy-h3-t2v/1.0.2/LICENSE",
-          "sha256": "167618679a782bcde34af87d1f7c45afa2d11677d8c5d9f3ff540d4e5935a504"
-        },
-        {
-          "path": "README.txt",
-          "source": "artifacts/current/local.example.comfy-h3-t2v/1.0.2/README.txt",
-          "sha256": "75b00d26b3453da1376735226a2c455545668317da6babf1cb1246d14f0d8782"
-        },
-        {
-          "path": "安装说明.txt",
-          "source": "artifacts/current/local.example.comfy-h3-t2v/1.0.2/安装说明.txt",
-          "sha256": "14c5714de6f6e219cca05ba7654042770957ff7363ebc2898af590d853f92fdd"
-        }
-      ]
-    },
-    {
       "pluginId": "local.example.comfy-ltx23-ia2v",
       "version": "1.0.2",
       "kind": "sourceExample",
@@ -2386,45 +2299,84 @@
     },
     {
       "pluginId": "local.bgx.minimax-media",
-      "version": "1.1.2",
+      "version": "1.1.3",
       "kind": "installable",
       "validation": "sdk_package_and_install_envelope_validated",
       "sourceManifest": "packages/cloud-adapters/minimax-media/manifest.json",
       "files": [
         {
           "path": "adapter-install.json",
-          "source": "artifacts/current/local.bgx.minimax-media/1.1.2/adapter-install.json",
-          "sha256": "10532287d3f909f3692bb0d335ab0e0d1c6db64b138c774f715624e0533c5433"
+          "source": "artifacts/current/local.bgx.minimax-media/1.1.3/adapter-install.json",
+          "sha256": "74070c608445ebc8bb97c5d36f8a23f45b3896b763c382b79f366579970ae331"
         },
         {
           "path": "LICENSE",
-          "source": "artifacts/current/local.bgx.minimax-media/1.1.2/LICENSE",
+          "source": "artifacts/current/local.bgx.minimax-media/1.1.3/LICENSE",
           "sha256": "167618679a782bcde34af87d1f7c45afa2d11677d8c5d9f3ff540d4e5935a504"
         },
         {
           "path": "model-presentation.json",
-          "source": "artifacts/current/local.bgx.minimax-media/1.1.2/model-presentation.json",
-          "sha256": "f93a3d8b6a3014b381b34af95b3a4a812a2b13cf097b509381cfdb4281c2f026"
+          "source": "artifacts/current/local.bgx.minimax-media/1.1.3/model-presentation.json",
+          "sha256": "8f6277d6578677e701edcf0df29275a385583d2c1407bf2fe3afc483f731fca1"
         },
         {
           "path": "package/adapter.wasm",
-          "source": "artifacts/current/local.bgx.minimax-media/1.1.2/package/adapter.wasm",
-          "sha256": "a279f3fe8bb72c0834b116a98cc0ba745c0191b93e7e2f069a5f4f48554d00ea"
+          "source": "artifacts/current/local.bgx.minimax-media/1.1.3/package/adapter.wasm",
+          "sha256": "7dea6e83b2538efbdb4729ad14eb273d003d555f87ad2e94f2389aefc8d5a0d5"
         },
         {
           "path": "package/manifest.json",
-          "source": "artifacts/current/local.bgx.minimax-media/1.1.2/package/manifest.json",
-          "sha256": "2f5f47a8581c70d12110a8090003d113bec30ff3a9655bcafe7686498735afce"
+          "source": "artifacts/current/local.bgx.minimax-media/1.1.3/package/manifest.json",
+          "sha256": "951a71507d17bb00a80e3ae47090b32e561c744f812d86194e368df566afc5af"
         },
         {
           "path": "package/manifest.sha256",
-          "source": "artifacts/current/local.bgx.minimax-media/1.1.2/package/manifest.sha256",
-          "sha256": "5a8a9a534ab6a67b41b14019fa0ecbe674fdd31fc9daa103f94a7407ca544b7c"
+          "source": "artifacts/current/local.bgx.minimax-media/1.1.3/package/manifest.sha256",
+          "sha256": "201a55cab3a82c8b4582c04074abffd3fb7e0ac918fabe5aaf041a5768273a24"
         },
         {
           "path": "README.md",
-          "source": "artifacts/current/local.bgx.minimax-media/1.1.2/README.md",
-          "sha256": "47b004b116bd6dee8985528ca30e9f04b7855d5de79a20fc842dc8c2a6b66e97"
+          "source": "artifacts/current/local.bgx.minimax-media/1.1.3/README.md",
+          "sha256": "46df1ff56434d82479d2b6dfa6d3cb04a7afb8847e748593c63e366b9269eef5"
+        }
+      ]
+    },
+    {
+      "pluginId": "local.bgx.minimax-h3-r2v",
+      "version": "0.2.0",
+      "kind": "installable",
+      "validation": "sdk_package_and_install_envelope_validated",
+      "sourceManifest": "packages/workflow-adapters/minimax-h3-r2v/manifest.json",
+      "files": [
+        {
+          "path": "adapter-install.json",
+          "source": "artifacts/current/local.bgx.minimax-h3-r2v/0.2.0/adapter-install.json",
+          "sha256": "69c82b0c133b63179a07b851c8dd0f38e52160dc4256999f7749798508e2f13d"
+        },
+        {
+          "path": "LICENSE",
+          "source": "artifacts/current/local.bgx.minimax-h3-r2v/0.2.0/LICENSE",
+          "sha256": "167618679a782bcde34af87d1f7c45afa2d11677d8c5d9f3ff540d4e5935a504"
+        },
+        {
+          "path": "package/adapter.wasm",
+          "source": "artifacts/current/local.bgx.minimax-h3-r2v/0.2.0/package/adapter.wasm",
+          "sha256": "f4bbfe72d860bdae519c63cb037dbe8e7997c0eba8dddd251dfc6eec57f6f8d2"
+        },
+        {
+          "path": "package/manifest.json",
+          "source": "artifacts/current/local.bgx.minimax-h3-r2v/0.2.0/package/manifest.json",
+          "sha256": "e0d96592ad9e040238c1d925da04391389f0a2f96668d20c4144064b042368c5"
+        },
+        {
+          "path": "package/manifest.sha256",
+          "source": "artifacts/current/local.bgx.minimax-h3-r2v/0.2.0/package/manifest.sha256",
+          "sha256": "343dc3718ad1b1d3305ef18f66f0c64242e178c88d7cda90c77b554680c2d1af"
+        },
+        {
+          "path": "README.txt",
+          "source": "artifacts/current/local.bgx.minimax-h3-r2v/0.2.0/README.txt",
+          "sha256": "cf2503b1c8adb4d094312dbb9e033469789ba8280eb1ca266d1f48bb80cb45d7"
         }
       ]
     }
