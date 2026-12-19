@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "packages": [
+    {
+      "pluginId": "local.bgx.seedance-video",
+      "version": "0.1.4",
+      "kind": "installable",
+      "files": [
+        {
+          "path": "package/manifest.json",
+          "sha256": "6f2e7e7c8bc1f54353e5d334c931e06613996f55e9910488775d443b1f89a150",
+          "source": "artifacts/current/local.bgx.seedance-video/0.1.4/package/manifest.json"
+        }
+      ]
+    },
+    {
+      "pluginId": "local.bgx.seedance-video",
+      "version": "0.1.6",
+      "kind": "installable",
+      "validation": "sdk_package_and_install_envelope_validated",
+      "sourceManifest": "packages/cloud-adapters/seedance-video/manifest.json",
+      "files": [
+        {
+          "path": "package/manifest.json",
+          "source": "artifacts/current/local.bgx.seedance-video/0.1.6/package/manifest.json",
+          "sha256": "073c6b23bf6e5c11f58313995c0ab8c6b2dfe4112657e9d26909ab5b432940bf"
+        }
+      ]
+    }
+  ]
+}

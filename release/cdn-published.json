@@ -331,6 +331,10 @@
     "local.bgx.comfy-qwen-image-21-i2i-bf16-1.0.0.zip": {
       "bytes": 215578,
       "sha256": "742507bcc820c924cf57b825e8d700d854107c82b9237c37c5677fe0926a6e64"
+    },
+    "local.bgx.seedance-video-0.1.7.zip": {
+      "bytes": 337916,
+      "sha256": "48f52bf387940a85e6ba7c507e43e740793af0bdcfe7d532d3ece54ff284818d"
     }
   },
   "schemaVersion": 1

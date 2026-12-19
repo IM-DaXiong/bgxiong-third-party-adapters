@@ -936,16 +936,20 @@
     },
     {
       "pluginId": "local.bgx.seedance-video",
-      "version": "0.1.6",
+      "version": "0.1.7",
       "newInstall": true,
       "hostVersionRange": ">=0.6.1215",
       "upgradeFrom": [
         {
           "version": "0.1.4",
           "manifestSha256": "6f2e7e7c8bc1f54353e5d334c931e06613996f55e9910488775d443b1f89a150"
+        },
+        {
+          "version": "0.1.6",
+          "manifestSha256": "073c6b23bf6e5c11f58313995c0ab8c6b2dfe4112657e9d26909ab5b432940bf"
         }
       ],
-      "evidence": "release/evidence/20261216-media-pricing-online.json"
+      "evidence": "release/evidence/20261219-seedance26-online.json"
     },
     {
       "pluginId": "local.thirdparty.kling4-omni",

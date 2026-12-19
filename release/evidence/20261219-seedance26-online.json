@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "kind": "ownerAuthorizedBeforeOnlineAcceptance",
+  "authorization": "2026-12-19 用户在获知尚未桌面和付费出片验收后明确要求将 Seedance 0.1.7 推送至 CDN。7 项定向测试及 SDK 包检查通过，正式包与测试包六个文件一致。",
+  "packages": [
+    {
+      "pluginId": "local.bgx.seedance-video",
+      "version": "0.1.7",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1215",
+      "upgradeFrom": [
+        {
+          "version": "0.1.4",
+          "manifestSha256": "6f2e7e7c8bc1f54353e5d334c931e06613996f55e9910488775d443b1f89a150"
+        },
+        {
+          "version": "0.1.6",
+          "manifestSha256": "073c6b23bf6e5c11f58313995c0ab8c6b2dfe4112657e9d26909ab5b432940bf"
+        }
+      ],
+      "targetZipBytes": 337916,
+      "targetZipSha256": "48f52bf387940a85e6ba7c507e43e740793af0bdcfe7d532d3ece54ff284818d"
+    }
+  ],
+  "sourceLock": "release/evidence/20261219-seedance26-sources.json"
+}
