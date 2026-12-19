@@ -2343,79 +2343,79 @@
     },
     {
       "pluginId": "local.bgx.minimax-h3-r2v",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "kind": "installable",
       "validation": "sdk_package_and_install_envelope_validated",
       "sourceManifest": "packages/workflow-adapters/minimax-h3-r2v/manifest.json",
       "files": [
         {
           "path": "adapter-install.json",
-          "source": "artifacts/current/local.bgx.minimax-h3-r2v/0.2.0/adapter-install.json",
-          "sha256": "69c82b0c133b63179a07b851c8dd0f38e52160dc4256999f7749798508e2f13d"
+          "source": "artifacts/current/local.bgx.minimax-h3-r2v/0.2.1/adapter-install.json",
+          "sha256": "36d31bd27f29b103096b1b62fe10e641d2f3fd45c082aadbe33ab8f62b40ee28"
         },
         {
           "path": "LICENSE",
-          "source": "artifacts/current/local.bgx.minimax-h3-r2v/0.2.0/LICENSE",
+          "source": "artifacts/current/local.bgx.minimax-h3-r2v/0.2.1/LICENSE",
           "sha256": "167618679a782bcde34af87d1f7c45afa2d11677d8c5d9f3ff540d4e5935a504"
         },
         {
           "path": "package/adapter.wasm",
-          "source": "artifacts/current/local.bgx.minimax-h3-r2v/0.2.0/package/adapter.wasm",
-          "sha256": "f4bbfe72d860bdae519c63cb037dbe8e7997c0eba8dddd251dfc6eec57f6f8d2"
+          "source": "artifacts/current/local.bgx.minimax-h3-r2v/0.2.1/package/adapter.wasm",
+          "sha256": "a44905e608542e5dde7ad7ce1f0342a7b227289e6cc73fb1cbcac7224681a81b"
         },
         {
           "path": "package/manifest.json",
-          "source": "artifacts/current/local.bgx.minimax-h3-r2v/0.2.0/package/manifest.json",
-          "sha256": "e0d96592ad9e040238c1d925da04391389f0a2f96668d20c4144064b042368c5"
+          "source": "artifacts/current/local.bgx.minimax-h3-r2v/0.2.1/package/manifest.json",
+          "sha256": "8e69053fa8952866b501fb2d4155ec8c9d803682d21909f480f17f2467e88e7e"
         },
         {
           "path": "package/manifest.sha256",
-          "source": "artifacts/current/local.bgx.minimax-h3-r2v/0.2.0/package/manifest.sha256",
-          "sha256": "343dc3718ad1b1d3305ef18f66f0c64242e178c88d7cda90c77b554680c2d1af"
+          "source": "artifacts/current/local.bgx.minimax-h3-r2v/0.2.1/package/manifest.sha256",
+          "sha256": "806d7381dc73b743df51be05101b4a9ed20890a3971f80e485d3148dd2d90f06"
         },
         {
           "path": "README.txt",
-          "source": "artifacts/current/local.bgx.minimax-h3-r2v/0.2.0/README.txt",
-          "sha256": "cf2503b1c8adb4d094312dbb9e033469789ba8280eb1ca266d1f48bb80cb45d7"
+          "source": "artifacts/current/local.bgx.minimax-h3-r2v/0.2.1/README.txt",
+          "sha256": "10835c8f7513159714020b2ac567fc15a9651027f9d1a952ecfa0e79e4ccbe49"
         }
       ]
     },
     {
       "pluginId": "local.bgx.echov3-flash",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "kind": "installable",
       "validation": "sdk_package_and_install_envelope_validated",
       "sourceManifest": "packages/workflow-adapters/echov3-flash/manifest.json",
       "files": [
         {
           "path": "adapter-install.json",
-          "source": "artifacts/current/local.bgx.echov3-flash/0.1.1/adapter-install.json",
-          "sha256": "f479689e7fd349639bc398f9efb03da8298d363dd10c42c34af50750046cd2d1"
+          "source": "artifacts/current/local.bgx.echov3-flash/0.1.2/adapter-install.json",
+          "sha256": "49b65a1ab964eabf5cbfd1c733fb4cbe719f641eb6404209154ae8ef46c175e6"
         },
         {
           "path": "LICENSE",
-          "source": "artifacts/current/local.bgx.echov3-flash/0.1.1/LICENSE",
+          "source": "artifacts/current/local.bgx.echov3-flash/0.1.2/LICENSE",
           "sha256": "167618679a782bcde34af87d1f7c45afa2d11677d8c5d9f3ff540d4e5935a504"
         },
         {
           "path": "package/adapter.wasm",
-          "source": "artifacts/current/local.bgx.echov3-flash/0.1.1/package/adapter.wasm",
-          "sha256": "6863bed0f5099a01c2511c80e004a4ea3cac8dc92540faa7cd04a2680df8aed0"
+          "source": "artifacts/current/local.bgx.echov3-flash/0.1.2/package/adapter.wasm",
+          "sha256": "a6e70b862d77fd36a2a4853c9af5dc17ea2122337bb6a723e8de6e6dfab46d63"
         },
         {
           "path": "package/manifest.json",
-          "source": "artifacts/current/local.bgx.echov3-flash/0.1.1/package/manifest.json",
-          "sha256": "22dac1cce5a04e910bd1f4934a957aae9f29584b3fc021cbc8653252a830839c"
+          "source": "artifacts/current/local.bgx.echov3-flash/0.1.2/package/manifest.json",
+          "sha256": "cfd373028da3d9d01d6882807a1ed06878c259cfd450de0a86079bd3624696e5"
         },
         {
           "path": "package/manifest.sha256",
-          "source": "artifacts/current/local.bgx.echov3-flash/0.1.1/package/manifest.sha256",
-          "sha256": "e05ef84cf3c54813c28be701e8e73c313180a7db02871a842193c0230de01034"
+          "source": "artifacts/current/local.bgx.echov3-flash/0.1.2/package/manifest.sha256",
+          "sha256": "73d0fdf3e079240e298781ff9f0aa9ce4c134fb18c37646e8912ce2967054c7e"
         },
         {
           "path": "README.txt",
-          "source": "artifacts/current/local.bgx.echov3-flash/0.1.1/README.txt",
-          "sha256": "9c9a1133b8ce05764c52e56bbd5757d3c2caec8671de67b334a06c7c29d68a15"
+          "source": "artifacts/current/local.bgx.echov3-flash/0.1.2/README.txt",
+          "sha256": "cb319e4336c9d70a303ce45a8edfa0bc269c3b31daefc1c9b3b5ee0f6422a39d"
         }
       ]
     }
