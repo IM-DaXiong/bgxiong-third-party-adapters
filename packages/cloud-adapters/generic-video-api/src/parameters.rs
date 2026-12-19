@@ -115,7 +115,7 @@ impl Operation {
             "operations":[{"id":self.id(),"version":1,"label":self.label,"inputProfile":"operation-input-v1",
                 "inputSchema":{"id":"input","digest":input["digest"]},"outputSchema":{"id":"output","digest":output["digest"]},
                 "resumeSchema":{"id":"resume","digest":resume["digest"]},"uiSchema":{"controls":controls},"mediaSlots":slots,
-                "outputSlots":[{"role":"video","kind":"video","minCount":1,"maxCount":null},
+                "outputSlots":[{"role":"video","kind":"video","minCount":1,"maxCount":1},
                     {"role":"provider-response","kind":"file","minCount":1,"maxCount":1}],
                 "execution":{"mode":"asynchronous","streaming":false,"cancellation":"unsupported","resumable":true,"remoteIdempotency":false}}]
         })

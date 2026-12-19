@@ -1,5 +1,5 @@
 {
-  "artifactSha256": "da7a025e1983775158b91a23899114cc54dc4f7a4b88a6ee61040b824c6f44ab",
+  "artifactSha256": "6839c7514deb943eb460fe3127ad74b028283a798c7fdbac85a1ac846a6009c8",
   "displayName": "通用视频 API",
   "entry": "adapter.wasm",
   "language": "rust",
@@ -39,5 +39,5 @@
     "operation-input-preflight-v2"
   ],
   "schemaVersion": 2,
-  "version": "1.0.2"
+  "version": "1.0.3"
 }

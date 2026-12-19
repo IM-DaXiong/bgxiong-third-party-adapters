@@ -1,8 +1,4 @@
-use alloc::{
-    format,
-    string::{String, ToString},
-    vec::Vec,
-};
+use alloc::{format, string::String, vec::Vec};
 use base64::{engine::general_purpose::STANDARD, Engine};
 use bgx_adapter_v2_sdk::{host, Host};
 use serde_json::{json, Value};
@@ -62,17 +58,19 @@ fn read_media(
         .map_err(|_| Error::new("RESOURCE_UNAVAILABLE", "通用视频内存不足"))?;
     while bytes.len() < size {
         let count = (size - bytes.len()).min(CHUNK);
-        let block = host.read_media(lease, bytes.len() as u64, count as u32).map_err(|error| {
-            let detail = serde_json::to_value(error).unwrap_or(Value::Null);
-            let code = match detail["code"].as_str() {
-                Some("PERMISSION_DENIED") => "PERMISSION_DENIED",
-                Some("INVALID_INPUT") => "INVALID_INPUT",
-                Some("TIMEOUT") => "TIMEOUT",
-                Some("RESOURCE_UNAVAILABLE") => "RESOURCE_UNAVAILABLE",
-                _ => "UPSTREAM_ERROR",
-            };
-            Error::new(code, "通用视频的宿主请求未完成")
-        })?;
+        let block = host
+            .read_media(lease, bytes.len() as u64, count as u32)
+            .map_err(|error| {
+                let detail = serde_json::to_value(error).unwrap_or(Value::Null);
+                let code = match detail["code"].as_str() {
+                    Some("PERMISSION_DENIED") => "PERMISSION_DENIED",
+                    Some("INVALID_INPUT") => "INVALID_INPUT",
+                    Some("TIMEOUT") => "TIMEOUT",
+                    Some("RESOURCE_UNAVAILABLE") => "RESOURCE_UNAVAILABLE",
+                    _ => "UPSTREAM_ERROR",
+                };
+                Error::new(code, "通用视频的宿主请求未完成")
+            })?;
         if block.is_empty() || block.len() > count {
             return Err(Error::new("UPSTREAM_ERROR", "通用视频媒体长度与租约不一致"));
         }

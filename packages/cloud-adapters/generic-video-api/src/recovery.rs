@@ -161,9 +161,13 @@ pub(crate) fn query(host: &mut dyn Host, payload: &Value, budget: u64) -> Result
                 "通用视频原任务成功回执缺少成果地址",
             ));
         }
-        for url in urls {
-            outputs.push(download(host, url, budget)?);
-        }
+        let [url] = urls.as_slice() else {
+            return Err(Error::new(
+                "UPSTREAM_ERROR",
+                "通用视频返回多个不同成果，请将上游输出数量设为 1",
+            ));
+        };
+        outputs.push(download(host, url, budget)?);
         outputs.push(result_media(host, &source, "provider-response", "file")?);
         data = json!({"taskId":id});
     }

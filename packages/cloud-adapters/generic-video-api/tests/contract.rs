@@ -10,6 +10,7 @@ struct Fixture {
     requests: Vec<Value>,
     result_url: Option<String>,
     submit_status: Option<u16>,
+    second_url: Option<String>,
 }
 
 impl Fixture {
@@ -67,9 +68,12 @@ impl Host for Fixture {
                     self.store("video", "video", b"original video bytes");
                     json!({"status":200,"payload":{"handle":"video"}})
                 } else {
-                    let raw = json!({"data":{"task_id":"video-123","task_status":"Complete","task_result":{
+                    let mut raw = json!({"data":{"task_id":"video-123","task_status":"Complete","task_result":{
                         "videos":[{"url":self.result_url}]},"video_url":[self.result_url]},
                         "usage":{"prompt_tokens":2,"completion_tokens":3}});
+                    if let Some(url) = &self.second_url {
+                        raw["data"]["video_url"] = json!([url]);
+                    }
                     self.store("query", "file", &serde_json::to_vec(&raw).unwrap());
                     json!({"status":200,"payload":{"handle":"query"}})
                 }
@@ -245,4 +249,33 @@ fn distinguishes_explicit_rejection_from_unknown_acceptance_and_never_retries_su
         assert_eq!(reply["error"]["vendorRequestId"], "fixture-request");
         assert_eq!(fixture.requests.len(), previous + 1);
     }
+}
+
+#[test]
+fn all_modes_declare_one_video_and_reject_ambiguous_results_before_download() {
+    let mut fixture = Fixture {
+        result_url: Some("https://mock.invalid/1.mp4".into()),
+        second_url: Some("https://mock.invalid/2.mp4".into()),
+        ..Default::default()
+    };
+    let catalog = invoke(&mut fixture, "capabilities", json!({}));
+    let contracts = catalog["capabilityContracts"].as_array().unwrap();
+    assert_eq!(contracts.len(), 4);
+    for c in contracts {
+        let op = &c["operations"][0];
+        assert_eq!(op["inputProfile"], "operation-input-v1");
+        assert_eq!(
+            op["outputSlots"][0],
+            json!({"kind":"video","role":"video","minCount":1,"maxCount":1})
+        );
+    }
+    let mut payload = selection("text");
+    payload["configuration"] = config();
+    payload["vendorTaskId"] = json!("video-123");
+    payload["resumeToken"] = json!({"taskId":"video-123"});
+    assert_eq!(
+        invoke(&mut fixture, "query", payload)["error"]["code"],
+        "UPSTREAM_ERROR"
+    );
+    assert_eq!(fixture.requests.len(), 1);
 }
