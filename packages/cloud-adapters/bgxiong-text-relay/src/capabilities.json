@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "pluginId": "local.bgx.text-relay",
-  "pluginVersion": "0.1.6",
+  "pluginVersion": "0.1.8",
   "capabilityContracts": [
     {
       "schemaVersion": 2,
@@ -25,7 +25,7 @@
           "label": "比格熊文本推理",
           "inputSchema": {
             "id": "https://bgxiong.local/vendor-adapter/v2/text-relay/complete.input.schema.json",
-            "digest": "24dab1bcdfae912137a2e91041fb07b9952865bc98c56c98a89d81fb89eb85ff"
+            "digest": "87f85b13a7e0c6b677e325c0194111b9806771a9227dda747c458036b75edd32"
           },
           "outputSchema": {
             "id": "https://bgxiong.local/vendor-adapter/v2/text-relay/complete.output.schema.json",
@@ -98,8 +98,8 @@
         },
         {
           "id": "https://bgxiong.local/vendor-adapter/v2/text-relay/complete.input.schema.json",
-          "digest": "24dab1bcdfae912137a2e91041fb07b9952865bc98c56c98a89d81fb89eb85ff",
-          "schemaJson": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"$id\":\"https://bgxiong.local/vendor-adapter/v2/text-relay/complete.input.schema.json\",\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"parameters\"],\"properties\":{\"messages\":{\"type\":\"array\",\"minItems\":1,\"items\":{\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"role\",\"content\"],\"properties\":{\"role\":{\"type\":\"string\",\"enum\":[\"system\",\"user\",\"assistant\"]},\"content\":{\"type\":\"string\",\"minLength\":1}}}},\"parameters\":{\"type\":\"object\",\"additionalProperties\":false,\"properties\":{\"maxTokens\":{\"type\":\"integer\",\"minimum\":1,\"maximum\":2147483647},\"temperature\":{\"type\":\"number\",\"minimum\":0,\"maximum\":2},\"thinking\":{\"type\":\"boolean\"},\"effort\":{\"type\":\"string\",\"enum\":[\"low\",\"medium\",\"high\",\"xhigh\",\"max\"]}}},\"agentTurn\":{\"type\":\"object\",\"properties\":{\"profile\":{\"type\":\"string\",\"const\":\"text-tools-v1\"},\"action\":{\"type\":\"string\",\"enum\":[\"prepare\",\"measure\",\"invoke\"]},\"turnJson\":{\"type\":\"string\",\"minLength\":2}},\"required\":[\"profile\",\"action\",\"turnJson\"],\"additionalProperties\":false}},\"oneOf\":[{\"required\":[\"messages\"]},{\"required\":[\"agentTurn\"]}]}"
+          "digest": "87f85b13a7e0c6b677e325c0194111b9806771a9227dda747c458036b75edd32",
+          "schemaJson": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"$id\":\"https://bgxiong.local/vendor-adapter/v2/text-relay/complete.input.schema.json\",\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"parameters\"],\"properties\":{\"messages\":{\"type\":\"array\",\"minItems\":1,\"items\":{\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"role\",\"content\"],\"properties\":{\"role\":{\"type\":\"string\",\"enum\":[\"system\",\"user\",\"assistant\"]},\"content\":{\"oneOf\":[{\"type\":\"string\",\"minLength\":1},{\"type\":\"array\",\"minItems\":1,\"items\":{\"oneOf\":[{\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"type\",\"text\"],\"properties\":{\"type\":{\"const\":\"text\"},\"text\":{\"type\":\"string\",\"minLength\":1}}},{\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"type\",\"assetId\"],\"properties\":{\"type\":{\"const\":\"image\"},\"assetId\":{\"type\":\"string\",\"pattern\":\"^[A-Za-z0-9_-]{1,256}$\"}}}]}}]}},\"if\":{\"properties\":{\"content\":{\"type\":\"array\"}}},\"then\":{\"properties\":{\"role\":{\"const\":\"user\"}}}}},\"parameters\":{\"type\":\"object\",\"additionalProperties\":false,\"not\":{\"required\":[\"thinking\",\"effort\"],\"properties\":{\"thinking\":{\"const\":false}}},\"properties\":{\"maxTokens\":{\"type\":\"integer\",\"minimum\":1,\"maximum\":2147483647},\"temperature\":{\"type\":\"number\",\"minimum\":0,\"maximum\":2},\"thinking\":{\"type\":\"boolean\"},\"effort\":{\"type\":\"string\",\"enum\":[\"low\",\"medium\",\"high\",\"xhigh\",\"max\"]}}},\"agentTurn\":{\"type\":\"object\",\"properties\":{\"profile\":{\"type\":\"string\",\"const\":\"text-tools-v1\"},\"action\":{\"type\":\"string\",\"enum\":[\"prepare\",\"measure\",\"invoke\"]},\"turnJson\":{\"type\":\"string\",\"minLength\":2}},\"required\":[\"profile\",\"action\",\"turnJson\"],\"additionalProperties\":false}},\"oneOf\":[{\"required\":[\"messages\"]},{\"required\":[\"agentTurn\"]}]}"
         },
         {
           "id": "https://bgxiong.local/vendor-adapter/v2/text-relay/complete.output.schema.json",

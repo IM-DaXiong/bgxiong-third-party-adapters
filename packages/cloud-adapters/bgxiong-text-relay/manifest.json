@@ -1,5 +1,5 @@
 {
-  "artifactSha256": "832e26aad0c0102c75d55d1515b345082792480c6eaf42c97e87ef0bad9bac4d",
+  "artifactSha256": "e47e5df4d455aa240cd0b95b4decee0144a182feaf1b2a04ac24d2693e8ad870",
   "displayName": "比格熊文本推理",
   "entry": "adapter.wasm",
   "language": "rust",
@@ -36,5 +36,5 @@
     "dynamic-model-catalog-v1"
   ],
   "schemaVersion": 2,
-  "version": "0.1.6"
+  "version": "0.1.8"
 }

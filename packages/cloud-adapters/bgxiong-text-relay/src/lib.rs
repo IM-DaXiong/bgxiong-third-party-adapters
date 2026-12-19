@@ -5,12 +5,14 @@ use alloc::{format, string::ToString, vec::Vec};
 use bgx_adapter_v2_sdk::{guest, host, Adapter, Host, Invocation, Response};
 use serde_json::{json, Value};
 
+mod vision;
+
 const BASE: &str = "/client/ai-service/v1/text";
 const ORIGIN_PROD: &str = "https://www.bgxiong.com";
 const CREDENTIAL_REF: &str = "bgx-text-relay-grant";
 const OP_COMPLETE: &str = "local.bgx.text-relay/complete";
 
-fn valid_task_id(id: &str) -> bool {
+fn valid_id(id: &str) -> bool {
     !id.is_empty()
         && id.len() <= 256
         && id
@@ -130,6 +132,15 @@ fn probe_model_catalog(
         let id = m["id"].as_str().ok_or("INVALID_RESPONSE")?;
         let display = m["displayName"].as_str().unwrap_or(id);
         let params = m.get("parameters").cloned().unwrap_or(json!({}));
+        // Absence means unknown, not a denial. Never turn capability metadata into
+        // a writable parameter or reconstruct an entry from its model name.
+        if !params.is_object()
+            || params
+                .get("visionInputCaps")
+                .is_some_and(|v| !vision::valid_caps(v))
+        {
+            return Err("INVALID_RESPONSE");
+        }
         out.push(json!({
             "id": id,
             "revision": m["entryRevision"].as_str().filter(|s| !s.is_empty()).ok_or("INVALID_RESPONSE")?,
@@ -148,33 +159,55 @@ fn probe_model_catalog(
 
 // Never convert an invalid tool request to plain chat, including on legacy quotes.
 fn submit_path(input: &Value) -> Result<&'static str, &'static str> {
-    let Some(record) = input.get("agentTurn") else {
-        return input["messages"].as_array().filter(|v| !v.is_empty())
-            .map(|_| "/completions").ok_or("INVALID_INPUT");
-    };
-    if input.as_object().map(|v| v.len()) != Some(2)
-        || !input["parameters"].is_object() || record["action"] != "invoke" {
-        return Err("INVALID_INPUT");
-    }
-    let turn = bgx_adapter_v2_sdk::text_tools::decode_turn(record).map_err(|_| "INVALID_INPUT")?;
-    if !turn["system"].is_string()
-        || !turn["messages"].as_array().is_some_and(|v| !v.is_empty())
-        || !turn["tools"].is_array()
-        || turn.get("maxTokens").is_some_and(|n| {
-            !n.as_u64().is_some_and(|v| v > 0 && v <= i32::MAX as u64)
-                || input["parameters"].get("maxTokens").is_some_and(|limit| limit != n)
+    let fields = input.as_object().ok_or("INVALID_INPUT")?;
+    if !fields
+        .keys()
+        .all(|key| matches!(key.as_str(), "messages" | "parameters" | "agentTurn"))
+        || input.get("parameters").is_some_and(|p| {
+            !p.is_object()
+                || p.get("visionInputCaps").is_some()
+                || (p["thinking"] == false && p.get("effort").is_some())
         })
     {
         return Err("INVALID_INPUT");
     }
+    let Some(record) = input.get("agentTurn") else {
+        return vision::valid_chat(&input["messages"])
+            .then_some("/completions")
+            .ok_or("INVALID_INPUT");
+    };
+    if fields.len() != 2 || !input["parameters"].is_object() || record["action"] != "invoke" {
+        return Err("INVALID_INPUT");
+    }
+    let turn = bgx_adapter_v2_sdk::text_tools::decode_turn(record).map_err(|_| "INVALID_INPUT")?;
+    if !turn["system"].is_string()
+        || !turn["tools"].is_array()
+        || turn.get("maxTokens").is_some_and(|n| {
+            !n.as_u64().is_some_and(|v| v > 0 && v <= i32::MAX as u64)
+                || input["parameters"]
+                    .get("maxTokens")
+                    .is_some_and(|limit| limit != n)
+        })
+    {
+        return Err("INVALID_INPUT");
+    }
+    vision::validate_history(&turn["messages"])?;
     Ok("/tools/submit")
 }
 
 fn contract_submission(submitted: &Value, input: &Value) -> Result<Value, &'static str> {
-    let digest = submitted["requestDigest"].as_str().filter(|s| s.len() == 64 &&
-        s.bytes().all(|b| b.is_ascii_hexdigit() && !b.is_ascii_uppercase())).ok_or("INVALID_INPUT")?;
+    let digest = submitted["requestDigest"]
+        .as_str()
+        .filter(|s| {
+            s.len() == 64
+                && s.bytes()
+                    .all(|b| b.is_ascii_hexdigit() && !b.is_ascii_uppercase())
+        })
+        .ok_or("INVALID_INPUT")?;
     if submitted["contractVersion"] != 2
-        || !input["parameters"].is_object() || input.as_object().map(|v| v.len()) != Some(2) {
+        || !input["parameters"].is_object()
+        || input.as_object().map(|v| v.len()) != Some(2)
+    {
         return Err("INVALID_INPUT");
     }
     Ok(json!({
@@ -203,15 +236,36 @@ fn submit_complete(
     if submitted["modelId"] != model_id || submitted["clientRequestId"] != request.r#request_id {
         return Err("INVALID_INPUT");
     }
-    let quote_id = submitted["quoteId"].as_str().ok_or("INVALID_INPUT")?;
-    if submitted.get("contractVersion").is_some() || quote_id.starts_with("q2_") {
+    let quote_id = submitted["quoteId"]
+        .as_str()
+        .filter(|s| !s.trim().is_empty())
+        .ok_or("INVALID_INPUT")?;
+    let v2 = submitted["contractVersion"] == 2;
+    if (quote_id.starts_with("q2_") || quote_id.starts_with("q2b_")) != v2
+        || submitted.get("entryRevision").is_some_and(|r| {
+            !r.as_str()
+                .is_some_and(|s| !s.is_empty() && s.starts_with("v2_") == v2)
+        })
+        || (!v2
+            && (submitted.get("contractVersion").is_some()
+                || submitted.get("requestDigest").is_some()))
+    {
+        return Err("INVALID_INPUT");
+    }
+    if v2 {
         let body = contract_submission(submitted, input)?;
         let (status, receipt) = http(host, config, "POST", path, Some(&body), 1048576)?;
         if !(200..300).contains(&status) {
             return Err(submit_error(status, &receipt));
         }
-        if receipt["contractVersion"] != 2 || receipt["operation"] != "text.generate"
-            || receipt["variantId"] != "standard" || !receipt["taskId"].is_string() {
+        if receipt["contractVersion"] != 2
+            || receipt["operation"] != "text.generate"
+            || receipt["variantId"] != "standard"
+            || !receipt["taskId"].as_str().is_some_and(|id| !id.is_empty())
+            || receipt
+                .get("clientRequestId")
+                .is_some_and(|id| id != &request.r#request_id)
+        {
             return Err("INVALID_RESPONSE");
         }
         // 只有已登录宿主可读取正文。适配器仅返回已受理，宿主按原请求号查单。
@@ -221,9 +275,6 @@ fn submit_complete(
         }));
     }
     if let Some(record) = input.get("agentTurn") {
-        if submitted.get("requestDigest").is_some() || quote_id.is_empty() {
-            return Err("INVALID_INPUT");
-        }
         let body = json!({
             "modelId":model_id, "quoteId":quote_id,
             "agentTurn":record, "parameters":input["parameters"]
@@ -233,9 +284,15 @@ fn submit_complete(
             return Err(submit_error(status, &reply));
         }
         if (status == 202 && reply["clientRequestId"] != request.r#request_id)
-            || reply.get("clientRequestId").is_some_and(|id| id != &request.r#request_id)
-            || (status != 202 && (reply["profile"] != "text-tools-v1"
-                || !reply["agentTurnJson"].as_str().is_some_and(|s| !s.is_empty())))
+            || reply
+                .get("clientRequestId")
+                .is_some_and(|id| id != &request.r#request_id)
+            || reply.get("answer").is_some_and(|answer| !answer.is_null())
+            || (status != 202
+                && (reply["profile"] != "text-tools-v1"
+                    || !reply["agentTurnJson"]
+                        .as_str()
+                        .is_some_and(|s| !s.is_empty())))
         {
             return Err("INVALID_RESPONSE");
         }
@@ -252,7 +309,17 @@ fn submit_complete(
         "messages": messages,
         "parameters": input.get("parameters").cloned().unwrap_or(json!({}))
     });
-    let (status, resp) = http(host, config, "POST", "/completions", Some(&body), 1048576)?;
+    let (status, resp) = http(host, config, "POST", path, Some(&body), 1048576)?;
+    if (200..300).contains(&status)
+        && (resp
+            .get("clientRequestId")
+            .is_some_and(|id| id != &request.r#request_id)
+            || resp
+                .get("agentTurnJson")
+                .is_some_and(|turn| !turn.is_null()))
+    {
+        return Err("INVALID_RESPONSE");
+    }
     if status == 202 {
         let request_id = resp["clientRequestId"]
             .as_str()
@@ -311,8 +378,14 @@ fn query_request(host: &mut dyn Host, payload: &Value) -> Result<Value, &'static
     let id = payload["vendorTaskId"]
         .as_str()
         .or_else(|| payload["resumeToken"]["clientRequestId"].as_str())
-        .filter(|id| valid_task_id(id))
+        .filter(|id| valid_id(id))
         .ok_or("INVALID_INPUT")?;
+    if payload["resumeToken"]
+        .get("clientRequestId")
+        .is_some_and(|v| v != id)
+    {
+        return Err("INVALID_INPUT");
+    }
     let (status, resp) = http(
         host,
         config,
@@ -323,6 +396,13 @@ fn query_request(host: &mut dyn Host, payload: &Value) -> Result<Value, &'static
     )?;
     if !(200..300).contains(&status) {
         return Err(map_http_err(status));
+    }
+    if resp.get("clientRequestId").is_some_and(|v| v != id)
+        || resp
+            .get("agentTurnJson")
+            .is_some_and(|turn| !turn.is_null())
+    {
+        return Err("INVALID_RESPONSE");
     }
     let state = resp["status"].as_str().ok_or("INVALID_RESPONSE")?;
     let mapped = match state {
