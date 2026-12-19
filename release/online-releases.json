@@ -936,7 +936,7 @@
     },
     {
       "pluginId": "local.bgx.seedance-video",
-      "version": "0.1.7",
+      "version": "0.1.8",
       "newInstall": true,
       "hostVersionRange": ">=0.6.1215",
       "upgradeFrom": [
@@ -947,9 +947,13 @@
         {
           "version": "0.1.6",
           "manifestSha256": "073c6b23bf6e5c11f58313995c0ab8c6b2dfe4112657e9d26909ab5b432940bf"
+        },
+        {
+          "version": "0.1.7",
+          "manifestSha256": "df6314ffd25df8d1f9b7d5114dd675f758bfd9baa44d5ba122dd1186e801906c"
         }
       ],
-      "evidence": "release/evidence/20261219-seedance26-online.json"
+      "evidence": "release/evidence/20261219-seedance-labels-online.json"
     },
     {
       "pluginId": "local.thirdparty.kling4-omni",

@@ -2347,40 +2347,40 @@
     },
     {
       "pluginId": "local.bgx.seedance-video",
-      "version": "0.1.7",
+      "version": "0.1.8",
       "kind": "installable",
       "validation": "sdk_package_and_install_envelope_validated",
       "sourceManifest": "packages/cloud-adapters/seedance-video/manifest.json",
       "files": [
         {
           "path": "adapter-install.json",
-          "source": "artifacts/current/local.bgx.seedance-video/0.1.7/adapter-install.json",
-          "sha256": "cbffeae2a2f032617fb5fa362e4f193ce78430ec43b1fc4eaeb67016bae7db06"
+          "source": "artifacts/current/local.bgx.seedance-video/0.1.8/adapter-install.json",
+          "sha256": "3a5cb1a9d7d35a1408df61b2d9d477f52a6f2160efb580b13da84c3bd4b7e32e"
         },
         {
           "path": "LICENSE",
-          "source": "artifacts/current/local.bgx.seedance-video/0.1.7/LICENSE",
+          "source": "artifacts/current/local.bgx.seedance-video/0.1.8/LICENSE",
           "sha256": "167618679a782bcde34af87d1f7c45afa2d11677d8c5d9f3ff540d4e5935a504"
         },
         {
           "path": "package/adapter.wasm",
-          "source": "artifacts/current/local.bgx.seedance-video/0.1.7/package/adapter.wasm",
-          "sha256": "e599b7c630f3ad605ae3b60ba4797771439e32b9413278efdfa9efd23ef2d9f3"
+          "source": "artifacts/current/local.bgx.seedance-video/0.1.8/package/adapter.wasm",
+          "sha256": "7984b2ce44aece98897d21d6c39fd4fa3bf4a488ef31b86ebe4a2bbd9f8bbb90"
         },
         {
           "path": "package/manifest.json",
-          "source": "artifacts/current/local.bgx.seedance-video/0.1.7/package/manifest.json",
-          "sha256": "df6314ffd25df8d1f9b7d5114dd675f758bfd9baa44d5ba122dd1186e801906c"
+          "source": "artifacts/current/local.bgx.seedance-video/0.1.8/package/manifest.json",
+          "sha256": "c2d7df290d8658c277dde289af2a10e8fd6469af955c75501fd6b7a9d7fe246e"
         },
         {
           "path": "package/manifest.sha256",
-          "source": "artifacts/current/local.bgx.seedance-video/0.1.7/package/manifest.sha256",
-          "sha256": "b969ad5146be4835fe55b2a5f88f7b538d41114a323adc5541285e664b52ec9f"
+          "source": "artifacts/current/local.bgx.seedance-video/0.1.8/package/manifest.sha256",
+          "sha256": "86558401bb86042b58597661ec60ac1609333671aee6650ca552fd56b143b76f"
         },
         {
           "path": "README.md",
-          "source": "artifacts/current/local.bgx.seedance-video/0.1.7/README.md",
-          "sha256": "de1b49ab627396abcae160594f577a1ca19fd3c93a84e3966ca1f8f2c99f7390"
+          "source": "artifacts/current/local.bgx.seedance-video/0.1.8/README.md",
+          "sha256": "19fa2c1758162f33311370ff271996b914d449272d2c423e42fdccb3817df829"
         }
       ]
     },

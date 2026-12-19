@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "kind": "ownerAuthorizedBeforeOnlineAcceptance",
+  "authorization": "2026-12-19 用户要求推送 Seedance 至 CDN，反馈 0.1.7 型号前缀遗漏。本次修复同一交付的型号显示。7 项定向测试、SDK 检查和 WASM 目录映射至原视频选择器的 24 项点选测试通过。未实测桌面安装或付费生成。",
+  "packages": [
+    {
+      "pluginId": "local.bgx.seedance-video",
+      "version": "0.1.8",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1215",
+      "upgradeFrom": [
+        {
+          "version": "0.1.4",
+          "manifestSha256": "6f2e7e7c8bc1f54353e5d334c931e06613996f55e9910488775d443b1f89a150"
+        },
+        {
+          "version": "0.1.6",
+          "manifestSha256": "073c6b23bf6e5c11f58313995c0ab8c6b2dfe4112657e9d26909ab5b432940bf"
+        },
+        {
+          "version": "0.1.7",
+          "manifestSha256": "df6314ffd25df8d1f9b7d5114dd675f758bfd9baa44d5ba122dd1186e801906c"
+        }
+      ],
+      "targetZipBytes": 337441,
+      "targetZipSha256": "48261ed6d33e1a99eb7b29acd363cf8b6c86ff702a41dc55e691c30700552197"
+    }
+  ],
+  "sourceLock": "release/evidence/20261219-seedance-labels-sources.json"
+}

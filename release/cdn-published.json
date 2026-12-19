@@ -335,6 +335,10 @@
     "local.bgx.seedance-video-0.1.7.zip": {
       "bytes": 337916,
       "sha256": "48f52bf387940a85e6ba7c507e43e740793af0bdcfe7d532d3ece54ff284818d"
+    },
+    "local.bgx.seedance-video-0.1.8.zip": {
+      "bytes": 337441,
+      "sha256": "48261ed6d33e1a99eb7b29acd363cf8b6c86ff702a41dc55e691c30700552197"
     }
   },
   "schemaVersion": 1
