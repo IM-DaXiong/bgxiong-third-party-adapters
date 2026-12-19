@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "kind": "isolatedHostPackageInstall",
+  "hostVersion": "0.6.1221",
+  "scope": "The test executable itself hosted the production installer on Windows 0.6.1221 with isolated data and a loopback test index (sequence 1). The host range retains the existing protocol-v2 eligibility, not a claim of execution on earlier versions. No desktop GUI or ComfyUI generation run.",
+  "upgradeTest": "real_installable_upgrade_preserves_current_model_selection",
+  "sdkSourceCommit": "be55ee34906838cf118c621d893bc46d38455522",
+  "testBinarySha256": "5b621fd6c6620e12179e0857c445499607780313599ebd40a1d22d67d474581a",
+  "pluginId": "local.bgx.comfy-qwen-image-21-i2i-bf16",
+  "version": "1.2.0",
+  "targetZipSha256": "e971640a002088deaefcf8928be4041123b9d757805fa4ce969b36dcf5870449",
+  "targetZipBytes": 230901,
+  "installedUpgradeRuns": [
+    {
+      "kind": "installedSourceOnlineUpgrade",
+      "pluginId": "local.bgx.comfy-qwen-image-21-i2i-bf16",
+      "sourceVersion": "1.0.0",
+      "sourceManifestSha256": "2806d5afd57ecb13136d1d662a64910709674a375cdbe392278e61f211eb69d5",
+      "targetVersion": "1.2.0",
+      "targetZipSha256": "e971640a002088deaefcf8928be4041123b9d757805fa4ce969b36dcf5870449",
+      "targetZipBytes": 230901,
+      "hostVersion": "0.6.1221",
+      "phase": "done",
+      "currentSelectionMigrated": true,
+      "indexSequence": 1,
+      "hostExeSha256": "5b621fd6c6620e12179e0857c445499607780313599ebd40a1d22d67d474581a",
+      "testBinarySha256": "5b621fd6c6620e12179e0857c445499607780313599ebd40a1d22d67d474581a",
+      "evidenceSha256": "8ee3b71923a92df84887e6803bba1f830320b9c69cd5385e25d8ca5049969ca6",
+      "validatedHostRange": ">=0.6.1125"
+    },
+    {
+      "kind": "installedSourceOnlineUpgrade",
+      "pluginId": "local.bgx.comfy-qwen-image-21-i2i-bf16",
+      "sourceVersion": "1.1.0",
+      "sourceManifestSha256": "bad889bf5b90a57a4ff16d4a1f2e82a384c6ee67bca57f7e376e0d4b2de0ddee",
+      "targetVersion": "1.2.0",
+      "targetZipSha256": "e971640a002088deaefcf8928be4041123b9d757805fa4ce969b36dcf5870449",
+      "targetZipBytes": 230901,
+      "hostVersion": "0.6.1221",
+      "phase": "done",
+      "currentSelectionMigrated": true,
+      "indexSequence": 1,
+      "hostExeSha256": "5b621fd6c6620e12179e0857c445499607780313599ebd40a1d22d67d474581a",
+      "testBinarySha256": "5b621fd6c6620e12179e0857c445499607780313599ebd40a1d22d67d474581a",
+      "evidenceSha256": "81b92a2833062ebe2c50ca9290c9a8a54590abb5f120210046222f67c0a8004a",
+      "validatedHostRange": ">=0.6.1125"
+    },
+    {
+      "kind": "installedSourceOnlineUpgrade",
+      "pluginId": "local.bgx.comfy-qwen-image-21-i2i-bf16",
+      "sourceVersion": "1.1.1",
+      "sourceManifestSha256": "79c255c7cf27002d8ccd850f627b30ac29310c1a1c601899e4c79150270c0824",
+      "targetVersion": "1.2.0",
+      "targetZipSha256": "e971640a002088deaefcf8928be4041123b9d757805fa4ce969b36dcf5870449",
+      "targetZipBytes": 230901,
+      "hostVersion": "0.6.1221",
+      "phase": "done",
+      "currentSelectionMigrated": true,
+      "indexSequence": 1,
+      "hostExeSha256": "5b621fd6c6620e12179e0857c445499607780313599ebd40a1d22d67d474581a",
+      "testBinarySha256": "5b621fd6c6620e12179e0857c445499607780313599ebd40a1d22d67d474581a",
+      "evidenceSha256": "161faf9b0f93ff8770877bb9bf6a0a3bbbae81b28d0e579870414f500cf6a2dc",
+      "validatedHostRange": ">=0.6.1125"
+    }
+  ],
+  "upgradeFrom": [
+    {
+      "version": "1.0.0",
+      "manifestSha256": "2806d5afd57ecb13136d1d662a64910709674a375cdbe392278e61f211eb69d5"
+    },
+    {
+      "version": "1.1.0",
+      "manifestSha256": "bad889bf5b90a57a4ff16d4a1f2e82a384c6ee67bca57f7e376e0d4b2de0ddee"
+    },
+    {
+      "version": "1.1.1",
+      "manifestSha256": "79c255c7cf27002d8ccd850f627b30ac29310c1a1c601899e4c79150270c0824"
+    }
+  ],
+  "sourceLock": "release/evidence/20261219-qwen-21-1.2.0-sources.json",
+  "exitCode": 0,
+  "newInstallQualified": true,
+  "test": "real_online_first_install",
+  "firstInstallLogSha256": "23f3492bf9a8c73d16ce100b00fd2d45a32da127621b5ec0099c1793b696ff29"
+}

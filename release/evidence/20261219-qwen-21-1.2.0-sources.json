@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "packages": [
+    {
+      "pluginId": "local.bgx.comfy-qwen-image-21-i2i-bf16",
+      "version": "1.0.0",
+      "kind": "installable",
+      "files": [
+        {
+          "path": "package/manifest.json",
+          "sha256": "2806d5afd57ecb13136d1d662a64910709674a375cdbe392278e61f211eb69d5",
+          "source": "local.bgx.comfy-qwen-image-21-i2i-bf16-1.0.0.zip!/package/manifest.json"
+        }
+      ]
+    },
+    {
+      "pluginId": "local.bgx.comfy-qwen-image-21-i2i-bf16",
+      "version": "1.1.0",
+      "kind": "installable",
+      "files": [
+        {
+          "path": "package/manifest.json",
+          "sha256": "bad889bf5b90a57a4ff16d4a1f2e82a384c6ee67bca57f7e376e0d4b2de0ddee",
+          "source": "artifacts/current/local.bgx.comfy-qwen-image-21-i2i-bf16/1.1.0/package/manifest.json"
+        }
+      ]
+    },
+    {
+      "pluginId": "local.bgx.comfy-qwen-image-21-i2i-bf16",
+      "version": "1.1.1",
+      "kind": "installable",
+      "files": [
+        {
+          "path": "package/manifest.json",
+          "sha256": "79c255c7cf27002d8ccd850f627b30ac29310c1a1c601899e4c79150270c0824",
+          "source": "local.bgx.comfy-qwen-image-21-i2i-bf16-1.1.1.zip!/package/manifest.json"
+        }
+      ]
+    }
+  ]
+}
