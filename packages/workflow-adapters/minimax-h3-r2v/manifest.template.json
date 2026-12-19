@@ -1,6 +1,6 @@
 {
   "artifactSha256": "0000000000000000000000000000000000000000000000000000000000000000",
-  "displayName": "MiniMax H3 · 参考生 Turbo",
+  "displayName": "MiniMax H3 本地视频",
   "entry": "adapter.wasm",
   "language": "rust",
   "limits": {
@@ -38,5 +38,5 @@
     "operation-preflight-v1"
   ],
   "schemaVersion": 2,
-  "version": "0.1.1"
+  "version": "0.2.0"
 }

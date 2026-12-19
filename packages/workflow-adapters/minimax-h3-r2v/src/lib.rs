@@ -1,6 +1,6 @@
 #![recursion_limit = "512"]
 #![cfg_attr(target_arch = "wasm32", no_std)]
-//! MiniMax H3 Turbo. Only conditioning inputs receive voice samples.
+//! Local H3 video. Voice references and explicit soundtrack copies are separate operations.
 extern crate alloc;
 use alloc::{
     format,
@@ -13,7 +13,9 @@ use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 
 const PLUGIN_ID: &str = "local.bgx.minimax-h3-r2v";
-const MODEL_ID: &str = "minimax-h3-r2v-turbo";
+mod catalog;
+use catalog::{capabilities, Variant};
+#[cfg(test)]
 const OPERATION: &str = "local.bgx.minimax-h3-r2v/turbo";
 mod graph;
 use graph::Plan;
@@ -78,34 +80,6 @@ fn schema(id: &str, source: &str) -> Value {
         .collect();
     json!({"id":id,"digest":digest,"schemaJson":source})
 }
-fn capabilities() -> Value {
-    let input = schema("input", INPUT_SCHEMA);
-    let output = schema("output", OUTPUT_SCHEMA);
-    let config = schema("config", CONFIG_SCHEMA);
-    let resume = schema("resume", RESUME_SCHEMA);
-    json!({"schemaVersion":2,"pluginId":PLUGIN_ID,"pluginVersion":env!("CARGO_PKG_VERSION"),"capabilityContracts":[{
-            "schemaVersion":2,"localId":"turbo","capabilityKey":"video.generate","transportSlot":"video","modelIds":[MODEL_ID],
-            "configurationSchema":{"id":"config","digest":config["digest"]},
-            "operations":[{"id":OPERATION,"version":1,"label":"MiniMax H3 · 参考生 Turbo",
-                "inputSchema":{"id":"input","digest":input["digest"]},"outputSchema":{"id":"output","digest":output["digest"]},
-                "resumeSchema":{"id":"resume","digest":resume["digest"]},
-                "inputProfile":"operation-input-v1","promptProjection":{"profileId":"h3","version":1},
-     "uiSchema":{"controls":[{"fieldPointer": "/referenceImages", "widget": "media", "label": "参考图", "description": "", "group": "生成"},
-    {"fieldPointer": "/referenceAudios", "widget": "media", "label": "音色参考", "description": "", "group": "生成"},
-    {"fieldPointer": "/prompt", "widget": "multiline", "label": "提示词", "description": "", "group": "生成", "displayRole": "prompt"},
-    {"fieldPointer": "/seed", "widget": "integer", "label": "种子", "description": "", "group": "生成", "displayRole": "seed"},
-    {"fieldPointer": "/durationSeconds", "widget": "integer", "label": "时长", "description": "", "group": "生成", "displayRole": "duration"},
-    {"fieldPointer": "/fps", "widget": "integer", "label": "帧率", "description": "", "group": "生成", "displayRole": "fps"},
-    {"fieldPointer": "/steps", "widget": "integer", "label": "步数", "description": "", "group": "生成"},
-    {"fieldPointer": "/aspectRatio", "widget": "select", "label": "画幅", "description": "", "group": "生成", "displayRole": "aspectRatio"},
-    {"fieldPointer": "/resolution", "widget": "select", "label": "分辨率", "description": "", "group": "生成", "displayRole": "resolution"}]},
-     "mediaSlots":[{"role":"reference_image","inputPointer":"/referenceImages","mediaKind":"image","minCount":1,"maxCount":9},
-     {"role":"voice_timbre","inputPointer":"/referenceAudios","mediaKind":"audio","minCount":0,"maxCount":3}],
-    "execution":{"mode":"asynchronous","streaming":false,"cancellation":"best_effort","resumable":true,"remoteIdempotency":false},
-                "outputSlots":[{"role":"video","kind":"video","minCount":1,"maxCount":1}]}],
-            "schemas":[input,output,config,resume]
-        }]})
-}
 fn base(config: &Value) -> Outcome<String> {
     let b = text(config, "endpointBaseUrl")
         .map_err(|_| fail("INVALID_INPUT", "configuration.endpointBaseUrl is required"))?;
@@ -165,8 +139,10 @@ fn get_json(h: &mut dyn Host, url: String, budget: u64) -> Outcome<Value> {
 }
 fn preflight(p: &Value) -> Value {
     let digest = &p["requestDigest"];
-    if p["selection"]["operationId"] == OPERATION && p["environment"]["ready"] == true {
-        if let Ok(plan) = Plan::parse(&p["input"]) {
+    if p["environment"]["ready"] == true {
+        if let Ok(plan) =
+            Variant::resolve(&p["selection"]).and_then(|v| Plan::parse(v, &p["input"]))
+        {
             if plan.valid_metadata(&p["mediaMetadata"]) {
                 return json!({"kind":"operation_input_preflight","requestDigest":digest,"status":"ready","material":{"width":plan.width,"height":plan.height}});
             }
@@ -188,8 +164,9 @@ fn owned_pending(queue: &Value, p: &Value) -> bool {
     })
 }
 fn cancel(h: &mut dyn Host, p: &Value, budget: u64) -> Outcome<Value> {
-    if p["operationId"] != OPERATION || text(p, "vendorTaskId")?.is_empty() {
-        return Err(fail("INVALID_INPUT", "Missing Turbo task"));
+    Variant::resolve(p)?;
+    if text(p, "vendorTaskId")?.is_empty() {
+        return Err(fail("INVALID_INPUT", "Missing H3 task"));
     }
     let url = format!("{}/queue", base(&p["configuration"])?);
     if !owned_pending(&get_json(h, url.clone(), budget)?, p) {
@@ -212,10 +189,7 @@ fn probe(h: &mut dyn Host, p: &Value, budget: u64) -> Outcome<Value> {
     match text(p, "kind")? {
         "operation_input_preflight" => Ok(preflight(p)),
         "operation_preflight" => {
-            if p["operationId"] != OPERATION {
-                return Err(fail("INVALID_INPUT", "Unknown operation"));
-            }
-            Plan::parse(&p["input"])?;
+            Plan::parse(Variant::resolve(p)?, &p["input"])?;
             Ok(
                 json!({"kind":"operation_preflight","status":"ready","requestDigest":p["requestDigest"]}),
             )
@@ -309,10 +283,11 @@ fn persist_accepted(h: &mut dyn Host, request: &Invocation, accepted: &Value) ->
     Ok(())
 }
 fn submit(h: &mut dyn Host, request: &Invocation, p: &Value) -> Outcome<Value> {
-    if text(p, "operationId")? != OPERATION || text(p, "modelId")? != MODEL_ID {
+    let variant = Variant::resolve(p)?;
+    if text(p, "modelId")? != variant.model_id() {
         return Err(fail("INVALID_INPUT", "Unknown operation or model"));
     }
-    let plan = Plan::parse(&p["input"])?;
+    let plan = Plan::parse(variant, &p["input"])?;
     plan.validate_leases(&p["media"])?;
     let graph = plan.build(|id, kind| upload_reference(h, p, id, kind, request.r#budget_ms))?;
     let url = format!("{}/prompt", base(&p["configuration"])?);
@@ -462,9 +437,7 @@ fn download(
     )
 }
 fn query(h: &mut dyn Host, request: &Invocation, p: &Value) -> Outcome<Value> {
-    if text(p, "operationId")? != OPERATION {
-        return Err(fail("INVALID_INPUT", "Unknown operation"));
-    }
+    Variant::resolve(p)?;
     let base = base(&p["configuration"])?;
     let id = text(p, "vendorTaskId")?.to_string();
     let budget = request.r#budget_ms;
@@ -556,8 +529,8 @@ fn finish(request: &Invocation, result: Outcome<Value>) -> Response {
         Err(e) => serde_json::from_value(json!({"protocolVersion":2,"operation":request.r#operation,"error":{"code":e.code,"message":e.message,"retryable":false,"vendorCode":e.vendor,"vendorRequestId":e.request}})).expect("public error"),
     }
 }
-pub struct H3Turbo;
-impl Adapter for H3Turbo {
+pub struct LocalH3;
+impl Adapter for LocalH3 {
     fn invoke(request: Invocation, h: &mut dyn Host) -> Response {
         let value = serde_json::to_value(&request).expect("typed invocation");
         let result = (|| {
@@ -569,16 +542,13 @@ impl Adapter for H3Turbo {
                 "submit" => submit(h, &request, &p),
                 "cancel" => cancel(h, &p, request.r#budget_ms),
                 "query" => query(h, &request, &p),
-                _ => Err(fail(
-                    "UNSUPPORTED_FEATURE",
-                    "Unsupported H3 Turbo operation",
-                )),
+                _ => Err(fail("UNSUPPORTED_FEATURE", "Unsupported H3 operation")),
             }
         })();
         finish(&request, result)
     }
 }
-bgx_adapter_v2_sdk::export_adapter!(H3Turbo);
+bgx_adapter_v2_sdk::export_adapter!(LocalH3);
 
 #[cfg(test)]
 mod tests;

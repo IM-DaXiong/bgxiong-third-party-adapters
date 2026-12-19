@@ -10,8 +10,10 @@ fn input(images: usize, voices: usize) -> Value {
 #[test]
 fn catalog() {
     let c = capabilities();
-    let contract = serde_json::from_value(c["capabilityContracts"][0].clone()).unwrap();
-    bgx_adapter_v2_validator::validate_contract(&contract).unwrap();
+    for declaration in c["capabilityContracts"].as_array().unwrap() {
+        let contract = serde_json::from_value(declaration.clone()).unwrap();
+        bgx_adapter_v2_validator::validate_contract(&contract).unwrap();
+    }
     let manifest: Value = serde_json::from_str(include_str!("../manifest.template.json")).unwrap();
     assert_eq!(c["pluginId"], manifest["pluginId"]);
     assert_eq!(c["pluginVersion"], manifest["version"]);
@@ -20,7 +22,7 @@ fn catalog() {
 fn ordered_turbo_inputs_keep_generated_dialogue() {
     for (n, m) in [(1, 0), (7, 1), (9, 3)] {
         let i = input(n, m);
-        let g = Plan::parse(&i)
+        let g = Plan::parse(catalog::ALL[0], &i)
             .unwrap()
             .build(|id, _| Ok(id.into()))
             .unwrap();
@@ -49,17 +51,17 @@ fn ordered_turbo_inputs_keep_generated_dialogue() {
 #[test]
 fn bounds() {
     for (n, m) in [(0, 0), (10, 1), (1, 4)] {
-        assert!(Plan::parse(&input(n, m)).is_err());
+        assert!(Plan::parse(catalog::ALL[0], &input(n, m)).is_err());
     }
     let mut i = input(7, 1);
     i["advanced"] = json!({"audioUsage":"soundtrack_copy"});
-    assert!(Plan::parse(&i).is_err());
+    assert!(Plan::parse(catalog::ALL[0], &i).is_err());
 }
 #[test]
 fn preflight_checks_voice_identity_and_never_duplicates_reference() {
     let mut i = input(1, 1);
     i["prompt"] = json!("<Audio 1> belongs to the speaker.");
-    let plan = Plan::parse(&i).unwrap();
+    let plan = Plan::parse(catalog::ALL[0], &i).unwrap();
     let graph = plan.build(|id, _| Ok(id.into())).unwrap();
     assert_eq!(graph["138"]["inputs"]["value"], i["prompt"]);
     let mut p = json!({"selection":{"operationId":OPERATION},"environment":{"ready":true},"input":i,"mediaMetadata":[{"mediaId":"img0","kind":"image"},{"mediaId":"voice0","kind":"audio"}]});
@@ -81,9 +83,9 @@ fn cancellation_never_interrupts_a_running_or_unrelated_prompt() {
 fn aspect_ratio_controls_resolution() {
     let mut i = input(1, 0);
     i["aspectRatio"] = json!("9:16");
-    assert!(Plan::parse(&i).is_err());
+    assert!(Plan::parse(catalog::ALL[0], &i).is_err());
     i["resolution"] = json!("480x864");
-    assert!(Plan::parse(&i).is_ok());
+    assert!(Plan::parse(catalog::ALL[0], &i).is_ok());
 }
 #[test]
 fn all_declared_sizes_align_with_the_local_h3_latent_grid() {
@@ -107,12 +109,103 @@ fn all_declared_sizes_align_with_the_local_h3_latent_grid() {
         let mut i = input(7, 1);
         i["aspectRatio"] = rules[0]["if"]["properties"]["aspectRatio"]["const"].clone();
         i["resolution"] = r.clone();
-        let plan = Plan::parse(&i).unwrap();
+        let plan = Plan::parse(catalog::ALL[0], &i).unwrap();
         assert_eq!((plan.width % 32, plan.height % 32), (0, 0));
         let graph = plan.build(|id, _| Ok(id.to_owned())).unwrap();
         let consumer = &graph["136"]["inputs"];
         assert_eq!(consumer["audio_vae"], json!(["120", 0]));
         assert_eq!(consumer["width"], plan.width);
         assert_eq!(consumer["height"], plan.height);
+    }
+}
+
+#[test]
+fn all_local_models_bind_their_exact_sampler_and_frame_roles() {
+    use catalog::Mode::*;
+    let catalog = capabilities();
+    let contracts = catalog["capabilityContracts"].as_array().unwrap();
+    assert_eq!(contracts.len(), 13);
+    let mut models = std::collections::BTreeSet::new();
+    for contract in contracts {
+        let op = &contract["operations"][0];
+        let selection = json!({"operationId":op["id"],"modelId":contract["modelIds"][0]});
+        let variant = Variant::resolve(&selection).unwrap();
+        assert!(models.insert(variant.model_id()));
+        assert!(Variant::resolve(&json!({"operationId":op["id"],"modelId":"wrong"})).is_err());
+        let s = variant.input();
+        let mut i = json!({});
+        for (name, field) in s["properties"].as_object().unwrap() {
+            if let Some(default) = field.get("default").or_else(|| field.get("const")) {
+                i[name] = default.clone();
+            }
+        }
+        i["prompt"] = json!("A traveler");
+        for slot in op["mediaSlots"].as_array().unwrap() {
+            let key = slot["inputPointer"]
+                .as_str()
+                .unwrap()
+                .trim_start_matches('/');
+            i[key] = json!([{"mediaId":key}]);
+        }
+        let plan = Plan::parse(variant, &i).unwrap();
+        let g = plan.build(|id, _| Ok(id.to_owned())).unwrap();
+        let cond = &g["136"]["inputs"];
+        assert_eq!(
+            cond.get("first_frame").is_some(),
+            matches!(variant.mode, First | Both)
+        );
+        assert_eq!(
+            cond.get("last_frame").is_some(),
+            matches!(variant.mode, Last | Both)
+        );
+        if variant.mode == Both {
+            assert_eq!(cond["last_frame"], json!(["201", 0]));
+        }
+        assert_eq!(
+            cond.get("ref_images.ref_image_0").is_some(),
+            variant.reference()
+        );
+        assert_eq!(
+            cond.get("ref_audios.ref_audio_0").is_some(),
+            variant.reference()
+        );
+        assert_eq!(g["124"]["inputs"]["steps"], variant.steps());
+        assert_eq!(g.get("141").is_some(), variant.turbo);
+        assert_eq!(
+            g["142"]["class_type"],
+            if variant.turbo {
+                "MiniMaxH3TurboSampler"
+            } else {
+                "KSamplerSelect"
+            }
+        );
+        let model = if variant.fast() {
+            "152"
+        } else if variant.turbo {
+            "141"
+        } else {
+            "127"
+        };
+        for id in ["124", "126"] {
+            assert_eq!(g[id]["inputs"]["model"], json!([model, 0]));
+        }
+        assert_eq!(
+            g["130"]["inputs"]["audio"],
+            json!([
+                if variant.mode == Soundtrack {
+                    "300"
+                } else {
+                    "121"
+                },
+                0
+            ])
+        );
+        if variant.mode == Soundtrack {
+            i["referenceAudios"] = json!([]);
+            assert!(Plan::parse(variant, &i).is_err());
+        } else if !variant.reference() {
+            i["referenceAudios"] = json!([{"mediaId":"unexpected"}]);
+            assert!(Plan::parse(variant, &i).is_err());
+        }
     }
 }

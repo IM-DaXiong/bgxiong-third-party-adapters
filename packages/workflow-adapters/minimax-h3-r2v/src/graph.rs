@@ -1,6 +1,8 @@
 use super::*;
+use catalog::Mode;
 const GRAPH: &str = include_str!("turbo.json");
 pub(super) struct Plan<'a> {
+    variant: Variant,
     images: Vec<&'a str>,
     voices: Vec<&'a str>,
     prompt: String,
@@ -13,7 +15,7 @@ pub(super) struct Plan<'a> {
 fn invalid() -> Failure {
     fail(
         "INVALID_INPUT",
-        "H3 Turbo input does not match its operation declaration",
+        "Local H3 input does not match its operation declaration",
     )
 }
 fn ids<'a>(value: &'a Value, min: usize, max: usize) -> Outcome<Vec<&'a str>> {
@@ -35,19 +37,32 @@ fn ids<'a>(value: &'a Value, min: usize, max: usize) -> Outcome<Vec<&'a str>> {
         .collect()
 }
 impl<'a> Plan<'a> {
-    pub fn parse(v: &'a Value) -> Outcome<Self> {
-        let schema: Value = serde_json::from_str(INPUT_SCHEMA).expect("input schema");
+    pub fn parse(variant: Variant, v: &'a Value) -> Outcome<Self> {
+        let schema = variant.input();
         let props = &schema["properties"];
         if v.as_object()
             .is_none_or(|o| o.keys().any(|k| props.get(k).is_none()))
-            || v["inputMode"] != "multi_image_to_video"
+            || v["inputMode"] != variant.input_mode()
         {
             return Err(invalid());
         }
-        let images = ids(&v["referenceImages"], 1, 9)?;
-        let voices = match v.get("referenceAudios") {
-            Some(a) => ids(a, 0, 3)?,
-            None => vec![],
+        let images = match variant.mode {
+            Mode::Text => vec![],
+            Mode::First => ids(&v["firstFrame"], 1, 1)?,
+            Mode::Last => ids(&v["lastFrame"], 1, 1)?,
+            Mode::Both => {
+                let mut frames = ids(&v["firstFrame"], 1, 1)?;
+                frames.extend(ids(&v["lastFrame"], 1, 1)?);
+                frames
+            }
+            Mode::Reference | Mode::Soundtrack => ids(&v["referenceImages"], 1, 9)?,
+        };
+        let voices = match variant.mode {
+            Mode::Soundtrack => ids(&v["referenceAudios"], 1, 1)?,
+            Mode::Reference if v.get("referenceAudios").is_some() => {
+                ids(&v["referenceAudios"], 0, 3)?
+            }
+            _ => vec![],
         };
         let mut prompt = text(v, "prompt")?.trim().to_string();
         if prompt.is_empty() || prompt.chars().count() > MAX_PROMPT {
@@ -55,7 +70,9 @@ impl<'a> Plan<'a> {
         }
         for i in 1..=voices.len() {
             let tag = format!("<Audio {i}>");
-            if !prompt.contains(&tag) {
+            if !prompt.contains(&tag) && variant.mode == Mode::Soundtrack {
+                prompt.push_str(&format!("\n{tag} supplies the original soundtrack."));
+            } else if !prompt.contains(&tag) {
                 prompt.push_str(&format!(
                     "\n{tag} is a voice timbre reference and is not the finished soundtrack."
                 ));
@@ -91,6 +108,7 @@ impl<'a> Plan<'a> {
             return Err(invalid());
         }
         Ok(Self {
+            variant,
             images,
             voices,
             prompt,
@@ -141,6 +159,38 @@ impl<'a> Plan<'a> {
     }
     pub fn build(&self, mut upload: impl FnMut(&str, &str) -> Outcome<String>) -> Outcome<Value> {
         let mut g: Value = serde_json::from_str(GRAPH).expect("Turbo template");
+        // Shared H3 graph: standard sampling bypasses the Turbo LoRA entirely.
+        if !self.variant.turbo {
+            g.as_object_mut().unwrap().remove("141");
+            g["142"] =
+                json!({"class_type":"KSamplerSelect","inputs":{"sampler_name":"res_multistep"}});
+            for id in ["124", "126"] {
+                g[id]["inputs"]["model"] = json!(["127", 0]);
+            }
+        }
+        if !self.variant.reference() {
+            g["127"]["inputs"]["unet_name"] =
+                json!("minimax_h3_fl2va_pruned_int8_convrot.safetensors");
+            g["136"]["class_type"] = json!("MiniMaxH3ImageToVideo");
+            let inputs = g["136"]["inputs"].as_object_mut().unwrap();
+            inputs.remove("audio_vae");
+            inputs.remove("ref_image_size");
+        }
+        if self.variant.fast() {
+            g["127"]["inputs"]["unet_name"] =
+                json!("fastvideo_fasth3_8step_v2_pruned_int8_convrot.safetensors");
+            g["119"]["inputs"]["vae_name"] = json!("minimax_h3_video_vae_int8_convrot.safetensors");
+            g["150"] = json!({"class_type":"MiniMaxH3SigmaShift","inputs":{"model":["127",0],"shift_video":10,"shift_audio":3}});
+            g["151"] = json!({"class_type":"ModelAttentionBackend","inputs":{"model":["150",0],"attention":"comfy kitchen attention"}});
+            g["152"] = json!({"class_type":"BlockSparseAttention","inputs":{"model":["151",0],"selection":"vsa","selection.keep_percent":10,"start_percent":0.2,"end_percent":1,"dense_blocks":"","min_tokens":12288,"extra_tokens":256,"sink_conditioning":"exact_kv_and_rows","verbose":false}});
+            for id in ["124", "126"] {
+                g[id]["inputs"]["model"] = json!(["152", 0]);
+            }
+        }
+        if self.variant.mode == Mode::Soundtrack {
+            g.as_object_mut().unwrap().remove("121");
+            g["130"]["inputs"]["audio"] = json!(["300", 0]);
+        }
         g["138"]["inputs"]["value"] = json!(self.prompt);
         g["129"]["inputs"]["noise_seed"] = json!(self.seed);
         g["132"]["inputs"]["value"] = json!(self.seconds);
@@ -162,7 +212,14 @@ impl<'a> Plan<'a> {
                 };
                 let node = (base + index).to_string();
                 g[&node] = json!({"class_type":class,"inputs":{(kind):name}});
-                g["136"]["inputs"][format!("ref_{kind}s.ref_{kind}_{index}")] = json!([node, 0]);
+                let key = match self.variant.mode {
+                    Mode::First => "first_frame".into(),
+                    Mode::Both if index == 0 => "first_frame".into(),
+                    Mode::Last | Mode::Both => "last_frame".into(),
+                    Mode::Reference | Mode::Soundtrack => format!("ref_{kind}s.ref_{kind}_{index}"),
+                    Mode::Text => return Err(invalid()),
+                };
+                g["136"]["inputs"][key] = json!([node, 0]);
             }
         }
         Ok(g)
