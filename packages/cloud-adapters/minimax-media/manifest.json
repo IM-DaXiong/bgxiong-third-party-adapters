@@ -1,5 +1,5 @@
 {
-  "artifactSha256": "a279f3fe8bb72c0834b116a98cc0ba745c0191b93e7e2f069a5f4f48554d00ea",
+  "artifactSha256": "7dea6e83b2538efbdb4729ad14eb273d003d555f87ad2e94f2389aefc8d5a0d5",
   "displayName": "MiniMax 图像与 MiniMax-H3",
   "entry": "adapter.wasm",
   "language": "rust",
@@ -29,6 +29,7 @@
     "mediaSlots": [
       "image",
       "video",
+      "audio",
       "file"
     ],
     "networkHosts": [],
@@ -38,5 +39,5 @@
     "operation-input-preflight-v2"
   ],
   "schemaVersion": 2,
-  "version": "1.1.2"
+  "version": "1.1.3"
 }

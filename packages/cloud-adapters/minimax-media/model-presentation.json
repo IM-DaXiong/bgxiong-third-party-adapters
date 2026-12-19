@@ -14,7 +14,7 @@
   "MiniMax-H3": {
     "displayName": "MiniMax-H3",
     "vendor": "MiniMax",
-    "summary": "文生视频。",
+    "summary": "文生视频、首尾帧生成、多模态参考及 2K 再生成。",
     "pricing": "国内按量 768p、2K 约 0.50、0.80 元/秒。"
   }
 }

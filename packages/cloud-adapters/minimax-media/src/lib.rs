@@ -50,7 +50,7 @@ fn capabilities() -> Value {
     let contracts: Vec<_> = [ImageOperation::Text, ImageOperation::Character]
         .into_iter()
         .map(capability)
-        .chain(core::iter::once(h3::capability()))
+        .chain(h3::capabilities())
         .collect();
     json!({"schemaVersion":2,"pluginId":PLUGIN,"pluginVersion":env!("CARGO_PKG_VERSION"),"capabilityContracts":contracts})
 }

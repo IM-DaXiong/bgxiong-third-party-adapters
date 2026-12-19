@@ -10,7 +10,6 @@ use serde_json::{json, Value};
 use super::provider::{self, Failure};
 
 const MODEL: &str = "MiniMax-H3";
-const OPERATION: &str = "local.bgx.minimax-media/h3-text";
 const TASK_SCHEMA: &str = r#"{"type":"object","additionalProperties":false,"required":["taskId"],"properties":{"taskId":{"type":"string","minLength":1}}}"#;
 const INPUT_SCHEMA: &str = r#"{"type":"object","additionalProperties":false,"required":["inputMode","prompt","durationSeconds","resolution","aspectRatio"],"properties":{
   "inputMode":{"type":"string","const":"text_to_video","enum":["text_to_video"],"default":"text_to_video"},
@@ -21,60 +20,9 @@ const INPUT_SCHEMA: &str = r#"{"type":"object","additionalProperties":false,"req
   "aigcWatermark":{"type":"boolean","default":false}
 }}"#;
 
-pub(crate) fn capability() -> Value {
-    let configuration = super::schema("configuration", super::CONFIG);
-    let input = super::schema("input", INPUT_SCHEMA);
-    let output = super::schema("output", TASK_SCHEMA);
-    let resume = super::schema("resume", TASK_SCHEMA);
-    let controls:Vec<_> = [
-        ("/inputMode","select","生成方式",Some("inputMode")),
-        ("/prompt","multiline","提示词",Some("prompt")),
-        ("/durationSeconds","number","时长",Some("duration")),
-        ("/resolution","select","清晰度",Some("resolution")),
-        ("/aspectRatio","select","画幅",Some("aspectRatio")),
-        ("/aigcWatermark","toggle","水印",None),
-    ].into_iter().map(|(pointer,widget,label,role)| {
-        let mut value = json!({"fieldPointer":pointer,"widget":widget,"label":label,"group":"","description":""});
-        if let Some(role) = role { value["displayRole"] = json!(role); }
-        value
-    }).collect();
-    json!({"schemaVersion":2,"localId":"h3-text","capabilityKey":"video.generate","transportSlot":"video","modelIds":[MODEL],
-        "configurationSchema":{"id":"configuration","digest":configuration["digest"]},"schemas":[configuration,input,output,resume],
-        "operations":[{"id":OPERATION,"version":1,"inputProfile":"operation-input-v1","label":"MiniMax H3 文生视频",
-            "inputSchema":{"id":"input","digest":input["digest"]},"outputSchema":{"id":"output","digest":output["digest"]},
-            "resumeSchema":{"id":"resume","digest":resume["digest"]},"uiSchema":{"controls":controls},"mediaSlots":[],
-            "outputSlots":[{"role":"video","kind":"video","minCount":1,"maxCount":1},
-                {"role":"provider-response","kind":"file","minCount":1,"maxCount":1}],
-            "execution":{"mode":"asynchronous","streaming":false,"cancellation":"unsupported","resumable":true,"remoteIdempotency":false}}]
-    })
-}
-
-fn is_operation(selection: &Value) -> bool {
-    selection["modelId"] == MODEL
-        && selection["capabilityKey"] == "video.generate"
-        && selection["operationId"] == OPERATION
-        && selection["operationVersion"] == 1
-}
-
-pub(crate) fn material(
-    selection: &Value,
-    input: &Value,
-) -> Result<Value, (&'static str, &'static str)> {
-    if !is_operation(selection) {
-        return Err(("", "MiniMax H3 操作身份无效"));
-    }
-    if input["inputMode"] != "text_to_video" {
-        return Err(("/inputMode", "所选操作需要文生视频模式"));
-    }
-    let prompt = input["prompt"]
-        .as_str()
-        .filter(|text| !text.trim().is_empty())
-        .ok_or(("/prompt", "请输入提示词"))?;
-    Ok(
-        json!({"model":MODEL,"content":[{"type":"text","text":prompt}],"resolution":input["resolution"],
-        "duration":input["durationSeconds"],"ratio":input["aspectRatio"],"aigc_watermark":input["aigcWatermark"].as_bool().unwrap_or(false)}),
-    )
-}
+mod inputs;
+pub(crate) use inputs::{capabilities, material};
+use inputs::{hydrate, operation};
 
 fn api_call(
     host: &mut dyn Host,
@@ -96,6 +44,12 @@ fn api_call(
     let body = if let Some(body) = body {
         let bytes = serde_json::to_vec(body)
             .map_err(|_| Failure::new("INVALID_INPUT", "MiniMax H3 请求编码失败"))?;
+        if bytes.len() > inputs::BODY_LIMIT {
+            return Err(Failure::new(
+                "INVALID_INPUT",
+                "MiniMax H3 请求超过 64 MB，请缩小参考素材",
+            ));
+        }
         let handle = provider::put_media(host, "file", "application/octet-stream", &bytes)?;
         json!({"kind":"media","handle":handle})
     } else {
@@ -211,7 +165,7 @@ fn reported_usage(task: &Value) -> Value {
 }
 
 pub(crate) fn submit(host: &mut dyn Host, payload: &Value, budget: u64) -> Result<Value, Failure> {
-    let body = material(payload, &payload["input"])
+    let mut body = material(payload, &payload["input"])
         .map_err(|(_, message)| Failure::new("INVALID_INPUT", message))?;
     if payload["preparation"]["material"] != body {
         return Err(Failure::new(
@@ -219,14 +173,10 @@ pub(crate) fn submit(host: &mut dyn Host, payload: &Value, budget: u64) -> Resul
             "MiniMax H3 提交与冻结预检不一致",
         ));
     }
-    let (response, _) = api_call(
-        host,
-        "POST",
-        "/v2/video_generation",
-        payload,
-        Some(&body),
-        budget,
-    )?;
+    let spec = operation(payload)
+        .ok_or_else(|| Failure::new("INVALID_INPUT", "MiniMax H3 操作身份无效"))?;
+    hydrate(host, payload, &mut body)?;
+    let (response, _) = api_call(host, "POST", spec.path(), payload, Some(&body), budget)?;
     let id = task_id(&response["task_id"])
         .ok_or_else(|| Failure::new("ACCEPTANCE_UNKNOWN", "MiniMax H3 回执缺少原任务号"))?;
     Ok(
@@ -235,7 +185,7 @@ pub(crate) fn submit(host: &mut dyn Host, payload: &Value, budget: u64) -> Resul
 }
 
 pub(crate) fn query(host: &mut dyn Host, payload: &Value, budget: u64) -> Result<Value, Failure> {
-    if !is_operation(payload) {
+    if operation(payload).is_none() {
         return Err(Failure::new("INVALID_INPUT", "MiniMax H3 续办操作身份无效"));
     }
     let id = payload["vendorTaskId"]
