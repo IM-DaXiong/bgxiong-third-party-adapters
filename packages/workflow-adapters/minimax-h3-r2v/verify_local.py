@@ -78,7 +78,28 @@ def fixtures(root):
     for i in range(7):
         ff(f"color=c=0x1{i}34{i}6:s=128x128", f"frame-{i}.png", "-frames:v", "1")
     ff("sine=frequency=440:duration=1", "sample.wav")
+    ff("color=s=640x640:r=24:d=1", "square.mp4", "-c:v", "libx264", "-pix_fmt", "yuv420p")
     ff("color=s=864x480:r=24:d=1", "mock.mp4", "-c:v", "libx264", "-pix_fmt", "yuv420p")
+
+
+def verify_selector(schema, case):
+    """Independent oracle from ComfyUI ResolutionSelector and the original workbench."""
+    from math import sqrt
+    p = schema["properties"]
+    for key, bounds in (("durationSeconds", (1, 30, 5)), ("fps", (6, 120, 24))):
+        assert tuple(p[key][k] for k in ("minimum", "maximum", "default")) == bounds, case
+    groups = {r["if"]["properties"]["aspectRatio"]["const"]:
+              r["then"]["properties"]["resolution"]["enum"] for r in schema["allOf"]}
+    for ratio in ("1:1", "2:3", "3:2", "3:4", "4:3", "9:16", "16:9", "21:9"):
+        w, h = map(int, ratio.split(":"))
+        assert ratio in p["aspectRatio"]["enum"]
+        for mp in (0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 0.98, 1, 1.2, 1.5, 1.8, 2):
+            scale = sqrt(mp * 1024 * 1024 / (w * h))
+            size = f"{round(w * scale / 32) * 32}x{round(h * scale / 32) * 32}"
+            assert size in groups[ratio] and size in p["resolution"]["enum"], (case, ratio, mp)
+    assert p["resolution"]["default"] in groups[p["aspectRatio"]["default"]]
+    assert ("lowVram" in p) == case.endswith("turbo")
+    assert ("refImageSize" in p) == (case.startswith("r2v") or case == "turbo")
 
 
 def verify_graph(case, g):
@@ -90,7 +111,12 @@ def verify_graph(case, g):
     turbo = case.endswith("turbo")
     c = g["136"]["inputs"]
     assert g["136"]["class_type"] == ("MiniMaxH3ReferenceToVideo" if refs else "MiniMaxH3ImageToVideo")
-    assert (c["width"], c["height"]) == (864, 480)
+    if fast:
+        assert (c["width"], c["height"]) == (["154",0],["154",1])
+        assert g["153"]["inputs"]["megapixels"] == 0.4
+        assert g["154"]["inputs"]["image"] == ["153",0]
+    else:
+        assert (c["width"], c["height"]) == ((640,640) if first or last else (864,480))
     assert c["length"] == ["131", 1] and g["131"]["inputs"]["values.a"] == ["132", 0]
     assert g["132"]["inputs"]["value"] == 5 and g["130"]["inputs"]["fps"] == 24
     assert g["124"]["inputs"]["steps"] == (8 if fast else 6 if turbo else 20)
@@ -148,6 +174,8 @@ class Sdk:
         save(root / "operations.json", dict(package=self.identity, operations=rows))
         print("Operations", root / "operations.json", flush=True)
         assert len(rows) == len({row["modelId"] for row in rows}) == 13
+        for contract in self.catalog["capabilityContracts"]:
+            verify_selector(json.loads(contract["schemas"][0]["schemaJson"]), contract["localId"])
 
     def invoke(self, op, request_id, payload, media=None, original=None):
         path = self.root / (request_id + ".json")
@@ -247,8 +275,9 @@ def main():
         sdk = Sdk(options.runtime.resolve(), options.bundle.resolve(), root, "http://127.0.0.1:" + str(server.server_port))
         try:
             fixtures(sdk.ws)
-            server.video = (sdk.ws / "mock.mp4").read_bytes()
-            for c in sdk.catalog["capabilityContracts"]:
+            wide = (sdk.ws / "mock.mp4").read_bytes()
+            for c in reversed(sdk.catalog["capabilityContracts"]):
+                server.video = (sdk.ws / "square.mp4").read_bytes() if c["localId"].startswith(("i2v","l2va","fl2va","fastvideo")) else wide
                 sdk.check(c, server)
         finally:
             server.shutdown()

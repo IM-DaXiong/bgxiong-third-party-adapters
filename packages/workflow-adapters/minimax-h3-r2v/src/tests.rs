@@ -147,6 +147,26 @@ fn all_local_models_bind_their_exact_sampler_and_frame_roles() {
                 .trim_start_matches('/');
             i[key] = json!([{"mediaId":key}]);
         }
+        for seconds in [1, 15, 16, 20, 30] {
+            let mut draft = i.clone();
+            draft["durationSeconds"] = json!(seconds);
+            draft["fps"] = json!(30);
+            draft["steps"] = json!(if variant.turbo { 6 } else { 60 });
+            let graph = Plan::parse(variant, &draft)
+                .unwrap()
+                .build(|id, _| Ok(id.into()))
+                .unwrap();
+            assert_eq!(graph["132"]["inputs"]["value"], seconds);
+            assert_eq!(graph["130"]["inputs"]["fps"], 30);
+            assert_eq!(
+                graph["131"]["inputs"]["expression"]
+                    .as_str()
+                    .unwrap()
+                    .matches("* 30")
+                    .count(),
+                2
+            );
+        }
         let plan = Plan::parse(variant, &i).unwrap();
         let g = plan.build(|id, _| Ok(id.to_owned())).unwrap();
         let cond = &g["136"]["inputs"];
@@ -217,7 +237,10 @@ fn remote_cancel_is_scoped_to_one_queued_prompt() {
     }
     let task = json!({"vendorTaskId":"job","resumeToken":{"requestId":"mine"}});
     let row = json!([1,"job",{},{"client_id":"mine"}]);
-    assert!(owned_pending(&json!({"queue_running":[],"queue_pending":[row]}), &task));
+    assert!(owned_pending(
+        &json!({"queue_running":[],"queue_pending":[row]}),
+        &task
+    ));
     for q in [
         json!({"queue_pending":[row]}),
         json!({"queue_running":[row],"queue_pending":[row]}),
@@ -226,5 +249,46 @@ fn remote_cancel_is_scoped_to_one_queued_prompt() {
         json!({"queue_running":[],"queue_pending":[]}),
     ] {
         assert!(!owned_pending(&q, &task));
+    }
+}
+
+#[test]
+fn original_resolution_selector_and_sampling() {
+    let mut i = input(1, 0);
+    i["scheduler"] = json!("karras");
+    i["strength"] = json!(-0.75);
+    i["lowVram"] = json!(true);
+    i["denoise"] = json!(0.8);
+    i["refImageSize"] = json!("max");
+    for (mp, w, h) in [
+        (0.3, 736, 416),
+        (0.4, 864, 480),
+        (0.98, 1344, 768),
+        (1.0, 1376, 768),
+        (1.2, 1504, 832),
+    ] {
+        i["customMegapixels"] = json!(mp);
+        let g = Plan::parse(catalog::ALL[0], &i)
+            .unwrap()
+            .build(|id, _| Ok(id.into()))
+            .unwrap();
+        assert_eq!(g["136"]["inputs"]["width"], w);
+        assert_eq!(g["136"]["inputs"]["height"], h);
+        assert_eq!(g["136"]["inputs"]["ref_image_size"], "max");
+        assert_eq!(g["124"]["inputs"]["scheduler"], "karras");
+        assert_eq!(g["124"]["inputs"]["denoise"], 0.8);
+        assert_eq!(g["141"]["inputs"]["strength"], -0.75);
+        assert_eq!(g["141"]["inputs"]["low_vram"], true);
+    }
+    for (k, v) in [
+        ("durationSeconds", json!(31)),
+        ("fps", json!(121)),
+        ("customMegapixels", json!(0.333)),
+        ("scheduler", json!("wrong")),
+        ("strength", json!(11)),
+    ] {
+        let mut bad = i.clone();
+        bad[k] = v;
+        assert!(Plan::parse(catalog::ALL[0], &bad).is_err());
     }
 }

@@ -9,6 +9,15 @@ pub(super) struct Plan<'a> {
     steps: u64,
     seed: u64,
     seconds: u64,
+    fps: u64,
+    pub follow: bool,
+    upscale: Value,
+    target_mp: f64,
+    scheduler: Value,
+    denoise: Value,
+    strength: Value,
+    low_vram: Value,
+    ref_size: &'a str,
     pub width: u64,
     pub height: u64,
 }
@@ -97,13 +106,97 @@ impl<'a> Plan<'a> {
         }) {
             return Err(invalid());
         }
+        let mp = v
+            .get("customMegapixels")
+            .map(Value::as_f64)
+            .unwrap_or(Some(0.0))
+            .ok_or_else(invalid)?;
+        let (width, height) = if mp == 0.0 {
+            (width, height)
+        } else {
+            if !(0.1..=16.0).contains(&mp)
+                || (mp * 100.0 - ((mp * 100.0 + 0.5) as u64 as f64)).abs() > 1e-8
+            {
+                return Err(invalid());
+            }
+            let (a, b) = text(v, "aspectRatio")?
+                .split_once(':')
+                .ok_or_else(invalid)?;
+            let a = a.parse::<u64>().map_err(|_| invalid())?;
+            let b = b.parse::<u64>().map_err(|_| invalid())?;
+            // ResolutionSelector rounds each axis independently to 32 pixels.
+            // Compare squares to retain ties-to-even in no_std WASM.
+            let axis = |n: u64, d: u64| {
+                let num = (mp * 100.0 + 0.5) as u64 * 1024 * n;
+                let den = 100 * d;
+                let base = (num / den).isqrt();
+                let midpoint = den * (2 * base + 1).pow(2);
+                (base + u64::from(4 * num > midpoint || (4 * num == midpoint && base % 2 == 1)))
+                    * 32
+            };
+            (axis(a, b), axis(b, a))
+        };
+        let fps = number(v, "fps")?;
+        let ref_size = match v.get("refImageSize") {
+            None => "match",
+            Some(value) => value
+                .as_str()
+                .filter(|s| matches!(*s, "match" | "max"))
+                .ok_or_else(invalid)?,
+        };
+        let option = |key: &str| v.get(key).unwrap_or(&props[key]["default"]).clone();
+        let follow = variant.fast() && option("followFirstFrame").as_bool().ok_or_else(invalid)?;
+        let upscale = option("upscaleMethod");
+        if variant.fast()
+            && !props["upscaleMethod"]["enum"]
+                .as_array()
+                .unwrap()
+                .contains(&upscale)
+        {
+            return Err(invalid());
+        }
+        let target_mp = if mp != 0.0 {
+            mp
+        } else if res == "864x480" {
+            0.4
+        } else {
+            (width * height) as f64 / 1048576.0
+        };
+        let scheduler = option("scheduler");
+        if !props["scheduler"]["enum"]
+            .as_array()
+            .unwrap()
+            .contains(&scheduler)
+        {
+            return Err(invalid());
+        }
+        let denoise = option("denoise");
+        let strength = option("strength");
+        let low_vram = option("lowVram");
+        for (key, val) in [("denoise", &denoise), ("strength", &strength)] {
+            if key == "strength" && !variant.turbo {
+                continue;
+            }
+            let n = val.as_f64().ok_or_else(invalid)?;
+            if n < props[key]["minimum"].as_f64().unwrap()
+                || n > props[key]["maximum"].as_f64().unwrap()
+                || (n * 100.0 - ((n * 100.0 + if n < 0.0 { -0.5 } else { 0.5 }) as i64 as f64))
+                    .abs()
+                    > 1e-8
+            {
+                return Err(invalid());
+            }
+        }
+        if variant.turbo && !low_vram.is_boolean() {
+            return Err(invalid());
+        }
         let steps = number(v, "steps")?;
         let seconds = number(v, "durationSeconds")?;
         let seed = number(v, "seed")?;
-        if !(1..=50).contains(&steps)
-            || !(1..=15).contains(&seconds)
+        if !(1..=60).contains(&steps)
+            || !(1..=30).contains(&seconds)
             || seed > MAX_SEED
-            || v["fps"] != 24
+            || !(6..=120).contains(&fps)
         {
             return Err(invalid());
         }
@@ -117,7 +210,32 @@ impl<'a> Plan<'a> {
             steps,
             seed,
             seconds,
+            fps,
+            ref_size,
+            follow,
+            upscale,
+            target_mp,
+            scheduler,
+            denoise,
+            strength,
+            low_vram,
         })
+    }
+    pub fn resolve_first_frame(&mut self, w: u64, h: u64) -> Outcome<()> {
+        if w == 0 || h == 0 || w > 1000000 || h > 1000000 {
+            return Err(invalid());
+        }
+        let axis = |a: u64, b: u64| {
+            let squared = self.target_mp * 1024.0 * a as f64 / b as f64;
+            let base = (squared as u64).isqrt();
+            let midpoint = (base as f64 + 0.5) * (base as f64 + 0.5);
+            (base + u64::from(squared > midpoint || (squared == midpoint && base % 2 == 1))) * 32
+        };
+        (self.width, self.height) = (axis(w, h), axis(h, w));
+        if self.width == 0 || self.height == 0 {
+            return Err(invalid());
+        }
+        Ok(())
     }
     pub fn valid_metadata(&self, metadata: &Value) -> bool {
         let Some(rows) = metadata.as_array() else {
@@ -193,10 +311,30 @@ impl<'a> Plan<'a> {
         }
         g["138"]["inputs"]["value"] = json!(self.prompt);
         g["129"]["inputs"]["noise_seed"] = json!(self.seed);
+        g["130"]["inputs"]["fps"] = json!(self.fps);
+        g["131"]["inputs"]["expression"] = json!(g["131"]["inputs"]["expression"]
+            .as_str()
+            .unwrap()
+            .replace("* 24", &format!("* {}", self.fps)));
+        if self.variant.reference() {
+            g["136"]["inputs"]["ref_image_size"] = json!(self.ref_size);
+        }
         g["132"]["inputs"]["value"] = json!(self.seconds);
+        g["124"]["inputs"]["scheduler"] = self.scheduler.clone();
+        g["124"]["inputs"]["denoise"] = self.denoise.clone();
+        if self.variant.turbo {
+            g["141"]["inputs"]["strength"] = self.strength.clone();
+            g["141"]["inputs"]["low_vram"] = self.low_vram.clone();
+        }
         g["124"]["inputs"]["steps"] = json!(self.steps);
         g["136"]["inputs"]["width"] = json!(self.width);
         g["136"]["inputs"]["height"] = json!(self.height);
+        if self.follow {
+            g["153"] = json!({"class_type":"ImageScaleToTotalPixels","inputs":{"image":["200",0],"upscale_method":self.upscale,"megapixels":self.target_mp,"resolution_steps":32}});
+            g["154"] = json!({"class_type":"GetImageSize","inputs":{"image":["153",0]}});
+            g["136"]["inputs"]["width"] = json!(["154", 0]);
+            g["136"]["inputs"]["height"] = json!(["154", 1]);
+        }
         let mut names = alloc::collections::BTreeMap::new();
         for (items, kind, class, base) in [
             (&self.images, "image", "LoadImage", 200),

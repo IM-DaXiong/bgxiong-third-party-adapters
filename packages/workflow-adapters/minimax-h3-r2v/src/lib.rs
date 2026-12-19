@@ -144,6 +144,9 @@ fn preflight(p: &Value) -> Value {
             Variant::resolve(&p["selection"]).and_then(|v| Plan::parse(v, &p["input"]))
         {
             if plan.valid_metadata(&p["mediaMetadata"]) {
+                if plan.follow {
+                    return json!({"kind":"operation_input_preflight","requestDigest":digest,"status":"ready","material":{"followFirstFrame":true}});
+                }
                 return json!({"kind":"operation_input_preflight","requestDigest":digest,"status":"ready","material":{"width":plan.width,"height":plan.height}});
             }
         }
@@ -161,12 +164,17 @@ fn owned_pending(queue: &Value, p: &Value) -> bool {
     let Some(id) = p["vendorTaskId"].as_str().filter(|s| !s.is_empty()) else {
         return false;
     };
-    if queue["queue_running"].as_array().is_none_or(|rows| rows.iter().any(|row| row[1] == id)) {
+    if queue["queue_running"]
+        .as_array()
+        .is_none_or(|rows| rows.iter().any(|row| row[1] == id))
+    {
         return false;
     }
     queue["queue_pending"].as_array().is_some_and(|rows| {
         let mut matching = rows.iter().filter(|row| row[1] == id);
-        matching.next().is_some_and(|row| row[3]["client_id"] == client)
+        matching
+            .next()
+            .is_some_and(|row| row[3]["client_id"] == client)
             && matching.next().is_none()
     })
 }
@@ -177,7 +185,10 @@ fn cancel(h: &mut dyn Host, p: &Value, budget: u64) -> Outcome<Value> {
     }
     let url = format!("{}/queue", base(&p["configuration"])?);
     if !owned_pending(&get_json(h, url.clone(), budget)?, p) {
-        return Err(fail("UNSUPPORTED_FEATURE", "未找到属于本任务的唯一等待项，未发送取消请求。"));
+        return Err(fail(
+            "UNSUPPORTED_FEATURE",
+            "未找到属于本任务的唯一等待项，未发送取消请求。",
+        ));
     }
     let response = http(
         h,
@@ -294,8 +305,16 @@ fn submit(h: &mut dyn Host, request: &Invocation, p: &Value) -> Outcome<Value> {
     if text(p, "modelId")? != variant.model_id() {
         return Err(fail("INVALID_INPUT", "Unknown operation or model"));
     }
-    let plan = Plan::parse(variant, &p["input"])?;
+    let mut plan = Plan::parse(variant, &p["input"])?;
     plan.validate_leases(&p["media"])?;
+    if plan.follow {
+        let stat = port(
+            h,
+            "host-media.info",
+            json!({"handle":text(&p["media"][0],"handle")?}),
+        )?;
+        plan.resolve_first_frame(number(&stat, "width")?, number(&stat, "height")?)?;
+    }
     let graph = plan.build(|id, kind| upload_reference(h, p, id, kind, request.r#budget_ms))?;
     let url = format!("{}/prompt", base(&p["configuration"])?);
     let body = json!({"prompt":graph,"client_id":request.r#request_id});

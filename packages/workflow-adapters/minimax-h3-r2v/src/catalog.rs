@@ -133,6 +133,26 @@ impl Variant {
                 s["required"].as_array_mut().unwrap().push(json!(key));
             }
         }
+        if matches!(self.mode, Mode::First | Mode::Last | Mode::Both) && !self.fast() {
+            s["properties"]["aspectRatio"]["default"] = json!("1:1");
+            s["properties"]["resolution"]["default"] = json!("640x640");
+        }
+        if self.fast() {
+            s["properties"]["followFirstFrame"] = json!({"type":"boolean","default":true});
+            s["properties"]["upscaleMethod"] = json!({"type":"string","enum":["nearest-exact","bilinear","area","bicubic","lanczos"],"default":"nearest-exact"});
+        }
+        s["properties"]["scheduler"] = json!({"type":"string","default":"simple","enum":["simple","sgm_uniform","karras","exponential","ddim_uniform","beta","normal","linear_quadratic","kl_optimal"]});
+        s["properties"]["denoise"] =
+            json!({"type":"number","minimum":0,"maximum":1,"multipleOf":0.01,"default":1});
+        if self.turbo {
+            s["properties"]["strength"] =
+                json!({"type":"number","minimum":-10,"maximum":10,"multipleOf":0.01,"default":1});
+            s["properties"]["lowVram"] = json!({"type":"boolean","default":false});
+        }
+        if self.reference() {
+            s["properties"]["refImageSize"] =
+                json!({"type":"string","enum":["match","max"],"default":"match"});
+        }
         s
     }
 }
@@ -186,6 +206,20 @@ pub(super) fn capabilities() -> Value {
     {"fieldPointer": "/steps", "widget": "integer", "label": "步数", "description": "", "group": "生成"},
     {"fieldPointer": "/aspectRatio", "widget": "select", "label": "画幅", "description": "", "group": "生成", "displayRole": "aspectRatio"},
     {"fieldPointer": "/resolution", "widget": "select", "label": "分辨率", "description": "", "group": "生成", "displayRole": "resolution"}]).as_array().unwrap().iter().cloned());
+ controls.push(json!({"fieldPointer":"/customMegapixels","widget":"number","label":"自定义 MP（0 用预设）","description":"","group":"生成"}));
+ controls.push(json!({"fieldPointer":"/scheduler","widget":"select","label":"调度器","description":"","group":"采样"}));
+ controls.push(json!({"fieldPointer":"/denoise","widget":"number","label":"降噪强度","description":"","group":"采样"}));
+ if v.fast() {
+    controls.push(json!({"fieldPointer":"/followFirstFrame","widget":"toggle","label":"跟随首帧画幅","description":"","group":"生成"}));
+    controls.push(json!({"fieldPointer":"/upscaleMethod","widget":"select","label":"缩放算法","description":"","group":"生成"}));
+ }
+ if v.turbo {
+    controls.push(json!({"fieldPointer":"/strength","widget":"number","label":"Turbo 强度","description":"","group":"采样"}));
+    controls.push(json!({"fieldPointer":"/lowVram","widget":"toggle","label":"低显存","description":"","group":"采样"}));
+ }
+ if v.reference() {
+    controls.push(json!({"fieldPointer":"/refImageSize","widget":"select","label":"参考图尺寸","description":"","group":"生成"}));
+ }
  json!({"schemaVersion":2,"localId":v.id,"capabilityKey":"video.generate","transportSlot":"video","modelIds":[v.model_id()],
             "configurationSchema":{"id":"config","digest":config["digest"]},
             "operations":[{"id":v.operation_id(),"version":1,"label":v.label,
