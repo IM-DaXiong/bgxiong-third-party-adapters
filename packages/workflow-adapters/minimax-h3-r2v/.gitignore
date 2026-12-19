@@ -1,0 +1,4 @@
+target/
+adapter.wasm
+manifest.sha256
+manifest.json
