@@ -15,4 +15,14 @@ cargo test --offline --locked
 & $SdkCli check --sdk (Split-Path $Worker) --worker $Worker --project (Get-Location).Path
 ```
 
-打包和离线校验不会发布。安装、重启、取消、恢复、真实生成及样音 A/B 听辨仍需从软件实测。
+打包和离线校验不会发布。实际用户安装、重启、取消、恢复、真实生成及样音 A/B 听辨仍需从软件实测。
+
+## 0.1.1 隔离安装核对
+
+在 PowerShell 7 运行以下命令。使用已经编译的主程序 Rust 测试二进制和配套运行时目录。测试脚本将实包、信封、测试程序和运行时复制到独立临时目录，重定向子进程环境，仅执行离线安装测试，不提交生成。
+
+```powershell
+./check-install.ps1 -PackedDirectory $NewDirectory -TestExecutable $HostTestExe -RuntimeDirectory $RuntimeDirectory
+```
+
+2026-12-19 本地验证通过。7 项 Rust 测试、SDK 离线 WASM 校验和隔离安装测试 1 项通过。测试确认模型注册和同版本拒绝。节点元数据中 H3 宽高步长为 32，本版全部分辨率按此对齐。检查服务广告的模型文件名无法证明权重完整或实际生成成功。

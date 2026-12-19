@@ -85,3 +85,34 @@ fn aspect_ratio_controls_resolution() {
     i["resolution"] = json!("480x864");
     assert!(Plan::parse(&i).is_ok());
 }
+#[test]
+fn all_declared_sizes_align_with_the_local_h3_latent_grid() {
+    let schema: Value = serde_json::from_str(INPUT_SCHEMA).unwrap();
+    for r in schema["properties"]["resolution"]["enum"]
+        .as_array()
+        .unwrap()
+    {
+        let rules: Vec<_> = schema["allOf"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|rule| {
+                rule["then"]["properties"]["resolution"]["enum"]
+                    .as_array()
+                    .unwrap()
+                    .contains(r)
+            })
+            .collect();
+        assert_eq!(rules.len(), 1);
+        let mut i = input(7, 1);
+        i["aspectRatio"] = rules[0]["if"]["properties"]["aspectRatio"]["const"].clone();
+        i["resolution"] = r.clone();
+        let plan = Plan::parse(&i).unwrap();
+        assert_eq!((plan.width % 32, plan.height % 32), (0, 0));
+        let graph = plan.build(|id, _| Ok(id.to_owned())).unwrap();
+        let consumer = &graph["136"]["inputs"];
+        assert_eq!(consumer["audio_vae"], json!(["120", 0]));
+        assert_eq!(consumer["width"], plan.width);
+        assert_eq!(consumer["height"], plan.height);
+    }
+}
