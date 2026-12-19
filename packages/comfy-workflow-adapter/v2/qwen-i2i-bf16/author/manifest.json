@@ -1,6 +1,6 @@
 {
-  "artifactSha256": "f8029cabb7c26f8acaaa477645c3df6b1a4f559af5630684050c3b11b64ae5a3",
-  "displayName": "ComfyUI-千问-Image-2.1-I2I",
+  "artifactSha256": "0cab38bc512b05b0074062cf3d6591c6df9098d48de7350f9a299594b937c7a2",
+  "displayName": "ComfyUI-千问-Image-2.1",
   "entry": "adapter.wasm",
   "language": "rust",
   "limits": {
@@ -33,5 +33,5 @@
   },
   "requiredFeatures": [],
   "schemaVersion": 2,
-  "version": "1.1.0"
+  "version": "1.2.0"
 }

@@ -1,5 +1,5 @@
 #![cfg_attr(target_arch = "wasm32", no_std)]
-//! local.bgx.comfy-qwen-image-21-i2i-bf16: ComfyUI Qwen Image 2.1 ordered multi-reference editing.
+//! ComfyUI Qwen Image 2.1 text generation and ordered multi-reference editing.
 //! Uses the native Export (API) result; provenance and the single-image derivative are in SOURCE.json.
 //! Platform/node/HTTP semantics stay inside this package. No application source is required.
 extern crate alloc;
@@ -20,6 +20,10 @@ const INT8_MODEL: &str = "qwen-image-2.1-edit-int8";
 // Preserve the original BF16 selection identity across upgrades.
 const MODEL_ID: &str = "qwen-image-2.1-single-edit";
 const OPERATION: &str = "local.bgx.comfy-qwen-image-21-i2i-bf16/qwen-i2i";
+const TEXT_OPERATION: &str = "local.bgx.comfy-qwen-image-21-i2i-bf16/qwen-t2i";
+const INT8_TEXT_OPERATION: &str = "local.bgx.comfy-qwen-image-21-i2i-bf16/qwen-t2i-int8";
+const TEXT_MODEL: &str = "qwen-image-2.1-t2i-bf16";
+const INT8_TEXT_MODEL: &str = "qwen-image-2.1-t2i-int8";
 /// Direct-prompt graph derived from ComfyUI Export (API); exact file digest is recorded in SOURCE.json.
 const GRAPH: &str = include_str!("workflow-api.json");
 const PROMPT_NODE: &str = "459:474";
@@ -87,11 +91,17 @@ fn schema(id: &str, source: &str) -> Value {
 }
 fn capabilities() -> Value {
     let input = schema("input", INPUT_SCHEMA);
+    let mut text_fields: Value = serde_json::from_str(INPUT_SCHEMA).expect("input schema");
+    text_fields["properties"].as_object_mut().unwrap().remove("referenceImages");
+    text_fields["required"].as_array_mut().unwrap().retain(|v| v != "referenceImages");
+    let text_input = schema("input", &text_fields.to_string());
     let output = schema("output", OUTPUT_SCHEMA);
     let config = schema("config", CONFIG_SCHEMA);
     let resume = schema("resume", RESUME_SCHEMA);
     let contract = |local: &str, model: &str, operation: &str, label: &str| {
-        json!({
+        let text_only = matches!(operation, TEXT_OPERATION | INT8_TEXT_OPERATION);
+        let input = if text_only { &text_input } else { &input };
+        let mut result = json!({
             "schemaVersion":2,"localId":local,"capabilityKey":"image.generate","transportSlot":"image","modelIds":[model],
             "configurationSchema":{"id":"config","digest":config["digest"]},
             "operations":[{"id":operation,"version":1,"label":label,
@@ -109,12 +119,21 @@ fn capabilities() -> Value {
                 "execution":{"mode":"asynchronous","streaming":false,"cancellation":"unsupported","resumable":true,"remoteIdempotency":false},
                 "outputSlots":[{"role":"artifact","kind":"image","minCount":1,"maxCount":1}]}],
             "schemas":[input,output,config,resume]
-        })
+        });
+        if text_only {
+            let op = &mut result["operations"][0];
+            op["mediaSlots"] = json!([]);
+            op["uiSchema"]["controls"].as_array_mut().unwrap()
+                .retain(|control| control["fieldPointer"] != "/referenceImages");
+        }
+        result
     };
     json!({"schemaVersion":2,"pluginId":PLUGIN_ID,"pluginVersion":env!("CARGO_PKG_VERSION"),
     "capabilityContracts":[
         contract("qwen-i2i", MODEL_ID, OPERATION, "千问 Image 2.1 BF16 · 图生图"),
-        contract("qwen-i2i-int8", INT8_MODEL, INT8_OPERATION, "千问 Image 2.1 INT8 · 图生图")
+        contract("qwen-i2i-int8", INT8_MODEL, INT8_OPERATION, "千问 Image 2.1 INT8 · 图生图"),
+        contract("qwen-t2i", TEXT_MODEL, TEXT_OPERATION, "千问 Image 2.1 BF16 · 文生图"),
+        contract("qwen-t2i-int8", INT8_TEXT_MODEL, INT8_TEXT_OPERATION, "千问 Image 2.1 INT8 · 文生图")
     ]})
 }
 fn base(config: &Value) -> Outcome<String> {
@@ -196,8 +215,16 @@ fn probe(h: &mut dyn Host, p: &Value, budget: u64) -> Outcome<Value> {
     }
 }
 /// Validates all mapped inputs before any network effect.
-fn build_graph(input: &Value, int8: bool) -> Outcome<Value> {
-    let count = reference_ids(input)?.len();
+#[derive(Clone, Copy)]
+enum Mode { Edit, Text }
+
+fn build_graph(input: &Value, int8: bool, mode: Mode) -> Outcome<Value> {
+    let count = match mode {
+        Mode::Edit => reference_ids(input)?.len(),
+        Mode::Text if input.get("referenceImages").is_some() =>
+            return Err(fail("INVALID_INPUT", "Text generation takes no reference images")),
+        Mode::Text => 0,
+    };
     let obj = input
         .as_object()
         .ok_or_else(|| fail("INVALID_INPUT", "input must be an object"))?;
@@ -282,7 +309,22 @@ fn build_graph(input: &Value, int8: bool) -> Outcome<Value> {
     g[SEED_NODE]["inputs"]["steps"] = json!(steps);
     g["459:474"]["inputs"]["negative_prompt"] = json!(negative);
     if int8 {
+        g["459:451"]["inputs"]["unet_name"] = json!("qwen_image_2.1_int8_convrot.safetensors");
         g["459:453"]["inputs"]["clip_name"] = json!("qwen3vl_8b_int8_convrot.safetensors");
+    } else {
+        g["459:451"]["inputs"]["unet_name"] = json!("qwen_image_2.1_bf16.safetensors");
+        g["459:453"]["inputs"]["clip_name"] = json!("qwen3vl_8b_bf16.safetensors");
+    }
+    if matches!(mode, Mode::Text) {
+        // T2I has no image conditioning. VAE is only used by the decoder.
+        let nodes = g.as_object_mut().unwrap();
+        for id in ["470", "472", "459:468"] { nodes.remove(id); }
+        let encoder = g[PROMPT_NODE]["inputs"].as_object_mut().unwrap();
+        encoder.remove("images.image_1");
+        encoder.remove("vae");
+        g[PROMPT_NODE]["inputs"]["resolution"] = json!(1024);
+        g[SEED_NODE]["inputs"]["latent_image"] = json!(["459:456", 0]);
+        return Ok(g);
     }
     // TextEncodeQwenImage21 consumes image_1, image_2, ... in numeric order.
     for index in 0..count {
@@ -416,14 +458,19 @@ fn persist_accepted(h: &mut dyn Host, request: &Invocation, accepted: &Value) ->
     Ok(())
 }
 fn submit(h: &mut dyn Host, request: &Invocation, p: &Value) -> Outcome<Value> {
-    let int8 = match (text(p, "operationId")?, text(p, "modelId")?) {
-        (OPERATION, MODEL_ID) => false,
-        (INT8_OPERATION, INT8_MODEL) => true,
+    let (int8, mode) = match (text(p, "operationId")?, text(p, "modelId")?) {
+        (OPERATION, MODEL_ID) => (false, Mode::Edit),
+        (INT8_OPERATION, INT8_MODEL) => (true, Mode::Edit),
+        (TEXT_OPERATION, TEXT_MODEL) => (false, Mode::Text),
+        (INT8_TEXT_OPERATION, INT8_TEXT_MODEL) => (true, Mode::Text),
         _ => return Err(fail("INVALID_INPUT", "Unknown operation or model")),
     };
-    let mut graph = build_graph(&p["input"], int8)?;
-    let ids = reference_ids(&p["input"])?;
-    let media = reference_media(p, &ids)?;
+    let mut graph = build_graph(&p["input"], int8, mode)?;
+    let media = match mode {
+        Mode::Edit => reference_media(p, &reference_ids(&p["input"])?)?,
+        Mode::Text if p.get("media").is_none_or(|v| v.as_array().is_some_and(Vec::is_empty)) => vec![],
+        Mode::Text => return Err(fail("INVALID_INPUT", "Unexpected media in text generation")),
+    };
     let url = format!("{}/prompt", base(&p["configuration"])?);
     for (index, item) in media.into_iter().enumerate() {
         let name = upload_reference(h, &p["configuration"], item, request.r#budget_ms)?;
@@ -540,8 +587,6 @@ fn download(
     base: &str,
     image: &Value,
     budget: u64,
-    width: u64,
-    height: u64,
 ) -> Outcome<Value> {
     if image["type"] != "output" {
         return Err(fail(
@@ -581,16 +626,10 @@ fn download(
             "A managed host operation failed; no retry was attempted",
         )
     })?;
-    let Some((w, hgt)) = png_dims(&head) else {
+    if png_dims(&head).is_none() {
         return Err(fail(
             "UPSTREAM_ERROR",
             "Downloaded output is not a PNG image",
-        ));
-    };
-    if (w, hgt) != (width, height) {
-        return Err(fail(
-            "UPSTREAM_ERROR",
-            "Downloaded image size differs from the accepted input dimensions",
         ));
     }
     if stat["kind"] != "image" || stat["byteLength"] == "0" {
@@ -604,7 +643,7 @@ fn download(
     )
 }
 fn query(h: &mut dyn Host, request: &Invocation, p: &Value) -> Outcome<Value> {
-    if !matches!(text(p, "operationId")?, OPERATION | INT8_OPERATION) {
+    if !matches!(text(p, "operationId")?, OPERATION | INT8_OPERATION | TEXT_OPERATION | INT8_TEXT_OPERATION) {
         return Err(fail("INVALID_INPUT", "Unknown operation"));
     }
     let base = base(&p["configuration"])?;
@@ -653,14 +692,7 @@ fn query(h: &mut dyn Host, request: &Invocation, p: &Value) -> Outcome<Value> {
                     request: Some(id),
                 });
             }
-            let media = download(
-                h,
-                &base,
-                &images[0],
-                budget,
-                number(&token, "width")?,
-                number(&token, "height")?,
-            )?;
+            let media = download(h, &base, &images[0], budget)?;
             Ok(query_result(
                 "succeeded",
                 vec![media],
@@ -727,7 +759,7 @@ mod tests {
     #[test]
     fn graph_maps_confirmed_image_inputs() {
         let original: Value = serde_json::from_str(GRAPH).unwrap();
-        let g = build_graph(&input(), false).ok().unwrap();
+        let g = build_graph(&input(), false, Mode::Edit).ok().unwrap();
         assert_eq!(g[PROMPT_NODE]["inputs"][PROMPT_KEY], "make the book red");
         assert_eq!(g[SEED_NODE]["inputs"]["seed"], 7);
         assert_eq!(g[SEED_NODE]["inputs"]["steps"], 12);
@@ -740,6 +772,19 @@ mod tests {
         for node in ["459:451", "459:453", "459:454", OUTPUT_NODE] {
             assert_eq!(g[node], original[node]);
         }
+        assert_eq!(
+            g["459:451"]["inputs"]["unet_name"],
+            "qwen_image_2.1_bf16.safetensors"
+        );
+        let int8 = build_graph(&input(), true, Mode::Edit).ok().unwrap();
+        assert_eq!(
+            int8["459:451"]["inputs"]["unet_name"],
+            "qwen_image_2.1_int8_convrot.safetensors"
+        );
+        assert_eq!(
+            int8["459:453"]["inputs"]["clip_name"],
+            "qwen3vl_8b_int8_convrot.safetensors"
+        );
     }
     #[test]
     fn invalid_inputs_rejected_before_network() {
@@ -755,17 +800,17 @@ mod tests {
         ] {
             let mut bad = input();
             bad[key] = value;
-            assert!(build_graph(&bad, false).is_err(), "{key}");
+            assert!(build_graph(&bad, false, Mode::Edit).is_err(), "{key}");
         }
         let mut bad = input();
         bad["unknown"] = json!(1);
-        assert!(build_graph(&bad, false).is_err());
+        assert!(build_graph(&bad, false, Mode::Edit).is_err());
     }
     #[test]
     fn missing_original_never_becomes_text_to_image() {
         let mut value = input();
         value.as_object_mut().unwrap().remove("referenceImages");
-        assert!(build_graph(&value, false).is_err());
+        assert!(build_graph(&value, false, Mode::Edit).is_err());
     }
     #[derive(Default)]
     struct MockHost {
@@ -833,6 +878,46 @@ mod tests {
     }
 
     #[test]
+    fn text_operations_submit_one_unconditioned_graph_and_never_upload() {
+        let catalog = capabilities();
+        let contracts = catalog["capabilityContracts"].as_array().unwrap();
+        assert_eq!(contracts.len(), 4);
+        for (int8, id, model) in [(false, TEXT_OPERATION, TEXT_MODEL), (true, INT8_TEXT_OPERATION, INT8_TEXT_MODEL)] {
+            let contract = contracts.iter().find(|c| c["operations"][0]["id"] == id).unwrap();
+            assert_eq!(contract["modelIds"], json!([model]));
+            assert_eq!(contract["operations"][0]["mediaSlots"], json!([]));
+            assert!(!contract.to_string().contains("referenceImages"));
+            let mut p = payload(0, int8);
+            p["operationId"] = json!(id);
+            p["modelId"] = json!(model);
+            p["input"]["seed"] = json!(0);
+            let mut h = MockHost::default();
+            assert!(submit(&mut h, &request(), &p).is_err());
+            p["input"].as_object_mut().unwrap().remove("referenceImages");
+            p["media"] = payload(1, int8)["media"].clone();
+            assert!(submit(&mut h, &request(), &p).is_err());
+            p["media"] = json!([]);
+            assert!(submit(&mut h, &request(), &p).is_ok());
+            assert!(h.uploads.is_empty());
+            assert_eq!(h.prompts.len(), 1);
+            let graph = &h.prompts[0];
+            let edit = build_graph(&input(), int8, Mode::Edit).ok().unwrap();
+            for node in ["459:451","459:453","459:454","459:456",OUTPUT_NODE] {
+                assert_eq!(graph[node], edit[node]);
+            }
+            assert_eq!(graph[SEED_NODE]["inputs"]["seed"], 0);
+            assert_eq!(graph[SEED_NODE]["inputs"]["steps"], 12);
+            assert_eq!(graph[SEED_NODE]["inputs"]["latent_image"], json!(["459:456",0]));
+            assert_eq!(graph[PROMPT_NODE]["inputs"]["prompt"], p["input"]["prompt"]);
+            assert_eq!(graph[PROMPT_NODE]["inputs"]["negative_prompt"], "blurry");
+            assert!(graph[PROMPT_NODE]["inputs"].get("vae").is_none());
+            for name in ["LoadImage","ImageCompare","images.image_","ComfySwitchNode"] {
+                assert!(!graph.to_string().contains(name));
+            }
+        }
+    }
+
+    #[test]
     fn both_encoders_upload_in_request_order_and_send_the_exact_prompt_once() {
         for int8 in [false, true] {
             for n in [1, 2, 9, 10, 16] {
@@ -850,6 +935,14 @@ mod tests {
                         "qwen3vl_8b_int8_convrot.safetensors"
                     } else {
                         "qwen3vl_8b_bf16.safetensors"
+                    }
+                );
+                assert_eq!(
+                    g["459:451"]["inputs"]["unet_name"],
+                    if int8 {
+                        "qwen_image_2.1_int8_convrot.safetensors"
+                    } else {
+                        "qwen_image_2.1_bf16.safetensors"
                     }
                 );
                 assert_eq!(h.uploads.len(), n);
@@ -892,6 +985,62 @@ mod tests {
             assert!(submit(&mut h, &request(), &p).is_err());
             assert!(h.uploads.is_empty() && h.prompts.is_empty());
         }
+    }
+
+    struct QueryHost {
+        png: Vec<u8>,
+    }
+    impl Host for QueryHost {
+        fn call(
+            &mut self,
+            call: bgx_adapter_v2_sdk::HostPortCallV2,
+        ) -> Result<Value, host::HostError> {
+            let v = serde_json::to_value(call).unwrap();
+            let data = match v["method"].as_str().unwrap() {
+                "host-http.execute" => {
+                    let url = v["args"]["plan"]["url"].as_str().unwrap();
+                    if url.ends_with("/history/task-1") {
+                        json!({"task-1":{"status":{"status_str":"success","completed":true},"outputs":{"461":{"images":[{"filename":"out.png","subfolder":"","type":"output"}]}}}})
+                    } else if url.contains("/view?") {
+                        return Ok(json!({"status":200,"payload":{"handle":"media-1"}}));
+                    } else {
+                        panic!("unexpected url {url}");
+                    }
+                }
+                "host-media.info" => {
+                    return Ok(json!({"id":"media-1","kind":"image","mime":"image/png","fileName":"out.png","byteLength":"64"}));
+                }
+                method => panic!("unexpected host call {method}"),
+            };
+            Ok(json!({"status":200,"payload":{"bytes":serde_json::to_vec(&data).unwrap()}}))
+        }
+        fn read_media(&mut self, _handle: &str, _offset: u64, _max: u32) -> Result<Vec<u8>, host::HostError> {
+            Ok(self.png.clone())
+        }
+    }
+
+    #[test]
+    fn query_accepts_png_whose_size_differs_from_submitted_dimensions() {
+        let mut png = vec![0x89, b'P', b'N', b'G', 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 13];
+        png.extend_from_slice(b"IHDR");
+        png.extend_from_slice(&1920u32.to_be_bytes());
+        png.extend_from_slice(&1088u32.to_be_bytes());
+        let mut h = QueryHost { png };
+        let request: Invocation = serde_json::from_value(
+            json!({"protocolVersion":2,"operation":"query","profileId":"test",
+            "capabilitySlot":"image","requestId":"test","budgetMs":60000,"payloadJson":"{}",
+            "bindingId":"test","negotiatedVersion":2,"enabledFeatures":[]}),
+        )
+        .unwrap();
+        let payload = json!({
+            "operationId": OPERATION,
+            "vendorTaskId": "task-1",
+            "resumeToken": {"requestId":"test","width":1920,"height":1080},
+            "configuration": {"endpointBaseUrl":"http://127.0.0.1:8188"}
+        });
+        let result = query(&mut h, &request, &payload).unwrap_or_else(|e| panic!("{}: {}", e.code, e.message));
+        assert_eq!(result["status"], "succeeded");
+        assert_eq!(result["outputs"][0]["media"]["fileName"], "out.png");
     }
 
     #[test]

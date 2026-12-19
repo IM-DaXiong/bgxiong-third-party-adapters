@@ -8,11 +8,14 @@
     "Disable prompt rewrite and select declared custom output dimensions",
     "Fixed editor example text and seed; runtime author operation will explicitly bind confirmed user values",
     "1.1.0 runtime derivative removes TextGenerate, its PE loader, rewrite prompt, batch, switch and preview. The finalized prompt goes directly to TextEncodeQwenImage21.",
-    "Create 1–16 ordered LoadImage inputs. BF16 and INT8 operations differ only in the Qwen3-VL encoder weight."
+    "Create 1–16 ordered LoadImage inputs. BF16 and INT8 select matching diffusion and Qwen3-VL encoder weights.",
+    "1.2.0 T2I derivative removes LoadImage, ImageCompare, the latent switch and encoder image and VAE inputs. Use EmptyLatentImage directly; keep the VAE decoder."
   ],
+  "textReference": "qwen_image_2_1/image_qwen_image_2_1_t2i.json",
+  "textReferenceSha256": "580b36bef38bda5beba5bb84b3f788d74bc00322c21ac9c3a59c1afbedd25368",
   "apiExport": "DERIVED_FROM_NATIVE_COMFYUI_API_EXPORT",
   "apiExportFile": "src/workflow-api.json",
-  "apiExportSha256": "7b1380c7e5b071b96eb747029a562c5a7aec159c4b903073677cd575c2f14eb8",
+  "apiExportSha256": "52fc11b1bafe5959e2bc71ba6a5016513cc8794039cc58479c5f8e7369f2b6ab",
   "uiPreparationIssue": "First export event wait timed out while native filename dialog was still open; inspected dialog and confirmed filename, export succeeded. No generation was submitted.",
   "notes": "API graph exported with the native ComfyUI Export (API) command after disconnecting the second image. No private converter.",
   "originalExportSha256": "e904111333275272187f86dd7e1b7b452ebf072ca55b1035a5fb47d0d101263f"
