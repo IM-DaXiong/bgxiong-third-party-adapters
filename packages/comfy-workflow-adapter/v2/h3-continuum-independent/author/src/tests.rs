@@ -61,9 +61,29 @@ fn unsupported_inputs_and_purposes_are_rejected_before_building_a_request() {
 #[test]
 fn public_media_declarations_and_audio_measurement_match_the_supported_profile() {
     let caps=capabilities();let op=&caps["capabilityContracts"][0]["operations"][0];
-    assert_eq!(op["mediaSlots"],json!([{"role":"referenceImages","inputPointer":"/referenceImages","mediaKind":"image","minCount":1,"maxCount":1},{"role":"referenceAudios","inputPointer":"/referenceAudios","mediaKind":"audio","minCount":1,"maxCount":1}]));
+    assert_eq!(op["mediaSlots"],json!([{"role":"first_frame","inputPointer":"/referenceImages","mediaKind":"image","minCount":1,"maxCount":1},{"role":"soundtrack_copy","inputPointer":"/referenceAudios","mediaKind":"audio","minCount":1,"maxCount":1}]));
     let schema:Value=serde_json::from_str(INPUT_SCHEMA).unwrap();assert_eq!(schema["properties"]["referenceImages"]["maxItems"],1);
     for key in ["width","height","fps","durationSeconds"] {assert_eq!(schema["properties"][key]["default"],input()[key]);}
     assert!(validate_audio_stat(&json!({"kind":"audio","mime":"audio/x-wav","durationMs":"5000"})).is_ok());
     for stat in [json!({"kind":"audio","mime":"audio/x-wav","durationMs":"4999"}),json!({"kind":"audio","mime":"audio/x-wav","durationMs":"5001"}),json!({"kind":"audio","mime":"audio/mpeg","durationMs":"5000"}),json!({"kind":"image","mime":"audio/x-wav","durationMs":"5000"})] {assert!(validate_audio_stat(&stat).is_err());}
+}
+
+#[test]
+fn preflight_binds_the_original_and_driver_without_voice_substitution() {
+    let mut p = json!({"requestDigest":"d","environment":{"ready":true},
+        "selection":{"operationId":OPERATION,"operationVersion":1,"modelId":MODEL_ID,"capabilityKey":"video.generate"},
+        "input":input(),"mediaMetadata":[{"mediaId":"audio-input-1","kind":"audio"},{"mediaId":"image-input-1","kind":"image"}]});
+    let ready = preflight(&p);
+    assert_eq!(ready["status"], "ready");
+    assert_eq!(ready["material"], material(&input()));
+    p["input"]["seed"] = json!(123);
+    assert_ne!(ready["material"], material(&p["input"]));
+    for (ptr, value) in [("/input/advanced/audioUsage",json!("voice_timbre")),("/mediaMetadata/0/kind",json!("image")),
+        ("/selection/operationVersion",json!(2)),("/environment/ready",json!(false)),
+        ("/input/referenceAudios/0/mediaId",json!("image-input-1"))] {
+        let mut bad = p.clone();
+        *bad.pointer_mut(ptr).unwrap() = value;
+        assert_eq!(preflight(&bad)["status"],"rejected","{ptr}");
+    }
+    assert!(validate_audio_stat(&json!({"kind":"audio","mime":"audio/wav","durationMs":"5000"})).is_ok());
 }

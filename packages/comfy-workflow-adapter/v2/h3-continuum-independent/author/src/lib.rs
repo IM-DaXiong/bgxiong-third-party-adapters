@@ -1,5 +1,5 @@
 #![cfg_attr(target_arch = "wasm32", no_std)]
-//! One declared H3 two-reference plus original soundtrack profile. Platform graph, frame alignment and HTTP remain in this author package.
+//! One declared H3 image and driving audio profile. Platform graph, frame alignment and HTTP remain in this author package.
 //! Uses the native ComfyUI API export; provenance is in SOURCE.json.
 //! Platform/node/HTTP semantics stay inside this package. No application source is required.
 extern crate alloc;
@@ -54,25 +54,25 @@ fn capabilities() -> Value {
     json!({"schemaVersion":2,"pluginId":PLUGIN_ID,"pluginVersion":env!("CARGO_PKG_VERSION"),"capabilityContracts":[{
         "schemaVersion":2,"localId":"continuum-driving-audio","capabilityKey":"video.generate","transportSlot":"video","modelIds":[MODEL_ID],
         "configurationSchema":{"id":"config","digest":config["digest"]},
-        "operations":[{"id":OPERATION,"version":1,"label":"MiniMax-H3-Continuum 图+驱动音频",
+        "operations":[{"id":OPERATION,"inputProfile":"operation-input-v1","version":1,"label":"MiniMax-H3-Continuum 图+驱动音频",
             "inputSchema":{"id":"input","digest":input["digest"]},"outputSchema":{"id":"output","digest":output["digest"]},
             "resumeSchema":{"id":"resume","digest":resume["digest"]},
             "uiSchema":{"controls":[
-                {"fieldPointer":"/referenceImages","widget":"media","label":"One original used as first frame AND identity reference","description":"Same original feeds native first_frame and reference_image_1","group":"Input"},
-                {"fieldPointer":"/referenceAudios","widget":"media","label":"Required complete5second WAV (driving condition AND soundtrack)","description":"Whole original from0, no trim or substitute","group":"Input"},
+                {"fieldPointer":"/referenceImages","widget":"media","label":"原图（首帧与角色参考）","description":"Same original feeds native first_frame and reference_image_1","group":"Input"},
+                {"fieldPointer":"/referenceAudios","widget":"media","label":"驱动音频（完整 5 秒 WAV，保留成片原声）","description":"Whole original from0, no trim or substitute","group":"Input"},
                 {"fieldPointer":"/advanced/audioUsage","widget":"select","label":"原音参与生成条件并复用为成片音轨","description":"从0秒，完整5秒，原生重编码","group":"Advanced"},
-                {"fieldPointer":"/prompt","widget":"multiline","label":"Prompt","description":"","group":"Input"},
-                {"fieldPointer":"/seed","widget":"number","label":"Seed","description":"","group":"Input"},
-                {"fieldPointer":"/width","widget":"number","label":"Width","description":"","group":"Input"},
-                {"fieldPointer":"/height","widget":"number","label":"Height","description":"","group":"Input"},
-                {"fieldPointer":"/durationSeconds","widget":"number","label":"Duration seconds (one5second chunk at24fps)","description":"","group":"Input"},
-                {"fieldPointer":"/aspectRatio","widget":"select","label":"Aspect ratio","description":"1:1,512x512","group":"Input"},
-                {"fieldPointer":"/fps","widget":"number","label":"FPS","description":"","group":"Input"},
-                {"fieldPointer":"/advanced/chunks","widget":"number","label":"段数（本包固定1）","description":"Only one chunk validated","group":"Advanced"},
-                {"fieldPointer":"/advanced/chunkSeconds","widget":"number","label":"每段秒数（本包固定5）","description":"No audio trim or loop","group":"Advanced"},
+                {"fieldPointer":"/prompt","displayRole":"prompt","widget":"multiline","label":"Prompt","description":"","group":"Input"},
+                {"fieldPointer":"/seed","displayRole":"seed","widget":"integer","label":"Seed","description":"","group":"Input"},
+                {"fieldPointer":"/width","displayRole":"width","widget":"integer","label":"Width","description":"","group":"Input"},
+                {"fieldPointer":"/height","displayRole":"height","widget":"integer","label":"Height","description":"","group":"Input"},
+                {"fieldPointer":"/durationSeconds","displayRole":"duration","widget":"integer","label":"Duration seconds (one5second chunk at24fps)","description":"","group":"Input"},
+                {"fieldPointer":"/aspectRatio","displayRole":"aspectRatio","widget":"select","label":"Aspect ratio","description":"1:1,512x512","group":"Input"},
+                {"fieldPointer":"/fps","displayRole":"fps","widget":"integer","label":"FPS","description":"","group":"Input"},
+                {"fieldPointer":"/advanced/chunks","widget":"integer","label":"段数（本包固定1）","description":"Only one chunk validated","group":"Advanced"},
+                {"fieldPointer":"/advanced/chunkSeconds","widget":"integer","label":"每段秒数（本包固定5）","description":"No audio trim or loop","group":"Advanced"},
                 {"fieldPointer":"/advanced/runName","widget":"select","label":"原生运行存储名称（新生成使用新名称）","description":"Explicit native Save + Auto Resume namespace","group":"Advanced"},
-                {"fieldPointer":"/advanced/steps","widget":"number","label":"采样步数（Continuum单段，5秒成片）","description":"","group":"Advanced"}]},
-            "mediaSlots":[{"role":"referenceImages","inputPointer":"/referenceImages","mediaKind":"image","minCount":1,"maxCount":1},{"role":"referenceAudios","inputPointer":"/referenceAudios","mediaKind":"audio","minCount":1,"maxCount":1}],
+                {"fieldPointer":"/advanced/steps","widget":"integer","label":"采样步数（Continuum单段，5秒成片）","description":"","group":"Advanced"}]},
+            "mediaSlots":[{"role":"first_frame","inputPointer":"/referenceImages","mediaKind":"image","minCount":1,"maxCount":1},{"role":"soundtrack_copy","inputPointer":"/referenceAudios","mediaKind":"audio","minCount":1,"maxCount":1}],
             "execution":{"mode":"asynchronous","streaming":false,"cancellation":"unsupported","resumable":true,"remoteIdempotency":false},
             "outputSlots":[{"role":"video","kind":"video","minCount":1,"maxCount":1}]}],
         "schemas":[input,output,config,resume]
@@ -105,9 +105,37 @@ fn get_json(h: &mut dyn Host, url: String, budget: u64) -> Outcome<Value> {
     }
     Ok(v)
 }
+fn valid_selection(s: &Value) -> bool {
+    s["operationId"] == OPERATION && s["operationVersion"] == 1
+        && s["modelId"] == MODEL_ID && s["capabilityKey"] == "video.generate"
+}
+fn material(input: &Value) -> Value {
+    json!({"inputDigest":format!("{:x}", Sha256::digest(input.to_string().as_bytes()))})
+}
+fn matching_media(input: &Value, rows: &Value, key: &str) -> bool {
+    let Some(rows) = rows.as_array().filter(|rows| rows.len() == 2) else {return false};
+    [("referenceImages", "image"), ("referenceAudios", "audio")].iter().all(|(field,kind)| {
+        rows.iter().any(|row| row[key] == input[*field][0]["mediaId"] && row["kind"] == *kind
+            && (key == "mediaId" || ["handle","fileName","mime"].iter()
+                .all(|name| row[*name].as_str().is_some_and(|s| !s.trim().is_empty()))))
+    })
+}
+fn preflight(p: &Value) -> Value {
+    let input = &p["input"];
+    if p["environment"]["ready"] == true && valid_selection(&p["selection"])
+        && build_graph(input, &["pending-1"], "pending-audio").is_ok()
+        && matching_media(input, &p["mediaMetadata"], "mediaId") {
+        return json!({"kind":"operation_input_preflight","requestDigest":p["requestDigest"],
+            "status":"ready","material":material(input)});
+    }
+    json!({"kind":"operation_input_preflight","requestDigest":p["requestDigest"],"status":"rejected",
+        "diagnostics":[{"code":"local.independent.comfy-h3-continuum/invalid_input","fieldPointer":"",
+            "message":"请核对 Continuum 服务、提示词、一张原图与一段完整 5 秒 WAV 驱动音频。"}]})
+}
 fn probe(h: &mut dyn Host, p: &Value, budget: u64) -> Outcome<Value> {
     match text(p, "kind")? {
         "package_validation" => Ok(json!({"packageValid":true,"connection":"not_checked","authentication":"not_checked","resources":"not_checked","issues":[]})),
+        "operation_input_preflight" => Ok(preflight(p)),
         "connectivity" => {
             let stats = get_json(h, format!("{}/system_stats", base(&p["configuration"])?), budget)?;
             if !stats["system"]["comfyui_version"].is_string() { return Err(malformed()); }
@@ -125,7 +153,9 @@ fn build_graph(input: &Value, references: &[&str], audio: &str) -> Outcome<Value
     if prompt.trim().is_empty() || prompt.chars().count()>MAX_PROMPT {return Err(fail("INVALID_INPUT","prompt must be1..8000 characters"));}
     let seed=number(input,"seed")?;if seed>MAX_SEED{return Err(fail("INVALID_INPUT","seed exceeds2^53-1"));}
     if input["aspectRatio"]!="1:1" || number(input,"width")?!=512 || number(input,"height")?!=512 || number(input,"fps")?!=24 || number(input,"durationSeconds")?!=5 {return Err(fail("INVALID_INPUT","Declared profile requires512x512,24fps,5seconds"));}
-    reference_ids(input)?; audio_id(input)?;
+    if reference_ids(input)?[0] == audio_id(input)? {
+        return Err(fail("INVALID_INPUT", "原图和驱动音频必须分别绑定。"));
+    }
     if audio.is_empty() || references.len()!=1 || references[0].is_empty() { return Err(fail("INVALID_INPUT","Exactly one uploaded image and one full audio required")); }
     let a=input["advanced"].as_object().ok_or_else(||fail("INVALID_INPUT","advanced required"))?;
     let steps=number(&input["advanced"],"steps")?;
@@ -159,7 +189,7 @@ fn audio_id(input:&Value)->Outcome<&str> {
         .ok_or_else(||fail("INVALID_INPUT","Exactly one original soundtrack mediaId required"))
 }
 fn validate_audio_stat(stat:&Value)->Outcome<()> {
-    if stat["kind"]!="audio" || stat["mime"]!="audio/x-wav" || stat["durationMs"].as_str()!=Some("5000") {
+    if stat["kind"]!="audio" || !matches!(stat["mime"].as_str(), Some("audio/x-wav" | "audio/wav")) || stat["durationMs"].as_str()!=Some("5000") {
         return Err(fail("INVALID_INPUT","This profile requires one complete5second WAV from0; no clipping, looping or replacement"));
     }
     Ok(())
@@ -219,7 +249,10 @@ fn persist_accepted(h: &mut dyn Host, request: &Invocation, accepted: &Value) ->
     Ok(())
 }
 fn submit(h: &mut dyn Host, request: &Invocation, p: &Value) -> Outcome<Value> {
-    if text(p, "operationId")? != OPERATION || text(p, "modelId")? != MODEL_ID { return Err(fail("INVALID_INPUT", "Unknown operation or model")); }
+    if !valid_selection(p) || p["preparation"]["material"] != material(&p["input"])
+        || !matching_media(&p["input"], &p["media"], "id") {
+        return Err(fail("INVALID_INPUT", "操作、输入或素材与预检不一致，请重新确认原图与驱动音频。"));
+    }
     let mut graph = build_graph(&p["input"], &["pending-1"], "pending-audio")?;
     let audio_id=audio_id(&p["input"])?;
     let audio=p["media"].as_array().and_then(|m|m.iter().find(|m|m["id"]==audio_id && m["kind"]=="audio"))
