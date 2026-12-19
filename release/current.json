@@ -2379,6 +2379,45 @@
           "sha256": "cf2503b1c8adb4d094312dbb9e033469789ba8280eb1ca266d1f48bb80cb45d7"
         }
       ]
+    },
+    {
+      "pluginId": "local.bgx.echov3-flash",
+      "version": "0.1.1",
+      "kind": "installable",
+      "validation": "sdk_package_and_install_envelope_validated",
+      "sourceManifest": "packages/workflow-adapters/echov3-flash/manifest.json",
+      "files": [
+        {
+          "path": "adapter-install.json",
+          "source": "artifacts/current/local.bgx.echov3-flash/0.1.1/adapter-install.json",
+          "sha256": "f479689e7fd349639bc398f9efb03da8298d363dd10c42c34af50750046cd2d1"
+        },
+        {
+          "path": "LICENSE",
+          "source": "artifacts/current/local.bgx.echov3-flash/0.1.1/LICENSE",
+          "sha256": "167618679a782bcde34af87d1f7c45afa2d11677d8c5d9f3ff540d4e5935a504"
+        },
+        {
+          "path": "package/adapter.wasm",
+          "source": "artifacts/current/local.bgx.echov3-flash/0.1.1/package/adapter.wasm",
+          "sha256": "6863bed0f5099a01c2511c80e004a4ea3cac8dc92540faa7cd04a2680df8aed0"
+        },
+        {
+          "path": "package/manifest.json",
+          "source": "artifacts/current/local.bgx.echov3-flash/0.1.1/package/manifest.json",
+          "sha256": "22dac1cce5a04e910bd1f4934a957aae9f29584b3fc021cbc8653252a830839c"
+        },
+        {
+          "path": "package/manifest.sha256",
+          "source": "artifacts/current/local.bgx.echov3-flash/0.1.1/package/manifest.sha256",
+          "sha256": "e05ef84cf3c54813c28be701e8e73c313180a7db02871a842193c0230de01034"
+        },
+        {
+          "path": "README.txt",
+          "source": "artifacts/current/local.bgx.echov3-flash/0.1.1/README.txt",
+          "sha256": "9c9a1133b8ce05764c52e56bbd5757d3c2caec8671de67b334a06c7c29d68a15"
+        }
+      ]
     }
   ],
   "unpublishable": [
