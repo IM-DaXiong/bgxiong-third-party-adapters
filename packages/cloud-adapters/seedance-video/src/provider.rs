@@ -421,6 +421,12 @@ mod tests {
         for (index, op) in parameters::operations().enumerate() {
             let contract = &caps["capabilityContracts"][index];
             assert_eq!(contract["modelIds"], json!(op.profile.models));
+            let expected = match op.profile.models {
+                [parameters::STANDARD26] => format!("Seedance 2.6 · {}", op.label),
+                [parameters::FLASH26] => format!("Seedance 2.6 Flash · {}", op.label),
+                _ => op.label.to_string(),
+            };
+            assert_eq!(contract["operations"][0]["label"], expected);
             for model in [MODEL, parameters::FLASH, parameters::STANDARD26, parameters::FLASH26, "unknown"] {
                 let selection = json!({"modelId":model,"capabilityKey":"video.generate",
                     "operationId":op.id(),"operationVersion":op.version()});

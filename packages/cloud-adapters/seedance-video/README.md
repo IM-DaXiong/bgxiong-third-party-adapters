@@ -1,4 +1,6 @@
-# Seedance 视频生成
+# Seedance
+
+0.1.8 修复 2.6 和 2.6 Flash 单型号操作缺少型号前缀的问题。未绑定时请在适配器设置中选择已有火山方舟账号并保存。
 
 0.1.7 新增 [Seedance 2.6](https://ark.volcengine.com/region:cn-beijing/model/detail?name=doubao-seedance-2-6)（doubao-seedance-2-6-261215）和 [2.6 Flash](https://ark.volcengine.com/region:cn-beijing/model/detail?name=doubao-seedance-2-6-flash)（doubao-seedance-2-6-flash-261215）。两款复用方舟账号和下列六种操作，支持 720p、1080p 和 4–30 秒，标准版另支持 4K。编辑沿用原片时长。独立重绘仍只使用 2.5 标准版。
 

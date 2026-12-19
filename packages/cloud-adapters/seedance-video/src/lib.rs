@@ -30,7 +30,15 @@ fn schema(id: &str, text: &str) -> Value {
     json!({"id":id,"digest":digest,"schemaJson":value})
 }
 
-fn capability(operation: &Operation) -> Value {
+fn capability(operation: &Operation, presentation: &Value) -> Value {
+    // Hosts prefix shared operations themselves. Single-model rows use the label verbatim.
+    let label = match operation.profile.models {
+        [model] => {
+            let name = presentation[*model]["displayName"].as_str().expect("model display name");
+            format!("{name} · {}", operation.label)
+        }
+        _ => String::from(operation.label),
+    };
     let configuration = schema("config", CONFIGURATION);
     let input = schema("input", &operation.input_schema().to_string());
     let output = schema("output", include_str!("../schemas/output.json"));
@@ -46,7 +54,7 @@ fn capability(operation: &Operation) -> Value {
     json!({
         "schemaVersion":2,"localId":operation.local_id(),"capabilityKey":"video.generate","transportSlot":"video","modelIds":operation.profile.models,
         "configurationSchema":{"id":"config","digest":configuration["digest"]},"schemas":[configuration,input,output,resume],
-        "operations":[{"id":operation.id(),"version":operation.version(),"label":operation.label,"inputProfile":"operation-input-v1",
+        "operations":[{"id":operation.id(),"version":operation.version(),"label":label,"inputProfile":"operation-input-v1",
             "inputSchema":{"id":"input","digest":input["digest"]},"outputSchema":{"id":"output","digest":output["digest"]},
             "resumeSchema":{"id":"resume","digest":resume["digest"]},"uiSchema":{"controls":operation.controls()},"mediaSlots":slots,
             "outputSlots":[{"role":"video","kind":"video","minCount":1,"maxCount":1},{"role":"last-frame","kind":"image","minCount":0,"maxCount":1}],
@@ -55,7 +63,11 @@ fn capability(operation: &Operation) -> Value {
 }
 
 pub fn capabilities() -> Value {
-    let mut contracts: Vec<_> = parameters::operations().map(|op| capability(&op)).collect();
+    let template: Value = serde_json::from_str(include_str!("../installation/adapter-install.template.json"))
+        .expect("Seedance installation template");
+    let mut contracts: Vec<_> = parameters::operations()
+        .map(|op| capability(&op, &template["modelPresentation"]))
+        .collect();
     contracts.push(repaint::capability());
     json!({"schemaVersion":2,"pluginId":PLUGIN,"pluginVersion":env!("CARGO_PKG_VERSION"),"capabilityContracts":contracts})
 }

@@ -1,6 +1,6 @@
 {
-  "artifactSha256": "e599b7c630f3ad605ae3b60ba4797771439e32b9413278efdfa9efd23ef2d9f3",
-  "displayName": "Seedance 视频生成",
+  "artifactSha256": "7984b2ce44aece98897d21d6c39fd4fa3bf4a488ef31b86ebe4a2bbd9f8bbb90",
+  "displayName": "Seedance",
   "entry": "adapter.wasm",
   "language": "rust",
   "limits": {
@@ -39,5 +39,5 @@
     "operation-input-preflight-v2"
   ],
   "schemaVersion": 2,
-  "version": "0.1.7"
+  "version": "0.1.8"
 }
