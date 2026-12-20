@@ -39,7 +39,7 @@
         }
       ],
       "targetZipBytes": 286592,
-      "targetZipSha256": "36e23df9e2c1208e154152f29f3b2977644e52abb416695f92fcb8df47ea3d7c"
+      "targetZipSha256": "7e3d0afc40143ad8e44171bc2d5ace17c0a23dc786b7f042a6272b4a5ab7bb8f"
     },
     {
       "pluginId": "local.bgx.seedance-video",
@@ -65,7 +65,7 @@
         }
       ],
       "targetZipBytes": 338420,
-      "targetZipSha256": "69fe4af884c0004798636ee2a43275532409de8f137c6b7a657fc06c37b5a9fc"
+      "targetZipSha256": "0ed63176288dc7b096c3ef68a7d299ae23e42b525f5e55dd5d5a6e66ebf7d24d"
     }
   ],
   "sourceLock": "release/evidence/20261220-video-mixed-sources.json"
