@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "packages": [
+    {
+      "pluginId": "local.bgx.echov3-flash",
+      "version": "0.1.0",
+      "kind": "installable",
+      "files": [
+        {
+          "path": "package/manifest.json",
+          "source": "artifacts/current/local.bgx.echov3-flash/0.1.0/package/manifest.json",
+          "sha256": "d0a5d27d978962983763cba9a19989a812ec30fd2b6aa2b635f5ff02047c770b"
+        }
+      ]
+    },
+    {
+      "pluginId": "local.bgx.echov3-flash",
+      "version": "0.1.1",
+      "kind": "installable",
+      "files": [
+        {
+          "path": "package/manifest.json",
+          "source": "artifacts/current/local.bgx.echov3-flash/0.1.1/package/manifest.json",
+          "sha256": "22dac1cce5a04e910bd1f4934a957aae9f29584b3fc021cbc8653252a830839c"
+        }
+      ]
+    }
+  ]
+}

@@ -1138,6 +1138,23 @@
         }
       ],
       "evidence": "release/evidence/20261220-h3-video-adapters-online.json"
+    },
+    {
+      "pluginId": "local.bgx.echov3-flash",
+      "version": "0.1.2",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1221",
+      "upgradeFrom": [
+        {
+          "version": "0.1.0",
+          "manifestSha256": "d0a5d27d978962983763cba9a19989a812ec30fd2b6aa2b635f5ff02047c770b"
+        },
+        {
+          "version": "0.1.1",
+          "manifestSha256": "22dac1cce5a04e910bd1f4934a957aae9f29584b3fc021cbc8653252a830839c"
+        }
+      ],
+      "evidence": "release/evidence/20261220-echo-012-online.json"
     }
   ]
 }

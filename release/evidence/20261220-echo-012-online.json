@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "kind": "ownerAuthorizedBeforeOnlineAcceptance",
+  "authorization": "用户授权将已测试的适配器直接发布到正式 CDN 供客户端在线验收。EchoV3 Flash 0.1.2 实际 SDK 和回环服务验证 driving-audio 及取消归属通过，未验真实 GPU 出片。",
+  "packages": [
+    {
+      "pluginId": "local.bgx.echov3-flash",
+      "version": "0.1.2",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1221",
+      "upgradeFrom": [
+        {
+          "version": "0.1.0",
+          "manifestSha256": "d0a5d27d978962983763cba9a19989a812ec30fd2b6aa2b635f5ff02047c770b"
+        },
+        {
+          "version": "0.1.1",
+          "manifestSha256": "22dac1cce5a04e910bd1f4934a957aae9f29584b3fc021cbc8653252a830839c"
+        }
+      ],
+      "targetZipBytes": 218126,
+      "targetZipSha256": "709bd861a2dc46b6ad8fbe9232f1bee88d18a548014a8d553aa7561c83ebe648"
+    }
+  ],
+  "sourceLock": "release/evidence/20261220-echo-012-sources.json"
+}
