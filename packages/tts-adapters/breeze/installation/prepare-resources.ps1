@@ -4,6 +4,12 @@ param(
     [Parameter(Mandatory = $true)][string]$OfflineRoot
 )
 $ErrorActionPreference = 'Stop'
+function Get-BreezeDigest([string]$Path) {
+    $hash = [Security.Cryptography.SHA256]::Create()
+    $stream = [IO.File]::OpenRead($Path)
+    try { return [BitConverter]::ToString($hash.ComputeHash($stream)).Replace('-', '').ToLowerInvariant() }
+    finally { $stream.Dispose(); $hash.Dispose() }
+}
 $config = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'provisioning.json') -Raw -Encoding UTF8 | ConvertFrom-Json
 if (-not [IO.Path]::IsPathRooted($AppDataRoot) -or -not [IO.Path]::IsPathRooted($OfflineRoot)) { throw 'AppDataRoot and OfflineRoot must be absolute' }
 $AppDataRoot = [IO.Path]::GetFullPath($AppDataRoot).TrimEnd('\')
@@ -33,7 +39,7 @@ foreach ($artifact in $config.artifacts) {
     if (-not (Test-Path -LiteralPath $source -PathType Leaf)) { throw "Resource archive missing: $source" }
     if ((Get-Item -LiteralPath $source).Length -ne [int64]$artifact.bytes) { throw "Resource size mismatch: $source" }
     Write-Host "Verifying $($artifact.id)"
-    if ((Get-FileHash -LiteralPath $source -Algorithm SHA256).Hash.ToLowerInvariant() -ne $artifact.sha256) { throw "Resource SHA256 mismatch: $source" }
+    if ((Get-BreezeDigest $source) -ne $artifact.sha256) { throw "Resource SHA256 mismatch: $source" }
     Resolve-Target $artifact.target | Out-Null
 }
 foreach ($artifact in $config.artifacts) {
@@ -86,7 +92,20 @@ $python = $hostConfig.speechManaged.managedPython
 & $python -c 'import encodings, venv, ensurepip'
 if ($LASTEXITCODE -ne 0) { throw 'Managed Python is incomplete' }
 $venv = Join-Path $runtimeRoot '.venv'
-$requirements = (Get-FileHash -LiteralPath (Resolve-Target $config.dependencyRequirements) -Algorithm SHA256).Hash.ToLowerInvariant()
+# The signed runtime ZIP uses CRLF. The subsequent companion overlay uses LF.
+# Verify identical content before recording the digest of the final bytes.
+foreach ($name in @('requirements.txt', 'requirements.lock.txt')) {
+    $path = Resolve-Under $runtimeRoot $name
+    $text = [Text.Encoding]::UTF8.GetString([IO.File]::ReadAllBytes($path)).Replace("`r`n", "`n")
+    $canonical = [Text.UTF8Encoding]::new($false).GetBytes($text)
+    $sha = [Security.Cryptography.SHA256]::Create()
+    try { $digest = [BitConverter]::ToString($sha.ComputeHash($canonical)).Replace('-', '').ToLowerInvariant() }
+    finally { $sha.Dispose() }
+    $expected = @{ 'requirements.txt' = '1df2128892297032c017f22d5c1d0ea5ccde0443cd9260691f13c68454d8d280'; 'requirements.lock.txt' = '10ab75aea39454b56fae589ff9c473aa16850c84f1ab1d7adec006a7f5585e97' }
+    if ($digest -ne $expected[$name]) { throw "Runtime dependencies differ from companion: $name" }
+    if ((Get-BreezeDigest $path) -ne $digest) { [IO.File]::WriteAllBytes($path, $canonical) }
+}
+$requirements = Get-BreezeDigest (Resolve-Target $config.dependencyRequirements)
 $installed = Resolve-Target $config.dependencyMarker
 $ready = (Test-Path -LiteralPath (Resolve-Target $config.dependencyPython)) -and (Test-Path -LiteralPath $installed)
 if ($ready) { $ready = (Get-Content -LiteralPath $installed -Raw).Trim() -eq $requirements }

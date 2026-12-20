@@ -112,6 +112,14 @@
       "bytes": 223937,
       "sha256": "a3cdb30f25d7648e5a814bccda37cfb5aac9da3b32ad4f571da38a8bf7c55cfb"
     },
+    "local.bgx.minimax-h3-image-comfy-1.0.5.zip": {
+      "bytes": 220314,
+      "sha256": "95bcca4f3cd6984bc28fd2130f50698a999cb62d7b891745a6c8b15df71deb42"
+    },
+    "local.bgx.minimax-h3-image-comfy-int8-1.0.0.zip": {
+      "bytes": 220325,
+      "sha256": "7643e275b750b261749d26f52794e30beddac0ab5e2f2e1b87600421ef9a42b2"
+    },
     "local.bgx.minimax-h3-speech-0.1.0.zip": {
       "bytes": 212903,
       "sha256": "979f8c7cf9e7d502ea95bbe4d5192f9894c14e7cdfc4c53b4e23ed76eacd6eb8"
@@ -196,6 +204,10 @@
       "bytes": 223407,
       "sha256": "615d23536fcad36d007eaf33bb197f23f27902143fa4baaf133019bbb7d067b2"
     },
+    "local.bgx.seedance-video-0.1.10.zip": {
+      "bytes": 339162,
+      "sha256": "e6b5b67c1f59493c5a3c0ee7a6d3e140d4236942959c9f4b559f6027bc715d8c"
+    },
     "local.bgx.seedance-video-0.1.6.zip": {
       "bytes": 326127,
       "sha256": "6ddff13799ea85be56186c4027009d3152c1256cc5b3ea0f42ceead023c80c9e"
@@ -207,10 +219,6 @@
     "local.bgx.seedance-video-0.1.8.zip": {
       "bytes": 337441,
       "sha256": "48261ed6d33e1a99eb7b29acd363cf8b6c86ff702a41dc55e691c30700552197"
-    },
-    "local.bgx.seedance-video-0.1.10.zip": {
-      "bytes": 339162,
-      "sha256": "e6b5b67c1f59493c5a3c0ee7a6d3e140d4236942959c9f4b559f6027bc715d8c"
     },
     "local.bgx.seedance-video-0.1.9.zip": {
       "bytes": 338420,
@@ -328,6 +336,10 @@
       "bytes": 336941,
       "sha256": "3e9f409818a2fcdf413f902dc8c95f9d46cb34c0c1c05057a0b6eb0865f80e96"
     },
+    "local.thirdparty.kling4-omni-1.2.5.zip": {
+      "bytes": 345230,
+      "sha256": "e06adf939063064fa76130261ab070ce3bdb833a2773db0583a40f2f3684610e"
+    },
     "local.thirdparty.runninghub-h3-all-1.0.5.zip": {
       "bytes": 308739,
       "sha256": "f4fd412a19181e5510b0c01970665d085dbf7a53deace9fb534ceda2280c04c8"
@@ -335,6 +347,10 @@
     "local.thirdparty.runninghub-h3-all-1.0.6.zip": {
       "bytes": 294408,
       "sha256": "2eb25e04b0cd56ff74c21a4766e264a9ae68a14693270560ba59fbef6db8ea9b"
+    },
+    "local.thirdparty.runninghub-h3-all-1.0.9.zip": {
+      "bytes": 305952,
+      "sha256": "008c8bc347953509cf97192000a843496d22f65c03f0b4b7fae0a658eb517bd6"
     },
     "local.thirdparty.runninghub-magi-2-0.1.0.zip": {
       "bytes": 236430,
@@ -364,9 +380,13 @@
       "bytes": 241909,
       "sha256": "d5431d99195b44c86f85343ba7e639c61b1c1fd48e45a647e854cdee580afaf5"
     },
-    "local.thirdparty.kling4-omni-1.2.5.zip": {
-      "bytes": 345230,
-      "sha256": "e06adf939063064fa76130261ab070ce3bdb833a2773db0583a40f2f3684610e"
+    "local.tts.breeze-1.0.4.zip": {
+      "bytes": 424596,
+      "sha256": "dc9ef698a94e03e0ead4e3ac748841d844fec491724095a958d048f103c03860"
+    },
+    "local.zeroauthor.comfy-zimage-turbo-1.1.0.zip": {
+      "bytes": 205248,
+      "sha256": "2d1f61103079837b6b4db7e98398a5ccf4a95615fe9b8c2420319a2dc2388ab1"
     }
   },
   "schemaVersion": 1

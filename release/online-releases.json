@@ -1366,6 +1366,59 @@
         }
       ],
       "evidence": "release/evidence/20261220-seedance-flash-references.json"
+    },
+    {
+      "pluginId": "local.zeroauthor.comfy-zimage-turbo",
+      "version": "1.1.1",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1221",
+      "upgradeFrom": [
+        {
+          "version": "1.1.0",
+          "manifestSha256": "cd139d4d3df82d6d120fa10e419f022c1c81b5a3a196a4d43d0baef62ce054cd"
+        }
+      ],
+      "evidence": "release/evidence/20261220-1222-images.json"
+    },
+    {
+      "pluginId": "local.bgx.minimax-h3-image-comfy",
+      "version": "1.0.6",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1221",
+      "upgradeFrom": [
+        {
+          "version": "1.0.5",
+          "manifestSha256": "3507bb99deec0d26a3d8947b5450b184f380f38116ecd9c03351b8d297209ba5"
+        }
+      ],
+      "evidence": "release/evidence/20261220-1222-images.json"
+    },
+    {
+      "pluginId": "local.tts.breeze",
+      "version": "1.0.6",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1222",
+      "upgradeFrom": [
+        {
+          "version": "1.0.4",
+          "manifestSha256": "1d35806e2c26b08187d35591469b3c130cf49199bf6138c0a4e5f62b67a0bffa"
+        }
+      ],
+      "resourceVersion": "1.0.3",
+      "evidence": "release/evidence/20261220-1222-breeze.json"
+    },
+    {
+      "pluginId": "local.bgx.minimax-h3-image-comfy-int8",
+      "version": "1.0.1",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1221",
+      "upgradeFrom": [
+        {
+          "version": "1.0.0",
+          "manifestSha256": "845bc200bc8ffd7edc74cf596bd97cdc20ae224cc3d88a92d107c9a02b1f0729"
+        }
+      ],
+      "evidence": "release/evidence/20261220-1222-images.json"
     }
   ]
 }

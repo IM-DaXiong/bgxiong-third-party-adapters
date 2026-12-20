@@ -230,55 +230,55 @@
     },
     {
       "pluginId": "local.bgx.minimax-m3",
-      "version": "1.2.5",
+      "version": "1.2.6",
       "kind": "installable",
       "validation": "sdk_package_and_install_envelope_validated",
       "sourceManifest": "packages/cloud-adapters/minimax-m3/manifest.json",
       "files": [
         {
+          "path": "adapter-install.json",
+          "source": "artifacts/current/local.bgx.minimax-m3/1.2.6/adapter-install.json",
+          "sha256": "0536357fe5cd6e1814e13d19efb52bb39c57accba6d642158cf87202f6d653ee"
+        },
+        {
           "path": "LICENSE",
-          "source": "artifacts/current/local.bgx.minimax-m3/1.2.5/LICENSE",
+          "source": "artifacts/current/local.bgx.minimax-m3/1.2.6/LICENSE",
           "sha256": "167618679a782bcde34af87d1f7c45afa2d11677d8c5d9f3ff540d4e5935a504"
         },
         {
           "path": "LICENSE-SDK.txt",
-          "source": "artifacts/current/local.bgx.minimax-m3/1.2.5/LICENSE-SDK.txt",
+          "source": "artifacts/current/local.bgx.minimax-m3/1.2.6/LICENSE-SDK.txt",
           "sha256": "9b4522d4cbbed5a1a7e9f0935745c625951c8bf540fe4e469bfcce52f548b9b8"
         },
         {
-          "path": "README.txt",
-          "source": "artifacts/current/local.bgx.minimax-m3/1.2.5/README.txt",
-          "sha256": "2ce694238926730f2cc91145a888a3879c4eb824492c3b12bfca3981deb2c442"
-        },
-        {
-          "path": "adapter-install.json",
-          "source": "artifacts/current/local.bgx.minimax-m3/1.2.5/adapter-install.json",
-          "sha256": "a1ddcabebb9796c3153ae391e3731ca4fc21662a6758eeccb272eeac1e2ba276"
-        },
-        {
           "path": "model-presentation.json",
-          "source": "artifacts/current/local.bgx.minimax-m3/1.2.5/model-presentation.json",
+          "source": "artifacts/current/local.bgx.minimax-m3/1.2.6/model-presentation.json",
           "sha256": "6a743dd7aa289d640d058ffbae0b789b07262f544f8bb1135e9f0f5377fe8f45"
         },
         {
           "path": "package/adapter.wasm",
-          "source": "artifacts/current/local.bgx.minimax-m3/1.2.5/package/adapter.wasm",
-          "sha256": "e45a50e2587e235fa4aa034068450fc9c30a61ceefa8850a692bd58b36101227"
+          "source": "artifacts/current/local.bgx.minimax-m3/1.2.6/package/adapter.wasm",
+          "sha256": "308e400ed284e6244020177601d948df048d9c020b13ea7170748955f6d3624a"
         },
         {
           "path": "package/manifest.json",
-          "source": "artifacts/current/local.bgx.minimax-m3/1.2.5/package/manifest.json",
-          "sha256": "1aaba39bdd5e30f7375a6e96ac930b5396c2d7d7614d3fff38a66597f32cc26f"
+          "source": "artifacts/current/local.bgx.minimax-m3/1.2.6/package/manifest.json",
+          "sha256": "d28a0a6519d0b0864410f0c0272c4b10b620c1bd1ac212006cdc392390e7bdca"
         },
         {
           "path": "package/manifest.sha256",
-          "source": "artifacts/current/local.bgx.minimax-m3/1.2.5/package/manifest.sha256",
-          "sha256": "10c8b8bd77ce8587a446d08306480c4c1db8c3bc7924a34b17a40d8f574836be"
+          "source": "artifacts/current/local.bgx.minimax-m3/1.2.6/package/manifest.sha256",
+          "sha256": "a6daeed8608535b7dc7f890dc70df29203670f214cd5f57347e536e7bdf177c0"
+        },
+        {
+          "path": "README.txt",
+          "source": "artifacts/current/local.bgx.minimax-m3/1.2.6/README.txt",
+          "sha256": "b33862584a0f55e9a5d2493bf69b5275b3955946968c30f1b2583934cd332536"
         },
         {
           "path": "安装说明.txt",
-          "source": "artifacts/current/local.bgx.minimax-m3/1.2.5/安装说明.txt",
-          "sha256": "16257f45b886ec0c5daa5e9adc4696d6859b37eae96f478a1bc616f840a71ea3"
+          "source": "artifacts/current/local.bgx.minimax-m3/1.2.6/安装说明.txt",
+          "sha256": "34b56b029f1673657335117a392b7d180e184bb9638e222eb8322fb5bc7276d9"
         }
       ]
     },
@@ -532,49 +532,54 @@
     },
     {
       "pluginId": "local.zeroauthor.comfy-zimage-turbo",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "kind": "installable",
-      "validation": "sdk_package_validated",
+      "validation": "sdk_package_and_install_envelope_validated",
       "sourceManifest": "packages/comfy-workflow-adapter/v2/zimage-zero-independent/author/manifest.json",
       "files": [
         {
           "path": "adapter-install.json",
-          "source": "artifacts/current/local.zeroauthor.comfy-zimage-turbo/1.1.0/adapter-install.json",
-          "sha256": "b55a7a6f86186869c1ae2af4636687cd04b3917e3afd7a1bffb8a9d932e5bdf7"
+          "source": "artifacts/current/local.zeroauthor.comfy-zimage-turbo/1.1.1/adapter-install.json",
+          "sha256": "e6509be3931f7ed720df30783d9b0f8e5c99b42c41f6489707cdf3f0cca7b617"
         },
         {
           "path": "LICENSE",
-          "source": "artifacts/current/local.zeroauthor.comfy-zimage-turbo/1.1.0/LICENSE",
+          "source": "artifacts/current/local.zeroauthor.comfy-zimage-turbo/1.1.1/LICENSE",
           "sha256": "167618679a782bcde34af87d1f7c45afa2d11677d8c5d9f3ff540d4e5935a504"
         },
         {
           "path": "package/adapter.wasm",
-          "source": "artifacts/current/local.zeroauthor.comfy-zimage-turbo/1.1.0/package/adapter.wasm",
-          "sha256": "45add792727c2355db73c7052211eede1b5bf17850f5645e58d8764c9ffbb2bd"
+          "source": "artifacts/current/local.zeroauthor.comfy-zimage-turbo/1.1.1/package/adapter.wasm",
+          "sha256": "7529c899b64d307f0ae86bab4f76ed05bec284e7ebdc3206502b558720ea5f80"
         },
         {
           "path": "package/manifest.json",
-          "source": "artifacts/current/local.zeroauthor.comfy-zimage-turbo/1.1.0/package/manifest.json",
-          "sha256": "cd139d4d3df82d6d120fa10e419f022c1c81b5a3a196a4d43d0baef62ce054cd"
+          "source": "artifacts/current/local.zeroauthor.comfy-zimage-turbo/1.1.1/package/manifest.json",
+          "sha256": "2ff6848ae3961914df069e8526fe9efa08c646f94bcf8f03cc93ee3945d50207"
         },
         {
           "path": "package/manifest.sha256",
-          "source": "artifacts/current/local.zeroauthor.comfy-zimage-turbo/1.1.0/package/manifest.sha256",
-          "sha256": "54ce22f7b234158f816f648949437ae6faedbb5fc243e6e1a2ec5a37714e29ab"
+          "source": "artifacts/current/local.zeroauthor.comfy-zimage-turbo/1.1.1/package/manifest.sha256",
+          "sha256": "b979528cd6cfdc5c8ecddaae3791a820ab80efb9604c5b7d40778710d8c9f113"
         },
         {
           "path": "README.txt",
-          "source": "artifacts/current/local.zeroauthor.comfy-zimage-turbo/1.1.0/README.txt",
+          "source": "artifacts/current/local.zeroauthor.comfy-zimage-turbo/1.1.1/README.txt",
           "sha256": "8e7040c3cbdd3b6e28dff8b05863415c6f3f7fbcbcfaf081906efea8f6333ebe"
         },
         {
+          "path": "SHA256SUMS",
+          "source": "artifacts/current/local.zeroauthor.comfy-zimage-turbo/1.1.1/SHA256SUMS",
+          "sha256": "bbd22379d629efc46caee1684d0b35fe82cc34a678e8006afca002bf1e2043b5"
+        },
+        {
           "path": "workflow-templates.json",
-          "source": "artifacts/current/local.zeroauthor.comfy-zimage-turbo/1.1.0/workflow-templates.json",
+          "source": "artifacts/current/local.zeroauthor.comfy-zimage-turbo/1.1.1/workflow-templates.json",
           "sha256": "4dca73d7bdb36b406b5e5946c08b0e32f2e40bf0cdbd8fe6212a820173db487e"
         },
         {
           "path": "安装说明.txt",
-          "source": "artifacts/current/local.zeroauthor.comfy-zimage-turbo/1.1.0/安装说明.txt",
+          "source": "artifacts/current/local.zeroauthor.comfy-zimage-turbo/1.1.1/安装说明.txt",
           "sha256": "bf020b398aac829f70f0fb0905a9f55f082270e3e3d0235bf60615d5b23cf307"
         }
       ]
@@ -620,60 +625,60 @@
     },
     {
       "pluginId": "local.bgx.minimax-h3-image-comfy",
-      "version": "1.0.5",
+      "version": "1.0.6",
       "kind": "installable",
-      "validation": "display_name_precision_label_rebuild_nvfp4",
+      "validation": "sdk_package_and_install_envelope_validated",
       "sourceManifest": "packages/comfy-workflow-adapter/v2/minimax-h3-image/author/manifest.json",
       "files": [
         {
           "path": "adapter-install.json",
-          "source": "artifacts/current/local.bgx.minimax-h3-image-comfy/1.0.5/adapter-install.json",
-          "sha256": "65987ef1150e6ea3af8f9d6935b7ea5b4eaf2a1557f8a8b1304d801d6514a931"
+          "source": "artifacts/current/local.bgx.minimax-h3-image-comfy/1.0.6/adapter-install.json",
+          "sha256": "b51c7f7ce92ead73bece1226129f065d61d35ba1d20a00111d464f1969ea79b4"
         },
         {
           "path": "companion/SOURCE.json",
-          "source": "artifacts/current/local.bgx.minimax-h3-image-comfy/1.0.5/companion/SOURCE.json",
+          "source": "artifacts/current/local.bgx.minimax-h3-image-comfy/1.0.6/companion/SOURCE.json",
           "sha256": "d93dad78404545bce334b841bab66081b35ca558d60e0ba3329894cfb32d78b0"
         },
         {
           "path": "companion/workflows/minimax_h3_image_edit.json",
-          "source": "artifacts/current/local.bgx.minimax-h3-image-comfy/1.0.5/companion/workflows/minimax_h3_image_edit.json",
+          "source": "artifacts/current/local.bgx.minimax-h3-image-comfy/1.0.6/companion/workflows/minimax_h3_image_edit.json",
           "sha256": "8e75e3287123d9b49d2e3d937147b239b9698aeda1191531923dbc08e293dc2c"
         },
         {
           "path": "companion/workflows/minimax_h3_image_t2i.json",
-          "source": "artifacts/current/local.bgx.minimax-h3-image-comfy/1.0.5/companion/workflows/minimax_h3_image_t2i.json",
+          "source": "artifacts/current/local.bgx.minimax-h3-image-comfy/1.0.6/companion/workflows/minimax_h3_image_t2i.json",
           "sha256": "14a080b28ee539e215d110991a5f6bed023e8d6e7c45daaf3510cc0f2e435bf2"
         },
         {
           "path": "LICENSE",
-          "source": "artifacts/current/local.bgx.minimax-h3-image-comfy/1.0.5/LICENSE",
+          "source": "artifacts/current/local.bgx.minimax-h3-image-comfy/1.0.6/LICENSE",
           "sha256": "167618679a782bcde34af87d1f7c45afa2d11677d8c5d9f3ff540d4e5935a504"
         },
         {
           "path": "package/adapter.wasm",
-          "source": "artifacts/current/local.bgx.minimax-h3-image-comfy/1.0.5/package/adapter.wasm",
-          "sha256": "e5f633d753ad892164b3d8a2153fe7e191bce414353b9e9de737531f55e34941"
+          "source": "artifacts/current/local.bgx.minimax-h3-image-comfy/1.0.6/package/adapter.wasm",
+          "sha256": "e68c45a3a5d4bdc1e6b3d8e996413eee9ce0a02d633363e3a176caecd44425d1"
         },
         {
           "path": "package/manifest.json",
-          "source": "artifacts/current/local.bgx.minimax-h3-image-comfy/1.0.5/package/manifest.json",
-          "sha256": "3507bb99deec0d26a3d8947b5450b184f380f38116ecd9c03351b8d297209ba5"
+          "source": "artifacts/current/local.bgx.minimax-h3-image-comfy/1.0.6/package/manifest.json",
+          "sha256": "f57e6aef417174daa7696c77d9b45510f0f3d22b099b7f873b2baa301cf166d9"
         },
         {
           "path": "package/manifest.sha256",
-          "source": "artifacts/current/local.bgx.minimax-h3-image-comfy/1.0.5/package/manifest.sha256",
-          "sha256": "c431c8f9c868d2c61f4047aba3862d541841b5e1a75485428df2172439a95d31"
+          "source": "artifacts/current/local.bgx.minimax-h3-image-comfy/1.0.6/package/manifest.sha256",
+          "sha256": "78a90ec7d70f455db0326703e6ece9fe8032bd340ea34509107cb70461ba3f83"
         },
         {
           "path": "README.txt",
-          "source": "artifacts/current/local.bgx.minimax-h3-image-comfy/1.0.5/README.txt",
+          "source": "artifacts/current/local.bgx.minimax-h3-image-comfy/1.0.6/README.txt",
           "sha256": "a407238872efed5d51a4710c5fcd79e9f8b46931b6a598537cf765e3bb9d3fc5"
         },
         {
           "path": "SHA256SUMS",
-          "source": "artifacts/current/local.bgx.minimax-h3-image-comfy/1.0.5/SHA256SUMS",
-          "sha256": "ae3d5d4084746b7141d07387f16667570ff5b879e3e48157978f5c57f3e27087"
+          "source": "artifacts/current/local.bgx.minimax-h3-image-comfy/1.0.6/SHA256SUMS",
+          "sha256": "0411f7bb73b43fbc61a50952ef641867ce921a62cf47515400ad967526d81327"
         }
       ]
     },
@@ -900,340 +905,340 @@
     },
     {
       "pluginId": "local.tts.breeze",
-      "version": "1.0.4",
+      "version": "1.0.6",
       "kind": "speechManaged",
       "validation": "sdk_managed_speech_installation_validated",
-      "sourceManifest": "artifacts/current/local.tts.breeze/1.0.4/adapter-pack/manifest.json",
+      "sourceManifest": "artifacts/current/local.tts.breeze/1.0.6/adapter-pack/manifest.json",
       "files": [
         {
           "path": "adapter-pack/adapter.wasm",
-          "source": "artifacts/current/local.tts.breeze/1.0.4/adapter-pack/adapter.wasm",
-          "sha256": "2d75f9fc5e0b7eaff4696a4a6a62dadb0480b132f55b1ae807871905429c16c8"
+          "source": "artifacts/current/local.tts.breeze/1.0.6/adapter-pack/adapter.wasm",
+          "sha256": "312269e79f1dfad4cc1ce83e2482c63e36edc90c46b34dcca90e361627a2e8e3"
         },
         {
           "path": "adapter-pack/companion/_shared/bgx_remote_fetch.py",
-          "source": "artifacts/current/local.tts.breeze/1.0.4/adapter-pack/companion/_shared/bgx_remote_fetch.py",
+          "source": "artifacts/current/local.tts.breeze/1.0.6/adapter-pack/companion/_shared/bgx_remote_fetch.py",
           "sha256": "4e1673f58997b62e149d3550b21dad035562fa9fa51798ea6ccafec020b68b2a"
         },
         {
           "path": "adapter-pack/companion/_shared/bgx_sidecar_common.py",
-          "source": "artifacts/current/local.tts.breeze/1.0.4/adapter-pack/companion/_shared/bgx_sidecar_common.py",
+          "source": "artifacts/current/local.tts.breeze/1.0.6/adapter-pack/companion/_shared/bgx_sidecar_common.py",
           "sha256": "609b47ae60fcb8b943a4b70fa107e17ed129b4b02095be42a08d52b7480e762a"
         },
         {
           "path": "adapter-pack/companion/_shared/remote_sources.json",
-          "source": "artifacts/current/local.tts.breeze/1.0.4/adapter-pack/companion/_shared/remote_sources.json",
+          "source": "artifacts/current/local.tts.breeze/1.0.6/adapter-pack/companion/_shared/remote_sources.json",
           "sha256": "664171464c504a78e76ca121035a499a6d7e05b483f1847e6b418061ebf7952c"
         },
         {
           "path": "adapter-pack/companion/breeze_runtime.py",
-          "source": "artifacts/current/local.tts.breeze/1.0.4/adapter-pack/companion/breeze_runtime.py",
+          "source": "artifacts/current/local.tts.breeze/1.0.6/adapter-pack/companion/breeze_runtime.py",
           "sha256": "4282fde45ad0b5b88e661074cdf6cb88cbb0c354b7499466149e88c398999ab7"
         },
         {
           "path": "adapter-pack/companion/CONTRACT.md",
-          "source": "artifacts/current/local.tts.breeze/1.0.4/adapter-pack/companion/CONTRACT.md",
+          "source": "artifacts/current/local.tts.breeze/1.0.6/adapter-pack/companion/CONTRACT.md",
           "sha256": "fcf9a9b01006c81ed8f50b594523a6d9911c380e57b7ec845c069f1b265fe8b8"
         },
         {
           "path": "adapter-pack/companion/durable_jobs.py",
-          "source": "artifacts/current/local.tts.breeze/1.0.4/adapter-pack/companion/durable_jobs.py",
+          "source": "artifacts/current/local.tts.breeze/1.0.6/adapter-pack/companion/durable_jobs.py",
           "sha256": "002c066ee591ecad8683f922cc72da7b56daa16204d1957a0537126b5e8bbd01"
         },
         {
           "path": "adapter-pack/companion/files.json",
-          "source": "artifacts/current/local.tts.breeze/1.0.4/adapter-pack/companion/files.json",
+          "source": "artifacts/current/local.tts.breeze/1.0.6/adapter-pack/companion/files.json",
           "sha256": "044344ae76b683d4347d0322e383de6a992bd2d06010d8a00f43cfea26ed46e1"
         },
         {
           "path": "adapter-pack/companion/manifest.json",
-          "source": "artifacts/current/local.tts.breeze/1.0.4/adapter-pack/companion/manifest.json",
+          "source": "artifacts/current/local.tts.breeze/1.0.6/adapter-pack/companion/manifest.json",
           "sha256": "9c745a6d0a9f83b4f1a4255c11fb589bbe70cd7ea3d6937e41472cf335415017"
         },
         {
           "path": "adapter-pack/companion/request_map.py",
-          "source": "artifacts/current/local.tts.breeze/1.0.4/adapter-pack/companion/request_map.py",
+          "source": "artifacts/current/local.tts.breeze/1.0.6/adapter-pack/companion/request_map.py",
           "sha256": "492e02f2f41af1ea4bb5f159ef31770d593a081c3c5ce4a91cb420dca5dfb040"
         },
         {
           "path": "adapter-pack/companion/requirements.lock.txt",
-          "source": "artifacts/current/local.tts.breeze/1.0.4/adapter-pack/companion/requirements.lock.txt",
+          "source": "artifacts/current/local.tts.breeze/1.0.6/adapter-pack/companion/requirements.lock.txt",
           "sha256": "10ab75aea39454b56fae589ff9c473aa16850c84f1ab1d7adec006a7f5585e97"
         },
         {
           "path": "adapter-pack/companion/requirements.txt",
-          "source": "artifacts/current/local.tts.breeze/1.0.4/adapter-pack/companion/requirements.txt",
+          "source": "artifacts/current/local.tts.breeze/1.0.6/adapter-pack/companion/requirements.txt",
           "sha256": "1df2128892297032c017f22d5c1d0ea5ccde0443cd9260691f13c68454d8d280"
         },
         {
           "path": "adapter-pack/companion/s0_prove.ps1",
-          "source": "artifacts/current/local.tts.breeze/1.0.4/adapter-pack/companion/s0_prove.ps1",
+          "source": "artifacts/current/local.tts.breeze/1.0.6/adapter-pack/companion/s0_prove.ps1",
           "sha256": "66602ba1b35c7b194fa36cec5c8f499b13ae822ace5aa1e326e149b9c3f69dae"
         },
         {
           "path": "adapter-pack/companion/sidecar_server.py",
-          "source": "artifacts/current/local.tts.breeze/1.0.4/adapter-pack/companion/sidecar_server.py",
+          "source": "artifacts/current/local.tts.breeze/1.0.6/adapter-pack/companion/sidecar_server.py",
           "sha256": "71fa149efb587b6697effa67c2c4a26235568d70eb09964b3d8505ba4d23372f"
         },
         {
           "path": "adapter-pack/companion/start-managed.ps1",
-          "source": "artifacts/current/local.tts.breeze/1.0.4/adapter-pack/companion/start-managed.ps1",
+          "source": "artifacts/current/local.tts.breeze/1.0.6/adapter-pack/companion/start-managed.ps1",
           "sha256": "a9c0755266bacbddd543b6c593c635ff316631068efe81632c33ff431405907a"
         },
         {
           "path": "adapter-pack/companion/start-sidecar.ps1",
-          "source": "artifacts/current/local.tts.breeze/1.0.4/adapter-pack/companion/start-sidecar.ps1",
+          "source": "artifacts/current/local.tts.breeze/1.0.6/adapter-pack/companion/start-sidecar.ps1",
           "sha256": "24de81dfcb20da3b7fed742f8b6ae642169f2b5afea0592c220ce3738e5b0d89"
         },
         {
           "path": "adapter-pack/companion/start-sidecar.sh",
-          "source": "artifacts/current/local.tts.breeze/1.0.4/adapter-pack/companion/start-sidecar.sh",
+          "source": "artifacts/current/local.tts.breeze/1.0.6/adapter-pack/companion/start-sidecar.sh",
           "sha256": "d2b3ff90d324d6d1054271e7436d541be79ba8ef7cc9ba3580aa1ebb95c937bb"
         },
         {
           "path": "adapter-pack/companion/upstream/breeze_infer/__init__.py",
-          "source": "artifacts/current/local.tts.breeze/1.0.4/adapter-pack/companion/upstream/breeze_infer/__init__.py",
+          "source": "artifacts/current/local.tts.breeze/1.0.6/adapter-pack/companion/upstream/breeze_infer/__init__.py",
           "sha256": "810141b5e6326542cced736e82763c37300f9de2b531f3ab97921a1aca32328d"
         },
         {
           "path": "adapter-pack/companion/upstream/breeze_infer/api.py",
-          "source": "artifacts/current/local.tts.breeze/1.0.4/adapter-pack/companion/upstream/breeze_infer/api.py",
+          "source": "artifacts/current/local.tts.breeze/1.0.6/adapter-pack/companion/upstream/breeze_infer/api.py",
           "sha256": "acee4503bcdddfef20ab1078d98d2079e15b8c2dd1e5cde65fcc0b7245460910"
         },
         {
           "path": "adapter-pack/companion/upstream/breeze_infer/audio.py",
-          "source": "artifacts/current/local.tts.breeze/1.0.4/adapter-pack/companion/upstream/breeze_infer/audio.py",
+          "source": "artifacts/current/local.tts.breeze/1.0.6/adapter-pack/companion/upstream/breeze_infer/audio.py",
           "sha256": "3dc7977d8b1f3097918d4164e5607c20d99491877f3c4723649a36724713cff4"
         },
         {
           "path": "adapter-pack/companion/upstream/breeze_infer/batch.py",
-          "source": "artifacts/current/local.tts.breeze/1.0.4/adapter-pack/companion/upstream/breeze_infer/batch.py",
+          "source": "artifacts/current/local.tts.breeze/1.0.6/adapter-pack/companion/upstream/breeze_infer/batch.py",
           "sha256": "2bb0e4999f07f2391a4a5a600e5b95c49110a8d4472601dc7e4609cf55aa6b91"
         },
         {
           "path": "adapter-pack/companion/upstream/breeze_infer/runtime.py",
-          "source": "artifacts/current/local.tts.breeze/1.0.4/adapter-pack/companion/upstream/breeze_infer/runtime.py",
+          "source": "artifacts/current/local.tts.breeze/1.0.6/adapter-pack/companion/upstream/breeze_infer/runtime.py",
           "sha256": "a257d868b867009edddd8ba53b22d3b66394057801c62f198879b1c992637ab9"
         },
         {
           "path": "adapter-pack/companion/upstream/breeze_infer/templates.py",
-          "source": "artifacts/current/local.tts.breeze/1.0.4/adapter-pack/companion/upstream/breeze_infer/templates.py",
+          "source": "artifacts/current/local.tts.breeze/1.0.6/adapter-pack/companion/upstream/breeze_infer/templates.py",
           "sha256": "52057796b74b95e34adf7238cb07ed1484941a5f6c168760632ac54a0bd0ca06"
         },
         {
           "path": "adapter-pack/companion/upstream/configs/fast.json",
-          "source": "artifacts/current/local.tts.breeze/1.0.4/adapter-pack/companion/upstream/configs/fast.json",
+          "source": "artifacts/current/local.tts.breeze/1.0.6/adapter-pack/companion/upstream/configs/fast.json",
           "sha256": "879c719966e3cd560e47f7555faacd0073f42b36df5c60a5569d3b8558715900"
         },
         {
           "path": "adapter-pack/companion/upstream/infer.py",
-          "source": "artifacts/current/local.tts.breeze/1.0.4/adapter-pack/companion/upstream/infer.py",
+          "source": "artifacts/current/local.tts.breeze/1.0.6/adapter-pack/companion/upstream/infer.py",
           "sha256": "14d39834056bec63dcb73918c96ca8f5d01f534fc7b0d5eda2f5fecc7d13a4b3"
         },
         {
           "path": "adapter-pack/companion/upstream/LICENSE",
-          "source": "artifacts/current/local.tts.breeze/1.0.4/adapter-pack/companion/upstream/LICENSE",
+          "source": "artifacts/current/local.tts.breeze/1.0.6/adapter-pack/companion/upstream/LICENSE",
           "sha256": "c8858a5a76440bbca484e134cf7df46385d090dd18b2c58e650f939258802e5b"
         },
         {
           "path": "adapter-pack/companion/upstream/models/__init__.py",
-          "source": "artifacts/current/local.tts.breeze/1.0.4/adapter-pack/companion/upstream/models/__init__.py",
+          "source": "artifacts/current/local.tts.breeze/1.0.6/adapter-pack/companion/upstream/models/__init__.py",
           "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
         },
         {
           "path": "adapter-pack/companion/upstream/models/breeze.py",
-          "source": "artifacts/current/local.tts.breeze/1.0.4/adapter-pack/companion/upstream/models/breeze.py",
+          "source": "artifacts/current/local.tts.breeze/1.0.6/adapter-pack/companion/upstream/models/breeze.py",
           "sha256": "9c408b2323f1fb57f7ddc4217cc72e4d9fce82cbf287a0d2ae4578e63f204cc2"
         },
         {
           "path": "adapter-pack/companion/upstream/models/breeze_backbone_factory.py",
-          "source": "artifacts/current/local.tts.breeze/1.0.4/adapter-pack/companion/upstream/models/breeze_backbone_factory.py",
+          "source": "artifacts/current/local.tts.breeze/1.0.6/adapter-pack/companion/upstream/models/breeze_backbone_factory.py",
           "sha256": "8d8519dccb82f5363d4e4ff64f182906a0f93dd5853619547b54c89ff22f17ef"
         },
         {
           "path": "adapter-pack/companion/upstream/models/breeze_base_config.py",
-          "source": "artifacts/current/local.tts.breeze/1.0.4/adapter-pack/companion/upstream/models/breeze_base_config.py",
+          "source": "artifacts/current/local.tts.breeze/1.0.6/adapter-pack/companion/upstream/models/breeze_base_config.py",
           "sha256": "6b8aab8979fef27108176d654077e7f1d797a0ca2ed18e6e1460fdf8ab93b7a9"
         },
         {
           "path": "adapter-pack/companion/upstream/models/breeze_config.py",
-          "source": "artifacts/current/local.tts.breeze/1.0.4/adapter-pack/companion/upstream/models/breeze_config.py",
+          "source": "artifacts/current/local.tts.breeze/1.0.6/adapter-pack/companion/upstream/models/breeze_config.py",
           "sha256": "f37fc58792ea936d24925254dfbd75eafb47c2ca85db46b0c371b94550a3fb25"
         },
         {
           "path": "adapter-pack/companion/upstream/models/cudagraph/__init__.py",
-          "source": "artifacts/current/local.tts.breeze/1.0.4/adapter-pack/companion/upstream/models/cudagraph/__init__.py",
+          "source": "artifacts/current/local.tts.breeze/1.0.6/adapter-pack/companion/upstream/models/cudagraph/__init__.py",
           "sha256": "ef0418048e1766dfd2efab2f000bcc15f3d75ccfc700e1e5f52d7c540f56bf62"
         },
         {
           "path": "adapter-pack/companion/upstream/models/cudagraph/backbone_graph.py",
-          "source": "artifacts/current/local.tts.breeze/1.0.4/adapter-pack/companion/upstream/models/cudagraph/backbone_graph.py",
+          "source": "artifacts/current/local.tts.breeze/1.0.6/adapter-pack/companion/upstream/models/cudagraph/backbone_graph.py",
           "sha256": "942b07eb2c16a31f362e10ecc23e9d1c131fc8cc3116550650010d2ec83fd024"
         },
         {
           "path": "adapter-pack/companion/upstream/models/cudagraph/backbone_prefill_graph.py",
-          "source": "artifacts/current/local.tts.breeze/1.0.4/adapter-pack/companion/upstream/models/cudagraph/backbone_prefill_graph.py",
+          "source": "artifacts/current/local.tts.breeze/1.0.6/adapter-pack/companion/upstream/models/cudagraph/backbone_prefill_graph.py",
           "sha256": "bd90e34eb8bc4e507af9e222b58db741e913e5c833cd9c5625f4168660d45d82"
         },
         {
           "path": "adapter-pack/companion/upstream/models/cudagraph/depth_decoder_graph.py",
-          "source": "artifacts/current/local.tts.breeze/1.0.4/adapter-pack/companion/upstream/models/cudagraph/depth_decoder_graph.py",
+          "source": "artifacts/current/local.tts.breeze/1.0.6/adapter-pack/companion/upstream/models/cudagraph/depth_decoder_graph.py",
           "sha256": "407bb07d0cd610f9c11748655450ad7708f8bab811d2129382925bf729b88acc"
         },
         {
           "path": "adapter-pack/companion/upstream/models/cudagraph/sampling.py",
-          "source": "artifacts/current/local.tts.breeze/1.0.4/adapter-pack/companion/upstream/models/cudagraph/sampling.py",
+          "source": "artifacts/current/local.tts.breeze/1.0.6/adapter-pack/companion/upstream/models/cudagraph/sampling.py",
           "sha256": "3dcaa35fd106c730bc630a998d3a6ed3329beb55e8df03d76d3f857346a86623"
         },
         {
           "path": "adapter-pack/companion/upstream/models/fast_streaming.py",
-          "source": "artifacts/current/local.tts.breeze/1.0.4/adapter-pack/companion/upstream/models/fast_streaming.py",
+          "source": "artifacts/current/local.tts.breeze/1.0.6/adapter-pack/companion/upstream/models/fast_streaming.py",
           "sha256": "7748cc11fef2a5f54ae82fefc96325673d71b8cb9b1bdd7bb92275c4c100a825"
         },
         {
           "path": "adapter-pack/companion/upstream/models/generation_breeze.py",
-          "source": "artifacts/current/local.tts.breeze/1.0.4/adapter-pack/companion/upstream/models/generation_breeze.py",
+          "source": "artifacts/current/local.tts.breeze/1.0.6/adapter-pack/companion/upstream/models/generation_breeze.py",
           "sha256": "fca4c2d134ab1438f63dd7cf7cc1077e2745394db6a90534c9aafcb47c5f9e1f"
         },
         {
           "path": "adapter-pack/companion/upstream/models/logits_process.py",
-          "source": "artifacts/current/local.tts.breeze/1.0.4/adapter-pack/companion/upstream/models/logits_process.py",
+          "source": "artifacts/current/local.tts.breeze/1.0.6/adapter-pack/companion/upstream/models/logits_process.py",
           "sha256": "43bbcc1c85da535aefc757e44716b0e69701c90db660cf14d77da73d31485b9f"
         },
         {
           "path": "adapter-pack/companion/upstream/models/stream_runtime/__init__.py",
-          "source": "artifacts/current/local.tts.breeze/1.0.4/adapter-pack/companion/upstream/models/stream_runtime/__init__.py",
+          "source": "artifacts/current/local.tts.breeze/1.0.6/adapter-pack/companion/upstream/models/stream_runtime/__init__.py",
           "sha256": "f5f6ff5a5013666069d61bc7d6275fdb4b3feac9d569a1afec3cfacd59dec799"
         },
         {
           "path": "adapter-pack/companion/upstream/models/stream_runtime/core/__init__.py",
-          "source": "artifacts/current/local.tts.breeze/1.0.4/adapter-pack/companion/upstream/models/stream_runtime/core/__init__.py",
+          "source": "artifacts/current/local.tts.breeze/1.0.6/adapter-pack/companion/upstream/models/stream_runtime/core/__init__.py",
           "sha256": "c3daf48ca2c409d255ba51bbbeb9f56a66a68e4934b33a77f0714541f0566670"
         },
         {
           "path": "adapter-pack/companion/upstream/models/stream_runtime/core/compat.py",
-          "source": "artifacts/current/local.tts.breeze/1.0.4/adapter-pack/companion/upstream/models/stream_runtime/core/compat.py",
+          "source": "artifacts/current/local.tts.breeze/1.0.6/adapter-pack/companion/upstream/models/stream_runtime/core/compat.py",
           "sha256": "27354ec2e98991579b421f1d24af93786da066532a61ad66462ffcff6a978d97"
         },
         {
           "path": "adapter-pack/companion/upstream/models/stream_runtime/inference/__init__.py",
-          "source": "artifacts/current/local.tts.breeze/1.0.4/adapter-pack/companion/upstream/models/stream_runtime/inference/__init__.py",
+          "source": "artifacts/current/local.tts.breeze/1.0.6/adapter-pack/companion/upstream/models/stream_runtime/inference/__init__.py",
           "sha256": "01f6c318a7ac1be7df8f78a42d59bac4214126adbd900c649e5ec3a5367e62a3"
         },
         {
           "path": "adapter-pack/companion/upstream/models/stream_runtime/stream/__init__.py",
-          "source": "artifacts/current/local.tts.breeze/1.0.4/adapter-pack/companion/upstream/models/stream_runtime/stream/__init__.py",
+          "source": "artifacts/current/local.tts.breeze/1.0.6/adapter-pack/companion/upstream/models/stream_runtime/stream/__init__.py",
           "sha256": "c5cad715006f19bb5c097c2556a301252845b31facd4e402b90db2d727886187"
         },
         {
           "path": "adapter-pack/companion/upstream/models/stream_runtime/stream/kv_cache.py",
-          "source": "artifacts/current/local.tts.breeze/1.0.4/adapter-pack/companion/upstream/models/stream_runtime/stream/kv_cache.py",
+          "source": "artifacts/current/local.tts.breeze/1.0.6/adapter-pack/companion/upstream/models/stream_runtime/stream/kv_cache.py",
           "sha256": "1162ba9bce3fbb2e64b6fcb2e95e20b9f6efb9dfce541be61ab8346f123c8f41"
         },
         {
           "path": "adapter-pack/companion/upstream/models/stream_runtime/stream/lane.py",
-          "source": "artifacts/current/local.tts.breeze/1.0.4/adapter-pack/companion/upstream/models/stream_runtime/stream/lane.py",
+          "source": "artifacts/current/local.tts.breeze/1.0.6/adapter-pack/companion/upstream/models/stream_runtime/stream/lane.py",
           "sha256": "074a88bd1c6ea367993f66b352df48be372a8236c66dbb7a7e151f50bd620486"
         },
         {
           "path": "adapter-pack/companion/upstream/models/stream_runtime/stream/runtime.py",
-          "source": "artifacts/current/local.tts.breeze/1.0.4/adapter-pack/companion/upstream/models/stream_runtime/stream/runtime.py",
+          "source": "artifacts/current/local.tts.breeze/1.0.6/adapter-pack/companion/upstream/models/stream_runtime/stream/runtime.py",
           "sha256": "6b886844b7e317a4218a9f6f68735e502d8fd853ce41dd8c90648bf1de88c320"
         },
         {
           "path": "adapter-pack/companion/upstream/models/stream_runtime/stream/state.py",
-          "source": "artifacts/current/local.tts.breeze/1.0.4/adapter-pack/companion/upstream/models/stream_runtime/stream/state.py",
+          "source": "artifacts/current/local.tts.breeze/1.0.6/adapter-pack/companion/upstream/models/stream_runtime/stream/state.py",
           "sha256": "05631403bae6b29538b1bba7710854d1fada84033f656e7302e43cf8c7f5eba7"
         },
         {
           "path": "adapter-pack/companion/upstream/models/stream_runtime/stream/workspace.py",
-          "source": "artifacts/current/local.tts.breeze/1.0.4/adapter-pack/companion/upstream/models/stream_runtime/stream/workspace.py",
+          "source": "artifacts/current/local.tts.breeze/1.0.6/adapter-pack/companion/upstream/models/stream_runtime/stream/workspace.py",
           "sha256": "1607e23cf928febd76efe57f075430a97f8311e1901c1ebe33dde144f3e1c584"
         },
         {
           "path": "adapter-pack/companion/upstream/models/t5gemma2_compat.py",
-          "source": "artifacts/current/local.tts.breeze/1.0.4/adapter-pack/companion/upstream/models/t5gemma2_compat.py",
+          "source": "artifacts/current/local.tts.breeze/1.0.6/adapter-pack/companion/upstream/models/t5gemma2_compat.py",
           "sha256": "5902c67fdd3ca28bb13508cb139d0ea96594f118763bc5cd4d940e78d1cf92bf"
         },
         {
           "path": "adapter-pack/companion/upstream/models/text_encoder_graph.py",
-          "source": "artifacts/current/local.tts.breeze/1.0.4/adapter-pack/companion/upstream/models/text_encoder_graph.py",
+          "source": "artifacts/current/local.tts.breeze/1.0.6/adapter-pack/companion/upstream/models/text_encoder_graph.py",
           "sha256": "a8cb9c92b9b13124652e93c0f9a95fe8d70775fec105f3616435b08970cbbddb"
         },
         {
           "path": "adapter-pack/companion/upstream/models/warmup_profile.py",
-          "source": "artifacts/current/local.tts.breeze/1.0.4/adapter-pack/companion/upstream/models/warmup_profile.py",
+          "source": "artifacts/current/local.tts.breeze/1.0.6/adapter-pack/companion/upstream/models/warmup_profile.py",
           "sha256": "48faa9be17f740a808946eae5f2724e370b68b3e177e7871563f4ee45a0e85c6"
         },
         {
           "path": "adapter-pack/companion/upstream/README.md",
-          "source": "artifacts/current/local.tts.breeze/1.0.4/adapter-pack/companion/upstream/README.md",
+          "source": "artifacts/current/local.tts.breeze/1.0.6/adapter-pack/companion/upstream/README.md",
           "sha256": "dc053c2ce2e1bfb80ea760745c162448ebc96fe6e573f6cd1cb0c3d1ab210d46"
         },
         {
           "path": "adapter-pack/companion/upstream/requirements.txt",
-          "source": "artifacts/current/local.tts.breeze/1.0.4/adapter-pack/companion/upstream/requirements.txt",
+          "source": "artifacts/current/local.tts.breeze/1.0.6/adapter-pack/companion/upstream/requirements.txt",
           "sha256": "1274174e9e53afd4db15c4728fb981c6e8071f9fa867605b6426222c31fc4f3e"
         },
         {
           "path": "adapter-pack/companion/upstream/tests/test_generation_contract.py",
-          "source": "artifacts/current/local.tts.breeze/1.0.4/adapter-pack/companion/upstream/tests/test_generation_contract.py",
+          "source": "artifacts/current/local.tts.breeze/1.0.6/adapter-pack/companion/upstream/tests/test_generation_contract.py",
           "sha256": "83deb086ee9e7d8d34459712933b2367414b36e5b3d9359357f8fa0b3f358c24"
         },
         {
           "path": "adapter-pack/companion/upstream-snapshot.json",
-          "source": "artifacts/current/local.tts.breeze/1.0.4/adapter-pack/companion/upstream-snapshot.json",
+          "source": "artifacts/current/local.tts.breeze/1.0.6/adapter-pack/companion/upstream-snapshot.json",
           "sha256": "28ff1d013fad8ee124551483e250d5b405e218ff069fa45bd6b8c157e5b0c0a4"
         },
         {
           "path": "adapter-pack/manifest.json",
-          "source": "artifacts/current/local.tts.breeze/1.0.4/adapter-pack/manifest.json",
-          "sha256": "1d35806e2c26b08187d35591469b3c130cf49199bf6138c0a4e5f62b67a0bffa"
+          "source": "artifacts/current/local.tts.breeze/1.0.6/adapter-pack/manifest.json",
+          "sha256": "2b539e43fc67ddb83ef825eb3e921352b2f82086f593faf8e56db18bc5f6932f"
         },
         {
           "path": "adapter-pack/manifest.sha256",
-          "source": "artifacts/current/local.tts.breeze/1.0.4/adapter-pack/manifest.sha256",
-          "sha256": "f4cd2b653baedbea9710a2008c95c546de54f2be49aed2ec4b5f8d28baf6e440"
+          "source": "artifacts/current/local.tts.breeze/1.0.6/adapter-pack/manifest.sha256",
+          "sha256": "a29ccb3d031983b59c1362c5a9597aa5ee986229aa3611a85ceefadef768cf41"
         },
         {
           "path": "adapter-pack/tts-bundle.json",
-          "source": "artifacts/current/local.tts.breeze/1.0.4/adapter-pack/tts-bundle.json",
-          "sha256": "a2d995c693152670edd221bbbeb6270abb495ce6af83fd57df3086e367e70a70"
+          "source": "artifacts/current/local.tts.breeze/1.0.6/adapter-pack/tts-bundle.json",
+          "sha256": "aa68ad87557b86762204664bd6e8e15d82377f094f3904ab6a5fe7a4513d64fe"
         },
         {
           "path": "build-receipt.json",
-          "source": "artifacts/current/local.tts.breeze/1.0.4/build-receipt.json",
-          "sha256": "8c328413d0db952deef5951f1dece7497ab61b9c2d5b1608cc8d5f7118e7077a"
+          "source": "artifacts/current/local.tts.breeze/1.0.6/build-receipt.json",
+          "sha256": "f6c548d9833e40104ad77e183318a458de8fbe051d7bedec61a850f64d7ce06e"
         },
         {
           "path": "LICENSE",
-          "source": "artifacts/current/local.tts.breeze/1.0.4/LICENSE",
+          "source": "artifacts/current/local.tts.breeze/1.0.6/LICENSE",
           "sha256": "167618679a782bcde34af87d1f7c45afa2d11677d8c5d9f3ff540d4e5935a504"
         },
         {
           "path": "package-check.json",
-          "source": "artifacts/current/local.tts.breeze/1.0.4/package-check.json",
-          "sha256": "1d85735d0654d189db607440ad02f34138a180c82583318987ed9f830e7f6c80"
+          "source": "artifacts/current/local.tts.breeze/1.0.6/package-check.json",
+          "sha256": "f4bf9fc71787b16fe91e7bc06bd94e240ed0bdf4ffdd2f821b7b54e8259d7666"
         },
         {
           "path": "prepare-resources.ps1",
-          "source": "artifacts/current/local.tts.breeze/1.0.4/prepare-resources.ps1",
-          "sha256": "310f2018c3fe1257c4349737b9995a61e835f3b1f5597db78239dd687aae4d1f"
+          "source": "artifacts/current/local.tts.breeze/1.0.6/prepare-resources.ps1",
+          "sha256": "0582e43f02e6d3ee2b302fabbff28c3456d8b318a88349b763127dc0234ea2a7"
         },
         {
           "path": "provisioning.json",
-          "source": "artifacts/current/local.tts.breeze/1.0.4/provisioning.json",
-          "sha256": "bb8ca3262ac20fa3c67a8d5351a7a89ac6bf7381f7c6c7ea185ac32023404edf"
+          "source": "artifacts/current/local.tts.breeze/1.0.6/provisioning.json",
+          "sha256": "ac9ccdc86899aa27babec43d9b75a8b294eb7dc322f34e86b07894b61340d27a"
         },
         {
           "path": "README.md",
-          "source": "artifacts/current/local.tts.breeze/1.0.4/README.md",
+          "source": "artifacts/current/local.tts.breeze/1.0.6/README.md",
           "sha256": "07eafd54cfcfee41c696e620467c715e4d86579c987acc947fcf83ac67b976b1"
         },
         {
           "path": "SHA256SUMS.txt",
-          "source": "artifacts/current/local.tts.breeze/1.0.4/SHA256SUMS.txt",
-          "sha256": "4e13ab5b2056956f23a7d06d2ead67755348a5cda74c71598cbf5367732e0ccb"
+          "source": "artifacts/current/local.tts.breeze/1.0.6/SHA256SUMS.txt",
+          "sha256": "46844dab965319b3749273acd09677745895c46d0f8bb9bb1ddfe264d7e6986d"
         }
       ]
     },
@@ -1457,50 +1462,40 @@
     },
     {
       "pluginId": "local.thirdparty.runninghub-h3-all",
-      "version": "1.0.9",
+      "version": "1.0.10",
       "kind": "installable",
       "validation": "sdk_package_and_install_envelope_validated",
       "sourceManifest": "packages/cloud-adapters/runninghub-h3-all/manifest.json",
       "files": [
         {
           "path": "adapter-install.json",
-          "source": "artifacts/current/local.thirdparty.runninghub-h3-all/1.0.9/adapter-install.json",
-          "sha256": "40deb4e2cb92ed3275abccea23594df0b9033d46930ac95f786cfd68cd0a518a"
+          "source": "artifacts/current/local.thirdparty.runninghub-h3-all/1.0.10/adapter-install.json",
+          "sha256": "96d9201211d11c9759a54c2f366d5b3b6a64a029128cf5978ff09c17d31ddc8f"
         },
         {
           "path": "LICENSE",
-          "source": "artifacts/current/local.thirdparty.runninghub-h3-all/1.0.9/LICENSE",
+          "source": "artifacts/current/local.thirdparty.runninghub-h3-all/1.0.10/LICENSE",
           "sha256": "167618679a782bcde34af87d1f7c45afa2d11677d8c5d9f3ff540d4e5935a504"
         },
         {
           "path": "package/adapter.wasm",
-          "source": "artifacts/current/local.thirdparty.runninghub-h3-all/1.0.9/package/adapter.wasm",
-          "sha256": "a71f5f8e040243812c0f6d0a43eb4abd5bbb024b277f0db85c37c180242df0c6"
+          "source": "artifacts/current/local.thirdparty.runninghub-h3-all/1.0.10/package/adapter.wasm",
+          "sha256": "3783118c3903d3b0caeac362d2cd13bd8322e873648e970c7c2f86ea5be02aa2"
         },
         {
           "path": "package/manifest.json",
-          "source": "artifacts/current/local.thirdparty.runninghub-h3-all/1.0.9/package/manifest.json",
-          "sha256": "157d00d90b929e3483d7ce7c69cf3fbe1273049250062e396835b6c1a0f1df57"
+          "source": "artifacts/current/local.thirdparty.runninghub-h3-all/1.0.10/package/manifest.json",
+          "sha256": "5c63d7fad723d2b333d5d3b97a3421faf29bcc1245141d798e65a4beb7d528dc"
         },
         {
           "path": "package/manifest.sha256",
-          "source": "artifacts/current/local.thirdparty.runninghub-h3-all/1.0.9/package/manifest.sha256",
-          "sha256": "ec5f4395f266f51de2113a4583cc5b6a5ede9d68bd30feb6343b17890d3546ba"
+          "source": "artifacts/current/local.thirdparty.runninghub-h3-all/1.0.10/package/manifest.sha256",
+          "sha256": "afce7b1d0691d84b66846a6483572cb4ab0d0963d619b3d45986c1a761bb805c"
         },
         {
           "path": "README.md",
-          "source": "artifacts/current/local.thirdparty.runninghub-h3-all/1.0.9/README.md",
+          "source": "artifacts/current/local.thirdparty.runninghub-h3-all/1.0.10/README.md",
           "sha256": "62be1150d9b24f3d7c00d59bf57162e9b353edcb89bf70ef1d4c67fa6852f019"
-        },
-        {
-          "path": "README.txt",
-          "source": "artifacts/current/local.thirdparty.runninghub-h3-all/1.0.9/README.txt",
-          "sha256": "b7a4b7902d09c8144d6e710d9c03da2d0efff66ae8ce2cf28f57c121006f17c7"
-        },
-        {
-          "path": "安装说明.txt",
-          "source": "artifacts/current/local.thirdparty.runninghub-h3-all/1.0.9/安装说明.txt",
-          "sha256": "d63de45717946805c377c39f213ade4998868da02804db5fccf57b6050395f1e"
         }
       ]
     },
@@ -1981,104 +1976,104 @@
     },
     {
       "pluginId": "local.bgx.dashscope-media",
-      "version": "1.3.2",
+      "version": "1.3.3",
       "kind": "installable",
       "validation": "sdk_package_and_install_envelope_validated",
       "sourceManifest": "packages/cloud-adapters/dashscope-media/manifest.json",
       "files": [
         {
           "path": "adapter-install.json",
-          "source": "artifacts/current/local.bgx.dashscope-media/1.3.2/adapter-install.json",
-          "sha256": "5149235755694cac06689fbbc354cc57b644b14aa88e4195b419c787ebe79ba6"
+          "source": "artifacts/current/local.bgx.dashscope-media/1.3.3/adapter-install.json",
+          "sha256": "0956ea4b1e05317e5cc7756a2aef47495c4e96efdd6a8e4ec663b9f61079d26e"
         },
         {
           "path": "LICENSE",
-          "source": "artifacts/current/local.bgx.dashscope-media/1.3.2/LICENSE",
+          "source": "artifacts/current/local.bgx.dashscope-media/1.3.3/LICENSE",
           "sha256": "167618679a782bcde34af87d1f7c45afa2d11677d8c5d9f3ff540d4e5935a504"
         },
         {
           "path": "model-presentation.json",
-          "source": "artifacts/current/local.bgx.dashscope-media/1.3.2/model-presentation.json",
+          "source": "artifacts/current/local.bgx.dashscope-media/1.3.3/model-presentation.json",
           "sha256": "a3de8e81e4aa3360ed035f2c41403ce576776bf892f5ebe3e9a40259990e6667"
         },
         {
           "path": "package/adapter.wasm",
-          "source": "artifacts/current/local.bgx.dashscope-media/1.3.2/package/adapter.wasm",
-          "sha256": "a92037a23c739eade71feb9ff94421ef1487a89a187295e86507febeb3ef3226"
+          "source": "artifacts/current/local.bgx.dashscope-media/1.3.3/package/adapter.wasm",
+          "sha256": "6563b2e45e82f35961fd95acaaec439f6629a6fe2cb563bab5c91c7b748dfd35"
         },
         {
           "path": "package/manifest.json",
-          "source": "artifacts/current/local.bgx.dashscope-media/1.3.2/package/manifest.json",
-          "sha256": "16c43404eaf3d9eaf74af304fa09bca708a0eb222aeb9c3c33ecd74e1fc354ec"
+          "source": "artifacts/current/local.bgx.dashscope-media/1.3.3/package/manifest.json",
+          "sha256": "ae306dba2d991f70a50771af1cbcfd77f1f7ec45c2edc94bb513d0ebc5bea7b1"
         },
         {
           "path": "package/manifest.sha256",
-          "source": "artifacts/current/local.bgx.dashscope-media/1.3.2/package/manifest.sha256",
-          "sha256": "52bfbe5907155c145f32e5061d103eaec37ebecf96d8f8fb1cbc2e0984ec3b53"
+          "source": "artifacts/current/local.bgx.dashscope-media/1.3.3/package/manifest.sha256",
+          "sha256": "917d772d61b8d33c76cecd259e70c9428fc715f3eb7c822e7de5ce327b52f58a"
         },
         {
           "path": "README.md",
-          "source": "artifacts/current/local.bgx.dashscope-media/1.3.2/README.md",
-          "sha256": "e9c0d185e91f77dcecdf806442dc505d8ffadd470eb475da926bc0aaa719581d"
+          "source": "artifacts/current/local.bgx.dashscope-media/1.3.3/README.md",
+          "sha256": "b77a16f5b84161cecb3c8400f35d7dd5a2cd1fd2a2ed2e1eb6ee8d0ee36d5142"
         }
       ]
     },
     {
       "pluginId": "local.bgx.minimax-h3-image-comfy-int8",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "kind": "installable",
-      "validation": "int8_text_encoder_variant_from_nvfp4_package",
+      "validation": "sdk_package_and_install_envelope_validated",
       "sourceManifest": "packages/comfy-workflow-adapter/v2/minimax-h3-image-int8/author/manifest.json",
       "files": [
         {
           "path": "adapter-install.json",
-          "source": "artifacts/current/local.bgx.minimax-h3-image-comfy-int8/1.0.0/adapter-install.json",
-          "sha256": "4f99673935481060baba8767b55d89de35788912081eafc228233a6df29c87f8"
+          "source": "artifacts/current/local.bgx.minimax-h3-image-comfy-int8/1.0.1/adapter-install.json",
+          "sha256": "59c319f4227eb14fc717f4149131093101cf0dc91140b43c319853bd7db0ff77"
         },
         {
           "path": "companion/SOURCE.json",
-          "source": "artifacts/current/local.bgx.minimax-h3-image-comfy-int8/1.0.0/companion/SOURCE.json",
+          "source": "artifacts/current/local.bgx.minimax-h3-image-comfy-int8/1.0.1/companion/SOURCE.json",
           "sha256": "76ae0b712cfc3f7029fc7ced802ea514afd54870285888d2058156d82b4b063c"
         },
         {
           "path": "companion/workflows/minimax_h3_image_edit.json",
-          "source": "artifacts/current/local.bgx.minimax-h3-image-comfy-int8/1.0.0/companion/workflows/minimax_h3_image_edit.json",
+          "source": "artifacts/current/local.bgx.minimax-h3-image-comfy-int8/1.0.1/companion/workflows/minimax_h3_image_edit.json",
           "sha256": "ab2bd90f38bf753eaf963e00e1ea757dc502aca9accd809e9fef713892ba9795"
         },
         {
           "path": "companion/workflows/minimax_h3_image_t2i.json",
-          "source": "artifacts/current/local.bgx.minimax-h3-image-comfy-int8/1.0.0/companion/workflows/minimax_h3_image_t2i.json",
+          "source": "artifacts/current/local.bgx.minimax-h3-image-comfy-int8/1.0.1/companion/workflows/minimax_h3_image_t2i.json",
           "sha256": "38e930ebaee71d0079e46db26b6a1457c58a5a63c719c5bbfbe4cec59afffc8f"
         },
         {
           "path": "LICENSE",
-          "source": "artifacts/current/local.bgx.minimax-h3-image-comfy-int8/1.0.0/LICENSE",
+          "source": "artifacts/current/local.bgx.minimax-h3-image-comfy-int8/1.0.1/LICENSE",
           "sha256": "167618679a782bcde34af87d1f7c45afa2d11677d8c5d9f3ff540d4e5935a504"
         },
         {
           "path": "package/adapter.wasm",
-          "source": "artifacts/current/local.bgx.minimax-h3-image-comfy-int8/1.0.0/package/adapter.wasm",
-          "sha256": "f392ed47af24ae3e3f260aaeb86c647f00caba2875f7bef98db6a2932b986211"
+          "source": "artifacts/current/local.bgx.minimax-h3-image-comfy-int8/1.0.1/package/adapter.wasm",
+          "sha256": "419213a4d63406b20012f2e394f0469e6a180808dd54409653aa6c4098852fd5"
         },
         {
           "path": "package/manifest.json",
-          "source": "artifacts/current/local.bgx.minimax-h3-image-comfy-int8/1.0.0/package/manifest.json",
-          "sha256": "845bc200bc8ffd7edc74cf596bd97cdc20ae224cc3d88a92d107c9a02b1f0729"
+          "source": "artifacts/current/local.bgx.minimax-h3-image-comfy-int8/1.0.1/package/manifest.json",
+          "sha256": "ff489317a54aa2fc37ebde207460978812b717d5bf3550209485ca755e15b4e3"
         },
         {
           "path": "package/manifest.sha256",
-          "source": "artifacts/current/local.bgx.minimax-h3-image-comfy-int8/1.0.0/package/manifest.sha256",
-          "sha256": "212a67dc52443206edcafb71a5d91fa29791428bc0f9e3e333656e9ef63c98ad"
+          "source": "artifacts/current/local.bgx.minimax-h3-image-comfy-int8/1.0.1/package/manifest.sha256",
+          "sha256": "aa255959099c5c8d4db20bb54122ef083f9e53a75f3923b3b9e36d54bfcb9475"
         },
         {
           "path": "README.txt",
-          "source": "artifacts/current/local.bgx.minimax-h3-image-comfy-int8/1.0.0/README.txt",
+          "source": "artifacts/current/local.bgx.minimax-h3-image-comfy-int8/1.0.1/README.txt",
           "sha256": "686c512d2d319a58578e001be68cf7f6a5df1dff731668627542b852203759a2"
         },
         {
           "path": "SHA256SUMS",
-          "source": "artifacts/current/local.bgx.minimax-h3-image-comfy-int8/1.0.0/SHA256SUMS",
-          "sha256": "79335c6dec9c02eea20e8ab7443fd6c06376658b932c1a8e80cd26c46b26f551"
+          "source": "artifacts/current/local.bgx.minimax-h3-image-comfy-int8/1.0.1/SHA256SUMS",
+          "sha256": "291e7999abd42612344005a008760a99f3120f38b1b391262abf6205fde7eb00"
         }
       ]
     },
@@ -2177,123 +2172,123 @@
     },
     {
       "pluginId": "local.bgx.media-relay",
-      "version": "0.1.2",
+      "version": "0.1.6",
       "kind": "installable",
       "validation": "sdk_package_and_install_envelope_validated",
       "sourceManifest": "packages/cloud-adapters/bgxiong-media-relay/manifest.json",
       "files": [
         {
+          "path": "adapter-install.json",
+          "source": "artifacts/current/local.bgx.media-relay/0.1.6/adapter-install.json",
+          "sha256": "78141d43f3ef6dbbc4edf46e62f151f58fa231675434df21c9adf60a52e0d0cc"
+        },
+        {
           "path": "LICENSE",
-          "source": "artifacts/current/local.bgx.media-relay/0.1.2/LICENSE",
+          "source": "artifacts/current/local.bgx.media-relay/0.1.6/LICENSE",
           "sha256": "167618679a782bcde34af87d1f7c45afa2d11677d8c5d9f3ff540d4e5935a504"
         },
         {
-          "path": "README.md",
-          "source": "artifacts/current/local.bgx.media-relay/0.1.2/README.md",
-          "sha256": "b60d0446db9ae4918a51e6728fd1bbc1e943d12a2ce527b3b77c35174db153d4"
-        },
-        {
-          "path": "adapter-install.json",
-          "source": "artifacts/current/local.bgx.media-relay/0.1.2/adapter-install.json",
-          "sha256": "18106fdcf43e71e3139bc71ccf6592feb132818905b801f46a9ac6991bbb0ce2"
-        },
-        {
           "path": "package/adapter.wasm",
-          "source": "artifacts/current/local.bgx.media-relay/0.1.2/package/adapter.wasm",
-          "sha256": "3dcd0899ce8823635c57ad1b8d9882f48823addae0357d7ab6fcddcbee41d07a"
+          "source": "artifacts/current/local.bgx.media-relay/0.1.6/package/adapter.wasm",
+          "sha256": "ec47d939fb682dd11b108fdca69e1160f91adb02ace6fe52dbd5b0651d3b3da3"
         },
         {
           "path": "package/manifest.json",
-          "source": "artifacts/current/local.bgx.media-relay/0.1.2/package/manifest.json",
-          "sha256": "181db2865ac77735fe9ba42042c6b06996d6312a3c74fc242843aa843091cc77"
+          "source": "artifacts/current/local.bgx.media-relay/0.1.6/package/manifest.json",
+          "sha256": "2c8c548f36fe85ca49a6781312446fbd65bf53eccfd9b29af8e31e8ebd92e9c6"
         },
         {
           "path": "package/manifest.sha256",
-          "source": "artifacts/current/local.bgx.media-relay/0.1.2/package/manifest.sha256",
-          "sha256": "294b79b0fc5e60a27e88e4ebeb7b81e460dfc0cb4691165d440529de35b13ee0"
+          "source": "artifacts/current/local.bgx.media-relay/0.1.6/package/manifest.sha256",
+          "sha256": "0c1ac8d5952d2ff82f2cc077e1633a02ea9be69391a2e09e88f2ff963ae93505"
+        },
+        {
+          "path": "README.md",
+          "source": "artifacts/current/local.bgx.media-relay/0.1.6/README.md",
+          "sha256": "4e0436a47a405143a65bd162b4101023ea1fff92a6b4a743480fd572eb46f7cd"
         }
       ]
     },
     {
       "pluginId": "local.thirdparty.kling4-omni",
-      "version": "1.2.4",
+      "version": "1.2.5",
       "kind": "installable",
       "validation": "sdk_package_and_install_envelope_validated",
       "sourceManifest": "packages/cloud-adapters/kling4-omni/manifest.json",
       "files": [
         {
           "path": "adapter-install.json",
-          "source": "artifacts/current/local.thirdparty.kling4-omni/1.2.4/adapter-install.json",
-          "sha256": "95773d0c69a2408719c1146a63a435793ba3c2f050fed7e4493ad8ec1d140399"
+          "source": "artifacts/current/local.thirdparty.kling4-omni/1.2.5/adapter-install.json",
+          "sha256": "6e9276110b8618430b71cbb926c6fde959afd54e987d5271cab6c4849d8d8e0a"
         },
         {
           "path": "LICENSE",
-          "source": "artifacts/current/local.thirdparty.kling4-omni/1.2.4/LICENSE",
+          "source": "artifacts/current/local.thirdparty.kling4-omni/1.2.5/LICENSE",
           "sha256": "167618679a782bcde34af87d1f7c45afa2d11677d8c5d9f3ff540d4e5935a504"
         },
         {
           "path": "model-presentation.json",
-          "source": "artifacts/current/local.thirdparty.kling4-omni/1.2.4/model-presentation.json",
+          "source": "artifacts/current/local.thirdparty.kling4-omni/1.2.5/model-presentation.json",
           "sha256": "5038d4ae004bf5be533d3006aa7ad693212374a2bb619afb7f8ce87d62f2a446"
         },
         {
           "path": "package/adapter.wasm",
-          "source": "artifacts/current/local.thirdparty.kling4-omni/1.2.4/package/adapter.wasm",
-          "sha256": "7701c5cc6acfe781237c0fce6d10fbe24ae5ecf7c5d6224e9c024ab4e34e0f74"
+          "source": "artifacts/current/local.thirdparty.kling4-omni/1.2.5/package/adapter.wasm",
+          "sha256": "d7f3657e948aadfbcc99aa83750d0fcc2044895a3e71b1361ec9756dffce889b"
         },
         {
           "path": "package/manifest.json",
-          "source": "artifacts/current/local.thirdparty.kling4-omni/1.2.4/package/manifest.json",
-          "sha256": "6c72884582190ab2a29a37cc12d28f85c1c0cd6cb0f238868a2e0a71097ec211"
+          "source": "artifacts/current/local.thirdparty.kling4-omni/1.2.5/package/manifest.json",
+          "sha256": "49cf3712a93bc9a148b0f4b7471ca1649bb6a37b32cfa8072c36e93886abd560"
         },
         {
           "path": "package/manifest.sha256",
-          "source": "artifacts/current/local.thirdparty.kling4-omni/1.2.4/package/manifest.sha256",
-          "sha256": "6fea2c378fc450821cc9fb92618d5c0aaa4cda0fc29bbb494098d43701de33d8"
+          "source": "artifacts/current/local.thirdparty.kling4-omni/1.2.5/package/manifest.sha256",
+          "sha256": "073b21677b539bb6293e375b9772953aa54fb0a8d5e59b69fd39c9d405715a3d"
         },
         {
           "path": "README.md",
-          "source": "artifacts/current/local.thirdparty.kling4-omni/1.2.4/README.md",
-          "sha256": "c44283fa70844e5b173599b788b474ff90d201e2072fa2b554ae92bb236637f9"
+          "source": "artifacts/current/local.thirdparty.kling4-omni/1.2.5/README.md",
+          "sha256": "ff7a874020dfba8211ab8f3b1f16de97a6e46a0e3ea5799a9d1d0528a276d6b5"
         }
       ]
     },
     {
       "pluginId": "local.bgx.seedance-video",
-      "version": "0.1.8",
+      "version": "0.1.10",
       "kind": "installable",
       "validation": "sdk_package_and_install_envelope_validated",
       "sourceManifest": "packages/cloud-adapters/seedance-video/manifest.json",
       "files": [
         {
           "path": "adapter-install.json",
-          "source": "artifacts/current/local.bgx.seedance-video/0.1.8/adapter-install.json",
-          "sha256": "3a5cb1a9d7d35a1408df61b2d9d477f52a6f2160efb580b13da84c3bd4b7e32e"
+          "source": "artifacts/current/local.bgx.seedance-video/0.1.10/adapter-install.json",
+          "sha256": "827e8c3a2de6d551d8dce7fc4bf93cc8be17235cea06f03c7373bbb8998e23c8"
         },
         {
           "path": "LICENSE",
-          "source": "artifacts/current/local.bgx.seedance-video/0.1.8/LICENSE",
+          "source": "artifacts/current/local.bgx.seedance-video/0.1.10/LICENSE",
           "sha256": "167618679a782bcde34af87d1f7c45afa2d11677d8c5d9f3ff540d4e5935a504"
         },
         {
           "path": "package/adapter.wasm",
-          "source": "artifacts/current/local.bgx.seedance-video/0.1.8/package/adapter.wasm",
-          "sha256": "7984b2ce44aece98897d21d6c39fd4fa3bf4a488ef31b86ebe4a2bbd9f8bbb90"
+          "source": "artifacts/current/local.bgx.seedance-video/0.1.10/package/adapter.wasm",
+          "sha256": "249ba7b54cfcea25e5484f3f9aa95daeacccf549772031ef92d0947d0cb0813d"
         },
         {
           "path": "package/manifest.json",
-          "source": "artifacts/current/local.bgx.seedance-video/0.1.8/package/manifest.json",
-          "sha256": "c2d7df290d8658c277dde289af2a10e8fd6469af955c75501fd6b7a9d7fe246e"
+          "source": "artifacts/current/local.bgx.seedance-video/0.1.10/package/manifest.json",
+          "sha256": "1abcef3af33164dc9ade3fe3afb23b200430ee9aae164b70a90a6fe3f92cea7a"
         },
         {
           "path": "package/manifest.sha256",
-          "source": "artifacts/current/local.bgx.seedance-video/0.1.8/package/manifest.sha256",
-          "sha256": "86558401bb86042b58597661ec60ac1609333671aee6650ca552fd56b143b76f"
+          "source": "artifacts/current/local.bgx.seedance-video/0.1.10/package/manifest.sha256",
+          "sha256": "f68b2bb83bcc68c18e8b8f1207f8968d9063d38a37fcdccd08a5406de92c0d0e"
         },
         {
           "path": "README.md",
-          "source": "artifacts/current/local.bgx.seedance-video/0.1.8/README.md",
-          "sha256": "19fa2c1758162f33311370ff271996b914d449272d2c423e42fdccb3817df829"
+          "source": "artifacts/current/local.bgx.seedance-video/0.1.10/README.md",
+          "sha256": "dd0eabfcf7e7524fdf19b25340869ef47891c0e1fa5fbe1066351899d7a5d961"
         }
       ]
     },

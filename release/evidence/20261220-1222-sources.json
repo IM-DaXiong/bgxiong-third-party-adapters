@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "packages": [
+    {
+      "pluginId": "local.bgx.minimax-h3-image-comfy",
+      "version": "1.0.5",
+      "kind": "installable",
+      "files": [
+        {
+          "path": "package/manifest.json",
+          "sha256": "3507bb99deec0d26a3d8947b5450b184f380f38116ecd9c03351b8d297209ba5"
+        }
+      ]
+    },
+    {
+      "pluginId": "local.bgx.minimax-h3-image-comfy-int8",
+      "version": "1.0.0",
+      "kind": "installable",
+      "files": [
+        {
+          "path": "package/manifest.json",
+          "sha256": "845bc200bc8ffd7edc74cf596bd97cdc20ae224cc3d88a92d107c9a02b1f0729"
+        }
+      ]
+    },
+    {
+      "pluginId": "local.zeroauthor.comfy-zimage-turbo",
+      "version": "1.1.0",
+      "kind": "installable",
+      "files": [
+        {
+          "path": "package/manifest.json",
+          "sha256": "cd139d4d3df82d6d120fa10e419f022c1c81b5a3a196a4d43d0baef62ce054cd"
+        }
+      ]
+    }
+  ]
+}

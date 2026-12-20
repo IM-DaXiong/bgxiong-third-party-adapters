@@ -1,0 +1,31 @@
+{
+  "pluginId": "local.tts.breeze",
+  "version": "1.0.6",
+  "newInstall": true,
+  "hostVersionRange": ">=0.6.1222",
+  "upgradeFrom": [
+    {
+      "version": "1.0.4",
+      "manifestSha256": "1d35806e2c26b08187d35591469b3c130cf49199bf6138c0a4e5f62b67a0bffa"
+    }
+  ],
+  "targetZipBytes": 406826,
+  "targetZipSha256": "201933a8a98c4690fc63f9288417abb7162e0fbd814f1fee04d022b520d6b9d9",
+  "schemaVersion": 1,
+  "managedSpeechQualified": true,
+  "newInstallQualified": true,
+  "exitCode": 0,
+  "hostVersion": "0.6.1222",
+  "resourceVersion": "1.0.3",
+  "testBinarySha256": "cce7c7ffb9fa2ac4bb2b634b9d942fa5642603ea85970db01eeb22c154b3f53b",
+  "testScope": "Targeted host test executable, frozen_breeze tests, 0.6.1222 bundled inputs. No installer build or synthesis.",
+  "result": [
+    "",
+    "running 2 tests",
+    "test runtimes::offline_bundle::sdk_speech::online::tests::frozen_breeze_archive_matches_bundled_inputs ... ok",
+    "test runtimes::offline_bundle::sdk_speech::online::tests::frozen_breeze_install_and_upgrade_reuse_verified_resources ... ok",
+    "",
+    "test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 11191 filtered out; finished in 354.11s",
+    ""
+  ]
+}

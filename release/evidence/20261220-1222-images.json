@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "kind": "ownerAuthorizedBeforeOnlineAcceptance",
+  "authorization": "用户授权本批通过定向验收的适配器同步上线和安装清单，人工创作验收在发布后进行。",
+  "packages": [
+    {
+      "pluginId": "local.zeroauthor.comfy-zimage-turbo",
+      "version": "1.1.1",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1221",
+      "upgradeFrom": [
+        {
+          "version": "1.1.0",
+          "manifestSha256": "cd139d4d3df82d6d120fa10e419f022c1c81b5a3a196a4d43d0baef62ce054cd"
+        }
+      ],
+      "targetZipBytes": 198885,
+      "targetZipSha256": "27c49af95c75f205c4c3340d2df71561445ed6a2d2832a719e7352cfefd3e572"
+    },
+    {
+      "pluginId": "local.bgx.minimax-h3-image-comfy",
+      "version": "1.0.6",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1221",
+      "upgradeFrom": [
+        {
+          "version": "1.0.5",
+          "manifestSha256": "3507bb99deec0d26a3d8947b5450b184f380f38116ecd9c03351b8d297209ba5"
+        }
+      ],
+      "targetZipBytes": 220199,
+      "targetZipSha256": "f3db00ca26f4e8b9e1066f3cd615835cc67ffae59f1726c9912a69603cbfb8f4"
+    },
+    {
+      "pluginId": "local.bgx.minimax-h3-image-comfy-int8",
+      "version": "1.0.1",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1221",
+      "upgradeFrom": [
+        {
+          "version": "1.0.0",
+          "manifestSha256": "845bc200bc8ffd7edc74cf596bd97cdc20ae224cc3d88a92d107c9a02b1f0729"
+        }
+      ],
+      "targetZipBytes": 220188,
+      "targetZipSha256": "8affea73dbd1283d35f1c6bd02164a21b5e182fc3482866e794e5e3a1dc3be70"
+    }
+  ],
+  "sourceLock": "release/evidence/20261220-1222-sources.json"
+}

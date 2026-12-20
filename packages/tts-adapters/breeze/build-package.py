@@ -39,11 +39,11 @@ def main():
         parser.error("Output and ZIP must be new; published package bytes are immutable")
     sdk_source = REPO.parent / "bgxiong-adapter-sdk"
     subprocess.run(["cargo", "build", "--offline", "--locked", "--release", "--target", "wasm32-wasip2",
-                    "--manifest-path", str(SOURCE / "adapter/Cargo.toml")], check=True)
+                    "--manifest-path", str(SOURCE / "adapter/Cargo.toml"), "--target-dir", str(SOURCE / "adapter/target")], check=True)
     wasm = SOURCE / "adapter/target/wasm32-wasip2/release/bgx_breeze_speech.wasm"
     manifest = read(SOURCE / "adapter/manifest.json")
-    if manifest["version"] != "1.0.4" or "submission-resolution-v1" not in manifest["requiredFeatures"]:
-        raise RuntimeError("This producer requires the durable 1.0.3 package contract")
+    if manifest["version"] != "1.0.6" or "submission-resolution-v1" not in manifest["requiredFeatures"]:
+        raise RuntimeError("This producer requires the Breeze 1.0.6 adapter contract")
     manifest["artifactSha256"] = sha(wasm)
     write(SOURCE / "adapter/manifest.json", manifest)
     shutil.copyfile(wasm, SOURCE / "adapter/adapter.wasm")
@@ -59,6 +59,7 @@ def main():
         files.append({"path": relative, "sha256": sha(source), "byteLength": str(source.stat().st_size)})
     write(inventory_path, {"schemaVersion": 1, "files": files})
     bundle = read(SOURCE / "tts-bundle.json")
+    bundle["version"] = manifest["version"]
     bundle["adapter"] = {"path": "adapter/adapter.wasm", "sha256": sha(wasm)}
     bundle["runtimes"][0]["code"]["sha256"] = sha(inventory_path)
     write(SOURCE / "tts-bundle.json", bundle)
