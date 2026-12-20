@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "kind": "ownerAuthorizedBeforeOnlineAcceptance",
+  "authorization": "用户明确授权发布本地 MiniMax H3 视频 0.3.0 到生产 CDN 并提供在线更新。旧配置不兼容时执行卸载重装。",
+  "packages": [
+    {
+      "pluginId": "local.bgx.minimax-h3-r2v",
+      "version": "0.3.0",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1221",
+      "upgradeFrom": [
+        {
+          "version": "0.2.0",
+          "manifestSha256": "e0d96592ad9e040238c1d925da04391389f0a2f96668d20c4144064b042368c5"
+        },
+        {
+          "version": "0.2.1",
+          "manifestSha256": "8e69053fa8952866b501fb2d4155ec8c9d803682d21909f480f17f2467e88e7e"
+        }
+      ],
+      "targetZipBytes": 247857,
+      "targetZipSha256": "f5f359fe1b8f6e01d595b0f39e0d8803395b7cda2243a8fc5a3a31f0797de9c1"
+    }
+  ],
+  "sourceLock": "release/evidence/20261220-h3-030-sources.json"
+}

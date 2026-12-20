@@ -1085,11 +1085,20 @@
     },
     {
       "pluginId": "local.bgx.minimax-h3-r2v",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "newInstall": true,
       "hostVersionRange": ">=0.6.1221",
-      "upgradeFrom": [],
-      "evidence": "release/evidence/20261220-h3-video-adapters-online.json"
+      "upgradeFrom": [
+        {
+          "version": "0.2.0",
+          "manifestSha256": "e0d96592ad9e040238c1d925da04391389f0a2f96668d20c4144064b042368c5"
+        },
+        {
+          "version": "0.2.1",
+          "manifestSha256": "8e69053fa8952866b501fb2d4155ec8c9d803682d21909f480f17f2467e88e7e"
+        }
+      ],
+      "evidence": "release/evidence/20261220-h3-030-online.json"
     },
     {
       "pluginId": "local.independent.comfy-h3-continuum",

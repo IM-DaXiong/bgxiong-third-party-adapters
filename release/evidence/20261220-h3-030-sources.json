@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "packages": [
+    {
+      "pluginId": "local.bgx.minimax-h3-r2v",
+      "version": "0.2.0",
+      "kind": "installable",
+      "files": [
+        {
+          "path": "package/manifest.json",
+          "source": "artifacts/current/local.bgx.minimax-h3-r2v/0.2.0/package/manifest.json",
+          "sha256": "e0d96592ad9e040238c1d925da04391389f0a2f96668d20c4144064b042368c5"
+        }
+      ]
+    },
+    {
+      "pluginId": "local.bgx.minimax-h3-r2v",
+      "version": "0.2.1",
+      "kind": "installable",
+      "files": [
+        {
+          "path": "package/manifest.json",
+          "source": "artifacts/current/local.bgx.minimax-h3-r2v/0.2.1/package/manifest.json",
+          "sha256": "8e69053fa8952866b501fb2d4155ec8c9d803682d21909f480f17f2467e88e7e"
+        }
+      ]
+    }
+  ]
+}
