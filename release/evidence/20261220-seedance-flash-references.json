@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "kind": "ownerAuthorizedBeforeOnlineAcceptance",
+  "authorization": "按用户 2026-12-20 授权，定向测试后发布供在线验收。Seedance 分型号限制、操作路由和请求校验等 8 项，SDK 04877f9 包检查和 WASM 版本回读通过。未实测桌面升级或付费出片。",
+  "packages": [
+    {
+      "pluginId": "local.bgx.seedance-video",
+      "version": "0.1.10",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1215",
+      "upgradeFrom": [
+        {
+          "version": "0.1.4",
+          "manifestSha256": "6f2e7e7c8bc1f54353e5d334c931e06613996f55e9910488775d443b1f89a150"
+        },
+        {
+          "version": "0.1.6",
+          "manifestSha256": "073c6b23bf6e5c11f58313995c0ab8c6b2dfe4112657e9d26909ab5b432940bf"
+        },
+        {
+          "version": "0.1.7",
+          "manifestSha256": "df6314ffd25df8d1f9b7d5114dd675f758bfd9baa44d5ba122dd1186e801906c"
+        },
+        {
+          "version": "0.1.8",
+          "manifestSha256": "c2d7df290d8658c277dde289af2a10e8fd6469af955c75501fd6b7a9d7fe246e"
+        },
+        {
+          "version": "0.1.9",
+          "manifestSha256": "4a7ed9e527d016e0811f170a7e125d8f3d02dba78cda7142e4f7fd16fe8a049a"
+        }
+      ],
+      "targetZipBytes": 339162,
+      "targetZipSha256": "e6b5b67c1f59493c5a3c0ee7a6d3e140d4236942959c9f4b559f6027bc715d8c"
+    }
+  ],
+  "sourceLock": "release/evidence/20261220-seedance-flash-sources.json"
+}

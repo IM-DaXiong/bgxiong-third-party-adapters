@@ -1337,6 +1337,35 @@
         }
       ],
       "evidence": "release/evidence/20261220-kling-voices-references.json"
+    },
+    {
+      "pluginId": "local.bgx.seedance-video",
+      "version": "0.1.10",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1215",
+      "upgradeFrom": [
+        {
+          "version": "0.1.4",
+          "manifestSha256": "6f2e7e7c8bc1f54353e5d334c931e06613996f55e9910488775d443b1f89a150"
+        },
+        {
+          "version": "0.1.6",
+          "manifestSha256": "073c6b23bf6e5c11f58313995c0ab8c6b2dfe4112657e9d26909ab5b432940bf"
+        },
+        {
+          "version": "0.1.7",
+          "manifestSha256": "df6314ffd25df8d1f9b7d5114dd675f758bfd9baa44d5ba122dd1186e801906c"
+        },
+        {
+          "version": "0.1.8",
+          "manifestSha256": "c2d7df290d8658c277dde289af2a10e8fd6469af955c75501fd6b7a9d7fe246e"
+        },
+        {
+          "version": "0.1.9",
+          "manifestSha256": "4a7ed9e527d016e0811f170a7e125d8f3d02dba78cda7142e4f7fd16fe8a049a"
+        }
+      ],
+      "evidence": "release/evidence/20261220-seedance-flash-references.json"
     }
   ]
 }

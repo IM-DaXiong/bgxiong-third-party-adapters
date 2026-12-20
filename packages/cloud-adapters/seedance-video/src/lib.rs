@@ -51,7 +51,7 @@ fn capability(operation: &Operation, presentation: &Value) -> Value {
             "minCount":slot.minimum,"maxCount":operation.maximum(slot)})
         })
         .collect();
-    json!({
+    let mut contract = json!({
         "schemaVersion":2,"localId":operation.local_id(),"capabilityKey":"video.generate","transportSlot":"video","modelIds":operation.profile.models,
         "configurationSchema":{"id":"config","digest":configuration["digest"]},"schemas":[configuration,input,output,resume],
         "operations":[{"id":operation.id(),"version":operation.version(),"label":label,"inputProfile":"operation-input-v1",
@@ -59,7 +59,11 @@ fn capability(operation: &Operation, presentation: &Value) -> Value {
             "resumeSchema":{"id":"resume","digest":resume["digest"]},"uiSchema":{"controls":operation.controls()},"mediaSlots":slots,
             "outputSlots":[{"role":"video","kind":"video","minCount":1,"maxCount":1},{"role":"last-frame","kind":"image","minCount":0,"maxCount":1}],
             "execution":{"mode":"asynchronous","streaming":false,"cancellation":"best_effort","resumable":true,"remoteIdempotency":false}}]
-    })
+    });
+    if operation.version() == 3 {
+        contract["operations"][0]["promptProjection"] = json!({"profileId":"seedance","version":1});
+    }
+    contract
 }
 
 pub fn capabilities() -> Value {

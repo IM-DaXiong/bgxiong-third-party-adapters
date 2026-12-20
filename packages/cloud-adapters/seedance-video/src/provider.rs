@@ -424,13 +424,17 @@ mod tests {
             let expected = match op.profile.models {
                 [parameters::STANDARD26] => format!("Seedance 2.6 · {}", op.label),
                 [parameters::FLASH26] => format!("Seedance 2.6 Flash · {}", op.label),
-                _ => op.label.to_string(),
+                [MODEL] => format!("Seedance 2.5 · {}", op.label),
+                [parameters::FLASH] => format!("Seedance 2.5 Flash · {}", op.label),
+                _ => panic!("unexpected profile"),
             };
             assert_eq!(contract["operations"][0]["label"], expected);
             for model in [MODEL, parameters::FLASH, parameters::STANDARD26, parameters::FLASH26, "unknown"] {
                 let selection = json!({"modelId":model,"capabilityKey":"video.generate",
                     "operationId":op.id(),"operationVersion":op.version()});
-                assert_eq!(parameters::operation(&selection).is_some(), op.profile.models.contains(&model));
+                let resolved = parameters::operation(&selection);
+                assert_eq!(resolved.as_ref().is_some_and(|r| r.local_id() == op.local_id()),
+                    op.profile.models.contains(&model));
             }
         }
     }
@@ -538,9 +542,23 @@ mod tests {
     fn shared_25_ids_resolve_limits_before_preflight_and_submit() {
         for id in ["reference", "edit", "extend"] {
             for (model, images, sounds) in [(parameters::FLASH, 10, 5), (MODEL, 30, 10)] {
-                let sel = json!({"modelId":model,"operationVersion":2,"capabilityKey":"video.generate",
+                let version = if model == parameters::FLASH { 3 } else { 2 };
+                let sel = json!({"modelId":model,"operationVersion":version,"capabilityKey":"video.generate",
                     "operationId":format!("local.bgx.seedance-video/{id}")});
                 let op = parameters::operation(&sel).unwrap();
+                let caps = crate::capabilities();
+                let rows: Vec<_> = caps["capabilityContracts"].as_array().unwrap().iter()
+                    .filter(|c| c["operations"][0]["id"] == sel["operationId"]
+                        && c["modelIds"].as_array().unwrap().contains(&sel["modelId"])).collect();
+                assert_eq!(rows.len(), 1);
+                if version == 3 {
+                    assert_eq!(rows[0]["operations"][0]["promptProjection"],json!({"profileId":"seedance","version":1}));
+                }
+                let slots = rows[0]["operations"][0]["mediaSlots"].as_array().unwrap();
+                for (key, limit) in [("referenceImages",images),("referenceAudios",sounds)] {
+                    assert_eq!(op.input_schema()["properties"][key]["maxItems"],limit);
+                    assert_eq!(slots.iter().find(|s|s["inputPointer"] == format!("/{key}")).unwrap()["maxCount"],limit);
+                }
                 let input = json!({"inputMode":op.mode, "referenceImages":vec!["img"; images],
                     "referenceAudios":vec!["sound"; sounds],"referenceVideoSources":"asset://v\n".repeat(sounds)});
                 assert!(parameters::material(&op,&input).is_ok());
@@ -558,7 +576,7 @@ mod tests {
     fn repaint_payload() -> Value {
         let caps = crate::capabilities();
         let contracts = caps["capabilityContracts"].as_array().unwrap();
-        assert_eq!(contracts.iter().filter(|op|op["capabilityKey"]=="video.generate").count(),18);
+        assert_eq!(contracts.iter().filter(|op|op["capabilityKey"]=="video.generate").count(),24);
         let op = &contracts.iter().find(|op|op["capabilityKey"]=="video.edit").unwrap()["operations"][0];
         assert_eq!(op["label"], "视频重绘");
         json!({"modelId":MODEL,"capabilityKey":"video.edit","operationId":op["id"],"operationVersion":op["version"],

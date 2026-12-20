@@ -20,7 +20,8 @@ const LEGACY: Profile = Profile {
     resolutions: &["480p", "720p"],
 };
 const PROFILES: &[Profile] = &[
-    LEGACY,
+    Profile { models: &[MODEL], ..LEGACY },
+    Profile { prefix: "v25-flash-", models: &[FLASH], ..LEGACY },
     Profile {
         prefix: "v26-",
         models: &[STANDARD26],
@@ -172,11 +173,21 @@ impl Operation {
     }
 
     pub(crate) fn id(&self) -> String {
-        format!("{PLUGIN}/{}", self.local_id())
+        // The contract localId distinguishes schemas. Persisted selections
+        // and recovery use (modelId, operationId, operationVersion).
+        if self.profile.models == [FLASH] {
+            format!("{PLUGIN}/{}", self.id)
+        } else {
+            format!("{PLUGIN}/{}", self.local_id())
+        }
     }
 
     pub(crate) fn version(&self) -> u64 {
-        if self.task_type.is_some() { 2 } else { 1 }
+        match (self.task_type, self.profile.models) {
+            (None, _) => 1,
+            (Some(_), [FLASH]) => 3,
+            _ => 2,
+        }
     }
 
     pub(crate) fn input_schema(&self) -> Value {
@@ -264,14 +275,6 @@ pub(crate) fn operation(selection: &Value) -> Option<Operation> {
     operations()
         .filter(|op| op.profile.models.contains(&model))
         .find(|op| selection["operationId"] == op.id() && selection["operationVersion"] == op.version())
-        // Keep the shared 2.5 operation identity used by saved nodes. Resolve
-        // its per-SKU limits before both preflight and submit.
-        .map(|mut op| {
-            if model == FLASH {
-                op.profile.models = &[FLASH];
-            }
-            op
-        })
 }
 
 fn video_sources(input: &Value) -> Result<Vec<&str>, (&'static str, &'static str)> {
