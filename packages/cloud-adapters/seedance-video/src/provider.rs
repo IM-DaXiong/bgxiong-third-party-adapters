@@ -534,6 +534,27 @@ mod tests {
         }
     }
 
+    #[test]
+    fn shared_25_ids_resolve_limits_before_preflight_and_submit() {
+        for id in ["reference", "edit", "extend"] {
+            for (model, images, sounds) in [(parameters::FLASH, 10, 5), (MODEL, 30, 10)] {
+                let sel = json!({"modelId":model,"operationVersion":2,"capabilityKey":"video.generate",
+                    "operationId":format!("local.bgx.seedance-video/{id}")});
+                let op = parameters::operation(&sel).unwrap();
+                let input = json!({"inputMode":op.mode, "referenceImages":vec!["img"; images],
+                    "referenceAudios":vec!["sound"; sounds],"referenceVideoSources":"asset://v\n".repeat(sounds)});
+                assert!(parameters::material(&op,&input).is_ok());
+                for (key, value) in [("referenceImages",json!(vec!["img"; images+1])),
+                    ("referenceAudios",json!(vec!["sound"; sounds+1])),
+                    ("referenceVideoSources",json!("asset://v\n".repeat(sounds+1)))] {
+                    let mut invalid = input.clone();
+                    invalid[key] = value;
+                    assert_eq!(parameters::material(&op,&invalid).unwrap_err().0,format!("/{key}"));
+                }
+            }
+        }
+    }
+
     fn repaint_payload() -> Value {
         let caps = crate::capabilities();
         let contracts = caps["capabilityContracts"].as_array().unwrap();

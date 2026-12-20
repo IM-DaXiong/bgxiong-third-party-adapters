@@ -196,7 +196,7 @@ fn describe(op: Op, schema: &mut Value, controls: &mut Vec<Value>) -> Vec<Value>
             slots.push(json!({"inputPointer":"/firstFrame","role":"first_frame","mediaKind":"image","minCount":1,"maxCount":1}));
             slots.push(json!({"inputPointer":"/lastFrame","role":"last_frame","mediaKind":"image","minCount":1,"maxCount":1}));
         }
-        Kind::Reference => {
+        Kind::Reference | Kind::Edit => {
             schema["properties"]["referenceImages"] = json!({"type":"array","minItems":0,"maxItems":50,"items":{"type":"string","minLength":1}});
             schema["properties"]["referenceVideoSources"] = json!({"type":"string","maxLength":12000});
             schema["properties"]["referenceAudioSources"] = json!({"type":"string","maxLength":12000});
@@ -204,9 +204,13 @@ fn describe(op: Op, schema: &mut Value, controls: &mut Vec<Value>) -> Vec<Value>
             controls.push(control(VIDEO_SOURCES, "multiline", "参考视频地址", None));
             slots.push(super::audio::declare(schema, controls, 10));
             controls.push(control(AUDIO_SOURCES, "multiline", "参考音频地址", None));
+            if op.kind == Kind::Edit {
+                schema["properties"]["referenceVideoSources"]["minLength"] = json!(1);
+                require(schema, "referenceVideoSources");
+            }
             slots.push(json!({"inputPointer":"/referenceImages","role":"reference_image","mediaKind":"image","minCount":0,"maxCount":50}));
         }
-        Kind::Edit | Kind::Extend => {
+        Kind::Extend => {
             schema["properties"]["referenceVideoSources"] = json!({"type":"string","minLength":1,"maxLength":12000});
             require(schema, "referenceVideoSources");
             controls.push(control(VIDEO_SOURCES, "multiline", "参考视频地址", None));
@@ -368,7 +372,7 @@ pub(crate) fn material(
             media.push(json!({"type":"first_frame","mediaId":first[0]}));
             media.push(json!({"type":"last_frame","mediaId":last[0]}));
         }
-        Kind::Reference => {
+        Kind::Reference | Kind::Edit => {
             let images = image_ids(input, "referenceImages")?;
             if images.len() > 50 {
                 return Err(("/referenceImages", "HappyWan 参考图片最多 50 张"));
@@ -376,7 +380,7 @@ pub(crate) fn material(
             for id in images {
                 media.push(json!({"type":"reference_image","mediaId":id}));
             }
-            push_urls(&mut media, input, VIDEO_SOURCES, "reference_video", 0, 10)?;
+            push_urls(&mut media, input, VIDEO_SOURCES, "reference_video", usize::from(op.kind == Kind::Edit), 10)?;
             let count = super::audio::append(&mut media, input, 10)?;
             push_urls(&mut media, input, AUDIO_SOURCES, "reference_audio", 0, 10 - count)?;
             if media.is_empty() && prompt.is_none() {
@@ -386,10 +390,10 @@ pub(crate) fn material(
                 return Err(("/referenceImages", "参考生视频至少提供一项参考素材"));
             }
         }
-        Kind::Edit => {
-            push_urls(&mut media, input, VIDEO_SOURCES, "reference_video", 1, 10)?;
-        }
         Kind::Extend => {
+            if ["referenceImages", "referenceAudios", "referenceAudioSources"].iter().any(|key| input.get(*key).is_some()) {
+                return Err(("/referenceVideoSources", "HappyWan 视频延长仅支持视频素材"));
+            }
             push_urls(&mut media, input, VIDEO_SOURCES, "reference_video", 1, 10)?;
         }
     }

@@ -1,5 +1,5 @@
 {
-  "artifactSha256": "a92037a23c739eade71feb9ff94421ef1487a89a187295e86507febeb3ef3226",
+  "artifactSha256": "6563b2e45e82f35961fd95acaaec439f6629a6fe2cb563bab5c91c7b748dfd35",
   "displayName": "阿里百炼[按量]",
   "entry": "adapter.wasm",
   "language": "rust",
@@ -39,5 +39,5 @@
     "operation-input-preflight-v2"
   ],
   "schemaVersion": 2,
-  "version": "1.3.2"
+  "version": "1.3.3"
 }

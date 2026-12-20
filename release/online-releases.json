@@ -1234,6 +1234,68 @@
         }
       ],
       "evidence": "release/evidence/20261220-online-87.json"
+    },
+    {
+      "pluginId": "local.bgx.dashscope-media",
+      "version": "1.3.3",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1213",
+      "upgradeFrom": [
+        {
+          "version": "1.2.0",
+          "manifestSha256": "e72591a9dae3e45363dbd8d074aec1a6c2299758083d8b2c713d1d8eb5dd1407"
+        },
+        {
+          "version": "1.2.1",
+          "manifestSha256": "b7fb71ba17e1d02e85a37e96967d8fbce5583da5e3b8cb7e8c518e0dd0ef5634"
+        },
+        {
+          "version": "1.2.3",
+          "manifestSha256": "3a4517b7ad914df8f4205117dbdd77873f1ab899f3bf6b7582ce5fd5ff0017f1"
+        },
+        {
+          "version": "1.2.5",
+          "manifestSha256": "bff0361e6544d3ba699bef1d03131738a6186de71b9d61238dda6dfc46737d49"
+        },
+        {
+          "version": "1.3.0",
+          "manifestSha256": "1ca217cdfc5f305ca4afb56430dd83d859fc651e202eeedfb328b05e37443949"
+        },
+        {
+          "version": "1.3.1",
+          "manifestSha256": "5dc52f51954398a14efefa8a049e11231315edd9ae0bd2dbc167f2b2e90ea477"
+        },
+        {
+          "version": "1.3.2",
+          "manifestSha256": "16c43404eaf3d9eaf74af304fa09bca708a0eb222aeb9c3c33ecd74e1fc354ec"
+        }
+      ],
+      "evidence": "release/evidence/20261220-video-mixed-references.json"
+    },
+    {
+      "pluginId": "local.bgx.seedance-video",
+      "version": "0.1.9",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1215",
+      "upgradeFrom": [
+        {
+          "version": "0.1.4",
+          "manifestSha256": "6f2e7e7c8bc1f54353e5d334c931e06613996f55e9910488775d443b1f89a150"
+        },
+        {
+          "version": "0.1.6",
+          "manifestSha256": "073c6b23bf6e5c11f58313995c0ab8c6b2dfe4112657e9d26909ab5b432940bf"
+        },
+        {
+          "version": "0.1.7",
+          "manifestSha256": "df6314ffd25df8d1f9b7d5114dd675f758bfd9baa44d5ba122dd1186e801906c"
+        },
+        {
+          "version": "0.1.8",
+          "manifestSha256": "c2d7df290d8658c277dde289af2a10e8fd6469af955c75501fd6b7a9d7fe246e"
+        }
+      ],
+      "evidence": "release/evidence/20261220-video-mixed-references.json"
     }
   ]
 }

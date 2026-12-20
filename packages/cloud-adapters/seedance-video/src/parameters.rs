@@ -165,8 +165,8 @@ impl Operation {
 
     pub(crate) fn maximum(&self, slot: &MediaSlot) -> u32 {
         match (self.profile.models, slot.field) {
-            ([FLASH26], "referenceImages") => 10,
-            ([FLASH26], "referenceAudios") => 5,
+            ([FLASH] | [FLASH26], "referenceImages") => 10,
+            ([FLASH] | [FLASH26], "referenceAudios") => 5,
             _ => slot.maximum,
         }
     }
@@ -264,6 +264,14 @@ pub(crate) fn operation(selection: &Value) -> Option<Operation> {
     operations()
         .filter(|op| op.profile.models.contains(&model))
         .find(|op| selection["operationId"] == op.id() && selection["operationVersion"] == op.version())
+        // Keep the shared 2.5 operation identity used by saved nodes. Resolve
+        // its per-SKU limits before both preflight and submit.
+        .map(|mut op| {
+            if model == FLASH {
+                op.profile.models = &[FLASH];
+            }
+            op
+        })
 }
 
 fn video_sources(input: &Value) -> Result<Vec<&str>, (&'static str, &'static str)> {
@@ -308,11 +316,15 @@ pub(crate) fn material(
     }
     for slot in operation.slots {
         if input[slot.field].as_array().is_some_and(|items| items.len() > operation.maximum(slot) as usize) {
-            return Err(("", "参考素材数量超过当前模型限制"));
+            return Err(match slot.field {
+                "referenceImages" => ("/referenceImages", "参考图片数量超过当前模型限制"),
+                "referenceAudios" => ("/referenceAudios", "参考音频数量超过当前模型限制"),
+                _ => ("", "参考素材数量超过当前模型限制"),
+            });
         }
     }
     let videos = video_sources(input)?;
-    if operation.profile.models == [FLASH26] && videos.len() > 5 {
+    if matches!(operation.profile.models, [FLASH] | [FLASH26]) && videos.len() > 5 {
         return Err((VIDEO_SOURCE_POINTER, "最多提供五条参考视频地址或素材 ID"));
     }
     if matches!(operation.task_type, Some("edit" | "extend")) && videos.is_empty() {

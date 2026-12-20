@@ -99,7 +99,7 @@ pub(crate) const OPERATIONS: &[Operation] = &[
         id: "local.bgx.dashscope-media/wan3-edit",
         mode: "video_edit",
         label: "万相 3.0 视频编辑",
-        slots: &[],
+        slots: &[REFERENCE_IMAGES],
         sources: SourcePolicy::VideoEdit,
     },
     Operation {
@@ -107,7 +107,7 @@ pub(crate) const OPERATIONS: &[Operation] = &[
         id: "local.bgx.dashscope-media/wan3-extend",
         mode: "video_extend",
         label: "万相 3.0 视频延长",
-        slots: &[],
+        slots: &[REFERENCE_IMAGES],
         sources: SourcePolicy::VideoExtend,
     },
 ];
@@ -143,10 +143,12 @@ impl Operation {
         add_source(schema, controls, VIDEO_SOURCES, "参考视频地址", "multiline");
         if self.sources != SourcePolicy::Reference {
             require(schema, &VIDEO_SOURCES[1..]);
-            return slots;
         }
         slots.push(super::audio::declare(schema, controls, 5));
         add_source(schema, controls, AUDIO_SOURCES, "参考音频地址", "multiline");
+        if self.sources != SourcePolicy::Reference {
+            return slots;
+        }
         add_source(schema, controls, DOCUMENT_SOURCE, "参考文件地址", "text");
         add_source(schema, controls, PAGE_SOURCE, "参考网页地址", "text");
         slots
@@ -176,13 +178,13 @@ impl Operation {
         }
         match self.sources {
             SourcePolicy::None => {}
-            SourcePolicy::Reference => {
+            SourcePolicy::Reference | SourcePolicy::VideoEdit | SourcePolicy::VideoExtend => {
                 push_sources(
                     &mut media,
                     input,
                     VIDEO_SOURCES,
                     "reference_video",
-                    0,
+                    usize::from(self.sources != SourcePolicy::Reference),
                     5,
                     true,
                 )?;
@@ -196,6 +198,9 @@ impl Operation {
                     5 - count,
                     true,
                 )?;
+                if self.sources != SourcePolicy::Reference {
+                    return Ok(media);
+                }
                 let files = push_sources(&mut media, input, DOCUMENT_SOURCE, "file", 0, 1, true)?;
                 let links = push_sources(&mut media, input, PAGE_SOURCE, "link", 0, 1, false)?;
                 if files + links > 1 {
@@ -207,17 +212,6 @@ impl Operation {
                 if media.is_empty() {
                     return Err(("/referenceImages", "至少提供一项参考素材"));
                 }
-            }
-            SourcePolicy::VideoEdit | SourcePolicy::VideoExtend => {
-                push_sources(
-                    &mut media,
-                    input,
-                    VIDEO_SOURCES,
-                    "reference_video",
-                    1,
-                    1,
-                    true,
-                )?;
             }
         }
         Ok(media)

@@ -21,7 +21,7 @@ fn wav_and_mp3_timing() {
     assert_eq!(duration(&frame[..20], false), None);
 }
 #[test]
-fn only_reference_modes_expose_ordered_audio() {
+fn supported_modes_expose_ordered_audio() {
     for c in crate::video::capabilities() {
         let op = &c["operations"][0];
         let slots: Vec<_> = op["mediaSlots"]
@@ -30,11 +30,14 @@ fn only_reference_modes_expose_ordered_audio() {
             .iter()
             .filter(|s| s["mediaKind"] == "audio")
             .collect();
-        if !c["localId"].as_str().unwrap().ends_with("-reference") {
+        let id = c["localId"].as_str().unwrap();
+        let edit = id.ends_with("-edit");
+        let extend = id == "wan3-extend";
+        if !id.ends_with("-reference") && !edit && !extend {
             assert!(slots.is_empty());
             continue;
         }
-        let max = if c["localId"] == "wan3-reference" {
+        let max = if id.starts_with("wan3-") {
             5
         } else {
             10
@@ -44,11 +47,21 @@ fn only_reference_modes_expose_ordered_audio() {
         for model in c["modelIds"].as_array().unwrap() {
             let sel = json!({"capabilityKey":"video.generate","modelId":model,"operationVersion":1,"operationId":op["id"]});
             let mut input = json!({"inputMode":"reference_to_video","referenceAudios":["b","a"]});
+            let mut expected = vec![];
+            if edit || extend {
+                input["inputMode"] = json!(if edit { "video_edit" } else { "video_extend" });
+                input["prompt"] = json!("保留场景");
+                input["durationSeconds"] = json!(-1);
+                input["referenceImages"] = json!(["i"]);
+                assert!(crate::video::material(&sel, &input).is_err());
+                input["referenceVideoSources"] = json!("https://assets.example/a.mp4");
+                expected.push(json!({"type":"reference_image","mediaId":"i"}));
+                expected.push(json!({"type":"reference_video","url":"https://assets.example/a.mp4"}));
+            }
+            expected.push(json!({"type":"reference_audio","mediaId":"b"}));
+            expected.push(json!({"type":"reference_audio","mediaId":"a"}));
             let m = crate::video::material(&sel, &input).unwrap();
-            assert_eq!(
-                m["input"]["media"],
-                json!([{"type":"reference_audio","mediaId":"b"},{"type":"reference_audio","mediaId":"a"}])
-            );
+            assert_eq!(m["input"]["media"], json!(expected));
             input["referenceAudios"] = json!(vec!["a"; max]);
             assert!(crate::video::material(&sel, &input).is_ok());
             input["referenceAudioSources"] = json!("https://example.org/extra.wav");
