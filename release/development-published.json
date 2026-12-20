@@ -21,6 +21,18 @@
     "local.thirdparty.kling4-omni-1.2.1.zip": {
       "bytes": 338699,
       "sha256": "10abc6a711afd3164aaf30b3fdeea996dd28ed72ad166b1cf370c5fca81ea1cc"
+    },
+    "local.bgx.minimax-m3-1.2.6.zip": {
+      "bytes": 331952,
+      "sha256": "089f57872734bb411be3bc7650c1618f5df92056a32865863bfb770d96f8f833"
+    },
+    "local.bgx.media-relay-0.1.6.zip": {
+      "bytes": 199536,
+      "sha256": "667cdf081db9c30d01ad197d7cc056702994b11235265e710be462670135b447"
+    },
+    "local.thirdparty.runninghub-h3-all-1.0.10.zip": {
+      "bytes": 311736,
+      "sha256": "9a1d5bb4feeae1b2186f94fe59032a5cb6678c48eeeeb3786126780646e8d3b7"
     }
   }
 }

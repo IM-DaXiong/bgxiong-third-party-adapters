@@ -203,7 +203,9 @@ def validated_packages(args, zip_directory=None):
     if zip_directory is None:
         zip_directory = cdn_directory(ROOT)
     current = read(ROOT/'release/current.json')
-    music_lock = importlib.import_module('pack-cdn-directory').managed_music_packages(ROOT)
+    packer = importlib.import_module('pack-cdn-directory')
+    current['packages'] = [*current['packages'], *packer.online_only_packages(ROOT)]
+    music_lock = packer.managed_music_packages(ROOT)
     archive_root = archive_checkout(ROOT)
     eligible = read(ROOT/'release/online-releases.json')
     fields(eligible, 'schemaVersion packages')

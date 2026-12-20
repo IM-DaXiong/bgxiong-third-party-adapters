@@ -44,6 +44,19 @@ def relative_path(value: str) -> PurePosixPath:
     return path
 
 
+def online_only_packages(root: Path) -> list[dict]:
+    """Signed online candidates may precede the next installer freeze."""
+    path = root / "release/online-only.json"
+    if not path.exists():
+        return []
+    lock = json.loads(path.read_bytes())
+    if lock.get("schemaVersion") != 1 or not isinstance(lock.get("packages"), list):
+        raise PackError("Invalid online-only release lock")
+    if any(row.get("kind") != "installable" for row in lock["packages"]):
+        raise PackError("Online-only packages must be installable")
+    return lock["packages"]
+
+
 def locked_packages() -> list[tuple[str, list[tuple[str, bytes]]]]:
     lock = json.loads((ROOT / "release/current.json").read_text(encoding="utf-8-sig"))
     if lock.get("schemaVersion") != 1 or not isinstance(lock.get("packages"), list):
@@ -58,7 +71,7 @@ def locked_packages() -> list[tuple[str, list[tuple[str, bytes]]]]:
                      if item.get("resourceVersion")}
     online_music = {(item["pluginId"], item["version"]) for item in eligibility.get("packages", [])
                     if item.get("managedMusic") is True}
-    for package in [*lock["packages"], *managed_music_packages(ROOT)]:
+    for package in [*lock["packages"], *online_only_packages(ROOT), *managed_music_packages(ROOT)]:
         plugin, version = package["pluginId"], package["version"]
         managed = package.get("kind") == "speechManaged" and (plugin, version) in online_speech
         music = package.get("kind") == "musicManaged" and (plugin, version) in online_music

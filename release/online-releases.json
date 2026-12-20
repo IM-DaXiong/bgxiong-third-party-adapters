@@ -1155,6 +1155,85 @@
         }
       ],
       "evidence": "release/evidence/20261220-echo-012-online.json"
+    },
+    {
+      "pluginId": "local.bgx.minimax-m3",
+      "version": "1.2.6",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1221",
+      "upgradeFrom": [
+        {
+          "version": "1.2.2",
+          "manifestSha256": "5209ef4259a0cbd4df433c311212a48d1bcbe3f0e3a0b8c7e60ea2106158e62a"
+        },
+        {
+          "version": "1.2.3",
+          "manifestSha256": "0fa7956c2d72fa2119a2bb20669ed772b027ec62d63832154451a5da697bc0e2"
+        },
+        {
+          "version": "1.2.4",
+          "manifestSha256": "3a1a39ded67ae125ae53dcf9554dbeab449e65d03c8a44a7c84efe106cf7729c"
+        },
+        {
+          "version": "1.2.5",
+          "manifestSha256": "1aaba39bdd5e30f7375a6e96ac930b5396c2d7d7614d3fff38a66597f32cc26f"
+        }
+      ],
+      "evidence": "release/evidence/20261220-online-87.json"
+    },
+    {
+      "pluginId": "local.bgx.media-relay",
+      "version": "0.1.6",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1221",
+      "upgradeFrom": [
+        {
+          "version": "0.1.0",
+          "manifestSha256": "6185248d85a36e142fc513eb6714079b501846b875f8b7869bed2f6d554565ba"
+        },
+        {
+          "version": "0.1.1",
+          "manifestSha256": "03cf6a7858d56b1aa27bfeeaf6acd1706f2e2af9c1ac1c49ac93ea515547b22d"
+        },
+        {
+          "version": "0.1.2",
+          "manifestSha256": "181db2865ac77735fe9ba42042c6b06996d6312a3c74fc242843aa843091cc77"
+        },
+        {
+          "version": "0.1.4",
+          "manifestSha256": "f1bb2da414276e2799b7ea915d2088fa844c32a19bf4b0da4294c60c0ba22ac9"
+        }
+      ],
+      "evidence": "release/evidence/20261220-online-87.json"
+    },
+    {
+      "pluginId": "local.thirdparty.runninghub-h3-all",
+      "version": "1.0.10",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1221",
+      "upgradeFrom": [
+        {
+          "version": "1.0.5",
+          "manifestSha256": "347ed7d2f625c1496395731e80540e085152eda60cc8e59934593ba7b83f829d"
+        },
+        {
+          "version": "1.0.6",
+          "manifestSha256": "2ee90a90616139644da0cad42af95e42ad6f125e943b19fe95c301ba71a0e0f0"
+        },
+        {
+          "version": "1.0.7",
+          "manifestSha256": "5d13bc5135be539b648eda3751a688b748108dda40e87f9c81d7351eb1f41ba1"
+        },
+        {
+          "version": "1.0.8",
+          "manifestSha256": "f6b6cf26ece075e435431a09df375e07c496146bec0c8ff8500b39cf681a7fe5"
+        },
+        {
+          "version": "1.0.9",
+          "manifestSha256": "157d00d90b929e3483d7ce7c69cf3fbe1273049250062e396835b6c1a0f1df57"
+        }
+      ],
+      "evidence": "release/evidence/20261220-online-87.json"
     }
   ]
 }
