@@ -20,6 +20,38 @@
       "bytes": 317871,
       "sha256": "1f50c5ea573c2076dfab5626365bac05edc7bb5ef457a29a9ce2ed0c82e7ea45"
     },
+    "local.bgx.bailian-token-plan-1.2.5.zip": {
+      "bytes": 317957,
+      "sha256": "31dc1a873bef9693f2152ea2e1a4b1f8d74f931375929c0358179846a48412d6"
+    },
+    "local.bgx.comfy-qwen-image-21-i2i-bf16-1.0.0.zip": {
+      "bytes": 215578,
+      "sha256": "742507bcc820c924cf57b825e8d700d854107c82b9237c37c5677fe0926a6e64"
+    },
+    "local.bgx.dashscope-media-1.2.3.zip": {
+      "bytes": 257420,
+      "sha256": "b86c210054115e6cf745506ecd7271648ddfe359224ba9629c4bbec2534574b0"
+    },
+    "local.bgx.dashscope-media-1.2.5.zip": {
+      "bytes": 266048,
+      "sha256": "baee3d8fc2a07f94f63d20194d922e0e08f4644011ae87e175bf2433e668d449"
+    },
+    "local.bgx.dashscope-media-1.3.0.zip": {
+      "bytes": 269484,
+      "sha256": "d65ee127f03ec80a42c0c6591d526909d9cf5bfe3fefb8a375e69b25e57b7b0b"
+    },
+    "local.bgx.dashscope-media-1.3.1.zip": {
+      "bytes": 274411,
+      "sha256": "468b85709fd4f7dd337010ca3cc94434792dbd991d03bf492867599d3977eb24"
+    },
+    "local.bgx.dashscope-media-1.3.2.zip": {
+      "bytes": 285518,
+      "sha256": "1dd18737f62e6142428580803d7eb57fde7cfc8d6a52825183a468aaf68c367b"
+    },
+    "local.bgx.dashscope-media-1.3.3.zip": {
+      "bytes": 286592,
+      "sha256": "7e3d0afc40143ad8e44171bc2d5ace17c0a23dc786b7f042a6272b4a5ab7bb8f"
+    },
     "local.bgx.deepseek-text-1.0.1.zip": {
       "bytes": 200859,
       "sha256": "8c6e6fbda4ce67d1f4f6663e3a12e60d0550e451ed2a07d0f2d6ff7a8305442b"
@@ -44,6 +76,10 @@
       "bytes": 307249,
       "sha256": "f91bdcbcf38849a347c3d1a8a327a5f9b68169af534992b3835442639d03c110"
     },
+    "local.bgx.deepseek-text-1.3.5.zip": {
+      "bytes": 321984,
+      "sha256": "7080dd5a4ff6b98fe627178f4616f7df346a1416f58abb092326de02ce35bf47"
+    },
     "local.bgx.ltx23-0.1.2.zip": {
       "bytes": 227056,
       "sha256": "5497ee6fe6f965a438479e988032e047880b63f3200bac5e3359643fb78278db"
@@ -59,6 +95,14 @@
     "local.bgx.ltx25-0.1.8.zip": {
       "bytes": 232777,
       "sha256": "917cd05391e5088098838e92e2c7ab330e90a96b8240701a77e3eedaecc91ea2"
+    },
+    "local.bgx.media-relay-0.1.1.zip": {
+      "bytes": 197581,
+      "sha256": "bcb6a38c354d89ba430ef5b7c8485a4897b6678e70909bcd992014bb75b68340"
+    },
+    "local.bgx.media-relay-0.1.2.zip": {
+      "bytes": 197798,
+      "sha256": "24b2e89cc2ba59c42dbc806cd666131575b2a4923b63be648e360059e9c15bc1"
     },
     "local.bgx.minimax-h3-image-comfy-1.0.1.zip": {
       "bytes": 226444,
@@ -104,6 +148,14 @@
       "bytes": 307513,
       "sha256": "e526836be0a30fcfbc56a1cc2ccf9f5968ced01571431b2e1a3c43dafb20622e"
     },
+    "local.bgx.minimax-m3-1.2.5.zip": {
+      "bytes": 325324,
+      "sha256": "b07a21bad24b40dc9482ec58fe451d01125b01d057617843deb1deab9e67fda4"
+    },
+    "local.bgx.minimax-media-1.1.2.zip": {
+      "bytes": 232089,
+      "sha256": "695206a454d161b020e26fbaad5950b1c39b1568e087e767dfaeffebfca6d282"
+    },
     "local.bgx.qwen-38-max-1.1.1.zip": {
       "bytes": 222509,
       "sha256": "c9f6cfb9763cee88e97acc1309f5ecca4cbe5dd671fa916d864cbae9bfd11023"
@@ -124,6 +176,42 @@
       "bytes": 317126,
       "sha256": "3627b39353aa607e5473ba404b50c155be821e39e340b281734fbb0e38653390"
     },
+    "local.bgx.qwen-38-max-1.3.5.zip": {
+      "bytes": 316331,
+      "sha256": "ac149032d8069efc6543a808a1b6a52df668e4793fd558b4b8e67166ce9c0614"
+    },
+    "local.bgx.seed-audio-10-1.0.0.zip": {
+      "bytes": 215664,
+      "sha256": "50de9c3c6e52b55bf1afe38de7792571f64396e53756d9303f9801de452bc272"
+    },
+    "local.bgx.seed-audio-10-1.1.5.zip": {
+      "bytes": 221853,
+      "sha256": "5e198e5ef25b4a405a664bc19559a6a43d5cdadd363424090b30a358533bbc59"
+    },
+    "local.bgx.seed-audio-15-1.0.0.zip": {
+      "bytes": 217219,
+      "sha256": "c9708463f2634e2bcf2349ab9dd72bc3cbc75df32ec1bb583f15ac392491714e"
+    },
+    "local.bgx.seed-audio-15-1.1.6.zip": {
+      "bytes": 223407,
+      "sha256": "615d23536fcad36d007eaf33bb197f23f27902143fa4baaf133019bbb7d067b2"
+    },
+    "local.bgx.seedance-video-0.1.6.zip": {
+      "bytes": 326127,
+      "sha256": "6ddff13799ea85be56186c4027009d3152c1256cc5b3ea0f42ceead023c80c9e"
+    },
+    "local.bgx.seedance-video-0.1.7.zip": {
+      "bytes": 337916,
+      "sha256": "48f52bf387940a85e6ba7c507e43e740793af0bdcfe7d532d3ece54ff284818d"
+    },
+    "local.bgx.seedance-video-0.1.8.zip": {
+      "bytes": 337441,
+      "sha256": "48261ed6d33e1a99eb7b29acd363cf8b6c86ff702a41dc55e691c30700552197"
+    },
+    "local.bgx.seedance-video-0.1.9.zip": {
+      "bytes": 338420,
+      "sha256": "0ed63176288dc7b096c3ef68a7d299ae23e42b525f5e55dd5d5a6e66ebf7d24d"
+    },
     "local.bgx.seedream-55-image-1.0.0.zip": {
       "bytes": 321721,
       "sha256": "afc4bf9288fb023efe0c433da0f5f7946b9cccbafb26b50cbd0119b8643cf7a4"
@@ -136,6 +224,10 @@
       "bytes": 331838,
       "sha256": "6552213869a1319cc65c56218bdde75e06df446c0b6e62e3fc9ac8e9856a5049"
     },
+    "local.bgx.seedream-55-image-1.0.9.zip": {
+      "bytes": 331114,
+      "sha256": "cdac9bb7208eecf85726635d04f8f10473d9cc3c9b014283dd7255fa36cdb917"
+    },
     "local.bgx.seedream-image-1.0.8.zip": {
       "bytes": 226442,
       "sha256": "7b8aa609c6a8d572557170254aaf9c11ff8eba50bb5bbfad2cee4eaa6822f258"
@@ -143,6 +235,14 @@
     "local.bgx.seedvr2-image-1.0.4.zip": {
       "bytes": 231508,
       "sha256": "d275424070d1e27a944469090406f0454f00f37d45e00a603bb68d7f572e9a59"
+    },
+    "local.bgx.text-relay-0.1.1.zip": {
+      "bytes": 198923,
+      "sha256": "d68a20f36176774564eade5143933474187de76ea9d408cf227e67624a9f7f1f"
+    },
+    "local.bgx.text-relay-0.1.8.zip": {
+      "bytes": 217351,
+      "sha256": "47cc11776f005f93b925d7cf33ab22ea051e97d93b32e75adbef599b525dff91"
     },
     "local.bgx.wan-animate2-0.1.2.zip": {
       "bytes": 224192,
@@ -176,9 +276,17 @@
       "bytes": 237280,
       "sha256": "24c87e697f8e9404ae617a069c626c81d6b3d3b5cc9081fece687a9e20ab3508"
     },
+    "local.independent.comfy-h3-continuum-1.0.4.zip": {
+      "bytes": 234764,
+      "sha256": "f1a28636cf9298a214bd2fcf070195d73e8454862ecab410f0770f2b0ea7112f"
+    },
     "local.thirdparty.comfy-panorama-image-1.24.3.zip": {
       "bytes": 2899596,
       "sha256": "25f03ce30803c060a671b709d8f71e1818bb826dc1493542dfe16ebe929d50f3"
+    },
+    "local.thirdparty.comfy-panorama-image-1.24.5.zip": {
+      "bytes": 2874067,
+      "sha256": "de5f9a587134383f72427e5aff85d6d362a4e384fd235db66700dbdd9c65d004"
     },
     "local.thirdparty.h3-face-refine-1.0.0-a33.zip": {
       "bytes": 405941,
@@ -191,6 +299,30 @@
     "local.thirdparty.kling4-omni-1.0.0.zip": {
       "bytes": 292429,
       "sha256": "57fcac987e8c54a02f77c532cb765a072293c9ad8b164f16a971b1ce803924b3"
+    },
+    "local.thirdparty.kling4-omni-1.0.2.zip": {
+      "bytes": 285063,
+      "sha256": "41bc4d3615023b8dc196862594bc2097f7a412f8b0c3df4d1708155b671767fe"
+    },
+    "local.thirdparty.kling4-omni-1.0.3.zip": {
+      "bytes": 302164,
+      "sha256": "58892333c1cbd9ccacc390b70f8298e8cac9339bfac3a41cb065ffdecf5e7bec"
+    },
+    "local.thirdparty.kling4-omni-1.2.1.zip": {
+      "bytes": 338699,
+      "sha256": "10abc6a711afd3164aaf30b3fdeea996dd28ed72ad166b1cf370c5fca81ea1cc"
+    },
+    "local.thirdparty.kling4-omni-1.2.2.zip": {
+      "bytes": 336704,
+      "sha256": "6306cd3e59708540c463b06d021d5188712d3981fef60d0c76995aa3a9995336"
+    },
+    "local.thirdparty.kling4-omni-1.2.3.zip": {
+      "bytes": 340145,
+      "sha256": "ad6dc80b52e4854fb3521cfeecdcf79eb54b27fd638f32f84a5c26cc3c01d159"
+    },
+    "local.thirdparty.kling4-omni-1.2.4.zip": {
+      "bytes": 336941,
+      "sha256": "3e9f409818a2fcdf413f902dc8c95f9d46cb34c0c1c05057a0b6eb0865f80e96"
     },
     "local.thirdparty.runninghub-h3-all-1.0.5.zip": {
       "bytes": 308739,
@@ -224,133 +356,9 @@
       "bytes": 240669,
       "sha256": "1e7fe6d1f919f1aec0b116f44a14a850be6170249243e2fa2d66cd5944c59a39"
     },
-    "local.bgx.bailian-token-plan-1.2.5.zip": {
-      "bytes": 317957,
-      "sha256": "31dc1a873bef9693f2152ea2e1a4b1f8d74f931375929c0358179846a48412d6"
-    },
-    "local.bgx.deepseek-text-1.3.5.zip": {
-      "bytes": 321984,
-      "sha256": "7080dd5a4ff6b98fe627178f4616f7df346a1416f58abb092326de02ce35bf47"
-    },
-    "local.bgx.minimax-m3-1.2.5.zip": {
-      "bytes": 325324,
-      "sha256": "b07a21bad24b40dc9482ec58fe451d01125b01d057617843deb1deab9e67fda4"
-    },
-    "local.bgx.qwen-38-max-1.3.5.zip": {
-      "bytes": 316331,
-      "sha256": "ac149032d8069efc6543a808a1b6a52df668e4793fd558b4b8e67166ce9c0614"
-    },
-    "local.bgx.seed-audio-10-1.0.0.zip": {
-      "bytes": 215664,
-      "sha256": "50de9c3c6e52b55bf1afe38de7792571f64396e53756d9303f9801de452bc272"
-    },
-    "local.bgx.seed-audio-10-1.1.5.zip": {
-      "bytes": 221853,
-      "sha256": "5e198e5ef25b4a405a664bc19559a6a43d5cdadd363424090b30a358533bbc59"
-    },
-    "local.bgx.seed-audio-15-1.0.0.zip": {
-      "bytes": 217219,
-      "sha256": "c9708463f2634e2bcf2349ab9dd72bc3cbc75df32ec1bb583f15ac392491714e"
-    },
-    "local.bgx.seed-audio-15-1.1.6.zip": {
-      "bytes": 223407,
-      "sha256": "615d23536fcad36d007eaf33bb197f23f27902143fa4baaf133019bbb7d067b2"
-    },
-    "local.bgx.text-relay-0.1.1.zip": {
-      "bytes": 198923,
-      "sha256": "d68a20f36176774564eade5143933474187de76ea9d408cf227e67624a9f7f1f"
-    },
-    "local.bgx.media-relay-0.1.1.zip": {
-      "bytes": 197581,
-      "sha256": "bcb6a38c354d89ba430ef5b7c8485a4897b6678e70909bcd992014bb75b68340"
-    },
-    "local.bgx.media-relay-0.1.2.zip": {
-      "bytes": 197798,
-      "sha256": "24b2e89cc2ba59c42dbc806cd666131575b2a4923b63be648e360059e9c15bc1"
-    },
-    "local.bgx.dashscope-media-1.2.3.zip": {
-      "bytes": 257420,
-      "sha256": "b86c210054115e6cf745506ecd7271648ddfe359224ba9629c4bbec2534574b0"
-    },
-    "local.bgx.dashscope-media-1.2.5.zip": {
-      "bytes": 266048,
-      "sha256": "baee3d8fc2a07f94f63d20194d922e0e08f4644011ae87e175bf2433e668d449"
-    },
     "local.thirdparty.runninghub-qwen-image-21-0.1.8.zip": {
       "bytes": 241909,
       "sha256": "d5431d99195b44c86f85343ba7e639c61b1c1fd48e45a647e854cdee580afaf5"
-    },
-    "local.thirdparty.kling4-omni-1.0.2.zip": {
-      "bytes": 285063,
-      "sha256": "41bc4d3615023b8dc196862594bc2097f7a412f8b0c3df4d1708155b671767fe"
-    },
-    "local.bgx.dashscope-media-1.3.0.zip": {
-      "bytes": 269484,
-      "sha256": "d65ee127f03ec80a42c0c6591d526909d9cf5bfe3fefb8a375e69b25e57b7b0b"
-    },
-    "local.bgx.dashscope-media-1.3.1.zip": {
-      "bytes": 274411,
-      "sha256": "468b85709fd4f7dd337010ca3cc94434792dbd991d03bf492867599d3977eb24"
-    },
-    "local.thirdparty.kling4-omni-1.0.3.zip": {
-      "bytes": 302164,
-      "sha256": "58892333c1cbd9ccacc390b70f8298e8cac9339bfac3a41cb065ffdecf5e7bec"
-    },
-    "local.thirdparty.kling4-omni-1.2.1.zip": {
-      "bytes": 338699,
-      "sha256": "10abc6a711afd3164aaf30b3fdeea996dd28ed72ad166b1cf370c5fca81ea1cc"
-    },
-    "local.thirdparty.kling4-omni-1.2.2.zip": {
-      "bytes": 336704,
-      "sha256": "6306cd3e59708540c463b06d021d5188712d3981fef60d0c76995aa3a9995336"
-    },
-    "local.bgx.dashscope-media-1.3.2.zip": {
-      "bytes": 285518,
-      "sha256": "1dd18737f62e6142428580803d7eb57fde7cfc8d6a52825183a468aaf68c367b"
-    },
-    "local.bgx.minimax-media-1.1.2.zip": {
-      "bytes": 232089,
-      "sha256": "695206a454d161b020e26fbaad5950b1c39b1568e087e767dfaeffebfca6d282"
-    },
-    "local.bgx.seedance-video-0.1.6.zip": {
-      "bytes": 326127,
-      "sha256": "6ddff13799ea85be56186c4027009d3152c1256cc5b3ea0f42ceead023c80c9e"
-    },
-    "local.bgx.seedream-55-image-1.0.9.zip": {
-      "bytes": 331114,
-      "sha256": "cdac9bb7208eecf85726635d04f8f10473d9cc3c9b014283dd7255fa36cdb917"
-    },
-    "local.thirdparty.kling4-omni-1.2.3.zip": {
-      "bytes": 340145,
-      "sha256": "ad6dc80b52e4854fb3521cfeecdcf79eb54b27fd638f32f84a5c26cc3c01d159"
-    },
-    "local.thirdparty.kling4-omni-1.2.4.zip": {
-      "bytes": 336941,
-      "sha256": "3e9f409818a2fcdf413f902dc8c95f9d46cb34c0c1c05057a0b6eb0865f80e96"
-    },
-    "local.bgx.comfy-qwen-image-21-i2i-bf16-1.0.0.zip": {
-      "bytes": 215578,
-      "sha256": "742507bcc820c924cf57b825e8d700d854107c82b9237c37c5677fe0926a6e64"
-    },
-    "local.bgx.seedance-video-0.1.7.zip": {
-      "bytes": 337916,
-      "sha256": "48f52bf387940a85e6ba7c507e43e740793af0bdcfe7d532d3ece54ff284818d"
-    },
-    "local.bgx.seedance-video-0.1.8.zip": {
-      "bytes": 337441,
-      "sha256": "48261ed6d33e1a99eb7b29acd363cf8b6c86ff702a41dc55e691c30700552197"
-    },
-    "local.bgx.text-relay-0.1.8.zip": {
-      "bytes": 217351,
-      "sha256": "47cc11776f005f93b925d7cf33ab22ea051e97d93b32e75adbef599b525dff91"
-    },
-    "local.independent.comfy-h3-continuum-1.0.4.zip": {
-      "bytes": 234764,
-      "sha256": "f1a28636cf9298a214bd2fcf070195d73e8454862ecab410f0770f2b0ea7112f"
-    },
-    "local.thirdparty.comfy-panorama-image-1.24.5.zip": {
-      "bytes": 2874067,
-      "sha256": "de5f9a587134383f72427e5aff85d6d362a4e384fd235db66700dbdd9c65d004"
     }
   },
   "schemaVersion": 1
