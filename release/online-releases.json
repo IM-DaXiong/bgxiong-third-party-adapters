@@ -1296,6 +1296,47 @@
         }
       ],
       "evidence": "release/evidence/20261220-video-mixed-references.json"
+    },
+    {
+      "pluginId": "local.thirdparty.kling4-omni",
+      "version": "1.2.5",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1219",
+      "upgradeFrom": [
+        {
+          "version": "1.0.2",
+          "manifestSha256": "fd8cd0f73ff8d5bdd0e1755ecf0415d2678291c275eb73e98d4df8ecbbad5d28"
+        },
+        {
+          "version": "1.0.3",
+          "manifestSha256": "4299fd8aa1488b10bfef3243a52aecb67a534da47b473ac6e2cd9741c2dbf952"
+        },
+        {
+          "version": "1.1.0",
+          "manifestSha256": "73c6b0d866c0f657ebbffc175ea9e5b2c98b4f4bdd1db2220f3d4b52715bfa22"
+        },
+        {
+          "version": "1.2.0",
+          "manifestSha256": "d7072aac6c60454c0e4e3b04083889bf79a3201699beee0460b7d5d28bca11d0"
+        },
+        {
+          "version": "1.2.1",
+          "manifestSha256": "e2e39e4536c8ea62217d3c2f9536388ff4552e6bdee76515eb303de789655902"
+        },
+        {
+          "version": "1.2.2",
+          "manifestSha256": "ebe3f82e4e5f36adf5bfc09b8d3967cf7418db541e83a2d66ab34209e217e159"
+        },
+        {
+          "version": "1.2.3",
+          "manifestSha256": "c7e8812a24c92e1612dd8261aca9e53cc8642193576fefe9db674d0d085d042a"
+        },
+        {
+          "version": "1.2.4",
+          "manifestSha256": "6c72884582190ab2a29a37cc12d28f85c1c0cd6cb0f238868a2e0a71097ec211"
+        }
+      ],
+      "evidence": "release/evidence/20261220-kling-voices-references.json"
     }
   ]
 }

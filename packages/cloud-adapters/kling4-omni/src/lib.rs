@@ -199,6 +199,7 @@ impl Adapter for KlingOmni {
             let operation = serde_json::to_value(&r.r#operation).expect("operation");
             match operation.as_str() {
                 Some("capabilities") => Ok(contracts::capabilities()),
+                Some("probe") if p["kind"] == "operation_form_options" => video::voices::options(h,&r,&p),
                 Some("probe") if p["kind"] == "package_validation" => Ok(
                     json!({"packageValid":true,"connection":"not_checked","authentication":"not_checked","resources":"not_checked","issues":[]}),
                 ),

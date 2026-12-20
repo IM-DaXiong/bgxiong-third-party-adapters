@@ -278,6 +278,7 @@ impl VideoMode {
                 json!({"type": "string", "maxLength": 4096}),
             );
             if !flash {
+                super::voices::declare(map);
                 map.insert("voiceIds".into(), json!({"type": "string", "maxLength": 2048}));
             }
             map.insert(
@@ -412,6 +413,8 @@ fn contract(mode: VideoMode, flash: bool) -> Value {
             })
         })
         .collect();
+    let mut ui = json!({"controls":mode.controls(flash)});
+    if !flash && mode.supports_multimodal_extras() {super::voices::controls(&mut ui);}
     json!({
         "schemaVersion": 2,
         "localId": mode.capability_id(flash),
@@ -428,7 +431,7 @@ fn contract(mode: VideoMode, flash: bool) -> Value {
             "inputSchema": {"id": "input", "digest": input["digest"]},
             "outputSchema": {"id": "output", "digest": output["digest"]},
             "resumeSchema": {"id": "resume", "digest": resume["digest"]},
-            "uiSchema": {"controls": mode.controls(flash)},
+            "uiSchema": ui,
             "mediaSlots": slots,
             "outputSlots": [{"role": "video", "kind": "video", "minCount": 1, "maxCount": 1}],
             "execution": {

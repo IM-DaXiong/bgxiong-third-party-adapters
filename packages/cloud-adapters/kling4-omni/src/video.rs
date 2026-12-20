@@ -16,6 +16,7 @@ use crate::{
 };
 
 mod modes;
+pub(crate) mod voices;
 mod preview;
 mod repaint;
 
@@ -160,7 +161,7 @@ pub(crate) fn material(
             static_items.push(json!({"type": "element", "id": alias, "element_id": element_id}));
         }
 
-        let voices = parse_named_lines(
+        let mut voices = parse_named_lines(
             input["voiceIds"].as_str(),
             "/voiceIds",
             "voice",
@@ -170,6 +171,12 @@ pub(crate) fn material(
             "可灵音色 ID 格式无效",
             &mut seen_ids,
         )?;
+        for (alias,id) in voices::selected(input)? {
+            if flash || voices.len() >= MAX_VOICES || !seen_ids.insert(alias.clone()) {
+                return Err(("/voiceIds","音色引用需使用不同别名且总数最多三个"));
+            }
+            voices.push((alias,id));
+        }
         let voice_count = voices.len();
         for (alias, voice_id) in voices {
             static_items.push(json!({"type": "voice", "id": alias, "voice_id": voice_id}));
@@ -257,6 +264,7 @@ pub(crate) fn submit(h: &mut dyn Host, r: &Invocation, p: &Value) -> Result<Valu
         if p["capabilityKey"] == "video.edit" {
             repaint::bind(h, p, &mut mat)?;
         }
+        voices::verify(h,r,p)?;
         let auth = authorization(h, p)?;
         let external_id = digest(r.r#request_id.as_bytes());
         let options = json!({

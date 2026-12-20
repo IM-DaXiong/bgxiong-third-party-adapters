@@ -192,6 +192,12 @@ impl Host for Fixture {
                     } else {
                         buffered(json!({"code": 0, "data": {"id": "task-71", "status": "submitted"}}))
                     }
+                } else if plan["url"].as_str().is_some_and(|u| u.contains("/v1/general/")) {
+                    assert_eq!(plan["method"],"GET");
+                    assert_eq!(args["credential"],"managed-test-key");
+                    let custom = plan["url"].as_str().unwrap().contains("custom-voices");
+                    let id = if custom {"123"} else {"456"};
+                    buffered(json!({"code":0,"data":[{"task_result":{"voices":[{"voice_id":id,"voice_name":"角色"}]}}]}))
                 } else if plan["url"] == format!("{API}/v1/videos/avatar/image2video/av-1") {
                     buffered(json!({"code":0,"data":{"task_id":"av-1","task_status":"succeed",
                         "final_unit_deduction":"1.5",
@@ -728,4 +734,28 @@ fn download_hosts_match_the_installation_without_expanding_credential_scope() {
             assert!(!is_allowed_download_url(&url));
         }
     }
+}
+
+#[test]
+fn bound_voices_list_and_submit_use_ids_not_display_names() {
+    let mut host = Fixture::default();
+    let mut p = video_payload("kling4-video-omni","kling-4.0",json!({
+        "inputMode":"reference_to_video","prompt":"@voice_1 和 @voice_3 对话",
+        "useVoice1":true,"voiceChoice1":"自定义 · 角色 · 123",
+        "useVoice3":true,"voiceChoice3":"预置 · 角色 · 456"
+    }),json!([]));
+    let options = video::voices::options(&mut host,&invocation("probe",&p),&p).unwrap();
+    assert_eq!(options["fields"].as_array().unwrap().len(),3);
+    assert_eq!(options["fields"][0]["choices"].as_array().unwrap().len(),2);
+    video::submit(&mut host,&invocation("submit",&p),&p).unwrap();
+    let sent=&host.posted.unwrap()["contents"];
+    assert_eq!(sent[1],json!({"type":"voice","id":"voice_1","voice_id":"123"}));
+    assert_eq!(sent[2],json!({"type":"voice","id":"voice_3","voice_id":"456"}));
+    p["input"]["voiceChoice3"]=json!("预置 · 角色 · unknown");
+    p["preparation"]["material"]=video::material(&p,&p["input"]).unwrap();
+    let mut stale=Fixture::default();
+    assert!(video::submit(&mut stale,&invocation("submit",&p),&p).is_err());
+    assert!(stale.posted.is_none());
+    p["input"]["voiceIds"]=json!("voice_1=duplicate");
+    assert!(video::material(&p,&p["input"]).is_err());
 }

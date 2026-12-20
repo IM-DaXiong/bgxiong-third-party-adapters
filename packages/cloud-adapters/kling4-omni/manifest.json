@@ -1,5 +1,5 @@
 {
-  "artifactSha256": "7701c5cc6acfe781237c0fce6d10fbe24ae5ecf7c5d6224e9c024ab4e34e0f74",
+  "artifactSha256": "d7f3657e948aadfbcc99aa83750d0fcc2044895a3e71b1361ec9756dffce889b",
   "displayName": "可灵",
   "entry": "adapter.wasm",
   "language": "rust",
@@ -57,11 +57,12 @@
     "stateBytes": 0
   },
   "requiredFeatures": [
+    "operation-form-options-v1",
     "video-speech-v1",
     "operation-preflight-v1",
     "submission-rejection-v1",
     "operation-input-preflight-v2"
   ],
   "schemaVersion": 2,
-  "version": "1.2.4"
+  "version": "1.2.5"
 }
