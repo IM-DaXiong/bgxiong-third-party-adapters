@@ -31,5 +31,6 @@
       "targetZipBytes": 223407,
       "targetZipSha256": "615d23536fcad36d007eaf33bb197f23f27902143fa4baaf133019bbb7d067b2"
     }
-  ]
+  ],
+  "sourceLock": "release/evidence/20261211-seed-audio-source-lock.json"
 }
