@@ -1,5 +1,6 @@
 {
   "schemaVersion": 1,
+  "suspendNewInstall": ["local.tts.breeze"],
   "packages": [
     {
       "pluginId": "local.bgx.seedream-55-image",

@@ -208,7 +208,11 @@ def validated_packages(args, zip_directory=None):
     music_lock = packer.managed_music_packages(ROOT)
     archive_root = archive_checkout(ROOT)
     eligible = read(ROOT/'release/online-releases.json')
-    fields(eligible, 'schemaVersion packages')
+    fields(eligible, 'schemaVersion packages' + (' suspendNewInstall' if 'suspendNewInstall' in eligible else ''))
+    suspended = eligible.get('suspendNewInstall', [])
+    if (not isinstance(suspended, list) or not all(isinstance(p, str) for p in suspended)
+            or len(set(suspended)) != len(suspended)):
+        raise ValueError('Invalid suspendNewInstall plugin list')
     if eligible['schemaVersion'] != 1 or not isinstance(eligible['packages'], list) or not eligible['packages']:
         raise ValueError('No installation or upgrade eligibility is recorded')
     evidence_by_path = {
@@ -315,6 +319,17 @@ def validated_packages(args, zip_directory=None):
         packages.append({'pluginId':plugin,'version':version,'displayName':manifest['displayName'],
             'newInstall':entry['newInstall'],'hostVersionRange':host,'protocolVersion':2,
             'upgradeFrom':entry['upgradeFrom'],'dependencies':dependencies,'file':name,'bytes':len(data),'sha256':sha256})
+    return apply_install_suspensions(packages, suspended)
+
+
+def apply_install_suspensions(packages, suspended):
+    # Validate historical eligibility first, then narrow distribution for every
+    # host-compatible version. Never change upgrade paths or grant eligibility.
+    if set(suspended) - {row['pluginId'] for row in packages}:
+        raise ValueError('Unknown plugin in suspendNewInstall')
+    for row in packages:
+        if row['pluginId'] in suspended:
+            row['newInstall'] = False
     return sorted(packages, key=lambda p:(p['pluginId'],p['version']))
 
 

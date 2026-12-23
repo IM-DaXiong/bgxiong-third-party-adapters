@@ -15,6 +15,16 @@ spec.loader.exec_module(publisher)
 
 
 class PublisherContractTests(unittest.TestCase):
+    def test_suspension_only_removes_first_install_across_all_compatible_versions(self):
+        rows = [
+            dict(pluginId='a', version='1.0.4', newInstall=True, upgradeFrom=[]),
+            dict(pluginId='a', version='1.0.6', newInstall=True, upgradeFrom=[{'version': '1.0.4'}]),
+            dict(pluginId='b', version='1.0.1', newInstall=True, upgradeFrom=[]),
+            dict(pluginId='c', version='1.0.2', newInstall=False, upgradeFrom=[]),
+        ]
+        expected = [dict(r, newInstall=False) if r['pluginId'] == 'a' else dict(r) for r in rows]
+        self.assertEqual(publisher.apply_install_suspensions(rows, ['a']), expected)
+
     def test_older_host_compatibility_uses_exact_previously_published_zip(self):
         from online_compatibility import retained_files
         import hashlib
@@ -88,6 +98,19 @@ class PublisherContractTests(unittest.TestCase):
                                 )} | {'hostVersionRange': entry['hostVersionRange']}])
                 (root / entry['evidence']).write_text(json.dumps(approval), encoding='utf-8')
                 self.assertEqual(publisher.validated_packages(SimpleNamespace(source_lock=[]), candidate), packages)
+                eligibility = root / 'release/online-releases.json'
+                prior = publisher.validated_packages(SimpleNamespace(source_lock=[]), candidate)
+                self.assertIs(prior[0]['newInstall'], True)
+                for invalid in ('local.test.speech', ['typo'], [None], ['local.test.speech'] * 2):
+                    eligibility.write_text(json.dumps(dict(schemaVersion=1, packages=[entry],
+                                                           suspendNewInstall=invalid)), encoding='utf-8')
+                    with self.assertRaisesRegex(ValueError, 'suspendNewInstall'):
+                        publisher.validated_packages(SimpleNamespace(source_lock=[]), candidate)
+                eligibility.write_text(json.dumps(dict(schemaVersion=1, packages=[entry],
+                                                       suspendNewInstall=['local.test.speech'])), encoding='utf-8')
+                self.assertEqual(publisher.validated_packages(SimpleNamespace(source_lock=[]), candidate),
+                                 [dict(prior[0], newInstall=False)])
+                # Suspension cannot make changed evidence valid.
                 approval['packages'][0]['resourceVersion'] = '1.0.2'
                 (root / entry['evidence']).write_text(json.dumps(approval), encoding='utf-8')
                 with self.assertRaisesRegex(ValueError, 'does not cover this exact ZIP and host'):
