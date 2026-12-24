@@ -808,6 +808,27 @@
       "evidence": "release/evidence/20261219-qwen-21-1.2.0-online.json"
     },
     {
+      "pluginId": "local.bgx.comfy-qwen-image-21-i2i-bf16",
+      "version": "1.2.1",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1125",
+      "upgradeFrom": [
+        {
+          "version": "1.1.0",
+          "manifestSha256": "bad889bf5b90a57a4ff16d4a1f2e82a384c6ee67bca57f7e376e0d4b2de0ddee"
+        },
+        {
+          "version": "1.1.1",
+          "manifestSha256": "79c255c7cf27002d8ccd850f627b30ac29310c1a1c601899e4c79150270c0824"
+        },
+        {
+          "version": "1.2.0",
+          "manifestSha256": "fc8534184330a99ae9b69541a4cf721e555de3188b31efae95ef30625f62588f"
+        }
+      ],
+      "evidence": "release/evidence/20261224-qwen-21-1.2.1-online.json"
+    },
+    {
       "pluginId": "local.bgx.seed-audio-10",
       "version": "1.1.5",
       "newInstall": true,

@@ -28,6 +28,14 @@
       "bytes": 215578,
       "sha256": "742507bcc820c924cf57b825e8d700d854107c82b9237c37c5677fe0926a6e64"
     },
+    "local.bgx.comfy-qwen-image-21-i2i-bf16-1.2.0.zip": {
+      "sha256": "e971640a002088deaefcf8928be4041123b9d757805fa4ce969b36dcf5870449",
+      "bytes": 230901
+    },
+    "local.bgx.comfy-qwen-image-21-i2i-bf16-1.2.1.zip": {
+      "sha256": "5f8d83ae0b92ccb6c095d85bda9c6c2395934ce256d57e00c8c33b38fea7fbd6",
+      "bytes": 234503
+    },
     "local.bgx.dashscope-media-1.2.3.zip": {
       "bytes": 257420,
       "sha256": "b86c210054115e6cf745506ecd7271648ddfe359224ba9629c4bbec2534574b0"
