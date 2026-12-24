@@ -95,12 +95,21 @@ fn capabilities() -> Value {
     text_fields["properties"].as_object_mut().unwrap().remove("referenceImages");
     text_fields["required"].as_array_mut().unwrap().retain(|v| v != "referenceImages");
     let text_input = schema("input", &text_fields.to_string());
+    let bf16_schema = |original: &Value| {
+        let mut fields: Value = serde_json::from_str(original["schemaJson"].as_str().unwrap()).unwrap();
+        let props = &mut fields["properties"]["advanced"]["properties"];
+        props["cacheDevice"] = json!({"type":"string","enum":["cpu","auto","gpu","off"],"default":"cpu","title":"KV 缓存位置"});
+        props["cacheDtype"] = json!({"type":"string","enum":["default","int8","int4"],"default":"default","title":"KV 缓存精度"});
+        schema("input", &fields.to_string())
+    };
     let output = schema("output", OUTPUT_SCHEMA);
     let config = schema("config", CONFIG_SCHEMA);
     let resume = schema("resume", RESUME_SCHEMA);
     let contract = |local: &str, model: &str, operation: &str, label: &str| {
         let text_only = matches!(operation, TEXT_OPERATION | INT8_TEXT_OPERATION);
         let input = if text_only { &text_input } else { &input };
+        let bf16 = matches!(operation, OPERATION | TEXT_OPERATION);
+        let input = if bf16 { bf16_schema(input) } else { input.clone() };
         let mut result = json!({
             "schemaVersion":2,"localId":local,"capabilityKey":"image.generate","transportSlot":"image","modelIds":[model],
             "configurationSchema":{"id":"config","digest":config["digest"]},
@@ -120,6 +129,12 @@ fn capabilities() -> Value {
                 "outputSlots":[{"role":"artifact","kind":"image","minCount":1,"maxCount":1}]}],
             "schemas":[input,output,config,resume]
         });
+        if bf16 {
+            let controls = result["operations"][0]["uiSchema"]["controls"].as_array_mut().unwrap();
+            for (key, label) in [("cacheDevice","KV 缓存位置"), ("cacheDtype","KV 缓存精度")] {
+                controls.push(json!({"fieldPointer":format!("/advanced/{key}"),"widget":"select","label":label,"description":"","group":"Advanced"}));
+            }
+        }
         if text_only {
             let op = &mut result["operations"][0];
             op["mediaSlots"] = json!([]);
@@ -275,7 +290,8 @@ fn build_graph(input: &Value, int8: bool, mode: Mode) -> Outcome<Value> {
         .get("steps")
         .and_then(Value::as_u64)
         .ok_or_else(|| fail("INVALID_INPUT", "steps must be an integer"))?;
-    if advanced.len() != 1 || !(1..=50).contains(&steps) {
+    if advanced.keys().any(|k| k != "steps" && (int8 || !matches!(k.as_str(), "cacheDevice" | "cacheDtype")))
+        || !(1..=50).contains(&steps) {
         return Err(fail(
             "INVALID_INPUT",
             "advanced must contain steps in 1..50",
@@ -312,6 +328,17 @@ fn build_graph(input: &Value, int8: bool, mode: Mode) -> Outcome<Value> {
         g["459:451"]["inputs"]["unet_name"] = json!("qwen_image_2.1_int8_convrot.safetensors");
         g["459:453"]["inputs"]["clip_name"] = json!("qwen3vl_8b_int8_convrot.safetensors");
     } else {
+        for (field, key, options) in [
+            ("cacheDevice", "device", &["cpu", "auto", "gpu", "off"][..]),
+            ("cacheDtype", "dtype", &["default", "int8", "int4"][..]),
+        ] {
+            let value = match advanced.get(field) {
+                None => options[0],
+                Some(v) => v.as_str().filter(|s| options.contains(s))
+                    .ok_or_else(|| fail("INVALID_INPUT", "Invalid Qwen KV cache option"))?,
+            };
+            g["459:469"]["inputs"][key] = json!(value);
+        }
         g["459:451"]["inputs"]["unet_name"] = json!("qwen_image_2.1_bf16.safetensors");
         g["459:453"]["inputs"]["clip_name"] = json!("qwen3vl_8b_bf16.safetensors");
     }
@@ -642,6 +669,31 @@ fn download(
         json!({"kind":"media","role":"artifact","media":{"id":stat["id"],"kind":stat["kind"],"handle":handle,"mime":stat["mime"],"fileName":stat["fileName"],"byteLength":stat["byteLength"]}}),
     )
 }
+// /free applies to the whole instance. Never interrupt work or call it on a remote origin.
+// ComfyUI consumes the flags between prompts. An accepted request is not proof of reclamation.
+fn release_idle(h: &mut dyn Host, origin: &str, budget: u64) -> &'static str {
+    let Some(authority) = origin.strip_prefix("http://").or_else(|| origin.strip_prefix("https://")) else {
+        return "skipped";
+    };
+    let (host, port) = authority.split_once(':').unwrap_or((authority, "80"));
+    if !matches!(host, "127.0.0.1" | "localhost") || port.parse::<u16>().is_err() || budget < 5000 {
+        return "skipped";
+    }
+    let Ok(info) = get_json(h, format!("{origin}/prompt"), 1500) else { return "unknown" };
+    match info["exec_info"]["queue_remaining"].as_u64() {
+        Some(0) => (),
+        Some(_) => return "busy",
+        None => return "unknown",
+    }
+    let result = http(h, "POST", format!("{origin}/free"),
+        Some(&json!({"unload_models":true,"free_memory":true})),
+        json!({"kind":"buffer","maxBytes":4096}), 1500);
+    match result {
+        Ok(r) if number(&r, "status").ok() == Some(200) => "requested",
+        _ => "unavailable",
+    }
+}
+
 fn query(h: &mut dyn Host, request: &Invocation, p: &Value) -> Outcome<Value> {
     if !matches!(text(p, "operationId")?, OPERATION | INT8_OPERATION | TEXT_OPERATION | INT8_TEXT_OPERATION) {
         return Err(fail("INVALID_INPUT", "Unknown operation"));
@@ -693,13 +745,17 @@ fn query(h: &mut dyn Host, request: &Invocation, p: &Value) -> Outcome<Value> {
                 });
             }
             let media = download(h, &base, &images[0], budget)?;
+            let mut details = json!({"promptId":id,"outputNode":OUTPUT_NODE});
+            if matches!(p["operationId"].as_str(), Some(OPERATION | TEXT_OPERATION)) {
+                details["memoryRelease"] = json!(release_idle(h, &base, budget));
+            }
             Ok(query_result(
                 "succeeded",
                 vec![media],
                 format!("ComfyUI prompt {id}: success"),
                 token,
                 None,
-                json!({"promptId":id,"outputNode":OUTPUT_NODE}),
+                details,
             ))
         }
         "error" => {
@@ -989,6 +1045,9 @@ mod tests {
 
     struct QueryHost {
         png: Vec<u8>,
+        pending: Value,
+        frees: usize,
+        status: u16,
     }
     impl Host for QueryHost {
         fn call(
@@ -999,7 +1058,17 @@ mod tests {
             let data = match v["method"].as_str().unwrap() {
                 "host-http.execute" => {
                     let url = v["args"]["plan"]["url"].as_str().unwrap();
-                    if url.ends_with("/history/task-1") {
+                    if url.ends_with("/prompt") {
+                        assert_eq!(v["args"]["plan"]["method"], "GET");
+                        json!({"exec_info":{"queue_remaining":self.pending}})
+                    } else if url.ends_with("/free") {
+                        let plan = &v["args"]["plan"];
+                        assert_eq!(plan["method"], "POST");
+                        let body: Vec<u8> = serde_json::from_value(plan["body"]["bytes"].clone()).unwrap();
+                        assert_eq!(serde_json::from_slice::<Value>(&body).unwrap(), json!({"unload_models":true,"free_memory":true}));
+                        self.frees += 1;
+                        return Ok(json!({"status":self.status,"payload":{"bytes":[]}}));
+                    } else if url.ends_with("/history/task-1") {
                         json!({"task-1":{"status":{"status_str":"success","completed":true},"outputs":{"461":{"images":[{"filename":"out.png","subfolder":"","type":"output"}]}}}})
                     } else if url.contains("/view?") {
                         return Ok(json!({"status":200,"payload":{"handle":"media-1"}}));
@@ -1025,7 +1094,7 @@ mod tests {
         png.extend_from_slice(b"IHDR");
         png.extend_from_slice(&1920u32.to_be_bytes());
         png.extend_from_slice(&1088u32.to_be_bytes());
-        let mut h = QueryHost { png };
+        let mut h = QueryHost { png, pending: json!(0), frees: 0, status: 503 };
         let request: Invocation = serde_json::from_value(
             json!({"protocolVersion":2,"operation":"query","profileId":"test",
             "capabilitySlot":"image","requestId":"test","budgetMs":60000,"payloadJson":"{}",
@@ -1039,8 +1108,48 @@ mod tests {
             "configuration": {"endpointBaseUrl":"http://127.0.0.1:8188"}
         });
         let result = query(&mut h, &request, &payload).unwrap_or_else(|e| panic!("{}: {}", e.code, e.message));
+        assert_eq!(h.frees, 1); // Failed cleanup must not discard the image.
         assert_eq!(result["status"], "succeeded");
         assert_eq!(result["outputs"][0]["media"]["fileName"], "out.png");
+    }
+
+    #[test]
+    fn only_idle_local_instances_receive_free() {
+        let mut h = QueryHost { png: vec![], pending: json!(0), frees: 0, status: 200 };
+        for remote in ["http://localhost.example:8188", "http://192.168.1.1", "http://localhost:8188@remote"] {
+            assert_eq!(release_idle(&mut h, remote, 60000), "skipped");
+        }
+        for (remaining, status) in [(json!(1),"busy"), (Value::Null,"unknown"), (json!("0"),"unknown"), (json!(0),"requested")] {
+            h.pending = remaining;
+            assert_eq!(release_idle(&mut h, "http://localhost:8188", 60000), status);
+        }
+        assert_eq!(h.frees, 1);
+    }
+
+    #[test]
+    fn cache_choices_preserve_weights_and_int8_defaults() {
+        for mode in [Mode::Text, Mode::Edit] {
+            let mut v = input();
+            if matches!(mode, Mode::Text) { v.as_object_mut().unwrap().remove("referenceImages"); }
+            for int8 in [true, false] {
+                let g = build_graph(&v, int8, mode).ok().unwrap();
+                assert_eq!(g["459:469"]["inputs"]["device"], if int8 { "auto" } else { "cpu" });
+                assert_eq!(g["459:469"]["inputs"]["dtype"], "default");
+                assert_eq!(g[SEED_NODE]["inputs"]["model"], json!(["459:469",0]));
+            }
+            for device in ["cpu","auto","gpu","off"] {
+                for dtype in ["default","int8","int4"] {
+                    v["advanced"] = json!({"steps":25,"cacheDevice":device,"cacheDtype":dtype});
+                    let g = build_graph(&v, false, mode).ok().unwrap();
+                    assert_eq!(g["459:469"]["inputs"]["device"], device);
+                    assert_eq!(g["459:469"]["inputs"]["dtype"], dtype);
+                    assert!(g["459:451"]["inputs"]["unet_name"].as_str().unwrap().contains("bf16"));
+                    assert!(build_graph(&v, true, mode).is_err());
+                }
+            }
+            v["advanced"]["cacheDevice"] = json!("bad");
+            assert!(build_graph(&v, false, mode).is_err());
+        }
     }
 
     #[test]
