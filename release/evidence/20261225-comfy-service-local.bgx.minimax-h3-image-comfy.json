@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "kind": "isolatedHostPackageInstall",
+  "hostVersion": "0.6.1228",
+  "pluginId": "local.bgx.minimax-h3-image-comfy",
+  "version": "1.0.7",
+  "targetZipBytes": 223806,
+  "targetZipSha256": "28b48422d5a25ebd703d4caadc7e638d1000fa23182d13e0383f8313a8719a77",
+  "newInstallQualified": true,
+  "exitCode": 0,
+  "test": "real_online_first_install",
+  "testBinarySha256": "e1d869de88e167581549cecf3feb82cd1dc810dd228b564ea579d78d79b3aec7",
+  "firstInstallLogSha256": "d0c9a548e80a8c62c303cfdfb2bad3bf493a4df2d4cc03560f58b29236c625db",
+  "guestTests": "9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out",
+  "scope": "Fresh installation only. Remove the previous installation before installing. No in-place migration or GPU inference qualified.",
+  "alternateHostLogSha256": "495b3b88400e1cdc3bf1bc79f3fab6d24a7827af21edaa9f305e090b26a300c2",
+  "serviceConnection": {
+    "isolatedCatalogPort": 8197,
+    "installedCatalogPort": 18188,
+    "singleMatchingNetworkOrigin": true,
+    "oldVersionRemoved": "1.0.6",
+    "freshInstallationVerified": true
+  },
+  "releaseChecks": {
+    "sequence": 95,
+    "receipt": "ac14cba91ec74b888794223225584d46",
+    "installerVersions": 38,
+    "signedPackagesDownloaded": 81,
+    "publicRestoreFiles": 405,
+    "stagedPackages": 43
+  }
+}

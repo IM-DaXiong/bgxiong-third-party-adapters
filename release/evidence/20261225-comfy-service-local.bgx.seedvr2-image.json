@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "kind": "isolatedHostPackageInstall",
+  "hostVersion": "0.6.1228",
+  "pluginId": "local.bgx.seedvr2-image",
+  "version": "1.0.6",
+  "targetZipBytes": 230082,
+  "targetZipSha256": "f18cd18778b763d04437567dc6b00544b5db614c02248d22ed6118614c30acd7",
+  "newInstallQualified": true,
+  "exitCode": 0,
+  "test": "real_online_first_install",
+  "testBinarySha256": "e1d869de88e167581549cecf3feb82cd1dc810dd228b564ea579d78d79b3aec7",
+  "firstInstallLogSha256": "7038cd443cdeb0c169b47fdb4846eecd063fa498f10643559f0292cae4e8cb4b",
+  "guestTests": "4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out",
+  "scope": "Fresh installation only. Remove the previous installation before installing. No in-place migration or GPU inference qualified.",
+  "alternateHostLogSha256": "e4c67823768b0c1a82f94f88ca91a6a26ba01b3fbf8b8081f93593e81ccb56d9",
+  "serviceConnection": {
+    "isolatedCatalogPort": 8197,
+    "installedCatalogPort": 18188,
+    "singleMatchingNetworkOrigin": true,
+    "oldVersionRemoved": "1.0.5",
+    "freshInstallationVerified": true
+  },
+  "releaseChecks": {
+    "sequence": 95,
+    "receipt": "ac14cba91ec74b888794223225584d46",
+    "installerVersions": 38,
+    "signedPackagesDownloaded": 81,
+    "publicRestoreFiles": 405,
+    "stagedPackages": 43
+  }
+}

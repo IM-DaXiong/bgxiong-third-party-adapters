@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "kind": "isolatedHostPackageInstall",
+  "hostVersion": "0.6.1228",
+  "pluginId": "local.independent.comfy-h3-continuum",
+  "version": "1.0.6",
+  "targetZipBytes": 238816,
+  "targetZipSha256": "9fd51c6431b98c9b9628679ed137bca92dc54a3ca80bac7a5dc8d8ece3c1f2ef",
+  "newInstallQualified": true,
+  "exitCode": 0,
+  "test": "real_online_first_install",
+  "testBinarySha256": "e1d869de88e167581549cecf3feb82cd1dc810dd228b564ea579d78d79b3aec7",
+  "firstInstallLogSha256": "1de6cf499332885279d819290ddcebbea2c0bb1c51a2e7448a6e216703021e15",
+  "guestTests": "6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out",
+  "scope": "Fresh installation only. Remove the previous installation before installing. No in-place migration or GPU inference qualified.",
+  "alternateHostLogSha256": "5d95e46545526166365bdad6552726661e532fc571b0491e9bfebf72f90eed6b",
+  "serviceConnection": {
+    "isolatedCatalogPort": 8197,
+    "installedCatalogPort": 18188,
+    "singleMatchingNetworkOrigin": true,
+    "oldVersionRemoved": "1.0.5",
+    "freshInstallationVerified": true
+  },
+  "releaseChecks": {
+    "sequence": 95,
+    "receipt": "ac14cba91ec74b888794223225584d46",
+    "installerVersions": 38,
+    "signedPackagesDownloaded": 81,
+    "publicRestoreFiles": 405,
+    "stagedPackages": 43
+  }
+}

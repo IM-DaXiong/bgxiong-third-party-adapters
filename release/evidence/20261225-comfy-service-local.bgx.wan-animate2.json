@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "kind": "isolatedHostPackageInstall",
+  "hostVersion": "0.6.1228",
+  "pluginId": "local.bgx.wan-animate2",
+  "version": "0.1.6",
+  "targetZipBytes": 222084,
+  "targetZipSha256": "c1c4a4f1c66fc54eb0d1cfef2eb9b4dbb51b2c94ee72cc2855cffeca30192757",
+  "newInstallQualified": true,
+  "exitCode": 0,
+  "test": "real_online_first_install",
+  "testBinarySha256": "e1d869de88e167581549cecf3feb82cd1dc810dd228b564ea579d78d79b3aec7",
+  "firstInstallLogSha256": "9c73cef002ccb18e1f18754c1f9aa677586dba66b2fbb52d16d402f3f52213fb",
+  "guestTests": "8 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out",
+  "scope": "Fresh installation only. Remove the previous installation before installing. No in-place migration or GPU inference qualified.",
+  "alternateHostLogSha256": "db7b1f7a56d917b8e66362d64e409e1eb402f123b5d2ec3c0eb343d3265b4839",
+  "serviceConnection": {
+    "isolatedCatalogPort": 8197,
+    "installedCatalogPort": 18188,
+    "singleMatchingNetworkOrigin": true,
+    "oldVersionRemoved": "0.1.5",
+    "freshInstallationVerified": true
+  },
+  "releaseChecks": {
+    "sequence": 95,
+    "receipt": "ac14cba91ec74b888794223225584d46",
+    "installerVersions": 38,
+    "signedPackagesDownloaded": 81,
+    "publicRestoreFiles": 405,
+    "stagedPackages": 43
+  }
+}

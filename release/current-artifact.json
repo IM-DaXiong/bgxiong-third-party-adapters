@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "lockSha256": "3d1bd006de0b17cd7a554cdbe5410856c2d218d52da9ea1a94c2be6fb741a804",
-  "archiveSha256": "a6cb3eadd87f92cefe4e7453c37501a75e5487c1de9b6b348e0adb7356bfdf34",
-  "archiveBytes": 12530459,
+  "lockSha256": "f58e4613f3c49dca94c7008d535dac57420e7d16e568a58c0711b0deda64bca9",
+  "archiveSha256": "c8f64ad77b874a70ef6d45bf0560deb7d2b09bdc0054f115643be38ddc83bb8c",
+  "archiveBytes": 12563575,
   "fileCount": 405,
   "files": 405,
-  "downloadUrl": "https://github.com/IM-DaXiong/bgxiong-third-party-adapters/releases/download/release-inputs-3d1bd006de0b/third-party-frozen-resources-3d1bd006de0b.zip"
+  "downloadUrl": "https://github.com/IM-DaXiong/bgxiong-third-party-adapters/releases/download/release-inputs-f58e4613f3c4/third-party-frozen-resources-f58e4613f3c4.zip"
 }

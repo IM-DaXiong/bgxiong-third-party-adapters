@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "kind": "isolatedHostPackageInstall",
+  "hostVersion": "0.6.1228",
+  "pluginId": "local.bgx.wan22-s2v",
+  "version": "0.1.10",
+  "targetZipBytes": 231086,
+  "targetZipSha256": "7f3a0f66ac678ffd3c0d49c6d764098ddf63c30b227cbc1e1140b18f4d4148d6",
+  "newInstallQualified": true,
+  "exitCode": 0,
+  "test": "real_online_first_install",
+  "testBinarySha256": "e1d869de88e167581549cecf3feb82cd1dc810dd228b564ea579d78d79b3aec7",
+  "firstInstallLogSha256": "806f616f265a781ac6c89f519b4fed8635eb73e56987d0004fdf4cb4f0aa7b9f",
+  "guestTests": "5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out",
+  "scope": "Fresh installation only. Remove the previous installation before installing. No in-place migration or GPU inference qualified.",
+  "alternateHostLogSha256": "f8f587c0cb8165cea0492fa34046e5eae6e08a665b22992cdd48e4c4d8d0845c",
+  "serviceConnection": {
+    "isolatedCatalogPort": 8197,
+    "installedCatalogPort": 18188,
+    "singleMatchingNetworkOrigin": true,
+    "oldVersionRemoved": "0.1.9",
+    "freshInstallationVerified": true
+  },
+  "releaseChecks": {
+    "sequence": 95,
+    "receipt": "ac14cba91ec74b888794223225584d46",
+    "installerVersions": 38,
+    "signedPackagesDownloaded": 81,
+    "publicRestoreFiles": 405,
+    "stagedPackages": 43
+  }
+}

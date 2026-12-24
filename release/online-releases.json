@@ -1,6 +1,8 @@
 {
   "schemaVersion": 1,
-  "suspendNewInstall": ["local.tts.breeze"],
+  "suspendNewInstall": [
+    "local.tts.breeze"
+  ],
   "packages": [
     {
       "pluginId": "local.bgx.seedream-55-image",
@@ -1441,6 +1443,78 @@
         }
       ],
       "evidence": "release/evidence/20261220-1222-images.json"
+    },
+    {
+      "pluginId": "local.bgx.wan-animate2",
+      "version": "0.1.6",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1228",
+      "upgradeFrom": [],
+      "evidence": "release/evidence/20261225-comfy-service-local.bgx.wan-animate2.json"
+    },
+    {
+      "pluginId": "local.independent.comfy-h3-continuum",
+      "version": "1.0.6",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1228",
+      "upgradeFrom": [],
+      "evidence": "release/evidence/20261225-comfy-service-local.independent.comfy-h3-continuum.json"
+    },
+    {
+      "pluginId": "local.bgx.wan22-s2v",
+      "version": "0.1.10",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1228",
+      "upgradeFrom": [],
+      "evidence": "release/evidence/20261225-comfy-service-local.bgx.wan22-s2v.json"
+    },
+    {
+      "pluginId": "local.bgx.minimax-h3-image-comfy",
+      "version": "1.0.7",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1228",
+      "upgradeFrom": [],
+      "evidence": "release/evidence/20261225-comfy-service-local.bgx.minimax-h3-image-comfy.json"
+    },
+    {
+      "pluginId": "local.bgx.ltx23",
+      "version": "0.1.6",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1228",
+      "upgradeFrom": [],
+      "evidence": "release/evidence/20261225-comfy-service-local.bgx.ltx23.json"
+    },
+    {
+      "pluginId": "local.bgx.seedvr2-image",
+      "version": "1.0.6",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1228",
+      "upgradeFrom": [],
+      "evidence": "release/evidence/20261225-comfy-service-local.bgx.seedvr2-image.json"
+    },
+    {
+      "pluginId": "local.bgx.minimax-h3-speech",
+      "version": "0.1.6",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1228",
+      "upgradeFrom": [],
+      "evidence": "release/evidence/20261225-comfy-service-local.bgx.minimax-h3-speech.json"
+    },
+    {
+      "pluginId": "local.bgx.minimax-h3-image-comfy-int8",
+      "version": "1.0.2",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1228",
+      "upgradeFrom": [],
+      "evidence": "release/evidence/20261225-comfy-service-local.bgx.minimax-h3-image-comfy-int8.json"
+    },
+    {
+      "pluginId": "local.bgx.comfy-qwen-image-21-i2i-bf16",
+      "version": "1.2.2",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1228",
+      "upgradeFrom": [],
+      "evidence": "release/evidence/20261225-comfy-service-local.bgx.comfy-qwen-image-21-i2i-bf16.json"
     }
   ]
 }

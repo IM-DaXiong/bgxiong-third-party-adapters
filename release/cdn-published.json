@@ -36,6 +36,10 @@
       "sha256": "5f8d83ae0b92ccb6c095d85bda9c6c2395934ce256d57e00c8c33b38fea7fbd6",
       "bytes": 234503
     },
+    "local.bgx.comfy-qwen-image-21-i2i-bf16-1.2.2.zip": {
+      "bytes": 234322,
+      "sha256": "a9ae39fdb21e9621aaed047394ffd34e743628904697a48206ae6c553a916bcb"
+    },
     "local.bgx.dashscope-media-1.2.3.zip": {
       "bytes": 257420,
       "sha256": "b86c210054115e6cf745506ecd7271648ddfe359224ba9629c4bbec2534574b0"
@@ -96,6 +100,14 @@
       "bytes": 224178,
       "sha256": "50c1bfb7aa12d5c04d3b2af7a8bb7cac52d1772a5391f31f8c4716576680b548"
     },
+    "local.bgx.ltx23-0.1.5.zip": {
+      "sha256": "ba91062ddf6c24193eb9aa5213922567f20807c014662d3c184eb9193c000c31",
+      "bytes": 220338
+    },
+    "local.bgx.ltx23-0.1.6.zip": {
+      "bytes": 223873,
+      "sha256": "5d7d20b05daba2712f98bc45e4631eafd91469844c02b7f5c10f0964ff2ca70d"
+    },
     "local.bgx.ltx25-0.1.0.zip": {
       "bytes": 226639,
       "sha256": "8154bc7172936a973acbbe75b37e734bb9dfae29332bb6349baaef8b40b22161"
@@ -125,16 +137,24 @@
       "sha256": "95bcca4f3cd6984bc28fd2130f50698a999cb62d7b891745a6c8b15df71deb42"
     },
     "local.bgx.minimax-h3-image-comfy-1.0.6.zip": {
-      "bytes": 220199,
-      "sha256": "f3db00ca26f4e8b9e1066f3cd615835cc67ffae59f1726c9912a69603cbfb8f4"
+      "sha256": "f3db00ca26f4e8b9e1066f3cd615835cc67ffae59f1726c9912a69603cbfb8f4",
+      "bytes": 220199
+    },
+    "local.bgx.minimax-h3-image-comfy-1.0.7.zip": {
+      "bytes": 223806,
+      "sha256": "28b48422d5a25ebd703d4caadc7e638d1000fa23182d13e0383f8313a8719a77"
     },
     "local.bgx.minimax-h3-image-comfy-int8-1.0.0.zip": {
       "bytes": 220325,
       "sha256": "7643e275b750b261749d26f52794e30beddac0ab5e2f2e1b87600421ef9a42b2"
     },
     "local.bgx.minimax-h3-image-comfy-int8-1.0.1.zip": {
-      "bytes": 220188,
-      "sha256": "8affea73dbd1283d35f1c6bd02164a21b5e182fc3482866e794e5e3a1dc3be70"
+      "sha256": "8affea73dbd1283d35f1c6bd02164a21b5e182fc3482866e794e5e3a1dc3be70",
+      "bytes": 220188
+    },
+    "local.bgx.minimax-h3-image-comfy-int8-1.0.2.zip": {
+      "bytes": 223672,
+      "sha256": "164feeada748b6de328b1d24f464e0343a99927e310422add678902a066301cc"
     },
     "local.bgx.minimax-h3-speech-0.1.0.zip": {
       "bytes": 212903,
@@ -151,6 +171,14 @@
     "local.bgx.minimax-h3-speech-0.1.4.zip": {
       "bytes": 214487,
       "sha256": "99f177b8121bc8f862eb9a85c9fde6ff47512e471d7a9fa37b296523d62348cf"
+    },
+    "local.bgx.minimax-h3-speech-0.1.5.zip": {
+      "sha256": "5ff06bea4634fd254818b1f72355c0373481c30ffa74127ad1f251a8200ac2fb",
+      "bytes": 215316
+    },
+    "local.bgx.minimax-h3-speech-0.1.6.zip": {
+      "bytes": 214332,
+      "sha256": "031fea9ef28851ec50b8afd5bafda92392cd80d966bfccdb67fdd4991dc59f35"
     },
     "local.bgx.minimax-m3-1.0.3.zip": {
       "bytes": 198051,
@@ -264,6 +292,14 @@
       "bytes": 231508,
       "sha256": "d275424070d1e27a944469090406f0454f00f37d45e00a603bb68d7f572e9a59"
     },
+    "local.bgx.seedvr2-image-1.0.5.zip": {
+      "sha256": "a8df51ee29d18fe75392540e84deabe55ad4bdcef8b61412507c9daa0109d7ee",
+      "bytes": 223144
+    },
+    "local.bgx.seedvr2-image-1.0.6.zip": {
+      "bytes": 230082,
+      "sha256": "f18cd18778b763d04437567dc6b00544b5db614c02248d22ed6118614c30acd7"
+    },
     "local.bgx.text-relay-0.1.1.zip": {
       "bytes": 198923,
       "sha256": "d68a20f36176774564eade5143933474187de76ea9d408cf227e67624a9f7f1f"
@@ -280,6 +316,14 @@
       "bytes": 222021,
       "sha256": "2308d4293688d6a6e8e4db5db1b21db7e37eb42278393bbe477c8ab8b473527b"
     },
+    "local.bgx.wan-animate2-0.1.5.zip": {
+      "sha256": "26f56971016db48ebaa763167ba75d87358ee27bd9ec5b623a01af627646524b",
+      "bytes": 213890
+    },
+    "local.bgx.wan-animate2-0.1.6.zip": {
+      "bytes": 222084,
+      "sha256": "c1c4a4f1c66fc54eb0d1cfef2eb9b4dbb51b2c94ee72cc2855cffeca30192757"
+    },
     "local.bgx.wan22-animate-0.2.13.zip": {
       "bytes": 318902,
       "sha256": "03f84834c5eee77ea3c335df5cfb5c66b8f7c80e13048f32e979601f21904d2f"
@@ -287,6 +331,10 @@
     "local.bgx.wan22-animate-0.2.14.zip": {
       "bytes": 316721,
       "sha256": "61e51686c5d00a92d609eeaa8dae20b4cf89a5298d3daa40a6377826d3c69f15"
+    },
+    "local.bgx.wan22-s2v-0.1.10.zip": {
+      "bytes": 231086,
+      "sha256": "7f3a0f66ac678ffd3c0d49c6d764098ddf63c30b227cbc1e1140b18f4d4148d6"
     },
     "local.bgx.wan22-s2v-0.1.5.zip": {
       "bytes": 215353,
@@ -300,6 +348,10 @@
       "bytes": 229820,
       "sha256": "9b9edb562cde596c5ac024efb898efbb27fe8d688c6b766af8e80a25b0f8906b"
     },
+    "local.bgx.wan22-s2v-0.1.9.zip": {
+      "sha256": "58ddae54b2ffa25fd03ccdd12cf16f9e23593fc9d35ea94e67c2d344fbd17cde",
+      "bytes": 223403
+    },
     "local.independent.comfy-h3-continuum-1.0.3.zip": {
       "bytes": 237280,
       "sha256": "24c87e697f8e9404ae617a069c626c81d6b3d3b5cc9081fece687a9e20ab3508"
@@ -307,6 +359,14 @@
     "local.independent.comfy-h3-continuum-1.0.4.zip": {
       "bytes": 234764,
       "sha256": "f1a28636cf9298a214bd2fcf070195d73e8454862ecab410f0770f2b0ea7112f"
+    },
+    "local.independent.comfy-h3-continuum-1.0.5.zip": {
+      "sha256": "e02d338920ded6714bfa607c3d9dc9987e70b21e63c5a116281cb309b447e6ed",
+      "bytes": 237988
+    },
+    "local.independent.comfy-h3-continuum-1.0.6.zip": {
+      "bytes": 238816,
+      "sha256": "9fd51c6431b98c9b9628679ed137bca92dc54a3ca80bac7a5dc8d8ece3c1f2ef"
     },
     "local.thirdparty.comfy-panorama-image-1.24.3.zip": {
       "bytes": 2899596,
