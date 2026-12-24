@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
   "packageId": "local.tts.breeze",
-  "version": "1.0.6",
+  "version": "1.0.8",
   "displayName": "Breeze-TTS-2",
   "adapter": {
     "path": "adapter/adapter.wasm",
-    "sha256": "312269e79f1dfad4cc1ce83e2482c63e36edc90c46b34dcca90e361627a2e8e3"
+    "sha256": "81e558773642c32a1933184fc81582662ed436a51d8b7aa51c7d9714fd2a1a08"
   },
   "runtimes": [
     {
@@ -15,7 +15,7 @@
       "arch": "x86_64",
       "code": {
         "path": "companion/files.json",
-        "sha256": "044344ae76b683d4347d0322e383de6a992bd2d06010d8a00f43cfea26ed46e1"
+        "sha256": "c1b007531d6b0e40beb53075d0e34fc6a3c8f6e8abd92da5146ef7cf855eb206"
       },
       "executable": {
         "source": "code",

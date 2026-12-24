@@ -3,7 +3,7 @@ members = ["."]
 
 [package]
 name = "bgx-breeze-speech"
-version = "1.0.6"
+version = "1.0.8"
 edition = "2021"
 publish = false
 

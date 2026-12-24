@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "pluginId": "local.tts.breeze",
-  "pluginVersion": "1.0.6",
+  "pluginVersion": "1.0.8",
   "capabilityContracts": [
     {
       "schemaVersion": 2,

@@ -12,7 +12,7 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from companion.model_resources import load_components, stage_checkpoint, unique_blobs, verify_checkpoint
-from prepare_models import prepare, transfer
+from prepare_models import prepare
 sys.path.insert(0, str(ROOT / "companion"))
 from runtime_models import RuntimeModels
 
@@ -79,27 +79,13 @@ class ModelResources(unittest.TestCase):
             self.assertEqual((model_root / "second/config.json").read_bytes(), b"{}")
             self.assertEqual((offline_root / "first/config.json").read_bytes(), b"{}")
 
-    def test_resume_requires_matching_range_and_restarts_for_full_response(self):
-        cases = [(206, "bytes 2-3/4", b"cd", b"abcd"),
-                 (200, None, b"abcd", b"abcd"),
-                 (206, "bytes 1-3/4", b"bcd", None)]
-        for status, content_range, payload, expected in cases:
-            with self.subTest(status=status, content_range=content_range), tempfile.TemporaryDirectory() as directory:
-                part = Path(directory) / "download.part"
-                part.write_bytes(b"ab")
-                with patch("prepare_models.requests.get") as get:
-                    response = get.return_value.__enter__.return_value
-                    response.status_code = status
-                    response.headers = {"Content-Range": content_range} if content_range else {}
-                    response.iter_content.return_value = iter([payload])
-                    if expected is None:
-                        with self.assertRaisesRegex(ValueError, "unexpected byte range"):
-                            transfer("https://example.invalid/model", part, 4)
-                        self.assertEqual(part.read_bytes(), b"ab")
-                    else:
-                        transfer("https://example.invalid/model", part, 4)
-                        self.assertEqual(part.read_bytes(), expected)
-                    self.assertEqual(get.call_args.kwargs["headers"]["Range"], "bytes=2-3")
+    def test_missing_blob_fails_without_network(self):
+        pending = resource("second", "model.safetensors", b"unavailable")
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            components = [{"id": "second", "revision": "revision", "files": [pending]}]
+            with self.assertRaisesRegex(ValueError, "Local model blobs missing"):
+                prepare(root, components, plan=False, workers=1)
 
     def test_repeat_install_reuses_content_and_repairs_missing_snapshot_file(self):
         weight = b"locked-weights"
@@ -113,15 +99,13 @@ class ModelResources(unittest.TestCase):
             known.parent.mkdir(parents=True)
             known.write_bytes(weight)
             recovered = root / "second" / "revision" / "model.safetensors"
-            with patch("prepare_models.download_blob") as download:
+            prepare(root, collections, plan=False, workers=1)
+            self.assertTrue(known.samefile(recovered))
+            with patch("prepare_models.os.link", side_effect=AssertionError("Verified snapshot was restaged")):
                 prepare(root, collections, plan=False, workers=1)
-                self.assertTrue(known.samefile(recovered))
-                with patch("prepare_models.os.link", side_effect=AssertionError("Verified snapshot was restaged")):
-                    prepare(root, collections, plan=False, workers=1)
-                recovered.unlink()
-                prepare(root, collections, plan=False, workers=1)
-                self.assertTrue(known.samefile(recovered))
-                download.assert_not_called()
+            recovered.unlink()
+            prepare(root, collections, plan=False, workers=1)
+            self.assertTrue(known.samefile(recovered))
 
     def test_insufficient_space_preserves_ready_models_and_partial_bytes(self):
         weight = b"locked-weights"
@@ -138,11 +122,9 @@ class ModelResources(unittest.TestCase):
                 {"id": "first", "revision": "revision", "files": [resource("first", ready.name, weight)]},
                 {"id": "second", "revision": "revision", "files": [pending]},
             ]
-            with patch("prepare_models.shutil.disk_usage", return_value=SimpleNamespace(free=0)), \
-                 patch("prepare_models.download_blob") as download:
+            with patch("prepare_models.shutil.disk_usage", return_value=SimpleNamespace(free=0)):
                 with self.assertRaisesRegex(ValueError, "Insufficient space"):
                     prepare(root, components, plan=False, workers=1)
-                download.assert_not_called()
             self.assertEqual(ready.read_bytes(), weight)
             self.assertEqual(partial.read_bytes(), b"una")
 

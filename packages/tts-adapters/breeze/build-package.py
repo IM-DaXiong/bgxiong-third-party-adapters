@@ -42,8 +42,12 @@ def main():
                     "--manifest-path", str(SOURCE / "adapter/Cargo.toml"), "--target-dir", str(SOURCE / "adapter/target")], check=True)
     wasm = SOURCE / "adapter/target/wasm32-wasip2/release/bgx_breeze_speech.wasm"
     manifest = read(SOURCE / "adapter/manifest.json")
-    if manifest["version"] != "1.0.6" or "submission-resolution-v1" not in manifest["requiredFeatures"]:
-        raise RuntimeError("This producer requires the Breeze 1.0.6 adapter contract")
+    if manifest["version"] != "1.0.8" or "submission-resolution-v1" not in manifest["requiredFeatures"]:
+        raise RuntimeError("This producer requires the Breeze 1.0.8 adapter contract")
+    for name in ("requirements.txt", "requirements.lock.txt"):
+        payload = (SOURCE / "companion" / name).read_bytes()
+        if b"\r" in payload:
+            raise RuntimeError(f"Companion {name} must use LF line endings")
     manifest["artifactSha256"] = sha(wasm)
     write(SOURCE / "adapter/manifest.json", manifest)
     shutil.copyfile(wasm, SOURCE / "adapter/adapter.wasm")
@@ -83,6 +87,7 @@ def main():
     shutil.copyfile(inventory_path, pack / "companion/files.json")
     shutil.copyfile(SOURCE / "provisioning.json", destination / "provisioning.json")
     shutil.copyfile(SOURCE / "installation/prepare-resources.ps1", destination / "prepare-resources.ps1")
+    shutil.copyfile(SOURCE / "install-files.json", destination / "install-files.json")
     shutil.copyfile(REPO / "LICENSE", destination / "LICENSE")
     shutil.copyfile(SOURCE / "README.md", destination / "README.md")
     checked = subprocess.run([str(args.cli.resolve()), "check", "--sdk", str(args.sdk.resolve()),

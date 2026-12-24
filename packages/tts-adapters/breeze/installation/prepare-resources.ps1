@@ -33,22 +33,53 @@ function Write-Json([string]$Path, $Value) {
     New-Item -ItemType Directory -Force -Path (Split-Path -Parent $Path) | Out-Null
     [IO.File]::WriteAllText($Path, (($Value | ConvertTo-Json -Depth 15) + "`n"), [Text.UTF8Encoding]::new($false))
 }
+$installFilesPath = Join-Path $PSScriptRoot 'install-files.json'
+$installFiles = $null
+$installFilesDigest = $null
+if (Test-Path -LiteralPath $installFilesPath -PathType Leaf) {
+    $installFiles = Get-Content -LiteralPath $installFilesPath -Raw -Encoding UTF8 | ConvertFrom-Json
+    $installFilesDigest = Get-BreezeDigest $installFilesPath
+    if ($installFiles.schemaVersion -ne 1 -or $installFiles.pluginId -ne $config.pluginId -or $installFiles.pluginVersion -ne $config.pluginVersion -or $installFiles.resourceVersion -ne $config.version) {
+        throw 'install-files.json identity differs from provisioning'
+    }
+}
+function Get-InstallArtifact([string]$Id) {
+    if (-not $installFiles) { return $null }
+    return @($installFiles.artifacts | Where-Object { $_.id -eq $Id }) | Select-Object -First 1
+}
 # All sources are checked before changing installed resources. No download/cache duplicate.
 foreach ($artifact in $config.artifacts) {
     $source = Resolve-Under $OfflineRoot $artifact.relativePath
-    if (-not (Test-Path -LiteralPath $source -PathType Leaf)) { throw "Resource archive missing: $source" }
-    if ((Get-Item -LiteralPath $source).Length -ne [int64]$artifact.bytes) { throw "Resource size mismatch: $source" }
-    Write-Host "Verifying $($artifact.id)"
-    if ((Get-BreezeDigest $source) -ne $artifact.sha256) { throw "Resource SHA256 mismatch: $source" }
+    $members = Get-InstallArtifact $artifact.id
+    if (Test-Path -LiteralPath $source -PathType Leaf) {
+        if ((Get-Item -LiteralPath $source).Length -ne [int64]$artifact.bytes) { throw "Resource size mismatch: $source" }
+        Write-Host "Verifying $($artifact.id)"
+        if ((Get-BreezeDigest $source) -ne $artifact.sha256) { throw "Resource SHA256 mismatch: $source" }
+    } elseif ($members) {
+        $memberRoot = Resolve-Under $OfflineRoot ('files/' + $artifact.id)
+        if (-not (Test-Path -LiteralPath $memberRoot -PathType Container)) { throw "Resource members missing: $memberRoot" }
+        Write-Host "Verifying $($artifact.id) members"
+        foreach ($member in $members.files) {
+            $memberPath = Resolve-Under $memberRoot $member.path
+            if (-not (Test-Path -LiteralPath $memberPath -PathType Leaf)) { throw "Resource member missing: $memberPath" }
+            if ((Get-Item -LiteralPath $memberPath).Length -ne [int64]$member.bytes) { throw "Resource member size mismatch: $memberPath" }
+            if ((Get-BreezeDigest $memberPath) -ne $member.sha256) { throw "Resource member SHA256 mismatch: $memberPath" }
+        }
+    } else {
+        throw "Resource archive missing: $source"
+    }
     Resolve-Target $artifact.target | Out-Null
 }
 foreach ($artifact in $config.artifacts) {
     $target = Resolve-Target $artifact.target
     $receipt = Join-Path $target ('.resource-' + $artifact.id + '.json')
     $owned = Test-Path -LiteralPath $receipt -PathType Leaf
+    $members = Get-InstallArtifact $artifact.id
     if ($owned) {
         $saved = Get-Content -LiteralPath $receipt -Raw -Encoding UTF8 | ConvertFrom-Json
-        if ($saved.sha256 -ne $artifact.sha256 -or $saved.version -ne $config.version) { throw "Installed resource identity differs: $($artifact.id)" }
+        $archiveOk = $saved.sha256 -eq $artifact.sha256
+        $directoryOk = $installFilesDigest -and $saved.filesManifestSha256 -eq $installFilesDigest
+        if ((-not $archiveOk -and -not $directoryOk) -or $saved.version -ne $config.version) { throw "Installed resource identity differs: $($artifact.id)" }
         $complete = $true
         foreach ($marker in $artifact.requiredFiles) {
             if (-not (Test-Path -LiteralPath (Join-Path $target $marker) -PathType Leaf)) { $complete = $false }
@@ -60,20 +91,37 @@ foreach ($artifact in $config.artifacts) {
     $source = Resolve-Under $OfflineRoot $artifact.relativePath
     $stage = $target + '.preparing.' + [Guid]::NewGuid().ToString('N')
     New-Item -ItemType Directory -Force -Path $stage | Out-Null
-    Write-Host "Extracting $($artifact.id) to $stage"
-    if ($artifact.format -eq 'tar.gz') {
-        & tar.exe -xf $source -C $stage
-        if ($LASTEXITCODE -ne 0) { throw "tar extraction failed: $($artifact.id); incomplete stage=$stage" }
-    } elseif ($artifact.format -eq 'zip') {
-        Add-Type -AssemblyName System.IO.Compression.FileSystem
-        [IO.Compression.ZipFile]::ExtractToDirectory($source, $stage)
-    } else { throw "Unsupported archive format: $($artifact.format)" }
     $payload = $stage
-    if ($artifact.stripRoot) { $payload = Resolve-Under $stage $artifact.stripRoot }
-    foreach ($marker in $artifact.requiredFiles) {
-        if (-not (Test-Path -LiteralPath (Join-Path $payload $marker) -PathType Leaf)) { throw "Resource incomplete: $($artifact.id)/$marker; stage=$stage" }
+    if (Test-Path -LiteralPath $source -PathType Leaf) {
+        Write-Host "Extracting $($artifact.id) to $stage"
+        if ($artifact.format -eq 'tar.gz') {
+            & tar.exe -xf $source -C $stage
+            if ($LASTEXITCODE -ne 0) { throw "tar extraction failed: $($artifact.id); incomplete stage=$stage" }
+        } elseif ($artifact.format -eq 'zip') {
+            Add-Type -AssemblyName System.IO.Compression.FileSystem
+            [IO.Compression.ZipFile]::ExtractToDirectory($source, $stage)
+        } else { throw "Unsupported archive format: $($artifact.format)" }
+        if ($artifact.stripRoot) { $payload = Resolve-Under $stage $artifact.stripRoot }
+        foreach ($marker in $artifact.requiredFiles) {
+            if (-not (Test-Path -LiteralPath (Join-Path $payload $marker) -PathType Leaf)) { throw "Resource incomplete: $($artifact.id)/$marker; stage=$stage" }
+        }
+        Write-Json (Join-Path $payload ('.resource-' + $artifact.id + '.json')) @{sha256=$artifact.sha256; version=$config.version}
+    } elseif ($members) {
+        Write-Host "Copying $($artifact.id) members to $stage"
+        $memberRoot = Resolve-Under $OfflineRoot ('files/' + $artifact.id)
+        foreach ($member in $members.files) {
+            $from = Resolve-Under $memberRoot $member.path
+            $to = Resolve-Under $stage $member.path
+            New-Item -ItemType Directory -Force -Path (Split-Path -Parent $to) | Out-Null
+            Copy-Item -LiteralPath $from -Destination $to -Force
+        }
+        foreach ($marker in $artifact.requiredFiles) {
+            if (-not (Test-Path -LiteralPath (Join-Path $payload $marker) -PathType Leaf)) { throw "Resource incomplete: $($artifact.id)/$marker; stage=$stage" }
+        }
+        Write-Json (Join-Path $payload ('.resource-' + $artifact.id + '.json')) @{filesManifestSha256=$installFilesDigest; sourceVersion=$installFiles.resourceVersion; version=$config.version; installResult='directory'}
+    } else {
+        throw "Resource archive missing: $source"
     }
-    Write-Json (Join-Path $payload ('.resource-' + $artifact.id + '.json')) @{sha256=$artifact.sha256; version=$config.version}
     # Preserve the old owned resource on repair; never erase user/unknown directories.
     if (Test-Path -LiteralPath $target) {
         $previous = $target + '.previous.' + [Guid]::NewGuid().ToString('N')

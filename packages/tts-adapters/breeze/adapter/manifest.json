@@ -1,5 +1,5 @@
 {
-  "artifactSha256": "312269e79f1dfad4cc1ce83e2482c63e36edc90c46b34dcca90e361627a2e8e3",
+  "artifactSha256": "81e558773642c32a1933184fc81582662ed436a51d8b7aa51c7d9714fd2a1a08",
   "displayName": "Breeze-TTS-2",
   "entry": "adapter.wasm",
   "language": "rust",
@@ -38,5 +38,5 @@
     "submission-resolution-v1"
   ],
   "schemaVersion": 2,
-  "version": "1.0.6"
+  "version": "1.0.8"
 }

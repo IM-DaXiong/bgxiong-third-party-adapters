@@ -1,0 +1,649 @@
+{
+  "schemaVersion": 1,
+  "pluginId": "local.tts.breeze",
+  "pluginVersion": "1.0.8",
+  "resourceVersion": "1.0.3",
+  "pythonAbi": "cp312",
+  "platform": "windows-x64",
+  "cuda": "cu128",
+  "modelRepo": "BreezeBlue/Breeze-TTS-2",
+  "modelRevision": "3e28c5151381a722f1d8661b4118c298caa77aa4",
+  "artifacts": [
+    {
+      "id": "dependencies",
+      "target": "runtimes/managed-speech/local.tts.breeze/1.0.3/store/wheelhouse",
+      "files": [
+        {
+          "path": "accelerate-1.12.0-py3-none-any.whl",
+          "resourceId": "breeze-deps-cp312-cu128/accelerate-1.12.0-py3-none-any.whl",
+          "bytes": 380935,
+          "sha256": "3e2091cd341423207e2f084a6654b1efcd250dc326f2a37d6dde446e07cabb11"
+        },
+        {
+          "path": "aiofiles-24.1.0-py3-none-any.whl",
+          "resourceId": "breeze-deps-cp312-cu128/aiofiles-24.1.0-py3-none-any.whl",
+          "bytes": 15896,
+          "sha256": "b4ec55f4195e3eb5d7abd1bf7e061763e864dd4954231fb8539a0ef8bb8260e5"
+        },
+        {
+          "path": "annotated_doc-0.0.5-py3-none-any.whl",
+          "resourceId": "breeze-deps-cp312-cu128/annotated_doc-0.0.5-py3-none-any.whl",
+          "bytes": 5302,
+          "sha256": "117bac03a25ede5df5440e855b32d556049ca169ead221505badf432fed4b101"
+        },
+        {
+          "path": "annotated_types-0.8.0-py3-none-any.whl",
+          "resourceId": "breeze-deps-cp312-cu128/annotated_types-0.8.0-py3-none-any.whl",
+          "bytes": 13427,
+          "sha256": "f072f4d804ea359e4eaf198b1af7a8b0943881a87f31bb764f8bf219bb9419e0"
+        },
+        {
+          "path": "anyio-4.15.1-py3-none-any.whl",
+          "resourceId": "breeze-deps-cp312-cu128/anyio-4.15.1-py3-none-any.whl",
+          "bytes": 132079,
+          "sha256": "6152fdbbf9a77fdec97731721bebf7c4c44f7c29b424b0065826173efc7ed101"
+        },
+        {
+          "path": "brotli-1.2.1-cp312-cp312-win_amd64.whl",
+          "resourceId": "breeze-deps-cp312-cu128/brotli-1.2.1-cp312-cp312-win_amd64.whl",
+          "bytes": 371081,
+          "sha256": "f5342b8256476554b4045db8b7bf4dc4044d0405485f220f0cd80764bc0d7faf"
+        },
+        {
+          "path": "certifi-2026.10.23-py3-none-any.whl",
+          "resourceId": "breeze-deps-cp312-cu128/certifi-2026.10.23-py3-none-any.whl",
+          "bytes": 135082,
+          "sha256": "e9b54de76e530bb6cf0ccd036787103acb58fd42ba930ea8bf948ddbaa2f61d1"
+        },
+        {
+          "path": "cffi-2.1.1-cp312-cp312-win_amd64.whl",
+          "resourceId": "breeze-deps-cp312-cu128/cffi-2.1.1-cp312-cp312-win_amd64.whl",
+          "bytes": 185919,
+          "sha256": "f53e442b08449d42821fa4a4fba000095af9f62742a500f978a9f557ec44339a"
+        },
+        {
+          "path": "charset_normalizer-3.5.2-cp312-cp312-win_amd64.whl",
+          "resourceId": "breeze-deps-cp312-cu128/charset_normalizer-3.5.2-cp312-cp312-win_amd64.whl",
+          "bytes": 207486,
+          "sha256": "780fbe7cab297b81dad9fb8dc5eb003c0468ffb0d9e5f65068c53a34661a96bc"
+        },
+        {
+          "path": "click-8.5.0-py3-none-any.whl",
+          "resourceId": "breeze-deps-cp312-cu128/click-8.5.0-py3-none-any.whl",
+          "bytes": 125251,
+          "sha256": "255bc9599cf7748b4b1a446ccc735421bd08a2ae529a8b88597d3de5664ee360"
+        },
+        {
+          "path": "cloudpickle-3.1.2-py3-none-any.whl",
+          "resourceId": "breeze-deps-cp312-cu128/cloudpickle-3.1.2-py3-none-any.whl",
+          "bytes": 22228,
+          "sha256": "9acb47f6afd73f60dc1df93bb801b472f05ff42fa6c84167d25cb206be1fbf4a"
+        },
+        {
+          "path": "colorama-0.4.6-py2.py3-none-any.whl",
+          "resourceId": "breeze-deps-cp312-cu128/colorama-0.4.6-py2.py3-none-any.whl",
+          "bytes": 25335,
+          "sha256": "4f1d9991f5acc0ca119f9d443620b77f9d6b33703e51011c16baf57afb285fc6"
+        },
+        {
+          "path": "decorator-5.3.1-py3-none-any.whl",
+          "resourceId": "breeze-deps-cp312-cu128/decorator-5.3.1-py3-none-any.whl",
+          "bytes": 10365,
+          "sha256": "f47fe6fdbd2edd623ecfe36875d37aba411624e2670dd395dddae1358689bb3c"
+        },
+        {
+          "path": "einops-0.8.2-py3-none-any.whl",
+          "resourceId": "breeze-deps-cp312-cu128/einops-0.8.2-py3-none-any.whl",
+          "bytes": 65638,
+          "sha256": "54058201ac7087911181bfec4af6091bb59380360f069276601256a76af08193"
+        },
+        {
+          "path": "fastapi-0.162.0-py3-none-any.whl",
+          "resourceId": "breeze-deps-cp312-cu128/fastapi-0.162.0-py3-none-any.whl",
+          "bytes": 148912,
+          "sha256": "3785963de305dd09912426cb81f2d230fce98ab3521cdfe97265c8d14983128c"
+        },
+        {
+          "path": "ffmpy-1.0.0-py3-none-any.whl",
+          "resourceId": "breeze-deps-cp312-cu128/ffmpy-1.0.0-py3-none-any.whl",
+          "bytes": 5614,
+          "sha256": "5640e5f0fd03fb6236d0e119b16ccf6522db1c826fdf35dcb87087b60fd7504f"
+        },
+        {
+          "path": "filelock-4.2.4-py3-none-any.whl",
+          "resourceId": "breeze-deps-cp312-cu128/filelock-4.2.4-py3-none-any.whl",
+          "bytes": 162475,
+          "sha256": "301241438c57936ef93f4243a94f2559022268bfcf9b375a9a72eb0f8db8358e"
+        },
+        {
+          "path": "flatbuffers-25.12.19-py2.py3-none-any.whl",
+          "resourceId": "breeze-deps-cp312-cu128/flatbuffers-25.12.19-py2.py3-none-any.whl",
+          "bytes": 26661,
+          "sha256": "7634f50c427838bb021c2d66a3d1168e9d199b0607e6329399f04846d42e20b4"
+        },
+        {
+          "path": "fsspec-2026.9.0-py3-none-any.whl",
+          "resourceId": "breeze-deps-cp312-cu128/fsspec-2026.9.0-py3-none-any.whl",
+          "bytes": 221738,
+          "sha256": "8dd6e646e99ea382bd85f97a45e6b526a442d79423a7dc673f1e2756d05fcb5f"
+        },
+        {
+          "path": "gradio-5.50.0-py3-none-any.whl",
+          "resourceId": "breeze-deps-cp312-cu128/gradio-5.50.0-py3-none-any.whl",
+          "bytes": 63530991,
+          "sha256": "d06770d57cdda9b703ef9cf767ac93a890a0e12d82679a310eef74203a3673f4"
+        },
+        {
+          "path": "gradio_client-1.14.0-py3-none-any.whl",
+          "resourceId": "breeze-deps-cp312-cu128/gradio_client-1.14.0-py3-none-any.whl",
+          "bytes": 325555,
+          "sha256": "9a2f5151978411e0f8b55a2d38cddd0a94491851149d14db4af96f5a09774825"
+        },
+        {
+          "path": "groovy-0.1.2-py3-none-any.whl",
+          "resourceId": "breeze-deps-cp312-cu128/groovy-0.1.2-py3-none-any.whl",
+          "bytes": 14090,
+          "sha256": "7f7975bab18c729a257a8b1ae9dcd70b7cafb1720481beae47719af57c35fa64"
+        },
+        {
+          "path": "h11-0.16.0-py3-none-any.whl",
+          "resourceId": "breeze-deps-cp312-cu128/h11-0.16.0-py3-none-any.whl",
+          "bytes": 37515,
+          "sha256": "63cf8bbe7522de3bf65932fda1d9c2772064ffb3dae62d55932da54b31cb6c86"
+        },
+        {
+          "path": "httpcore-1.0.9-py3-none-any.whl",
+          "resourceId": "breeze-deps-cp312-cu128/httpcore-1.0.9-py3-none-any.whl",
+          "bytes": 78784,
+          "sha256": "2d400746a40668fc9dec9810239072b40b4484b640a8c38fd654a024c7a1bf55"
+        },
+        {
+          "path": "httpx-0.28.1-py3-none-any.whl",
+          "resourceId": "breeze-deps-cp312-cu128/httpx-0.28.1-py3-none-any.whl",
+          "bytes": 73517,
+          "sha256": "d909fcccc110f8c7faf814ca82a9a4d816bc5a6dbfea25d6591d6985b8ba59ad"
+        },
+        {
+          "path": "huggingface_hub-0.36.2-py3-none-any.whl",
+          "resourceId": "breeze-deps-cp312-cu128/huggingface_hub-0.36.2-py3-none-any.whl",
+          "bytes": 566395,
+          "sha256": "48f0c8eac16145dfce371e9d2d7772854a4f591bcb56c9cf548accf531d54270"
+        },
+        {
+          "path": "idna-3.20-py3-none-any.whl",
+          "resourceId": "breeze-deps-cp312-cu128/idna-3.20-py3-none-any.whl",
+          "bytes": 69583,
+          "sha256": "ab7ae7122974553370f0bdb919e1a960b2cd1bc1ef0276416d896db81c14582c"
+        },
+        {
+          "path": "jinja2-3.1.6-py3-none-any.whl",
+          "resourceId": "breeze-deps-cp312-cu128/jinja2-3.1.6-py3-none-any.whl",
+          "bytes": 134899,
+          "sha256": "85ece4451f492d0c13c5dd7c13a64681a86afae63a5f347908daf103ce6d2f67"
+        },
+        {
+          "path": "joblib-1.6.0-py3-none-any.whl",
+          "resourceId": "breeze-deps-cp312-cu128/joblib-1.6.0-py3-none-any.whl",
+          "bytes": 306115,
+          "sha256": "3dbbf9f6e4b592a2357b854608e980fe6390d131d7a82f011a377ef2ebef7aba"
+        },
+        {
+          "path": "lazy_loader-0.6-py3-none-any.whl",
+          "resourceId": "breeze-deps-cp312-cu128/lazy_loader-0.6-py3-none-any.whl",
+          "bytes": 8791,
+          "sha256": "77253be3391b06124a0e16105bd663b6c54470af1a9ca8e1cf026f38d58ed056"
+        },
+        {
+          "path": "librosa-1.0.0-py3-none-any.whl",
+          "resourceId": "breeze-deps-cp312-cu128/librosa-1.0.0-py3-none-any.whl",
+          "bytes": 294628,
+          "sha256": "5910a6c0e1b2e494b92758c1615a7acbd0515a2315e138927ba2982f2af88857"
+        },
+        {
+          "path": "llvmlite-0.50.0-cp312-cp312-win_amd64.whl",
+          "resourceId": "breeze-deps-cp312-cu128/llvmlite-0.50.0-cp312-cp312-win_amd64.whl",
+          "bytes": 41865553,
+          "sha256": "c20595cc3a76e3c85140fdafbf9246c732ddf8e0e646ba2f4e4881f87567300d"
+        },
+        {
+          "path": "markdown_it_py-4.2.0-py3-none-any.whl",
+          "resourceId": "breeze-deps-cp312-cu128/markdown_it_py-4.2.0-py3-none-any.whl",
+          "bytes": 91687,
+          "sha256": "9f7ebbcd14fe59494226453aed97c1070d83f8d24b6fc3a3bcf9a38092641c4a"
+        },
+        {
+          "path": "markupsafe-3.0.4-cp312-cp312-win_amd64.whl",
+          "resourceId": "breeze-deps-cp312-cu128/markupsafe-3.0.4-cp312-cp312-win_amd64.whl",
+          "bytes": 14303,
+          "sha256": "11935df9bf455ed0c04eb87bcd720f02b1fe5e02128a9430f23aed6f93336fc7"
+        },
+        {
+          "path": "mdurl-0.1.2-py3-none-any.whl",
+          "resourceId": "breeze-deps-cp312-cu128/mdurl-0.1.2-py3-none-any.whl",
+          "bytes": 9979,
+          "sha256": "84008a41e51615a49fc9966191ff91509e3c40b939176e643fd50a5c2196b8f8"
+        },
+        {
+          "path": "mpmath-1.3.0-py3-none-any.whl",
+          "resourceId": "breeze-deps-cp312-cu128/mpmath-1.3.0-py3-none-any.whl",
+          "bytes": 536198,
+          "sha256": "a0b2b9fe80bbcd81a6647ff13108738cfb482d481d826cc0e02f5b35e5c88d2c"
+        },
+        {
+          "path": "msgpack-1.2.3-cp312-cp312-win_amd64.whl",
+          "resourceId": "breeze-deps-cp312-cu128/msgpack-1.2.3-cp312-cp312-win_amd64.whl",
+          "bytes": 76744,
+          "sha256": "3ec409b0d6aa8e9eec6eaf881b893caa215dbe68c5319ca96e8a271d81bb111d"
+        },
+        {
+          "path": "narwhals-2.27.1-py3-none-any.whl",
+          "resourceId": "breeze-deps-cp312-cu128/narwhals-2.27.1-py3-none-any.whl",
+          "bytes": 483211,
+          "sha256": "d057df13f5852b8e157596e82eb5e955fad267425df5e420e0ee9863da483b31"
+        },
+        {
+          "path": "networkx-3.7-py3-none-any.whl",
+          "resourceId": "breeze-deps-cp312-cu128/networkx-3.7-py3-none-any.whl",
+          "bytes": 2142205,
+          "sha256": "e3fd2c13a7814cee3746340d8d7f8598a67f16a58bf47fb7f8793fab6efca1b0"
+        },
+        {
+          "path": "numba-0.68.0-cp312-cp312-win_amd64.whl",
+          "resourceId": "breeze-deps-cp312-cu128/numba-0.68.0-cp312-cp312-win_amd64.whl",
+          "bytes": 2830891,
+          "sha256": "530961dc7e41ee358eca2b828baf7b645ce6fa466d778bb9dc73855dd103c4f7"
+        },
+        {
+          "path": "numpy-2.5.4-cp312-cp312-win_amd64.whl",
+          "resourceId": "breeze-deps-cp312-cu128/numpy-2.5.4-cp312-cp312-win_amd64.whl",
+          "bytes": 12573091,
+          "sha256": "a7b1b6353e36a7e50de2973a38d705c88ee93adcf120673cee7f45a4a3fa223a"
+        },
+        {
+          "path": "onnxruntime-1.31.0-cp312-cp312-win_amd64.whl",
+          "resourceId": "breeze-deps-cp312-cu128/onnxruntime-1.31.0-cp312-cp312-win_amd64.whl",
+          "bytes": 14888841,
+          "sha256": "09d56445c1753e66e0912de69d3f0184016ad9a191dcd6925bf5dd570d2bfbe5"
+        },
+        {
+          "path": "opentelemetry_api-1.45.1-py3-none-any.whl",
+          "resourceId": "breeze-deps-cp312-cu128/opentelemetry_api-1.45.1-py3-none-any.whl",
+          "bytes": 60256,
+          "sha256": "b31553efa588ae44bc306f863c785c5333a9ecc091248c6ee68b4b6c87fdedfb"
+        },
+        {
+          "path": "orjson-3.13.0-cp312-cp312-win_amd64.whl",
+          "resourceId": "breeze-deps-cp312-cu128/orjson-3.13.0-cp312-cp312-win_amd64.whl",
+          "bytes": 121538,
+          "sha256": "b571236d8393edcd3236e07423f762bfcf571f852aad667a3bce9e7b755e0790"
+        },
+        {
+          "path": "packaging-26.3-py3-none-any.whl",
+          "resourceId": "breeze-deps-cp312-cu128/packaging-26.3-py3-none-any.whl",
+          "bytes": 129956,
+          "sha256": "d7193f7c8e4e93f444fde0262bf90af30e16fa0ad0ad44cb553c87339b23cd1c"
+        },
+        {
+          "path": "pandas-2.3.3-cp312-cp312-win_amd64.whl",
+          "resourceId": "breeze-deps-cp312-cu128/pandas-2.3.3-cp312-cp312-win_amd64.whl",
+          "bytes": 10992722,
+          "sha256": "a16dcec078a01eeef8ee61bf64074b4e524a2a3f4b3be9326420cabe59c4778b"
+        },
+        {
+          "path": "pillow-11.3.0-cp312-cp312-win_amd64.whl",
+          "resourceId": "breeze-deps-cp312-cu128/pillow-11.3.0-cp312-cp312-win_amd64.whl",
+          "bytes": 6986324,
+          "sha256": "a6444696fce635783440b7f7a9fc24b3ad10a9ea3f0ab66c5905be1c19ccf17d"
+        },
+        {
+          "path": "platformdirs-4.13.5-py3-none-any.whl",
+          "resourceId": "breeze-deps-cp312-cu128/platformdirs-4.13.5-py3-none-any.whl",
+          "bytes": 32779,
+          "sha256": "53d3ec4280b815c1e0b02edad7f9ee8fda1ba9c0865dd9c2e6e63849ce82fc1e"
+        },
+        {
+          "path": "pooch-1.9.0-py3-none-any.whl",
+          "resourceId": "breeze-deps-cp312-cu128/pooch-1.9.0-py3-none-any.whl",
+          "bytes": 67175,
+          "sha256": "f265597baa9f760d25ceb29d0beb8186c243d6607b0f60b83ecf14078dbc703b"
+        },
+        {
+          "path": "protobuf-7.36.2-cp310-abi3-win_amd64.whl",
+          "resourceId": "breeze-deps-cp312-cu128/protobuf-7.36.2-cp310-abi3-win_amd64.whl",
+          "bytes": 456514,
+          "sha256": "a300819d441e078a5608c0d3c709796bb548136058fda017ae51d425b44fd353"
+        },
+        {
+          "path": "psutil-7.2.2-cp37-abi3-win_amd64.whl",
+          "resourceId": "breeze-deps-cp312-cu128/psutil-7.2.2-cp37-abi3-win_amd64.whl",
+          "bytes": 137737,
+          "sha256": "eb7e81434c8d223ec4a219b5fc1c47d0417b12be7ea866e24fb5ad6e84b3d988"
+        },
+        {
+          "path": "pycparser-3.12-py3-none-any.whl",
+          "resourceId": "breeze-deps-cp312-cu128/pycparser-3.12-py3-none-any.whl",
+          "bytes": 62600,
+          "sha256": "a076f3f489b39b43ed13563a1dafe42447445bec2e294154ec5c57fcdda4c85e"
+        },
+        {
+          "path": "pydantic-2.12.3-py3-none-any.whl",
+          "resourceId": "breeze-deps-cp312-cu128/pydantic-2.12.3-py3-none-any.whl",
+          "bytes": 462431,
+          "sha256": "6986454a854bc3bc6e5443e1369e06a3a456af9d339eda45510f517d9ea5c6bf"
+        },
+        {
+          "path": "pydantic_core-2.41.4-cp312-cp312-win_amd64.whl",
+          "resourceId": "breeze-deps-cp312-cu128/pydantic_core-2.41.4-cp312-cp312-win_amd64.whl",
+          "bytes": 2031132,
+          "sha256": "d682cf1d22bab22a5be08539dca3d1593488a99998f9f412137bc323179067ff"
+        },
+        {
+          "path": "pydub-0.25.1-py2.py3-none-any.whl",
+          "resourceId": "breeze-deps-cp312-cu128/pydub-0.25.1-py2.py3-none-any.whl",
+          "bytes": 32327,
+          "sha256": "65617e33033874b59d87db603aa1ed450633288aefead953b30bded59cb599a6"
+        },
+        {
+          "path": "pygments-2.21.0-py3-none-any.whl",
+          "resourceId": "breeze-deps-cp312-cu128/pygments-2.21.0-py3-none-any.whl",
+          "bytes": 1250147,
+          "sha256": "2363c69b61c4a97c838da3b130dcd6468f4848992b21a82f2a63ec34377137d9"
+        },
+        {
+          "path": "python_dateutil-3.0.0-py2.py3-none-any.whl",
+          "resourceId": "breeze-deps-cp312-cu128/python_dateutil-3.0.0-py2.py3-none-any.whl",
+          "bytes": 94659,
+          "sha256": "3c79630202e4152c6add678446984236efe4f57e84d8e892aab0637bab82e9fd"
+        },
+        {
+          "path": "python_multipart-0.0.32-py3-none-any.whl",
+          "resourceId": "breeze-deps-cp312-cu128/python_multipart-0.0.32-py3-none-any.whl",
+          "bytes": 30042,
+          "sha256": "ff6d3f776f16878c894e52e107296ffc890e913c611b1a4ec6c44e2821fe2e23"
+        },
+        {
+          "path": "pytz-2026.5-py2.py3-none-any.whl",
+          "resourceId": "breeze-deps-cp312-cu128/pytz-2026.5-py2.py3-none-any.whl",
+          "bytes": 506342,
+          "sha256": "e658af3757f9e26a9d25dd2aff38335acd92bc9104f890a894b2c1ba28311b03"
+        },
+        {
+          "path": "pyyaml-6.0.3-cp312-cp312-win_amd64.whl",
+          "resourceId": "breeze-deps-cp312-cu128/pyyaml-6.0.3-cp312-cp312-win_amd64.whl",
+          "bytes": 154003,
+          "sha256": "5fcd34e47f6e0b794d17de1b4ff496c00986e1c83f7ab2fb8fcfe9616ff7477b"
+        },
+        {
+          "path": "qwen_tts-0.1.1-py3-none-any.whl",
+          "resourceId": "breeze-deps-cp312-cu128/qwen_tts-0.1.1-py3-none-any.whl",
+          "bytes": 113529,
+          "sha256": "11a290d8dabc7ef91a90c54478c8ab19b3edb1d85c0882313721892bdc4af15d"
+        },
+        {
+          "path": "regex-2026.9.29-cp312-cp312-win_amd64.whl",
+          "resourceId": "breeze-deps-cp312-cu128/regex-2026.9.29-cp312-cp312-win_amd64.whl",
+          "bytes": 280334,
+          "sha256": "fdd88ed5e20b1bcdd234421e454962c971aa44b653bdb7f1ea9ef683e90fb649"
+        },
+        {
+          "path": "requests-2.34.2-py3-none-any.whl",
+          "resourceId": "breeze-deps-cp312-cu128/requests-2.34.2-py3-none-any.whl",
+          "bytes": 73075,
+          "sha256": "2a0d60c172f83ac6ab31e4554906c0f3b3588d37b5cb939b1c061f4907e278e0"
+        },
+        {
+          "path": "rich-15.0.0-py3-none-any.whl",
+          "resourceId": "breeze-deps-cp312-cu128/rich-15.0.0-py3-none-any.whl",
+          "bytes": 310654,
+          "sha256": "33bd4ef74232fb73fe9279a257718407f169c09b78a87ad3d296f548e27de0bb"
+        },
+        {
+          "path": "ruff-0.17.2-py3-none-win_amd64.whl",
+          "resourceId": "breeze-deps-cp312-cu128/ruff-0.17.2-py3-none-win_amd64.whl",
+          "bytes": 10282826,
+          "sha256": "1b59d447f197bef9ef48a22ba1a6016137753c6099e9bac9c36eb566e422424c"
+        },
+        {
+          "path": "safehttpx-0.1.7-py3-none-any.whl",
+          "resourceId": "breeze-deps-cp312-cu128/safehttpx-0.1.7-py3-none-any.whl",
+          "bytes": 8959,
+          "sha256": "c4f4a162db6993464d7ca3d7cc4af0ffc6515a606dfd220b9f82c6945d869cde"
+        },
+        {
+          "path": "safetensors-0.8.0-cp310-abi3-win_amd64.whl",
+          "resourceId": "breeze-deps-cp312-cu128/safetensors-0.8.0-cp310-abi3-win_amd64.whl",
+          "bytes": 355540,
+          "sha256": "096ec1a98435df7beb08853bb5aa9081a84f23d0adc67ed1a0a10550f608373f"
+        },
+        {
+          "path": "scikit_learn-1.9.1-cp312-cp312-win_amd64.whl",
+          "resourceId": "breeze-deps-cp312-cu128/scikit_learn-1.9.1-cp312-cp312-win_amd64.whl",
+          "bytes": 8262238,
+          "sha256": "4b59abb30618121cc46b45972d6bf53a7128b4df4cd346c6ca6f4d5f9031e49c"
+        },
+        {
+          "path": "scipy-1.18.1-cp312-cp312-win_amd64.whl",
+          "resourceId": "breeze-deps-cp312-cu128/scipy-1.18.1-cp312-cp312-win_amd64.whl",
+          "bytes": 36658278,
+          "sha256": "5e4d44984abc0020154ea81b247adeddcc3ac5527b975ff798bd1ba0adc513c2"
+        },
+        {
+          "path": "semantic_version-2.10.0-py2.py3-none-any.whl",
+          "resourceId": "breeze-deps-cp312-cu128/semantic_version-2.10.0-py2.py3-none-any.whl",
+          "bytes": 15552,
+          "sha256": "de78a3b8e0feda74cabc54aab2da702113e33ac9d9eb9d2389bcf1f58b7d9177"
+        },
+        {
+          "path": "setuptools-84.2.1-py3-none-any.whl",
+          "resourceId": "breeze-deps-cp312-cu128/setuptools-84.2.1-py3-none-any.whl",
+          "bytes": 876263,
+          "sha256": "ca140b45d5325a9478f880e351484f62fef15f336462e449ca0c03c873d589c2"
+        },
+        {
+          "path": "shellingham-1.5.4-py2.py3-none-any.whl",
+          "resourceId": "breeze-deps-cp312-cu128/shellingham-1.5.4-py2.py3-none-any.whl",
+          "bytes": 9755,
+          "sha256": "7ecfff8f2fd72616f7481040475a65b2bf8af90a56c89140852d1120324e8686"
+        },
+        {
+          "path": "six-1.17.0-py2.py3-none-any.whl",
+          "resourceId": "breeze-deps-cp312-cu128/six-1.17.0-py2.py3-none-any.whl",
+          "bytes": 11050,
+          "sha256": "4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274"
+        },
+        {
+          "path": "soundfile-0.14.0-py2.py3-none-win_amd64.whl",
+          "resourceId": "breeze-deps-cp312-cu128/soundfile-0.14.0-py2.py3-none-win_amd64.whl",
+          "bytes": 1021480,
+          "sha256": "299491d3499460fb1b74bb4bd78b57ffc2d243a5fafa7b6ec1b264875c78453e"
+        },
+        {
+          "path": "sox-1.4.1-py2.py3-none-any.whl",
+          "resourceId": "breeze-deps-cp312-cu128/sox-1.4.1-py2.py3-none-any.whl",
+          "bytes": 39686,
+          "sha256": "2458c8e71e229e7fb1a088874ad07906e0aedfb2874a6c4f0430efd6e7587129"
+        },
+        {
+          "path": "soxr-1.1.0-cp312-abi3-win_amd64.whl",
+          "resourceId": "breeze-deps-cp312-cu128/soxr-1.1.0-cp312-abi3-win_amd64.whl",
+          "bytes": 174357,
+          "sha256": "6ae2a174bffea94e8ead857dad85999d3f49f091774dbad5b046c0417d7092f4"
+        },
+        {
+          "path": "starlette-0.52.1-py3-none-any.whl",
+          "resourceId": "breeze-deps-cp312-cu128/starlette-0.52.1-py3-none-any.whl",
+          "bytes": 74272,
+          "sha256": "0029d43eb3d273bc4f83a08720b4912ea4b071087a3b48db01b7c839f7954d74"
+        },
+        {
+          "path": "sympy-1.14.0-py3-none-any.whl",
+          "resourceId": "breeze-deps-cp312-cu128/sympy-1.14.0-py3-none-any.whl",
+          "bytes": 6299353,
+          "sha256": "e091cc3e99d2141a0ba2847328f5479b05d94a6635cb96148ccb3f34671bd8f5"
+        },
+        {
+          "path": "threadpoolctl-3.7.0-py3-none-any.whl",
+          "resourceId": "breeze-deps-cp312-cu128/threadpoolctl-3.7.0-py3-none-any.whl",
+          "bytes": 26362,
+          "sha256": "cd8b60b5641b45c67bbf73c64c843235fc2d8a480c87389f52f5dbee893b86be"
+        },
+        {
+          "path": "tokenizers-0.22.2-cp39-abi3-win_amd64.whl",
+          "resourceId": "breeze-deps-cp312-cu128/tokenizers-0.22.2-cp39-abi3-win_amd64.whl",
+          "bytes": 2747786,
+          "sha256": "c9ea31edff2968b44a88f97d784c2f16dc0729b8b143ed004699ebca91f05c48"
+        },
+        {
+          "path": "tomlkit-0.13.3-py3-none-any.whl",
+          "resourceId": "breeze-deps-cp312-cu128/tomlkit-0.13.3-py3-none-any.whl",
+          "bytes": 38901,
+          "sha256": "c89c649d79ee40629a9fda55f8ace8c6a1b42deb912b2a8fd8d942ddadb606b0"
+        },
+        {
+          "path": "torch-2.9.1+cu128-cp312-cp312-win_amd64.whl",
+          "resourceId": "breeze-deps-cp312-cu128/torch-2.9.1+cu128-cp312-cp312-win_amd64.whl",
+          "bytes": 2862033275,
+          "sha256": "3a01f0b64c10a82d444d9fd06b3e8c567b1158b76b2764b8f51bfd8f535064b0"
+        },
+        {
+          "path": "torchaudio-2.9.1+cu128-cp312-cp312-win_amd64.whl",
+          "resourceId": "breeze-deps-cp312-cu128/torchaudio-2.9.1+cu128-cp312-cp312-win_amd64.whl",
+          "bytes": 2216960,
+          "sha256": "88896c7bfa486102439fab6c85ac834176617e9c06eb0be9074c07ee1183b47d"
+        },
+        {
+          "path": "tqdm-4.70.1-py3-none-any.whl",
+          "resourceId": "breeze-deps-cp312-cu128/tqdm-4.70.1-py3-none-any.whl",
+          "bytes": 80199,
+          "sha256": "c293e525e6fef9c20e8728fd4612df02a0aa31bb5fe91ecd93e123b1b7bffa73"
+        },
+        {
+          "path": "transformers-4.57.3-py3-none-any.whl",
+          "resourceId": "breeze-deps-cp312-cu128/transformers-4.57.3-py3-none-any.whl",
+          "bytes": 11993463,
+          "sha256": "c77d353a4851b1880191603d36acb313411d3577f6e2897814f333841f7003f4"
+        },
+        {
+          "path": "typer-0.27.3-py3-none-any.whl",
+          "resourceId": "breeze-deps-cp312-cu128/typer-0.27.3-py3-none-any.whl",
+          "bytes": 123312,
+          "sha256": "e50022f28b82a86313e54501317a1db64bf8f8d036ff8cfe5ca7e47675454aff"
+        },
+        {
+          "path": "typing_extensions-4.16.0-py3-none-any.whl",
+          "resourceId": "breeze-deps-cp312-cu128/typing_extensions-4.16.0-py3-none-any.whl",
+          "bytes": 45571,
+          "sha256": "481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8"
+        },
+        {
+          "path": "typing_inspection-0.4.4-py3-none-any.whl",
+          "resourceId": "breeze-deps-cp312-cu128/typing_inspection-0.4.4-py3-none-any.whl",
+          "bytes": 14750,
+          "sha256": "65b8397ba37ccbce054456aaccddfc91e6e3083c92824df348d96ca832f3f147"
+        },
+        {
+          "path": "tzdata-2026.5-py2.py3-none-any.whl",
+          "resourceId": "breeze-deps-cp312-cu128/tzdata-2026.5-py2.py3-none-any.whl",
+          "bytes": 347996,
+          "sha256": "b683bd1b6659ddcd810ff02ad09ba821d4bf1065072805063eb35c49617905ac"
+        },
+        {
+          "path": "urllib3-2.8.0-py3-none-any.whl",
+          "resourceId": "breeze-deps-cp312-cu128/urllib3-2.8.0-py3-none-any.whl",
+          "bytes": 135717,
+          "sha256": "0cf3cae568d36aa9576b28dfb35f11328f1cb974ca7647d9475ebb86c75ac6e3"
+        },
+        {
+          "path": "uvicorn-0.54.0-py3-none-any.whl",
+          "resourceId": "breeze-deps-cp312-cu128/uvicorn-0.54.0-py3-none-any.whl",
+          "bytes": 87427,
+          "sha256": "505bdb0f318731d45f1f712071fc781a8981f6847a31c902c9f5e652d4f67faf"
+        },
+        {
+          "path": "websockets-15.0.1-cp312-cp312-win_amd64.whl",
+          "resourceId": "breeze-deps-cp312-cu128/websockets-15.0.1-cp312-cp312-win_amd64.whl",
+          "bytes": 176841,
+          "sha256": "fcd5cf9e305d7b8338754470cf69cf81f420459dbae8a3b40cee57417f4614a7"
+        }
+      ]
+    },
+    {
+      "id": "model",
+      "target": "runtimes/managed-speech/local.tts.breeze/1.0.3/store/checkpoints",
+      "files": [
+        {
+          "path": "audio_tokenizer/config.json",
+          "resourceId": "breeze-tts-2/audio_tokenizer/config.json",
+          "bytes": 2336,
+          "sha256": "ee65bb901c876664ab8707c487157aa1a6ee57c65969b28fb5ec9dc211e68167"
+        },
+        {
+          "path": "audio_tokenizer/configuration.json",
+          "resourceId": "breeze-tts-2/audio_tokenizer/configuration.json",
+          "bytes": 76,
+          "sha256": "6bc26d64eb5024b4d1dab5a52371958b429256d6c9d59787f1f5294a54e0cebd"
+        },
+        {
+          "path": "audio_tokenizer/model.safetensors",
+          "resourceId": "breeze-tts-2/audio_tokenizer/model.safetensors",
+          "bytes": 682293092,
+          "sha256": "836b7b357f5ea43e889936a3709af68dfe3751881acefe4ecf0dbd30ba571258"
+        },
+        {
+          "path": "audio_tokenizer/preprocessor_config.json",
+          "resourceId": "breeze-tts-2/audio_tokenizer/preprocessor_config.json",
+          "bytes": 234,
+          "sha256": "fcb3805e597e786d4067706e602f6688524640f8d3396790e2e09b5942fcbdfb"
+        },
+        {
+          "path": "config.json",
+          "resourceId": "breeze-tts-2/config.json",
+          "bytes": 10161,
+          "sha256": "57849eb756ca1602efe89afcc5c70379dd127f8deeb9f655204d4340190ea929"
+        },
+        {
+          "path": "generation_config.json",
+          "resourceId": "breeze-tts-2/generation_config.json",
+          "bytes": 251,
+          "sha256": "2ef3f2c0ab8d9ad241059138a795433c5410fd9954efb9625674ecd2a9529434"
+        },
+        {
+          "path": "model-00001-of-00002.safetensors",
+          "resourceId": "breeze-tts-2/model-00001-of-00002.safetensors",
+          "bytes": 4961989890,
+          "sha256": "abf813781256e10cbe81f2dbb415f897556225d4dfa0282d67aa8ea164e114a9"
+        },
+        {
+          "path": "model-00002-of-00002.safetensors",
+          "resourceId": "breeze-tts-2/model-00002-of-00002.safetensors",
+          "bytes": 2004567152,
+          "sha256": "36aa73b1a11361e1774db90d9c63c63303b294c022de112aa51904d940edcef1"
+        },
+        {
+          "path": "model.safetensors.index.json",
+          "resourceId": "breeze-tts-2/model.safetensors.index.json",
+          "bytes": 109004,
+          "sha256": "19977e3d96bb502ed3165b48adff094f6bd71ec3d349940d1a3ba6a0060bd5e3"
+        },
+        {
+          "path": "special_tokens_map.json",
+          "resourceId": "breeze-tts-2/special_tokens_map.json",
+          "bytes": 886,
+          "sha256": "194f265bb588d142a16f27d9576104eb3dab3d7ba9961541d2d6e3d5e77e6470"
+        },
+        {
+          "path": "tokenizer.json",
+          "resourceId": "breeze-tts-2/tokenizer.json",
+          "bytes": 33386945,
+          "sha256": "d3ec9ac3eb2392389b9f5112e85d8b43316494addb587ba7b7a9d61eac23af96"
+        },
+        {
+          "path": "tokenizer_config.json",
+          "resourceId": "breeze-tts-2/tokenizer_config.json",
+          "bytes": 1157960,
+          "sha256": "2c084fd6725c2284e8aa6da095a8d036d48fe79665595bfcd50371821b620e44"
+        }
+      ]
+    }
+  ]
+}
