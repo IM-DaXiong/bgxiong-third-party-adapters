@@ -57,6 +57,19 @@ def online_only_packages(root: Path) -> list[dict]:
     return lock["packages"]
 
 
+def check_comfy_binding(package: dict, envelope: dict) -> None:
+    """Local workflow packages must delegate endpoint selection to the application."""
+    source = package.get("sourceManifest", "")
+    if not source.startswith(("packages/comfy-workflow-adapter/", "packages/workflow-adapters/")):
+        return
+    config = envelope.get("hostConfig", {}).get("configuration", {})
+    if "endpointBaseUrl" not in config:
+        return
+    binding = envelope.get("comfyui") or {}
+    if binding.get("serviceOnly") is not True and not binding.get("customNodes"):
+        raise PackError(f"{package['pluginId']}: missing saved ComfyUI connection binding")
+
+
 def locked_packages() -> list[tuple[str, list[tuple[str, bytes]]]]:
     lock = json.loads((ROOT / "release/current.json").read_text(encoding="utf-8-sig"))
     if lock.get("schemaVersion") != 1 or not isinstance(lock.get("packages"), list):
@@ -112,6 +125,8 @@ def locked_packages() -> list[tuple[str, list[tuple[str, bytes]]]]:
         if missing:
             problems.append(f"{name}: missing locked installation files: {', '.join(sorted(missing))}")
         print(f"{name}: {len(files)} verified files", flush=True)
+        if not missing and not managed and not music:
+            check_comfy_binding(package, json.loads(dict(files)["adapter-install.json"]))
         packages.append((name, sorted(files)))
     for row in retained_rows(ROOT):
         name, files = retained_files(ROOT, row, (DEST, QUALIFICATION))

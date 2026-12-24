@@ -20,7 +20,7 @@ dependencies = [
 
 [[package]]
 name = "bgx-wan-animate2"
-version = "0.1.5"
+version = "0.1.6"
 dependencies = [
  "bgx-adapter-v2-sdk",
  "serde_json",

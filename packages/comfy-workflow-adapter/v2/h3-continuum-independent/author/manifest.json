@@ -1,5 +1,5 @@
 {
-  "artifactSha256": "00274e4a6d9d4d2168e15fc96e644ff59df063f87e84ecab4f710a66869c359b",
+  "artifactSha256": "243ddcfeaa63c664ebca23b46ad1248f8196063be2d109dec636a761a43cb51d",
   "displayName": "MiniMax-H3-Continuum",
   "entry": "adapter.wasm",
   "language": "rust",
@@ -35,5 +35,5 @@
   },
   "requiredFeatures": ["operation-input-preflight-v2"],
   "schemaVersion": 2,
-  "version": "1.0.5"
+  "version": "1.0.6"
 }

@@ -1,5 +1,5 @@
 {
-  "artifactSha256": "66cedd51601aa4675e13dfffb28327f395fb9e358f49959b2428e21d04c9f468",
+  "artifactSha256": "d93fe6b411e5c8fae3ced11db28d212d6a83a081c1595d75f0a105d132dcc125",
   "displayName": "Wan-Animate2 动作迁移",
   "entry": "adapter.wasm",
   "language": "rust",
@@ -36,5 +36,5 @@
   },
   "requiredFeatures": [],
   "schemaVersion": 2,
-  "version": "0.1.5"
+  "version": "0.1.6"
 }

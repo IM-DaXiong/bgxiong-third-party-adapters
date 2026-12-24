@@ -15,6 +15,16 @@ spec.loader.exec_module(publisher)
 
 
 class PublisherContractTests(unittest.TestCase):
+    def test_local_comfy_requires_service_or_node_binding(self):
+        pack = __import__("pack-cdn-directory")
+        row = {"pluginId": "example", "sourceManifest": "packages/workflow-adapters/example/manifest.json"}
+        envelope = {"hostConfig": {"configuration": {"endpointBaseUrl": "http://127.0.0.1:8188"}}}
+        with self.assertRaisesRegex(pack.PackError, "missing saved ComfyUI"):
+            pack.check_comfy_binding(row, envelope)
+        for binding in ({"serviceOnly": True}, {"customNodes": "comfy-nodes"}):
+            pack.check_comfy_binding(row, dict(envelope, comfyui=binding))
+        pack.check_comfy_binding(dict(row, sourceManifest="packages/cloud-adapters/example/manifest.json"), envelope)
+
     def test_suspension_only_removes_first_install_across_all_compatible_versions(self):
         rows = [
             dict(pluginId='a', version='1.0.4', newInstall=True, upgradeFrom=[]),

@@ -1,11 +1,9 @@
 {
   "configuration": {
-    "endpointBaseUrl": "http://YOUR-COMFYUI-HOST:8188"
+    "endpointBaseUrl": null
   },
   "network": {
-    "origins": [
-      "http://YOUR-COMFYUI-HOST:8188"
-    ],
+    "origins": [],
     "deniedHosts": [],
     "allowEmbeddedAuthorization": false,
     "deniedNetworks": [],

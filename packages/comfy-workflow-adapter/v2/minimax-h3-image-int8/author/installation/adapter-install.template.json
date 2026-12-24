@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "packageDirectory": "package",
+  "manifestSha256": "BUILD_GENERATED_MANIFEST_SHA256",
+  "hostConfig": {
+    "bindingId": "minimax-h3-image-int8",
+    "bindingRevision": 1,
+    "configurationRef": "minimax-h3-image-int8-v1",
+    "configuration": {
+      "endpointBaseUrl": null
+    },
+    "trust": {
+      "publishers": [],
+      "revokedPlugins": [],
+      "revokedVersions": [],
+      "revokedKeys": [],
+      "denylistedHosts": [],
+      "isFresh": false,
+      "supportedFeatures": []
+    },
+    "network": {
+      "origins": [],
+      "allowPrivate": true,
+      "allowEmbeddedAuthorization": false,
+      "deniedHosts": [],
+      "deniedNetworks": []
+    },
+    "credentials": [],
+    "mediaTtlMs": 3600000,
+    "budgetMs": {
+      "capabilities": 60000,
+      "probe": 60000,
+      "submit": 120000,
+      "query": 120000,
+      "cancel": 60000
+    },
+    "transport": {
+      "handshakeTimeoutMs": 10000,
+      "writeTimeoutMs": 60000,
+      "shutdownTimeoutMs": 10000,
+      "cancelGraceMs": 100
+    },
+    "probe": null
+  },
+  "authentication": {
+    "source": "none"
+  },
+  "managedMediaProbe": false,
+  "comfyui": {
+    "serviceOnly": true
+  }
+}

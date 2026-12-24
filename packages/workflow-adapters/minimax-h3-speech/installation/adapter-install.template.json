@@ -7,14 +7,11 @@
     "bindingRevision": 1,
     "configurationRef": "minimax-h3-speech-v1",
     "configuration": {
-      "endpointBaseUrl": "http://127.0.0.1:8188",
+      "endpointBaseUrl": null,
       "credentialRef": null
     },
     "network": {
-      "origins": [
-        "http://127.0.0.1:8188",
-        "http://localhost:8188"
-      ],
+      "origins": [],
       "allowPrivate": true,
       "allowEmbeddedAuthorization": false,
       "deniedHosts": [],
@@ -52,5 +49,8 @@
   "authentication": {
     "source": "none"
   },
-  "managedMediaProbe": true
+  "managedMediaProbe": true,
+  "comfyui": {
+    "serviceOnly": true
+  }
 }

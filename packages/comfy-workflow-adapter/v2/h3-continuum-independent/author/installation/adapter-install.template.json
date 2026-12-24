@@ -4,13 +4,10 @@
   "manifestSha256": "BUILD_GENERATED_MANIFEST_SHA256",
   "hostConfig": {
     "configuration": {
-      "endpointBaseUrl": "http://127.0.0.1:8188"
+      "endpointBaseUrl": null
     },
     "network": {
-      "origins": [
-        "http://127.0.0.1:8188",
-        "http://localhost:8188"
-      ],
+      "origins": [],
       "deniedHosts": [],
       "allowEmbeddedAuthorization": false,
       "deniedNetworks": [],
@@ -48,5 +45,8 @@
   "authentication": {
     "source": "none"
   },
-  "managedMediaProbe": true
+  "managedMediaProbe": true,
+  "comfyui": {
+    "serviceOnly": true
+  }
 }

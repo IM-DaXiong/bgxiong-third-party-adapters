@@ -1,5 +1,5 @@
 {
-  "artifactSha256": "87ed79f90d56d28e6297b08490d2327fcb402e8d6e4771b6f4d3633835970da2",
+  "artifactSha256": "d8f9063ae66fdc59b4601f1a78a33c34f4b2ce52a91ae4c4997a2d9b735dedc9",
   "displayName": "Wan2.2-S2V 语音驱动",
   "entry": "adapter.wasm",
   "language": "rust",
@@ -42,5 +42,5 @@
     "operation-input-preflight-v2"
   ],
   "schemaVersion": 2,
-  "version": "0.1.9"
+  "version": "0.1.10"
 }
