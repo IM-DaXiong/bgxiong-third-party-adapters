@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "hostCommit": "f700a5f537",
+  "hostVersion": "0.6.1230",
+  "checks": [
+    {
+      "firstInstallLogSha256": "39aa5b749c8b188d7b06318e7b12d0ba4c958189a47dc063b61951462d5cf5bc",
+      "upgradeLogSha256": "7fef2d6e629e2997371263616e02f51bea373008adfa09f4b5d67c3bd485b7f7",
+      "wasmTests": "9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out",
+      "upgrade": {
+        "kind": "relayOnlineUpgrade",
+        "pluginId": "local.bgx.text-relay",
+        "sourceVersion": "0.1.8",
+        "targetVersion": "0.1.9",
+        "targetZipSha256": "9c077ebe6cf8c2828affe5449c3eae5ee0248f9f347f6d4a57d9db33c987048c",
+        "targetZipBytes": 223498,
+        "indexSequence": 1,
+        "phase": "done",
+        "oldTaskPreserved": true,
+        "localCredentials": 0,
+        "staticModels": 0,
+        "configurationPreserved": true
+      }
+    },
+    {
+      "firstInstallLogSha256": "2cac58c0274788edf520140b51aedf878e0c51087a12f4f818aa7fa1de914a4e",
+      "upgradeLogSha256": "f59a8d37e8b03d2585a50eea46abfb4821f3d2c903c6b58254b9e72d8dff6cd9",
+      "wasmTests": "4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out",
+      "upgrade": {
+        "kind": "dynamicMediaOnlineUpgrade",
+        "pluginId": "local.bgx.media-relay",
+        "sourceVersion": "0.1.6",
+        "targetVersion": "0.1.7",
+        "targetZipSha256": "ec078ec3bec5ea883f06d41549d62ec2df439160a279f269cf6b2afde10ebe68",
+        "targetZipBytes": 205227,
+        "indexSequence": 1,
+        "phase": "done",
+        "oldTaskPreserved": true,
+        "localCredentials": 0,
+        "staticModels": 0,
+        "configurationPreserved": true
+      }
+    }
+  ]
+}

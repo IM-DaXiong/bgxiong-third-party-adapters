@@ -305,8 +305,8 @@
       "sha256": "d68a20f36176774564eade5143933474187de76ea9d408cf227e67624a9f7f1f"
     },
     "local.bgx.text-relay-0.1.8.zip": {
-      "bytes": 217351,
-      "sha256": "47cc11776f005f93b925d7cf33ab22ea051e97d93b32e75adbef599b525dff91"
+      "sha256": "47cc11776f005f93b925d7cf33ab22ea051e97d93b32e75adbef599b525dff91",
+      "bytes": 217351
     },
     "local.bgx.wan-animate2-0.1.2.zip": {
       "bytes": 224192,
@@ -471,6 +471,10 @@
     "local.zeroauthor.comfy-zimage-turbo-1.1.1.zip": {
       "bytes": 198885,
       "sha256": "27c49af95c75f205c4c3340d2df71561445ed6a2d2832a719e7352cfefd3e572"
+    },
+    "local.bgx.media-relay-0.1.6.zip": {
+      "sha256": "667cdf081db9c30d01ad197d7cc056702994b11235265e710be462670135b447",
+      "bytes": 199536
     }
   },
   "schemaVersion": 1

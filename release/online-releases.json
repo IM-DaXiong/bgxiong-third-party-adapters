@@ -1515,6 +1515,72 @@
       "hostVersionRange": ">=0.6.1228",
       "upgradeFrom": [],
       "evidence": "release/evidence/20261225-comfy-service-local.bgx.comfy-qwen-image-21-i2i-bf16.json"
+    },
+    {
+      "pluginId": "local.bgx.text-relay",
+      "version": "0.1.9",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1230",
+      "upgradeFrom": [
+        {
+          "version": "0.1.1",
+          "manifestSha256": "264fe4ebc3c7d7e31faeb77d121c60cfab9ccb9b5afd1c0e8a6ed87093eda11b"
+        },
+        {
+          "version": "0.1.3",
+          "manifestSha256": "38a8a256e158a8531a56ee844f5ec5b95a3b0923ad76b7b8a71e01a8dfb94f29"
+        },
+        {
+          "version": "0.1.4",
+          "manifestSha256": "fbb53173c95214ec06a9b496899e4d88435c9a74eb6454b091147a5106c3f3ae"
+        },
+        {
+          "version": "0.1.5",
+          "manifestSha256": "e1b01f7c6fd8266aa3817203bd0e7fc1d2c4266146b3048320394b284a006278"
+        },
+        {
+          "version": "0.1.6",
+          "manifestSha256": "4719b2838026c9610fdb2d55e3b8918fdf51f59e267315e21d0520157b1eb44a"
+        },
+        {
+          "version": "0.1.7",
+          "manifestSha256": "e4401673e524ebc2e4f145a8cc5965948ab651b4054784f48ca1aa325767a7b7"
+        },
+        {
+          "version": "0.1.8",
+          "manifestSha256": "5bc96b33d02ff76256dc47104e31f35e9c3c45ea4dda076bde61bead7c0aea4c"
+        }
+      ],
+      "evidence": "release/evidence/20261225-online-relay-1230.json"
+    },
+    {
+      "pluginId": "local.bgx.media-relay",
+      "version": "0.1.7",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1230",
+      "upgradeFrom": [
+        {
+          "version": "0.1.0",
+          "manifestSha256": "6185248d85a36e142fc513eb6714079b501846b875f8b7869bed2f6d554565ba"
+        },
+        {
+          "version": "0.1.1",
+          "manifestSha256": "03cf6a7858d56b1aa27bfeeaf6acd1706f2e2af9c1ac1c49ac93ea515547b22d"
+        },
+        {
+          "version": "0.1.2",
+          "manifestSha256": "181db2865ac77735fe9ba42042c6b06996d6312a3c74fc242843aa843091cc77"
+        },
+        {
+          "version": "0.1.4",
+          "manifestSha256": "f1bb2da414276e2799b7ea915d2088fa844c32a19bf4b0da4294c60c0ba22ac9"
+        },
+        {
+          "version": "0.1.6",
+          "manifestSha256": "2c8c548f36fe85ca49a6781312446fbd65bf53eccfd9b29af8e31e8ebd92e9c6"
+        }
+      ],
+      "evidence": "release/evidence/20261225-online-relay-1230.json"
     }
   ]
 }
