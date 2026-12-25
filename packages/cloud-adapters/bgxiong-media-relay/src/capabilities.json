@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "pluginId": "local.bgx.media-relay",
-  "pluginVersion": "0.1.6",
+  "pluginVersion": "0.1.7",
   "capabilityContracts": [
     {
       "schemaVersion": 2,

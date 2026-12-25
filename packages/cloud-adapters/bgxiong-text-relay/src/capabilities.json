@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "pluginId": "local.bgx.text-relay",
-  "pluginVersion": "0.1.8",
+  "pluginVersion": "0.1.9",
   "capabilityContracts": [
     {
       "schemaVersion": 2,

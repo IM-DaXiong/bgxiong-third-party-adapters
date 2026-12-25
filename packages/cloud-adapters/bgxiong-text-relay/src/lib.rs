@@ -85,11 +85,22 @@ fn http(
 // Only a trusted 402 carrying the credit code may open the recharge flow.
 // Queue rejections confirm non-acceptance and are never replayed in the guest.
 fn submit_error(status: u64, body: &Value) -> &'static str {
+    if status == 429 && matches!(body["code"].as_str(), Some("BUDGET_EXCEEDED" | "QUOTA_EXCEEDED")) {
+        match body["reasonCode"].as_str() {
+            Some("RELAY_USER_BUDGET") => return "RELAY_USER_BUDGET",
+            Some("RELAY_POOL_BUDGET") => return "RELAY_POOL_BUDGET",
+            Some("RELAY_MODEL_BUDGET") => return "RELAY_MODEL_BUDGET",
+            Some("RELAY_PLATFORM_BUDGET") => return "RELAY_PLATFORM_BUDGET",
+            _ => {}
+        }
+    }
     match (status, body["code"].as_str()) {
         (402, Some("INSUFFICIENT_CREDIT")) => "INSUFFICIENT_CREDIT",
         (402, _) => "INVALID_RESPONSE",
         (429, Some("QUEUE_FULL")) => "QUEUE_FULL",
         (429, Some("USER_QUEUE_FULL")) => "USER_QUEUE_FULL",
+        (429, Some("QUOTA_EXCEEDED")) => "QUOTA_EXCEEDED",
+        (503, Some("RELAY_MAINTENANCE")) => "RELAY_MAINTENANCE",
         (429, Some("BUDGET_EXCEEDED")) => "BUDGET_EXCEEDED",
         (429, Some("SINGLE_LIMIT_EXCEEDED")) => "SINGLE_LIMIT_EXCEEDED",
         (503, Some("QUEUE_PAUSED")) => "QUEUE_PAUSED",
@@ -489,19 +500,40 @@ impl Adapter for BgXiongTextRelay {
             Ok(data) => {
                 guest::completed_response(&request, &data).expect("bounded text-relay response")
             }
-            Err(code) => serde_json::from_value(json!({
-                "protocolVersion": 2,
-                "operation": request.r#operation,
-                "error": {
-                    "code": code,
-                    "message": "比格熊文本推理请求未完成",
-                    "retryable": false,
-                    "vendorCode": null,
-                    "vendorRequestId": null
-                }
-            }))
-            .expect("text-relay error response"),
+            Err(code) => error_response(json!(request.r#operation), code),
         }
+    }
+}
+
+// Business codes are not SDK enum variants. Keep them in the vendor field.
+fn error_response(operation: Value, code: &str) -> Response {
+    let category = match code {
+        "INVALID_INPUT" | "ACCEPTANCE_UNKNOWN" | "RATE_LIMITED" | "INVALID_PACKAGE"
+            | "TIMEOUT" | "PERMISSION_DENIED" | "RESOURCE_UNAVAILABLE" => code,
+        "AUTH_REQUIRED" => "UNAUTHORIZED",
+        "QUEUE_FULL" | "USER_QUEUE_FULL" => "RATE_LIMITED",
+        _ => "UPSTREAM_ERROR",
+    };
+    serde_json::from_value(json!({
+        "protocolVersion":2, "operation":operation,
+        "error":{"code":category,"message":"比格熊请求未完成","retryable":false,
+                 "vendorCode":code,"vendorRequestId":null}
+    })).expect("valid SDK category and invocation operation")
+}
+
+#[test]
+fn rejection_survives_the_sdk_envelope() {
+    let pool=json!({"code":"BUDGET_EXCEEDED","reasonCode":"RELAY_POOL_BUDGET"});
+    assert_eq!(submit_error(429,&pool),"RELAY_POOL_BUDGET");
+    assert_ne!(submit_error(503,&pool),"RELAY_POOL_BUDGET");
+    for (status, code) in [(429,"BUDGET_EXCEEDED"),(429,"QUEUE_FULL"),(429,"USER_QUEUE_FULL"),
+        (402,"INSUFFICIENT_CREDIT"),(503,"QUEUE_PAUSED"),(409,"POLICY_CHANGED"),(429,"SINGLE_LIMIT_EXCEEDED")] {
+        let cause=submit_error(status,&json!({"code":code}));
+        let response=error_response(json!("submit"),cause);
+        let data=serde_json::to_value(response).unwrap();
+        assert_eq!(data["error"]["vendorCode"],code);
+        assert_ne!(data["error"]["code"], "INVALID_PACKAGE");
+        serde_json::from_value::<Response>(data).unwrap();
     }
 }
 
