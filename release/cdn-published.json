@@ -124,6 +124,14 @@
       "bytes": 197798,
       "sha256": "24b2e89cc2ba59c42dbc806cd666131575b2a4923b63be648e360059e9c15bc1"
     },
+    "local.bgx.media-relay-0.1.6.zip": {
+      "sha256": "667cdf081db9c30d01ad197d7cc056702994b11235265e710be462670135b447",
+      "bytes": 199536
+    },
+    "local.bgx.media-relay-0.1.7.zip": {
+      "bytes": 205227,
+      "sha256": "ec078ec3bec5ea883f06d41549d62ec2df439160a279f269cf6b2afde10ebe68"
+    },
     "local.bgx.minimax-h3-image-comfy-1.0.1.zip": {
       "bytes": 226444,
       "sha256": "86fda2203f8cba58e93e7a360062c27e6abd5e1a147facdd0c469d5aba9a93ed"
@@ -308,6 +316,10 @@
       "sha256": "47cc11776f005f93b925d7cf33ab22ea051e97d93b32e75adbef599b525dff91",
       "bytes": 217351
     },
+    "local.bgx.text-relay-0.1.9.zip": {
+      "bytes": 223498,
+      "sha256": "9c077ebe6cf8c2828affe5449c3eae5ee0248f9f347f6d4a57d9db33c987048c"
+    },
     "local.bgx.wan-animate2-0.1.2.zip": {
       "bytes": 224192,
       "sha256": "9a5f94740d67fece3787daa1d17921c0b4cf782a9ab99af1349d03867bad3a3f"
@@ -471,10 +483,6 @@
     "local.zeroauthor.comfy-zimage-turbo-1.1.1.zip": {
       "bytes": 198885,
       "sha256": "27c49af95c75f205c4c3340d2df71561445ed6a2d2832a719e7352cfefd3e572"
-    },
-    "local.bgx.media-relay-0.1.6.zip": {
-      "sha256": "667cdf081db9c30d01ad197d7cc056702994b11235265e710be462670135b447",
-      "bytes": 199536
     }
   },
   "schemaVersion": 1
