@@ -1,7 +1,10 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
-  "properties": { "taskId": { "type": "string", "minLength": 1 } },
+  "properties": {
+    "taskId": { "type": "string", "minLength": 1 },
+    "draft": { "type": "boolean" }
+  },
   "required": ["taskId"],
   "additionalProperties": false
 }

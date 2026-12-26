@@ -12,7 +12,7 @@ fn preview_operations_lead_the_video_picker_with_versioned_labels() {
         "可灵 4.5 文生视频",
         "可灵 4.5 首帧生视频",
         "可灵 4.5 首尾帧生视频",
-        "可灵 4.5 样片生正片（提示词填样片 ID）",
+        "可灵 4.5 · 样片转正",
     ]) {
         assert_eq!(row["modelIds"][0], PREVIEW);
         assert_eq!(row["operations"][0]["label"], label);
@@ -62,7 +62,7 @@ fn text_and_draft_have_distinct_wire_bodies_and_billing_duration() {
     let mut final_p = video_payload(
         DRAFT,
         PREVIEW,
-        json!({"inputMode":"text_to_video","prompt":result["data"]["draftId"]}),
+        json!({"inputMode":"text_to_video","sourceRef":result["data"]["draftId"],"resolution":"1080p"}),
         json!([]),
     );
     let mut final_host = Fixture::default();
@@ -83,6 +83,9 @@ fn text_and_draft_have_distinct_wire_bodies_and_billing_duration() {
     assert!(result["data"].get("draftId").is_none());
     assert!(result["data"].get("publicFields").is_none());
     for value in [
+        json!({"inputMode":"text_to_video","sourceRef":"draft_123","resolution":"480p"}),
+        json!({"inputMode":"text_to_video","sourceRef":"draft_123","resolution":"1080p","prompt":"draft_123"}),
+        json!({"inputMode":"text_to_video","sourceRef":"a b","resolution":"1080p"}),
         json!({"inputMode":"text_to_video","prompt":"draft_123","resolution":"480p"}),
         json!({"inputMode":"text_to_video","prompt":"https://invalid"}),
         json!({"inputMode":"text_to_video","prompt":"a b"}),

@@ -156,10 +156,19 @@ pub(crate) const OPERATIONS: &[Operation] = &[
 pub(crate) fn operations() -> impl Iterator<Item = Operation> {
     PROFILES.iter().flat_map(|&profile| {
         OPERATIONS.iter().map(move |op| Operation { profile, ..*op })
-    })
+    }).chain(core::iter::once(Operation {
+        profile: Profile { prefix: "", models: &[MODEL], resolutions: &["1080p", "4k"] },
+        id: "draft-to-video",
+        label: "样片转正",
+        ..OPERATIONS[0]
+    }))
 }
 
 impl Operation {
+    pub(crate) fn from_draft(&self) -> bool {
+        self.id == "draft-to-video"
+    }
+
     pub(crate) fn local_id(&self) -> String {
         format!("{}{}", self.profile.prefix, self.id)
     }
@@ -184,6 +193,9 @@ impl Operation {
 
     pub(crate) fn version(&self) -> u64 {
         match (self.task_type, self.profile.models) {
+            // Standard 2.5 now declares a Draft option. Flash keeps the
+            // original schema and shared id, so their versions must differ.
+            (None, [MODEL]) if !self.from_draft() => 2,
             (None, _) => 1,
             (Some(_), [FLASH]) => 3,
             _ => 2,
@@ -191,8 +203,25 @@ impl Operation {
     }
 
     pub(crate) fn input_schema(&self) -> Value {
+        if self.from_draft() {
+            return json!({
+                "type":"object","additionalProperties":false,
+                "x-resultBinding":{"key":"draftId","expiresKey":"draftExpiresAt","label":"样片 ID","resolutions":self.profile.resolutions},
+                "required":["inputMode","sourceRef","resolution"],
+                "properties":{
+                    "inputMode":{"type":"string","const":self.mode,"enum":[self.mode],"default":self.mode},
+                    "sourceRef":{"type":"string","readOnly":true,"minLength":1,"maxLength":128,"pattern":"^[A-Za-z0-9_-]+$"},
+                    "resolution":{"type":"string","readOnly":true,"enum":self.profile.resolutions},
+                    "watermark":{"type":"boolean","default":false}
+                }
+            });
+        }
         let mut schema: Value = serde_json::from_str(include_str!("../schemas/input.json"))
             .expect("Seedance input schema");
+        if self.profile.models == [MODEL] {
+            schema["properties"]["finalResolution"] =
+                json!({"type":"string","enum":["none","1080p","4k"],"default":"none"});
+        }
         schema["properties"]["resolution"]["enum"] = json!(self.profile.resolutions);
         schema["properties"]["inputMode"]["const"] = json!(self.mode);
         schema["properties"]["inputMode"]["enum"] = json!([self.mode]);
@@ -231,6 +260,12 @@ impl Operation {
     }
 
     pub(crate) fn controls(&self) -> Vec<Value> {
+        if self.from_draft() {
+            return vec![
+                control("/inputMode", "select", "生成方式", Some("inputMode")),
+                control("/watermark", "toggle", "水印", None),
+            ];
+        }
         let mut controls = vec![
             control("/inputMode", "select", "生成方式", Some("inputMode")),
             control("/prompt", "multiline", "提示词", Some("prompt")),
@@ -245,6 +280,9 @@ impl Operation {
             control("/safetyIdentifier", "text", "终端用户标识", None),
             control("/webSearch", "toggle", "联网搜索", None),
         ];
+        if self.profile.models == [MODEL] {
+            controls.insert(4, control("/finalResolution", "select", "480P 样片转正规格", None));
+        }
         controls.extend(
             self.slots
                 .iter()
@@ -305,6 +343,28 @@ pub(crate) fn material(
     if input["inputMode"] != operation.mode {
         return Err(("/inputMode", "输入模式与操作身份不一致"));
     }
+    if operation.from_draft() {
+        let schema = operation.input_schema();
+        if !input.as_object().is_some_and(|fields| fields.keys().all(|k| schema["properties"].get(k).is_some()))
+            || !input["sourceRef"].as_str().is_some_and(|id| !id.is_empty() && id.len() <= 128
+                && id.bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_')))
+        {
+            return Err(("/sourceRef", "请选择有效的原样片"));
+        }
+        if !input["resolution"].as_str().is_some_and(|r| operation.profile.resolutions.contains(&r)) {
+            return Err(("/resolution", "请选择对应的原样片"));
+        }
+        let mut fields = Map::new();
+        fields.insert(String::from("resolution"), input["resolution"].clone());
+        fields.insert(String::from("content"), json!([{"type":"draft_task","draft_task":{"id":input["sourceRef"]}}]));
+        if let Some(v) = input.get("watermark") {
+            if !v.is_boolean() {
+                return Err(("/watermark", "请检查水印选项"));
+            }
+            fields.insert(String::from("watermark"), v.clone());
+        }
+        return Ok(fields);
+    }
     if operation.slots.is_empty()
         && input["prompt"]
             .as_str()
@@ -342,6 +402,17 @@ pub(crate) fn material(
         return Err(("/referenceImages", "请选择至少一份参考图片、视频或音频"));
     }
     let mut fields = Map::new();
+    if let Some(final_resolution) = input.get("finalResolution") {
+        if operation.profile.models != [MODEL] || !matches!(final_resolution.as_str(), Some("none" | "1080p" | "4k")) {
+            return Err(("/finalResolution", "所选模型不支持该样片规格"));
+        }
+        if final_resolution != "none" {
+            if input["resolution"] != "480p" {
+                return Err(("/resolution", "生成样片请选择 480P"));
+            }
+            fields.insert(String::from("draft"), json!(true));
+        }
+    }
     for (field, provider_field) in [
         ("durationSeconds", "duration"),
         ("resolution", "resolution"),

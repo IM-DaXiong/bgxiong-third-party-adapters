@@ -212,6 +212,13 @@ pub(crate) fn submit(
     if payload["preparation"]["material"] != Value::Object(fields.clone()) {
         return Err(Failure::invalid("冻结参数与操作预检不一致"));
     }
+    if operation.from_draft() {
+        if payload["modelId"] != parameters::MODEL || !payload["media"].as_array().is_some_and(Vec::is_empty) {
+            return Err(Failure::invalid("样片来源与当前操作不一致"));
+        }
+        fields.insert(String::from("model"), json!(parameters::MODEL));
+        return create(host, budget, payload, &Value::Object(fields));
+    }
     let mut content = Vec::new();
     if let Some(prompt) = input["prompt"]
         .as_str()
@@ -251,10 +258,23 @@ pub(crate) fn create(host: &mut dyn Host, budget: u64, payload: &Value, body: &V
         failure.vendor_code = response["error"]["code"].as_str().map(String::from);
         return Err(failure);
     };
-    Ok(
-        json!({"kind":"accepted","vendorTaskId":id,"appliedParams":null,
-        "resumeToken":{"taskId":id},"usage":usage(&response)}),
-    )
+    let mut token = json!({"taskId":id});
+    if body["draft"] == true && body["model"] == parameters::MODEL {
+        token["draft"] = json!(true);
+    }
+    Ok(json!({"kind":"accepted","vendorTaskId":id,"appliedParams":null,
+        "resumeToken":token,"usage":usage(&response)}))
+}
+
+// Expiry starts at creation, even when a queued job completes much later.
+fn expiry_ms(created: u64) -> Option<u64> {
+    const CHANGE: u64 = 1_793_152_800; // 2026-10-28 10:00 UTC+8
+    let days = if created >= CHANGE { 14 } else { 7 };
+    if created == 0 {
+        return None;
+    }
+    created.checked_add(days * 86_400)?.checked_mul(1000)
+        .filter(|v| *v <= 253_402_300_799_999)
 }
 
 pub(crate) fn query(host: &mut dyn Host, budget: u64, payload: &Value) -> Result<Value> {
@@ -282,6 +302,21 @@ pub(crate) fn query(host: &mut dyn Host, budget: u64, payload: &Value) -> Result
                 outputs.push(media::download(host, frame, "image", "last-frame", budget)?);
             }
             data = json!({"taskId":id});
+            if payload["resumeToken"]["draft"] == true
+                && payload["modelId"] == parameters::MODEL
+                && response.get("model").is_none_or(|m| m == parameters::MODEL)
+                && response.get("draft").is_none_or(|v| v == true)
+                && response.get("resolution").is_none_or(|r| r == "480p")
+            {
+                if let Some(expires) = response["created_at"].as_u64().and_then(expiry_ms) {
+                    data["draftId"] = json!(id);
+                    data["draftExpiresAt"] = json!(expires);
+                    data["publicFields"] = json!([
+                        {"key":"draftId","label":"样片 ID","format":"text"},
+                        {"key":"draftExpiresAt","label":"样片转正截止时间","format":"timestamp_ms"}
+                    ]);
+                }
+            }
             "succeeded"
         }
         Some("failed") => "failed",
@@ -367,7 +402,7 @@ mod tests {
                         "GET" if plan["sink"]["kind"] == "media" => json!({
                             "status":200,"payload":{"handle":"result"}
                         }),
-                        "GET" => json_response(json!({"id":"cgt-fixture","status":"succeeded",
+                        "GET" => json_response(json!({"id":"cgt-fixture","status":"succeeded","created_at":1793152800,
                             "content":{"video_url":"https://media.example.test/original.mp4"},
                             "usage":{"completion_tokens":7,"total_tokens":7}})),
                         "DELETE" => json!({"status":204,"payload":{"bytes":[]}}),
@@ -406,6 +441,65 @@ mod tests {
         ]));
         assert_eq!(result["vendorTaskId"], "cgt-fixture");
         assert_eq!(host.http_calls.len(), 1);
+    }
+
+    #[test]
+    fn draft_and_final_are_two_distinct_requests_bound_to_the_same_model() {
+        let sample = parameters::operations().find(|op| op.id == "text").unwrap();
+        let convert = parameters::operations().find(|op| op.from_draft()).unwrap();
+        let config = json!({"endpointBaseUrl":"https://ark.example.test/api/v3","credentialRef":"key"});
+        for resolution in ["1080p", "4k"] {
+            let input = json!({"inputMode":"text_to_video","prompt":"a","durationSeconds":6,
+                "resolution":"480p","finalResolution":resolution,"generateAudio":true,"aspectRatio":"16:9"});
+            let mut host = ArkFixture::default();
+            let prepared = parameters::material(&sample, &input).unwrap();
+            let accepted = submit(&mut host, 5000, &sample, &json!({"modelId":MODEL,"input":input,"configuration":config,
+                "preparation":{"material":prepared},"media":[]})).unwrap_or_else(|e| panic!("{}", e.message));
+            let sent: Value = serde_json::from_slice(&host.request_bytes).unwrap();
+            assert_eq!(sent["draft"], true);
+            assert_eq!(sent["resolution"], "480p");
+            assert!(sent.get("finalResolution").is_none());
+            let mut original = json!({"modelId":MODEL,"configuration":config,
+                "vendorTaskId":accepted["vendorTaskId"],"resumeToken":accepted["resumeToken"]});
+            let result = query(&mut host, 5000, &original).unwrap_or_else(|e| panic!("{}", e.message));
+            assert_eq!(result["data"]["draftId"], "cgt-fixture");
+            assert_eq!(result["data"]["draftExpiresAt"], 1_794_362_400_000u64);
+            assert_eq!(result["data"]["publicFields"][0]["key"], "draftId");
+            original["resumeToken"].as_object_mut().unwrap().remove("draft");
+            let ordinary = query(&mut host, 5000, &original).unwrap_or_else(|e| panic!("{}", e.message));
+            assert!(ordinary["data"].get("draftId").is_none());
+            let mut bound = json!({"inputMode":"text_to_video","sourceRef":result["data"]["draftId"],"resolution":resolution});
+            let prepared = parameters::material(&convert, &bound).unwrap();
+            let mut host = ArkFixture::default();
+            let accepted = submit(&mut host, 5000, &convert, &json!({"modelId":MODEL,"input":bound,"configuration":config,
+                "preparation":{"material":prepared},"media":[]})).unwrap_or_else(|e| panic!("{}", e.message));
+            let sent: Value = serde_json::from_slice(&host.request_bytes).unwrap();
+            assert_eq!(sent, json!({"model":MODEL,"resolution":resolution,
+                "content":[{"type":"draft_task","draft_task":{"id":"cgt-fixture"}}]}));
+            assert!(accepted["resumeToken"].get("draft").is_none());
+            assert_eq!(host.http_calls.len(), 1);
+            bound["prompt"] = json!("must not pass through");
+            assert!(parameters::material(&convert, &bound).is_err());
+        }
+    }
+
+    #[test]
+    fn draft_rejects_other_models_and_ineligible_resolutions() {
+        assert_eq!(expiry_ms(1_793_152_799), Some(1_793_757_599_000));
+        assert!(expiry_ms(u64::MAX).is_none());
+        for op in parameters::operations().filter(|op| op.id == "text") {
+            for resolution in ["480p", "720p"] {
+                let mut input = json!({"inputMode":op.mode,"prompt":"a","resolution":resolution,"finalResolution":"1080p"});
+                assert_eq!(parameters::material(&op, &input).is_ok(),
+                    op.profile.models == [MODEL] && resolution == "480p");
+                if op.profile.models == [MODEL] {
+                    input["finalResolution"] = json!("none");
+                    assert!(parameters::material(&op, &input).unwrap().get("draft").is_none());
+                } else {
+                    assert!(op.input_schema()["properties"].get("finalResolution").is_none());
+                }
+            }
+        }
     }
 
     #[test]
@@ -576,7 +670,7 @@ mod tests {
     fn repaint_payload() -> Value {
         let caps = crate::capabilities();
         let contracts = caps["capabilityContracts"].as_array().unwrap();
-        assert_eq!(contracts.iter().filter(|op|op["capabilityKey"]=="video.generate").count(),24);
+        assert_eq!(contracts.iter().filter(|op|op["capabilityKey"]=="video.generate").count(),25);
         let op = &contracts.iter().find(|op|op["capabilityKey"]=="video.edit").unwrap()["operations"][0];
         assert_eq!(op["label"], "视频重绘");
         json!({"modelId":MODEL,"capabilityKey":"video.edit","operationId":op["id"],"operationVersion":op["version"],

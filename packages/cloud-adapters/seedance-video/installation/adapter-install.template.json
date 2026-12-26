@@ -27,7 +27,7 @@
       "revokedKeys": [],
       "denylistedHosts": [],
       "isFresh": false,
-      "supportedFeatures": []
+      "supportedFeatures": ["operation-input-preflight-v2", "operation-result-binding-v1"]
     },
     "mediaTtlMs": 3600000,
     "transport": {

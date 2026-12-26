@@ -13,7 +13,7 @@
 - [文生视频](https://klingai.com/document-api/api/video/4-5-preview/text-to-video/create-text-to-video.md)支持自适应与六种指定画幅。
 - [图生视频](https://klingai.com/document-api/api/video/4-5-preview/image-to-video/create-image-to-video.md)支持首帧、首尾帧。首帧必填，尾帧可选，每张 JPEG/PNG 不超过 30 MB，宽高各至少 300 px，宽高比 2:5 至 5:2。提示词用 @image_1、@image_2 按顺序引用。
 - 文生和图生均支持 480p 样片或 1080p 正片。时长可选 3–45 整数秒，默认 30 秒，选 -1 由服务按提示词决定。默认 director，precision 需企业白名单。英文和非英文字符的数量分别除以 52000 和 22000 后相加不得大于 1。
-- [样片生正片](https://klingai.com/document-api/api/video/4-5-preview/draft-to-video/create-draft-to-video.md)在提示词框只填同账号的样片 ID，来源为样片结果 `outputs[].id`，不能填任务 ID。按样片截止时间（通常成功后 14 天）提交。正片沿用原时长与画幅，只生成 1080p。样片与每次转正片均单独计费，不自动转正或重发。
+- [样片生正片](https://klingai.com/document-api/api/video/4-5-preview/draft-to-video/create-draft-to-video.md)在原节点选中同账号生成的样片，选择「样片转正」，宿主从样片结果 `outputs[].id` 绑定只读样片 ID，校验有效期和归属后再提交。按样片截止时间（通常成功后 14 天）提交。正片沿用原时长与画幅，只生成 1080p。样片与每次转正片均单独计费，不自动转正或重发。
 
 ### 人物图与录音生成视频（video.speech）
 

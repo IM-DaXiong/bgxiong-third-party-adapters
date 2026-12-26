@@ -41,7 +41,7 @@ const OPS: [Operation; 4] = [
     },
     Operation {
         local: "kling45-video-draft",
-        label: "可灵 4.5 样片生正片（提示词填样片 ID）",
+        label: "可灵 4.5 · 样片转正",
         mode: VideoMode::Text,
         path: DRAFT_PATH,
     },
@@ -54,24 +54,27 @@ impl Operation {
         "inputMode":{"type":"string","const":mode,"enum":[mode],"default":mode},
         "watermarkEnabled":{"type":"boolean","default":false}
         });
-        let mut required = vec!["inputMode", "prompt"];
         if self.path == DRAFT_PATH {
-            fields["prompt"] = json!({"type":"string","minLength":1,"maxLength":128,"title":"样片 ID","pattern":"^[A-Za-z0-9_-]+$"});
-        } else {
-            fields["prompt"] = json!({"type":"string","minLength":1,"maxLength":52000});
-            fields["resolution"] =
-                json!({"type":"string","enum":["480p","1080p"],"default":"1080p"});
-            fields["durationSeconds"] = json!({"type":"integer","anyOf":[{"const":-1},{"minimum":3,"maximum":45}],"default":30});
-            fields["promptMode"] =
-                json!({"type":"string","enum":["director","precision"],"default":"director"});
-            if self.path == TEXT_PATH {
-                fields["aspectRatio"] =
-                    json!({"type":"string","enum":ASPECT_RATIOS,"default":"adaptive"});
-            }
-            for slot in self.mode.image_slots(false) {
-                fields[slot.field] = json!({"type":"array","minItems":1,"maxItems":1,"items":{"type":"string","minLength":1}});
-                required.push(slot.field);
-            }
+            fields["sourceRef"] = json!({"type":"string","readOnly":true,"minLength":1,"maxLength":128,"pattern":"^[A-Za-z0-9_-]+$"});
+            fields["resolution"] = json!({"type":"string","readOnly":true,"enum":["1080p"]});
+            return json!({"type":"object","additionalProperties":false,
+                "x-resultBinding":{"key":"draftId","expiresKey":"draftExpiresAt","label":"样片 ID","resolutions":["1080p"]},
+                "required":["inputMode","sourceRef","resolution"],"properties":fields});
+        }
+        let mut required = vec!["inputMode", "prompt"];
+        fields["prompt"] = json!({"type":"string","minLength":1,"maxLength":52000});
+        fields["resolution"] =
+            json!({"type":"string","enum":["480p","1080p"],"default":"1080p"});
+        fields["durationSeconds"] = json!({"type":"integer","anyOf":[{"const":-1},{"minimum":3,"maximum":45}],"default":30});
+        fields["promptMode"] =
+            json!({"type":"string","enum":["director","precision"],"default":"director"});
+        if self.path == TEXT_PATH {
+            fields["aspectRatio"] =
+                json!({"type":"string","enum":ASPECT_RATIOS,"default":"adaptive"});
+        }
+        for slot in self.mode.image_slots(false) {
+            fields[slot.field] = json!({"type":"array","minItems":1,"maxItems":1,"items":{"type":"string","minLength":1}});
+            required.push(slot.field);
         }
         json!({"type":"object","additionalProperties":false,"required":required,"properties":fields})
     }
@@ -81,17 +84,10 @@ impl Operation {
 
     fn contract(self) -> Value {
         let draft = self.path == DRAFT_PATH;
-        let mut controls = vec![
-            control("/inputMode", "select", "生成方式", Some("inputMode")),
-            control(
-                "/prompt",
-                if draft { "text" } else { "multiline" },
-                if draft { "样片 ID" } else { "提示词" },
-                Some("prompt"),
-            ),
-        ];
+        let mut controls = vec![control("/inputMode", "select", "生成方式", Some("inputMode"))];
         if !draft {
             controls.extend([
+                control("/prompt", "multiline", "提示词", Some("prompt")),
                 control(
                     "/durationSeconds",
                     "number",
@@ -183,17 +179,6 @@ pub(super) fn material(
     {
         return Err(("/inputMode", "所选操作包含不适用的参数"));
     }
-    let prompt = input["prompt"]
-        .as_str()
-        .filter(|p| !p.trim().is_empty())
-        .ok_or((
-            "/prompt",
-            if path == DRAFT_PATH {
-                "请输入样片 ID"
-            } else {
-                "请输入视频提示词"
-            },
-        ))?;
     let watermark = input
         .get("watermarkEnabled")
         .unwrap_or(&Value::Bool(false))
@@ -201,19 +186,21 @@ pub(super) fn material(
         .ok_or(("/watermarkEnabled", "请检查水印选项"))?;
     let mut mat = json!({"modelId":MODEL,"endpoint":path,"watermarkEnabled":watermark,"settings":{"resolution":"1080p"}});
     if path == DRAFT_PATH {
-        if !valid_vendor_id(prompt)
-            || !prompt
-                .bytes()
-                .all(|c| c.is_ascii_alphanumeric() || b"_-".contains(&c))
-        {
-            return Err((
-                "/prompt",
-                "请只填写 480p 样片 ID，不要填写任务 ID、提示词或链接",
-            ));
+        let reference = input["sourceRef"]
+            .as_str()
+            .filter(|id| valid_vendor_id(id) && id.len() <= 128
+                && id.bytes().all(|c| c.is_ascii_alphanumeric() || b"_-".contains(&c)))
+            .ok_or(("/sourceRef", "请选择有效的原样片"))?;
+        if input["resolution"] != "1080p" {
+            return Err(("/resolution", "请选择对应的原样片"));
         }
-        mat["draft_id"] = json!(prompt);
+        mat["draft_id"] = json!(reference);
         return Ok(mat);
     }
+    let prompt = input["prompt"]
+        .as_str()
+        .filter(|p| !p.trim().is_empty())
+        .ok_or(("/prompt", "请输入视频提示词"))?;
     let ascii = prompt.chars().filter(|c| c.is_ascii()).count() as u64;
     let other = prompt.chars().count() as u64 - ascii;
     if ascii * 22 + other * 52 > 52000 * 22 {

@@ -1,7 +1,22 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
-  "properties": { "taskId": { "type": "string", "minLength": 1 } },
+  "properties": {
+    "taskId": { "type": "string", "minLength": 1 },
+    "draftId": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "draftExpiresAt": { "type": "integer", "minimum": 1 },
+    "publicFields": {
+      "type": "array", "maxItems": 2,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["key", "label", "format"],
+        "properties": {
+          "key": {"type":"string","enum":["draftId","draftExpiresAt"]},
+          "label": {"type":"string","enum":["样片 ID","样片转正截止时间"]},
+          "format": {"type":"string","enum":["text","timestamp_ms"]}
+        }
+      }
+    }
+  },
   "required": ["taskId"],
   "additionalProperties": false
 }
