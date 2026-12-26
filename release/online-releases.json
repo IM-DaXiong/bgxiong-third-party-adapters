@@ -1581,6 +1581,84 @@
         }
       ],
       "evidence": "release/evidence/20261225-online-relay-1230.json"
+    },
+    {
+      "pluginId": "local.thirdparty.kling4-omni",
+      "version": "1.2.6",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1231",
+      "upgradeFrom": [
+        {
+          "version": "1.0.2",
+          "manifestSha256": "fd8cd0f73ff8d5bdd0e1755ecf0415d2678291c275eb73e98d4df8ecbbad5d28"
+        },
+        {
+          "version": "1.0.3",
+          "manifestSha256": "4299fd8aa1488b10bfef3243a52aecb67a534da47b473ac6e2cd9741c2dbf952"
+        },
+        {
+          "version": "1.1.0",
+          "manifestSha256": "73c6b0d866c0f657ebbffc175ea9e5b2c98b4f4bdd1db2220f3d4b52715bfa22"
+        },
+        {
+          "version": "1.2.0",
+          "manifestSha256": "d7072aac6c60454c0e4e3b04083889bf79a3201699beee0460b7d5d28bca11d0"
+        },
+        {
+          "version": "1.2.1",
+          "manifestSha256": "e2e39e4536c8ea62217d3c2f9536388ff4552e6bdee76515eb303de789655902"
+        },
+        {
+          "version": "1.2.2",
+          "manifestSha256": "ebe3f82e4e5f36adf5bfc09b8d3967cf7418db541e83a2d66ab34209e217e159"
+        },
+        {
+          "version": "1.2.3",
+          "manifestSha256": "c7e8812a24c92e1612dd8261aca9e53cc8642193576fefe9db674d0d085d042a"
+        },
+        {
+          "version": "1.2.4",
+          "manifestSha256": "6c72884582190ab2a29a37cc12d28f85c1c0cd6cb0f238868a2e0a71097ec211"
+        },
+        {
+          "version": "1.2.5",
+          "manifestSha256": "49cf3712a93bc9a148b0f4b7471ca1649bb6a37b32cfa8072c36e93886abd560"
+        }
+      ],
+      "evidence": "release/evidence/20261226-video-result-binding.json"
+    },
+    {
+      "pluginId": "local.bgx.seedance-video",
+      "version": "0.1.11",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1231",
+      "upgradeFrom": [
+        {
+          "version": "0.1.4",
+          "manifestSha256": "6f2e7e7c8bc1f54353e5d334c931e06613996f55e9910488775d443b1f89a150"
+        },
+        {
+          "version": "0.1.6",
+          "manifestSha256": "073c6b23bf6e5c11f58313995c0ab8c6b2dfe4112657e9d26909ab5b432940bf"
+        },
+        {
+          "version": "0.1.7",
+          "manifestSha256": "df6314ffd25df8d1f9b7d5114dd675f758bfd9baa44d5ba122dd1186e801906c"
+        },
+        {
+          "version": "0.1.8",
+          "manifestSha256": "c2d7df290d8658c277dde289af2a10e8fd6469af955c75501fd6b7a9d7fe246e"
+        },
+        {
+          "version": "0.1.9",
+          "manifestSha256": "4a7ed9e527d016e0811f170a7e125d8f3d02dba78cda7142e4f7fd16fe8a049a"
+        },
+        {
+          "version": "0.1.10",
+          "manifestSha256": "1abcef3af33164dc9ade3fe3afb23b200430ee9aae164b70a90a6fe3f92cea7a"
+        }
+      ],
+      "evidence": "release/evidence/20261226-video-result-binding.json"
     }
   ]
 }

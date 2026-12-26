@@ -260,6 +260,10 @@
       "bytes": 339162,
       "sha256": "e6b5b67c1f59493c5a3c0ee7a6d3e140d4236942959c9f4b559f6027bc715d8c"
     },
+    "local.bgx.seedance-video-0.1.11.zip": {
+      "bytes": 352955,
+      "sha256": "b97213d3ce6f45f8742036f669b9409e78fe279ad5725d914468f773c152379b"
+    },
     "local.bgx.seedance-video-0.1.6.zip": {
       "bytes": 326127,
       "sha256": "6ddff13799ea85be56186c4027009d3152c1256cc5b3ea0f42ceead023c80c9e"
@@ -427,6 +431,10 @@
     "local.thirdparty.kling4-omni-1.2.5.zip": {
       "bytes": 345230,
       "sha256": "e06adf939063064fa76130261ab070ce3bdb833a2773db0583a40f2f3684610e"
+    },
+    "local.thirdparty.kling4-omni-1.2.6.zip": {
+      "bytes": 346036,
+      "sha256": "281b78be6a123ef75bcf0aab0d6053e488734c3092b0e7c8852e9dd606010708"
     },
     "local.thirdparty.runninghub-h3-all-1.0.5.zip": {
       "bytes": 308739,
