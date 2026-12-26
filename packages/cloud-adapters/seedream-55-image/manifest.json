@@ -31,9 +31,7 @@
       "file"
     ],
     "networkHosts": [
-      "ark.cn-beijing.volces.com",
-      "ark-content-generation-v2-cn-beijing.tos-cn-beijing.volces.com",
-      "ark-acg-cn-beijing.tos-cn-beijing.volces.com"
+      "ark.cn-beijing.volces.com"
     ],
     "stateBytes": 0
   },

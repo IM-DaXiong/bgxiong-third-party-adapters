@@ -379,7 +379,7 @@ fn download_images(
         if !is_allowed_download_url(url) {
             return Err(failure(
                 "PERMISSION_DENIED",
-                "云端图像已完成，原图地址超出已核定的可灵下载域名",
+                "云端图像已完成，原图地址格式无效",
             ));
         }
         let response = http(

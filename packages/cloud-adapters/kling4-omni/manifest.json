@@ -37,22 +37,7 @@
     ],
     "networkHosts": [
       "api-beijing.klingai.com",
-      "api-singapore.klingai.com",
-      "p1-kling.klingai.com",
-      "p2-kling.klingai.com",
-      "p3-kling.klingai.com",
-      "p4-kling.klingai.com",
-      "v1-kling.klingai.com",
-      "v2-kling.klingai.com",
-      "v15-kling.klingai.com",
-      "v21-kling.klingai.com",
-      "s2-kling.klingai.com",
-      "s16-kling.klingai.com",
-      "cdn.klingai.com",
-      "kcdn.klingai.com",
-      "p2-fdl.klingai.com",
-      "p4-fdl.klingai.com",
-      "v4-fdl.kechuangai.com"
+      "api-singapore.klingai.com"
     ],
     "stateBytes": 0
   },

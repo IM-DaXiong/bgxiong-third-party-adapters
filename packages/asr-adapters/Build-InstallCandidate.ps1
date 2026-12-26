@@ -1,7 +1,6 @@
 param(
     [Parameter(Mandatory = $true)][string]$Project,
-    [Parameter(Mandatory = $true)][string]$SdkBuild,
-    [string[]]$OssOrigins = @()
+    [Parameter(Mandatory = $true)][string]$SdkBuild
 )
 $ErrorActionPreference = 'Stop'
 $projectRoot = (Resolve-Path -LiteralPath $Project).Path
@@ -15,15 +14,6 @@ $pendingSdk = git -C $sdkSource status --porcelain
 if ($LASTEXITCODE -ne 0 -or $pendingSdk) { throw 'SDK source must be clean.' }
 
 $manifest = Get-Content -LiteralPath (Join-Path $projectRoot 'manifest.json') -Raw -Encoding UTF8 | ConvertFrom-Json -AsHashtable
-$async = $manifest.pluginId -ne 'local.bgx.bailian-qwen3-asr-flash'
-if ($async -and ($OssOrigins.Count -ne 1 -or $OssOrigins[0] -cne 'https://dashscope-result-bj.oss-cn-beijing.aliyuncs.com')) { throw 'Supply the exact Beijing transcription result origin.' }
-if (-not $async -and $OssOrigins.Count) { throw 'The synchronous Qwen package does not use OSS.' }
-foreach ($origin in $OssOrigins) {
-    if ($origin -cnotmatch '^https://dashscope-[a-z0-9-]+\.oss-cn-beijing\.aliyuncs\.com$') {
-        throw 'An OSS origin must be an exact Beijing DashScope HTTPS origin.'
-    }
-}
-
 $buildCache = Join-Path $PSScriptRoot 'bailian-asr-client/target'
 $target = Join-Path $buildCache 'wasm32-wasip2/release'
 cargo build --locked --release --target wasm32-wasip2 --target-dir $buildCache --manifest-path (Join-Path $projectRoot 'Cargo.toml')
@@ -59,7 +49,7 @@ if ($LASTEXITCODE -ne 0) { throw "SDK package check failed for $($manifest.plugi
 
 $envelope = Get-Content -LiteralPath (Join-Path $projectRoot 'installation/adapter-install.template.json') -Raw -Encoding UTF8 | ConvertFrom-Json -AsHashtable
 $envelope.manifestSha256 = $manifestSha
-$envelope.hostConfig.network.origins = @($OssOrigins | Select-Object -Unique)
+$envelope.hostConfig.network.origins = @()
 Write-Json (Join-Path $stage 'adapter-install.json') $envelope
 Write-Json (Join-Path $stage 'sdk-source-lock.json') @{sourceCommit = $sourceCommit; sdkRelease = $receipt.sdkRelease }
 Copy-Item -LiteralPath (Join-Path $repo 'LICENSE'),(Join-Path $projectRoot 'README.md') -Destination $stage

@@ -214,7 +214,7 @@ pub(crate) fn download_video(h: &mut dyn Host, r: &Invocation, task: &Value) -> 
     if !is_allowed_download_url(url) {
         return Err(failure(
             "PERMISSION_DENIED",
-            "云端任务已完成，原片地址超出已核定的可灵下载域名",
+            "云端任务已完成，原片地址格式无效",
         ));
     }
     let response = http(h, r, "GET", url.into(), json!({"kind":"none"}), None)?;

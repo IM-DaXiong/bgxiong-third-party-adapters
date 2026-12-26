@@ -15,8 +15,8 @@ pub(super) fn file_id(value: &Value) -> Option<&str> {
 
 pub(super) fn result_url(url: &str) -> bool {
     let Some((_, path)) = url
-        .strip_prefix("https://dashscope-result-bj.oss-cn-beijing.aliyuncs.com")
-        .and_then(|rest| rest.split_once('/').filter(|(before, _)| before.is_empty()))
+        .strip_prefix("https://")
+        .and_then(|rest| rest.split_once('/').filter(|(host, _)| !host.is_empty() && !host.contains('@')))
     else {
         return false;
     };

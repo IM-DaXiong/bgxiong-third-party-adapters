@@ -12,11 +12,7 @@
     },
     "network": {
       "origins": [
-        "https://www.runninghub.cn",
-        "https://rh-images-1252422369.cos.ap-beijing.myqcloud.com",
-        "https://rh-images-switch-1252422369.cos.ap-guangzhou.myqcloud.com",
-        "https://rh-images.xiaoyaoyou.com",
-        "https://rh-comfyui01.tos-cn-beijing.volces.com"
+        "https://www.runninghub.cn"
       ],
       "allowPrivate": false,
       "allowEmbeddedAuthorization": false,

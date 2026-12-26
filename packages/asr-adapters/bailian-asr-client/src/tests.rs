@@ -45,7 +45,7 @@ fn async_requests_keep_model_specific_parameters_and_exact_multipart_wav() {
         json!({"model":"fun-asr","input":{"file_urls":["oss://test"]}})
     );
     assert!(upload::result_url(
-        "https://dashscope-result-bj.oss-cn-beijing.aliyuncs.com/output.json"
+        "https://changing-output.example/output.json"
     ));
     assert!(!upload::result_url(
         "https://dashscope-result-bj.oss-cn-beijing.aliyuncs.com@evil.test/output.json"

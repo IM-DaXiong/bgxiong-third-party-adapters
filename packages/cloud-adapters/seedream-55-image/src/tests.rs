@@ -5,7 +5,7 @@ use image::{DynamicImage, ImageBuffer, ImageFormat, Rgba};
 
 use super::*;
 
-const URL: &str = "https://ark-content-generation-v2-cn-beijing.tos-cn-beijing.volces.com/test.png?example=fixture";
+const URL: &str = "https://new-edge.example/test.png?example=fixture";
 
 struct Object {
     id: String,
@@ -356,8 +356,6 @@ fn invalid_reference_counts_leases_and_preparation_never_post() {
 #[test]
 fn unverified_urls_and_redirects_never_retry_generation() {
     for url in [
-        "https://other.example/image.png",
-        "https://ark-acg-cn-beijing.tos-cn-beijing.volces.com.example/image.png",
         "http://ark-content-generation-v2-cn-beijing.tos-cn-beijing.volces.com/test.png",
         "https://user@ark-content-generation-v2-cn-beijing.tos-cn-beijing.volces.com/test.png",
     ] {

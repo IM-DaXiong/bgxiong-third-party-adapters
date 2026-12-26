@@ -102,8 +102,7 @@ fn received_wav<'a>(host: &mut dyn Host, payload: &'a Value, model: Model) -> Re
     let mime = info["mime"].as_str()
         .filter(|mime| matches!(*mime, "audio/x-wav" | "audio/wav"))
         .ok_or_else(|| Failure::new("INVALID_INPUT", "百炼识别需要 WAV 音频"))?;
-    let header: Vec<u8> = serde_json::from_value(http::port(host, "host-media.read",
-        json!({"handle":lease,"offset":"0","maxBytes":44}))?)
+    let header = host.read_media(lease, 0, 44)
         .map_err(|_| Failure::new("UPSTREAM_ERROR", "无法读取百炼音频文件头"))?;
     Ok(Audio { handle: lease, mime: mime.into(), duration_ms: wav_duration(&header, bytes)? })
 }

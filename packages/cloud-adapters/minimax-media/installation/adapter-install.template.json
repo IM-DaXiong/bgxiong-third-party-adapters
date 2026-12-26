@@ -12,9 +12,7 @@
     },
     "network": {
       "origins": [
-        "https://api.minimax.cn",
-        "https://video-product.cdn.minimax.io",
-        "https://cdn.hailuoai.com"
+        "https://api.minimax.cn"
       ],
       "allowPrivate": false,
       "allowEmbeddedAuthorization": false,

@@ -15,10 +15,6 @@ use crate::{
     result_stage, text, Failure, Parameters, PRO_MODEL, PLUGIN,
 };
 
-const RESULT_HOSTS: &[&str] = &[
-    "ark-content-generation-v2-cn-beijing.tos-cn-beijing.volces.com",
-    "ark-acg-cn-beijing.tos-cn-beijing.volces.com",
-];
 const MAX_IMAGE_BYTES: usize = 32 * 1024 * 1024;
 const MAX_RESPONSE_BYTES: usize = 48 * 1024 * 1024;
 
@@ -103,7 +99,7 @@ fn approved_url(raw: &str) -> Result<&str, Failure> {
     if raw
         .strip_prefix("https://")
         .and_then(|tail| tail.split_once('/'))
-        .is_some_and(|(host, _)| RESULT_HOSTS.contains(&host))
+        .is_some_and(|(host, _)| !host.is_empty() && !host.contains('@'))
         && !raw.contains(['#', '\\'])
         && !raw
             .bytes()
@@ -113,7 +109,7 @@ fn approved_url(raw: &str) -> Result<&str, Failure> {
     } else {
         Err(fail(
             "PERMISSION_DENIED",
-            "方舟返回的图片地址不在已授权的结果源",
+            "方舟返回的图片地址格式无效",
         ))
     }
 }

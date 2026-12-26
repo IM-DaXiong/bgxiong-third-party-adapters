@@ -73,16 +73,7 @@ fn main() {
     };
     let origins: Vec<String> =
         serde_json::from_value(installation["hostConfig"]["network"]["origins"].clone()).unwrap();
-    assert_eq!(
-        origins,
-        vec![
-            "https://www.runninghub.cn",
-            "https://rh-images-1252422369.cos.ap-beijing.myqcloud.com",
-            "https://rh-images-switch-1252422369.cos.ap-guangzhou.myqcloud.com",
-            "https://rh-images.xiaoyaoyou.com",
-            "https://rh-comfyui01.tos-cn-beijing.volces.com"
-        ]
-    );
+    assert_eq!(origins, vec!["https://www.runninghub.cn"]);
     assert_eq!(
         installation["authentication"]["fields"][0]["origins"],
         json!(["https://www.runninghub.cn"])
@@ -103,30 +94,10 @@ fn main() {
             &public
         )
         .is_ok());
+    // A result is usable only in the invocation receiving its authenticated API response.
     assert!(policy
-        .check_url(
-            &scope,
-            "https://rh-comfyui01.tos-cn-beijing.volces.com/test.mp4",
-            &public
-        )
-        .is_ok());
-    assert!(policy
-        .check_url(&scope, "https://unverified.example/test.mp4", &public)
+        .check_url(&scope, "https://dynamic.example/test.mp4", &public)
         .is_err());
-    let restricted = NetworkPolicy::new(
-        &verified,
-        scope.clone(),
-        grant(vec!["https://www.runninghub.cn".into()]),
-        true,
-    )
-    .unwrap();
-    assert!(restricted
-        .check_url(
-            &scope,
-            "https://rh-comfyui01.tos-cn-beijing.volces.com/test.mp4",
-            &public
-        )
-        .is_err());
-    println!("PUBLIC_SDK_NETWORK_POLICY_PASS: exact API/output origin granted; other origin/absent output grant rejected; credential restricted to API; no network call");
+    println!("PUBLIC_SDK_NETWORK_POLICY_PASS: API origin granted; no static CDN grants; credential restricted to API; no network call");
     println!("PUBLIC_SDK_VALIDATOR_PASS: 9 capability contracts; actual reported usage; unnamespaced usage rejected");
 }

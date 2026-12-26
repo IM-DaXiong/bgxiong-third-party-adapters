@@ -6,7 +6,6 @@ use serde_json::{json, Value};
 use crate::map::openspeech_body;
 
 const ORIGIN: &str = "https://openspeech.bytedance.com";
-const DEMO_ORIGIN: &str = "https://lf6-lab-speech-tt-sign.bytespeech.com/";
 const CHUNK: usize = 512 * 1024;
 const CREDENTIAL: &str = "seed-audio-10-key";
 
@@ -180,7 +179,7 @@ fn subtitles(value: &Value) -> String {
 }
 
 fn design_preview(request: &Invocation, host: &mut dyn Host, url: &str) -> Result<Value, Failure> {
-    if !url.starts_with(DEMO_ORIGIN) {
+    if !url.starts_with("https://") {
         return Err(RESPONSE);
     }
     let response: Value = host::call(host, "host-http.execute", &json!({

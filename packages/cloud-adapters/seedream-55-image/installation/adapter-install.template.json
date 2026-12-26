@@ -10,10 +10,7 @@
       "credentialRef": "seedream-55-image-user-key"
     },
     "network": {
-      "origins": [
-        "https://ark-content-generation-v2-cn-beijing.tos-cn-beijing.volces.com",
-        "https://ark-acg-cn-beijing.tos-cn-beijing.volces.com"
-      ],
+      "origins": [],
       "allowPrivate": false,
       "allowEmbeddedAuthorization": false,
       "deniedHosts": [],

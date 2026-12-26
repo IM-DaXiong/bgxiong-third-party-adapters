@@ -12,8 +12,7 @@
     },
     "network": {
       "origins": [
-        "https://ark.cn-beijing.volces.com",
-        "https://ark-acg-cn-beijing.tos-cn-beijing.volces.com"
+        "https://ark.cn-beijing.volces.com"
       ],
       "allowPrivate": false,
       "allowEmbeddedAuthorization": false,

@@ -7,26 +7,6 @@ use crate::{failure, invalid, port, Result};
 pub(crate) const API_BEIJING: &str = "https://api-beijing.klingai.com";
 pub(crate) const API_SINGAPORE: &str = "https://api-singapore.klingai.com";
 
-pub(crate) const ALLOWED_DOWNLOAD_HOSTS: &[&str] = &[
-    "api-beijing.klingai.com",
-    "api-singapore.klingai.com",
-    "p1-kling.klingai.com",
-    "p2-kling.klingai.com",
-    "p3-kling.klingai.com",
-    "p4-kling.klingai.com",
-    "v1-kling.klingai.com",
-    "v2-kling.klingai.com",
-    "v15-kling.klingai.com",
-    "v21-kling.klingai.com",
-    "s2-kling.klingai.com",
-    "s16-kling.klingai.com",
-    "cdn.klingai.com",
-    "kcdn.klingai.com",
-    "p2-fdl.klingai.com",
-    "p4-fdl.klingai.com",
-    "v4-fdl.kechuangai.com",
-];
-
 pub(crate) enum Authorization<'a> {
     Bearer(&'a str),
     SignedJwt { reference: &'a str, token: String },
@@ -42,7 +22,8 @@ pub(crate) fn is_allowed_download_url(url: &str) -> bool {
         return false;
     };
     let host = rest.split(['/', '?']).next().unwrap_or_default();
-    ALLOWED_DOWNLOAD_HOSTS.contains(&host)
+    !host.is_empty() && !host.contains('@') && !url.contains(['#', '\\'])
+        && !url.bytes().any(|b| b.is_ascii_control() || b == b' ')
 }
 
 pub(crate) fn authorization<'a>(

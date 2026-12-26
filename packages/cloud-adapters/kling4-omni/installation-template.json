@@ -14,22 +14,7 @@
     "network": {
       "origins": [
         "https://api-beijing.klingai.com",
-        "https://api-singapore.klingai.com",
-        "https://p1-kling.klingai.com",
-        "https://p2-kling.klingai.com",
-        "https://p3-kling.klingai.com",
-        "https://p4-kling.klingai.com",
-        "https://v1-kling.klingai.com",
-        "https://v2-kling.klingai.com",
-        "https://v15-kling.klingai.com",
-        "https://v21-kling.klingai.com",
-        "https://s2-kling.klingai.com",
-        "https://s16-kling.klingai.com",
-        "https://cdn.klingai.com",
-        "https://kcdn.klingai.com",
-        "https://p2-fdl.klingai.com",
-        "https://p4-fdl.klingai.com",
-        "https://v4-fdl.kechuangai.com"
+        "https://api-singapore.klingai.com"
       ],
       "allowPrivate": false,
       "allowEmbeddedAuthorization": false,
