@@ -6,6 +6,17 @@
 
 比格熊官网 [www.bgxiong.com](https://www.bgxiong.com)｜微信公众号：天途影像｜[比格熊开发治理 Skill](https://www.bgxiong.com/goods/9p65SRB2Sl)
 
+## 可灵 4.5 和 Seedance 2.5 样片转正
+
+请使用支持结果绑定的比格熊 `0.6.1231` 或更高版本。选中原节点上的样片，切换到「样片转正」，确认自动填入的样片 ID 和清晰度后点击生成。正片会保存在同一节点。
+
+| 模型 | 可转正的样片 | 安装包 |
+| --- | --- | --- |
+| 可灵 4.5 | 已返回样片 ID 的 480P 视频，可转为 1080P | [可灵 1.2.6](https://github.com/IM-DaXiong/bgxiong-third-party-adapters/releases/download/video-result-binding-20261226-97/local.thirdparty.kling4-omni-1.2.6.zip) |
+| Seedance 2.5 | 在样片模式下生成的视频，正片清晰度沿用制作样片时选择的 1080P 或 4K | [Seedance 0.1.11](https://github.com/IM-DaXiong/bgxiong-third-party-adapters/releases/download/video-result-binding-20261226-97/local.bgx.seedance-video-0.1.11.zip) |
+
+可直接在线更新。手动安装时，解压后选择包含 `adapter-install.json` 的完整目录。[本批发行记录](https://github.com/IM-DaXiong/bgxiong-third-party-adapters/releases/tag/video-result-binding-20261226-97)和 [SHA-256 校验表](https://github.com/IM-DaXiong/bgxiong-third-party-adapters/releases/download/video-result-binding-20261226-97/SHA256SUMS.txt)适用于以上两个安装包。
+
 ## 豆包 Seed Audio
 
 比格熊 `0.6.1212` 可在线安装或从两个原版 `1.0.0` 升级。两版均支持参考音、预置音色与自由表演，1.5 还支持分离音轨与视频翻配。
