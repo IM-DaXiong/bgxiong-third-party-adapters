@@ -1,5 +1,5 @@
 {
-  "artifactSha256": "0f9534880ba190f445377da2317879d1ad7f8570c6886f978ece0da5dd9cfc57",
+  "artifactSha256": "be4dfd5cd88c4278892a237aa4ec01efbf5a2200f42f321c1a5a027a479c7e92",
   "displayName": "MiniMax H3 本地视频",
   "entry": "adapter.wasm",
   "language": "rust",
@@ -38,5 +38,5 @@
     "operation-preflight-v1"
   ],
   "schemaVersion": 2,
-  "version": "0.3.1"
+  "version": "0.3.2"
 }

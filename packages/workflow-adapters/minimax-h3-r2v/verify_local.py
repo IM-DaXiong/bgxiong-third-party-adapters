@@ -206,7 +206,7 @@ class Sdk:
         server.views = server.queries = 0
         props = json.loads(c["schemas"][0]["schemaJson"])["properties"]
         values = {k: v.get("default", v.get("const")) for k, v in props.items() if "default" in v or "const" in v}
-        assert "maxLength" not in props["prompt"]
+        assert props["prompt"]["maxLength"] == 2**32 - 1
         values["prompt"] = "长" * 8944 + "尾🎬"
         model, = c["modelIds"]
         key, version, oid = c["capabilityKey"], op["version"], op["id"]
