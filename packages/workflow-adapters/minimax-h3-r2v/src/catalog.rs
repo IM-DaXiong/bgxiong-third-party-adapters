@@ -114,9 +114,6 @@ impl Variant {
     }
     pub fn input(self) -> Value {
         let mut s: Value = serde_json::from_str(INPUT_SCHEMA).expect("input template");
-        // Hosts through 0.7.105 require an integer when migrating from a
-        // bounded prompt. No UTF-8 string in wasm32 can exceed its address space.
-        s["properties"]["prompt"]["maxLength"] = json!(u32::MAX);
         let template = s["properties"]["referenceImages"].clone();
         let p = s["properties"].as_object_mut().unwrap();
         p.remove("referenceImages");

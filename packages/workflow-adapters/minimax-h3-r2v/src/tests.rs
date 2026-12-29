@@ -147,7 +147,7 @@ fn all_local_models_bind_their_exact_sampler_and_frame_roles() {
                 .trim_start_matches('/');
             i[key] = json!([{"mediaId":key}]);
         }
-        assert_eq!(s["properties"]["prompt"]["maxLength"], u32::MAX);
+        assert!(s["properties"]["prompt"].get("maxLength").is_none());
         let mut long = i.clone();
         long["prompt"] = json!("  \n");
         assert!(Plan::parse(variant, &long).is_err());
