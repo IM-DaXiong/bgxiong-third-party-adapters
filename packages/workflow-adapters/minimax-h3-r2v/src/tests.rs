@@ -147,6 +147,30 @@ fn all_local_models_bind_their_exact_sampler_and_frame_roles() {
                 .trim_start_matches('/');
             i[key] = json!([{"mediaId":key}]);
         }
+        assert!(s["properties"]["prompt"].get("maxLength").is_none());
+        let mut long = i.clone();
+        long["prompt"] = json!("  \n");
+        assert!(Plan::parse(variant, &long).is_err());
+        for len in [8000, 8001, 8946, 32768] {
+            let suffix = if variant.reference() {
+                "<Audio 1>尾🎬"
+            } else {
+                "尾🎬"
+            };
+            long["prompt"] = json!(format!(
+                "{}{suffix}",
+                "长".repeat(len - suffix.chars().count())
+            ));
+            let graph = Plan::parse(variant, &long)
+                .unwrap()
+                .build(|id, _| Ok(id.into()))
+                .unwrap();
+            assert_eq!(
+                graph["138"]["inputs"]["value"], long["prompt"],
+                "{}",
+                op["id"]
+            );
+        }
         for seconds in [1, 15, 16, 20, 30] {
             let mut draft = i.clone();
             draft["durationSeconds"] = json!(seconds);

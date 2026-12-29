@@ -206,7 +206,8 @@ class Sdk:
         server.views = server.queries = 0
         props = json.loads(c["schemas"][0]["schemaJson"])["properties"]
         values = {k: v.get("default", v.get("const")) for k, v in props.items() if "default" in v or "const" in v}
-        values["prompt"] = "A traveler speaks."
+        assert "maxLength" not in props["prompt"]
+        values["prompt"] = "长" * 8944 + "尾🎬"
         model, = c["modelIds"]
         key, version, oid = c["capabilityKey"], op["version"], op["id"]
         identity = dict(capabilityKey=key, modelId=model, operationId=oid, operationVersion=version)
@@ -250,6 +251,7 @@ class Sdk:
         assert accepted["kind"] == "accepted" and accepted["vendorTaskId"] == case
         g = server.graph
         save(self.root / (case + "-graph.json"), g)
+        assert g["138"]["inputs"]["value"].startswith(values["prompt"])
         verify_graph(case, g)
         result = self.invoke("query", case + "-query",
                              dict(schemaVersion=2, **identity, configuration=config, vendorTaskId=case,

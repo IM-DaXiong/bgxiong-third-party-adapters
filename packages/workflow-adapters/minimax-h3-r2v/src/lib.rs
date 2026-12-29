@@ -20,7 +20,6 @@ const OPERATION: &str = "local.bgx.minimax-h3-r2v/turbo";
 mod graph;
 use graph::Plan;
 const OUTPUT_NODE: &str = "92";
-const MAX_PROMPT: usize = 8000;
 const MAX_SEED: u64 = 9007199254740991;
 const INPUT_SCHEMA: &str = include_str!("../schemas/input.json");
 const OUTPUT_SCHEMA: &str = r#"{"type":"object","properties":{"description":{"type":"string"}},"required":["description"],"additionalProperties":false}"#;

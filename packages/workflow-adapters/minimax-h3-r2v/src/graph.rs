@@ -74,7 +74,7 @@ impl<'a> Plan<'a> {
             _ => vec![],
         };
         let mut prompt = text(v, "prompt")?.trim().to_string();
-        if prompt.is_empty() || prompt.chars().count() > MAX_PROMPT {
+        if prompt.is_empty() {
             return Err(invalid());
         }
         for i in 1..=voices.len() {
