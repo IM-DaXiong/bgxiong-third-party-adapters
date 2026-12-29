@@ -6,6 +6,15 @@
 
 比格熊官网 [www.bgxiong.com](https://www.bgxiong.com)｜微信公众号：天途影像｜[比格熊开发治理 Skill](https://www.bgxiong.com/goods/9p65SRB2Sl)
 
+## MiniMax H3 本地视频长提示词
+
+在比格熊的适配器设置里检查更新，客户端会选择匹配的版本。文生、首帧、尾帧、首尾帧、参考、参考原声的标准版与 Turbo，以及 FastVideo 首帧共 13 个操作都已取消 8,000 字符限制。仍需输入非空提示词。模型与 ComfyUI 节点实际能处理的长度取决于运行环境。
+
+- 比格熊 0.6.1221 至 0.7.105 使用 [0.3.2 兼容包](https://github.com/IM-DaXiong/bgxiong-third-party-adapters/releases/download/h3-long-prompt-20261229-99/local.bgx.minimax-h3-r2v-0.3.2.zip)。旧客户端升级时需要数字上限，兼容包覆盖整个 wasm32 地址空间。
+- 比格熊 0.7.106 及以上使用 [0.3.3](https://github.com/IM-DaXiong/bgxiong-third-party-adapters/releases/download/h3-long-prompt-20261229-99/local.bgx.minimax-h3-r2v-0.3.3.zip)，输入声明中已移除提示词长度上限。
+
+手动安装时按[校验表](https://github.com/IM-DaXiong/bgxiong-third-party-adapters/releases/download/h3-long-prompt-20261229-99/SHA256SUMS.txt)核对下载包，解压后选择包含 `adapter-install.json` 的目录。
+
 ## 可灵 4.5 和 Seedance 2.5 样片转正
 
 请使用支持结果绑定的比格熊 `0.6.1231` 或更高版本。选中原节点上的样片，切换到「样片转正」，确认自动填入的样片 ID 和清晰度后点击生成。正片会保存在同一节点。

@@ -2338,40 +2338,40 @@
     },
     {
       "pluginId": "local.bgx.minimax-h3-r2v",
-      "version": "0.3.0",
+      "version": "0.3.3",
       "kind": "installable",
       "validation": "sdk_package_and_install_envelope_validated",
       "sourceManifest": "packages/workflow-adapters/minimax-h3-r2v/manifest.json",
       "files": [
         {
           "path": "adapter-install.json",
-          "source": "artifacts/current/local.bgx.minimax-h3-r2v/0.3.0/adapter-install.json",
-          "sha256": "7232a799b707dc980635e2393fe827f4fdb29e6d77231b60d29433b1d4fd17b3"
+          "source": "artifacts/current/local.bgx.minimax-h3-r2v/0.3.3/adapter-install.json",
+          "sha256": "b14ed38e0ab20b47fe9dc76d2fab600e449bc6072fb8aa8e95bc5bd1dde2c07a"
         },
         {
           "path": "LICENSE",
-          "source": "artifacts/current/local.bgx.minimax-h3-r2v/0.3.0/LICENSE",
+          "source": "artifacts/current/local.bgx.minimax-h3-r2v/0.3.3/LICENSE",
           "sha256": "167618679a782bcde34af87d1f7c45afa2d11677d8c5d9f3ff540d4e5935a504"
         },
         {
           "path": "package/adapter.wasm",
-          "source": "artifacts/current/local.bgx.minimax-h3-r2v/0.3.0/package/adapter.wasm",
-          "sha256": "0e59d46d2716e148091e6f744e9bba31033726879bca247bbf2c48b4411be280"
+          "source": "artifacts/current/local.bgx.minimax-h3-r2v/0.3.3/package/adapter.wasm",
+          "sha256": "d1cd1422b81f4b087a8204e6d5bb637408892a980ee49766f5d9bce2d0198972"
         },
         {
           "path": "package/manifest.json",
-          "source": "artifacts/current/local.bgx.minimax-h3-r2v/0.3.0/package/manifest.json",
-          "sha256": "7fda1d66928a44dd9761cc72c04cdee677b0b516dd8a1b8abdfa3696524fa4a7"
+          "source": "artifacts/current/local.bgx.minimax-h3-r2v/0.3.3/package/manifest.json",
+          "sha256": "d526b4506bffecd371ac4760a7c98e8d45e27f28aa939f054e4999c89e389525"
         },
         {
           "path": "package/manifest.sha256",
-          "source": "artifacts/current/local.bgx.minimax-h3-r2v/0.3.0/package/manifest.sha256",
-          "sha256": "9d0b604f2c375cb828d18e00f7629e8bdd98987c22937c886b4c2b2419bfd7d4"
+          "source": "artifacts/current/local.bgx.minimax-h3-r2v/0.3.3/package/manifest.sha256",
+          "sha256": "1d6b60e27430954d6f39ba864026e299183f6b0477c8ed87a74dcaf264ae144a"
         },
         {
           "path": "README.txt",
-          "source": "artifacts/current/local.bgx.minimax-h3-r2v/0.3.0/README.txt",
-          "sha256": "bead00a295b35e5f80b00afe9c61afc050a41dd99b417c6ae3be87f7c8e802f8"
+          "source": "artifacts/current/local.bgx.minimax-h3-r2v/0.3.3/README.txt",
+          "sha256": "4bfa12d4d124be7e3737a34c1780b51d42ebed41b24cfd6a63e27a42d6c00651"
         }
       ]
     },

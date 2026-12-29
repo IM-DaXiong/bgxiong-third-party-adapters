@@ -164,6 +164,18 @@
       "bytes": 223672,
       "sha256": "164feeada748b6de328b1d24f464e0343a99927e310422add678902a066301cc"
     },
+    "local.bgx.minimax-h3-r2v-0.3.0.zip": {
+      "bytes": 247857,
+      "sha256": "f5f359fe1b8f6e01d595b0f39e0d8803395b7cda2243a8fc5a3a31f0797de9c1"
+    },
+    "local.bgx.minimax-h3-r2v-0.3.2.zip": {
+      "bytes": 247127,
+      "sha256": "1eda0a9fd7f71493d5acded16af272819fc91389a47e301078d03fe98ec0670b"
+    },
+    "local.bgx.minimax-h3-r2v-0.3.3.zip": {
+      "bytes": 246089,
+      "sha256": "d282718f9e96ff10f168d5c8da219252a60d514380305a7c6fa3550db6c7451c"
+    },
     "local.bgx.minimax-h3-speech-0.1.0.zip": {
       "bytes": 212903,
       "sha256": "979f8c7cf9e7d502ea95bbe4d5192f9894c14e7cdfc4c53b4e23ed76eacd6eb8"

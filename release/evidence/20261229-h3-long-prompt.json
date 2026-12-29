@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "kind": "ownerAuthorizedBeforeOnlineAcceptance",
+  "authorization": "按用户要求取消本地 MiniMax H3 视频全部 13 个操作的提示词字符上限并发布。旧客户端兼容包用 wasm32 可寻址范围作升级声明。新版不声明字符上限。验证使用模拟 ComfyUI 和真实 SDK，未实测模型推理及 0.2.x 迁移。",
+  "packages": [
+    {
+      "pluginId": "local.bgx.minimax-h3-r2v",
+      "version": "0.3.2",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1221, <0.7.106",
+      "upgradeFrom": [
+        {
+          "version": "0.2.0",
+          "manifestSha256": "e0d96592ad9e040238c1d925da04391389f0a2f96668d20c4144064b042368c5"
+        },
+        {
+          "version": "0.2.1",
+          "manifestSha256": "8e69053fa8952866b501fb2d4155ec8c9d803682d21909f480f17f2467e88e7e"
+        },
+        {
+          "version": "0.3.0",
+          "manifestSha256": "7fda1d66928a44dd9761cc72c04cdee677b0b516dd8a1b8abdfa3696524fa4a7"
+        }
+      ],
+      "targetZipBytes": 247127,
+      "targetZipSha256": "1eda0a9fd7f71493d5acded16af272819fc91389a47e301078d03fe98ec0670b"
+    },
+    {
+      "pluginId": "local.bgx.minimax-h3-r2v",
+      "version": "0.3.3",
+      "newInstall": true,
+      "hostVersionRange": ">=0.7.106",
+      "upgradeFrom": [
+        {
+          "version": "0.2.0",
+          "manifestSha256": "e0d96592ad9e040238c1d925da04391389f0a2f96668d20c4144064b042368c5"
+        },
+        {
+          "version": "0.2.1",
+          "manifestSha256": "8e69053fa8952866b501fb2d4155ec8c9d803682d21909f480f17f2467e88e7e"
+        },
+        {
+          "version": "0.3.0",
+          "manifestSha256": "7fda1d66928a44dd9761cc72c04cdee677b0b516dd8a1b8abdfa3696524fa4a7"
+        },
+        {
+          "version": "0.3.2",
+          "manifestSha256": "33fc44f6fd17a18b580dcbd3a71ab44f79e9f57b78155f69242d36e5ecfe5de1"
+        }
+      ],
+      "targetZipBytes": 246089,
+      "targetZipSha256": "d282718f9e96ff10f168d5c8da219252a60d514380305a7c6fa3550db6c7451c"
+    }
+  ],
+  "sourceLock": "release/evidence/20261229-h3-long-prompt-sources.json"
+}
