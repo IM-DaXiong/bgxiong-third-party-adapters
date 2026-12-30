@@ -1265,7 +1265,7 @@
     },
     {
       "pluginId": "local.bgx.dashscope-media",
-      "version": "1.3.3",
+      "version": "1.3.4",
       "newInstall": true,
       "hostVersionRange": ">=0.6.1213",
       "upgradeFrom": [
@@ -1296,9 +1296,13 @@
         {
           "version": "1.3.2",
           "manifestSha256": "16c43404eaf3d9eaf74af304fa09bca708a0eb222aeb9c3c33ecd74e1fc354ec"
+        },
+        {
+          "version": "1.3.3",
+          "manifestSha256": "ae306dba2d991f70a50771af1cbcfd77f1f7ec45c2edc94bb513d0ebc5bea7b1"
         }
       ],
-      "evidence": "release/evidence/20261220-video-mixed-references.json"
+      "evidence": "release/evidence/20261230-dashscope-media-1.3.4-online.json"
     },
     {
       "pluginId": "local.bgx.seedance-video",

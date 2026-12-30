@@ -64,6 +64,10 @@
       "bytes": 286592,
       "sha256": "7e3d0afc40143ad8e44171bc2d5ace17c0a23dc786b7f042a6272b4a5ab7bb8f"
     },
+    "local.bgx.dashscope-media-1.3.4.zip": {
+      "bytes": 291825,
+      "sha256": "e8982565946c476fffb0bf1cedacf5580b3b459753f2f1cbbf4acd004270aea3"
+    },
     "local.bgx.deepseek-text-1.0.1.zip": {
       "bytes": 200859,
       "sha256": "8c6e6fbda4ce67d1f4f6663e3a12e60d0550e451ed2a07d0f2d6ff7a8305442b"
