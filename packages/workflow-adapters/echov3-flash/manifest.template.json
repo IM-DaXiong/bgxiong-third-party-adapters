@@ -35,8 +35,9 @@
   },
   "requiredFeatures": [
     "operation-input-preflight-v2",
-    "operation-preflight-v1"
+    "operation-preflight-v1",
+    "video-speech-v1"
   ],
   "schemaVersion": 2,
-  "version": "0.1.2"
+  "version": "0.2.0"
 }

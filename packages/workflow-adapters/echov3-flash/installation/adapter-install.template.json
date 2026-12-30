@@ -27,7 +27,8 @@
       "isFresh": false,
       "supportedFeatures": [
         "operation-input-preflight-v2",
-        "operation-preflight-v1"
+        "operation-preflight-v1",
+        "video-speech-v1"
       ]
     },
     "mediaTtlMs": 3600000,

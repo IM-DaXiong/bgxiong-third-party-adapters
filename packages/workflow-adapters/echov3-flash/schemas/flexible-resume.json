@@ -1,0 +1,25 @@
+{
+  "type": "object",
+  "properties": {
+    "requestId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "width": {
+      "type": "integer",
+      "minimum": 128,
+      "maximum": 4096
+    },
+    "height": {
+      "type": "integer",
+      "minimum": 128,
+      "maximum": 4096
+    }
+  },
+  "required": [
+    "requestId",
+    "width",
+    "height"
+  ],
+  "additionalProperties": false
+}

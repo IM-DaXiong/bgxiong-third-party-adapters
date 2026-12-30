@@ -1,0 +1,370 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bgxiong.local/echov3-flash/input.schema.json",
+  "title": "VideoSpeechV1Input",
+  "description": "One portrait and an actual prepared driving-audio segment; no voice cloning or soundtrack substitution.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "portrait",
+    "drivingAudio",
+    "audio",
+    "instruction",
+    "parameters"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "portrait": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1,
+      "items": {
+        "$ref": "#/$defs/mediaRef"
+      }
+    },
+    "drivingAudio": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1,
+      "items": {
+        "$ref": "#/$defs/mediaRef"
+      }
+    },
+    "audio": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "durationMs",
+        "sampleRateHz",
+        "channels",
+        "sha256"
+      ],
+      "properties": {
+        "durationMs": {
+          "type": "integer",
+          "minimum": 520,
+          "maximum": 200000
+        },
+        "sampleRateHz": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "channels": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "instruction": {
+      "type": "string"
+    },
+    "parameters": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "resolution",
+        "fps",
+        "seed",
+        "steps",
+        "cfg",
+        "negativePrompt"
+      ],
+      "properties": {
+        "resolution": {
+          "type": "string",
+          "enum": [
+            "128x192",
+            "256x384",
+            "288x432",
+            "352x528",
+            "384x576",
+            "480x720",
+            "512x768",
+            "192x128",
+            "384x256",
+            "432x288",
+            "528x352",
+            "576x384",
+            "720x480",
+            "768x512",
+            "128x128",
+            "144x144",
+            "176x176",
+            "192x192",
+            "240x240",
+            "256x256",
+            "320x320",
+            "384x384",
+            "448x448",
+            "512x512",
+            "576x576",
+            "640x640",
+            "704x704",
+            "768x768",
+            "256x144",
+            "512x288",
+            "768x432",
+            "1024x576",
+            "144x256",
+            "288x512",
+            "432x768",
+            "576x1024",
+            "256x192",
+            "512x384",
+            "576x432",
+            "704x528",
+            "768x576",
+            "192x256",
+            "384x512",
+            "432x576",
+            "528x704",
+            "576x768"
+          ],
+          "default": "512x768",
+          "oneOf": [
+            {
+              "const": "128x192",
+              "title": "2:3 · 128 × 192"
+            },
+            {
+              "const": "256x384",
+              "title": "2:3 · 256 × 384"
+            },
+            {
+              "const": "288x432",
+              "title": "2:3 · 288 × 432"
+            },
+            {
+              "const": "352x528",
+              "title": "2:3 · 352 × 528"
+            },
+            {
+              "const": "384x576",
+              "title": "2:3 · 384 × 576"
+            },
+            {
+              "const": "480x720",
+              "title": "2:3 · 480 × 720"
+            },
+            {
+              "const": "512x768",
+              "title": "2:3 · 512 × 768"
+            },
+            {
+              "const": "192x128",
+              "title": "3:2 · 192 × 128"
+            },
+            {
+              "const": "384x256",
+              "title": "3:2 · 384 × 256"
+            },
+            {
+              "const": "432x288",
+              "title": "3:2 · 432 × 288"
+            },
+            {
+              "const": "528x352",
+              "title": "3:2 · 528 × 352"
+            },
+            {
+              "const": "576x384",
+              "title": "3:2 · 576 × 384"
+            },
+            {
+              "const": "720x480",
+              "title": "3:2 · 720 × 480"
+            },
+            {
+              "const": "768x512",
+              "title": "3:2 · 768 × 512"
+            },
+            {
+              "const": "128x128",
+              "title": "1:1 · 128 × 128"
+            },
+            {
+              "const": "144x144",
+              "title": "1:1 · 144 × 144"
+            },
+            {
+              "const": "176x176",
+              "title": "1:1 · 176 × 176"
+            },
+            {
+              "const": "192x192",
+              "title": "1:1 · 192 × 192"
+            },
+            {
+              "const": "240x240",
+              "title": "1:1 · 240 × 240"
+            },
+            {
+              "const": "256x256",
+              "title": "1:1 · 256 × 256"
+            },
+            {
+              "const": "320x320",
+              "title": "1:1 · 320 × 320"
+            },
+            {
+              "const": "384x384",
+              "title": "1:1 · 384 × 384"
+            },
+            {
+              "const": "448x448",
+              "title": "1:1 · 448 × 448"
+            },
+            {
+              "const": "512x512",
+              "title": "1:1 · 512 × 512"
+            },
+            {
+              "const": "576x576",
+              "title": "1:1 · 576 × 576"
+            },
+            {
+              "const": "640x640",
+              "title": "1:1 · 640 × 640"
+            },
+            {
+              "const": "704x704",
+              "title": "1:1 · 704 × 704"
+            },
+            {
+              "const": "768x768",
+              "title": "1:1 · 768 × 768"
+            },
+            {
+              "const": "256x144",
+              "title": "16:9 · 256 × 144"
+            },
+            {
+              "const": "512x288",
+              "title": "16:9 · 512 × 288"
+            },
+            {
+              "const": "768x432",
+              "title": "16:9 · 768 × 432"
+            },
+            {
+              "const": "1024x576",
+              "title": "16:9 · 1024 × 576"
+            },
+            {
+              "const": "144x256",
+              "title": "9:16 · 144 × 256"
+            },
+            {
+              "const": "288x512",
+              "title": "9:16 · 288 × 512"
+            },
+            {
+              "const": "432x768",
+              "title": "9:16 · 432 × 768"
+            },
+            {
+              "const": "576x1024",
+              "title": "9:16 · 576 × 1024"
+            },
+            {
+              "const": "256x192",
+              "title": "4:3 · 256 × 192"
+            },
+            {
+              "const": "512x384",
+              "title": "4:3 · 512 × 384"
+            },
+            {
+              "const": "576x432",
+              "title": "4:3 · 576 × 432"
+            },
+            {
+              "const": "704x528",
+              "title": "4:3 · 704 × 528"
+            },
+            {
+              "const": "768x576",
+              "title": "4:3 · 768 × 576"
+            },
+            {
+              "const": "192x256",
+              "title": "3:4 · 192 × 256"
+            },
+            {
+              "const": "384x512",
+              "title": "3:4 · 384 × 512"
+            },
+            {
+              "const": "432x576",
+              "title": "3:4 · 432 × 576"
+            },
+            {
+              "const": "528x704",
+              "title": "3:4 · 528 × 704"
+            },
+            {
+              "const": "576x768",
+              "title": "3:4 · 576 × 768"
+            }
+          ]
+        },
+        "fps": {
+          "type": "integer",
+          "const": 25,
+          "enum": [
+            25
+          ],
+          "default": 25
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991,
+          "default": 917844618
+        },
+        "steps": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "default": 8
+        },
+        "cfg": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10,
+          "default": 6
+        },
+        "negativePrompt": {
+          "type": "string",
+          "maxLength": 8000,
+          "default": " Gesture is bad. Gesture is unclear. Strange and twisted hands. Bad hands. Bad fingers. Unclear and blurry hands. 手部快速摆动, 手指频繁抽搐, 夸张手势, 重复机械性动作."
+        }
+      }
+    }
+  },
+  "$defs": {
+    "mediaRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mediaId"
+      ],
+      "properties": {
+        "mediaId": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[^\\u0000]+$"
+        }
+      }
+    }
+  }
+}

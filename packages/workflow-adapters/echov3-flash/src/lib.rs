@@ -16,6 +16,7 @@ const PLUGIN_ID: &str = "local.bgx.echov3-flash";
 const OPERATION: &str = "local.bgx.echov3-flash/driving-audio";
 const MODEL: &str = "echov3-flash";
 mod graph;
+mod profiles;
 use graph::{capabilities, resolve, Plan};
 const OUTPUT_NODE: &str = "25";
 const MAX_PROMPT: usize = 8000;
@@ -141,8 +142,8 @@ fn material(input: &Value) -> Value {
 fn preflight(p: &Value) -> Value {
     let digest = &p["requestDigest"];
     if p["environment"]["ready"] == true {
-        if let Ok(plan) = resolve(&p["selection"]).and_then(|_| Plan::parse(&p["input"])) {
-            if plan.valid_metadata(&p["mediaMetadata"]) {
+        if let Ok(plan) = profiles::normalized(&p["selection"], &p["input"]) {
+            if Plan::parse(&plan).is_ok_and(|v| v.valid_metadata(&p["mediaMetadata"])) {
                 return json!({"kind":"operation_input_preflight","requestDigest":digest,"status":"ready","material":material(&p["input"])});
             }
         }
@@ -160,12 +161,17 @@ fn owned_pending(queue: &Value, p: &Value) -> bool {
     let Some(id) = p["vendorTaskId"].as_str().filter(|s| !s.is_empty()) else {
         return false;
     };
-    if queue["queue_running"].as_array().is_none_or(|rows| rows.iter().any(|row| row[1] == id)) {
+    if queue["queue_running"]
+        .as_array()
+        .is_none_or(|rows| rows.iter().any(|row| row[1] == id))
+    {
         return false;
     }
     queue["queue_pending"].as_array().is_some_and(|rows| {
         let mut matching = rows.iter().filter(|row| row[1] == id);
-        matching.next().is_some_and(|row| row[3]["client_id"] == client)
+        matching
+            .next()
+            .is_some_and(|row| row[3]["client_id"] == client)
             && matching.next().is_none()
     })
 }
@@ -176,7 +182,10 @@ fn cancel(h: &mut dyn Host, p: &Value, budget: u64) -> Outcome<Value> {
     }
     let url = format!("{}/queue", base(&p["configuration"])?);
     if !owned_pending(&get_json(h, url.clone(), budget)?, p) {
-        return Err(fail("UNSUPPORTED_FEATURE", "未找到属于本任务的唯一等待项，未发送取消请求。"));
+        return Err(fail(
+            "UNSUPPORTED_FEATURE",
+            "未找到属于本任务的唯一等待项，未发送取消请求。",
+        ));
     }
     let response = http(
         h,
@@ -196,7 +205,10 @@ fn probe(h: &mut dyn Host, p: &Value, budget: u64) -> Outcome<Value> {
         "operation_input_preflight" => Ok(preflight(p)),
         "operation_preflight" => {
             resolve(p)?;
-            Plan::parse(&p["input"])?;
+            if p["operationId"] == profiles::SPEECH {
+                return profiles::preflight(p);
+            }
+            Plan::parse(&profiles::normalized(p, &p["input"])?)?;
             Ok(
                 json!({"kind":"operation_preflight","status":"ready","requestDigest":p["requestDigest"]}),
             )
@@ -213,8 +225,37 @@ fn probe(h: &mut dyn Host, p: &Value, budget: u64) -> Outcome<Value> {
             if !stats["system"]["comfyui_version"].is_string() {
                 return Err(malformed());
             }
+            let root = base(&p["configuration"])?;
+            let graph: Value = serde_json::from_str(include_str!("graph.json")).unwrap();
+            for node in graph.as_object().unwrap().values() {
+                let name = text(node, "class_type")?;
+                let info = get_json(h, format!("{root}/object_info/{name}"), budget)?;
+                if !info[name].is_object() {
+                    return Err(fail(
+                        "RESOURCE_UNAVAILABLE",
+                        "请检查 ComfyUI 的 EchoMimic 和视频节点。",
+                    ));
+                }
+                for field in ["clip_name", "vae"] {
+                    if let Some(model) = node["inputs"].get(field) {
+                        let required = &info[name]["input"]["required"][field];
+                        let spec = if required.is_null() {
+                            &info[name]["input"]["optional"][field]
+                        } else {
+                            required
+                        };
+                        let list = spec[0].as_array().or_else(|| spec[1]["options"].as_array());
+                        if !list.is_some_and(|values| values.contains(model)) {
+                            return Err(fail(
+                                "RESOURCE_UNAVAILABLE",
+                                "请检查 EchoV3 的 CLIP、视觉编码器和 Wan VAE。",
+                            ));
+                        }
+                    }
+                }
+            }
             Ok(
-                json!({"packageValid":true,"connection":"ready","authentication":"not_checked","resources":"not_checked","issues":[]}),
+                json!({"packageValid":true,"connection":"ready","authentication":"ready","resources":"ready","issues":[]}),
             )
         }
         _ => Err(fail("INVALID_INPUT", "Unknown probe kind")),
@@ -292,12 +333,22 @@ fn persist_accepted(h: &mut dyn Host, request: &Invocation, accepted: &Value) ->
 }
 fn submit(h: &mut dyn Host, request: &Invocation, p: &Value) -> Outcome<Value> {
     resolve(p)?;
-    if p["modelId"] != MODEL || p["preparation"]["material"] != material(&p["input"]) {
+    let speech = p["operationId"] == profiles::SPEECH;
+    if p["modelId"] != profiles::identity(p)?.0
+        || (!speech && p["preparation"]["material"] != material(&p["input"]))
+    {
         return Err(fail("INVALID_INPUT", "EchoV3 预检与提交的输入不一致。"));
     }
-    let plan = Plan::parse(&p["input"])?;
+    let normalized = profiles::normalized(p, &p["input"])?;
+    let plan = Plan::parse_mode(&normalized, speech)?;
     plan.validate_leases(&p["media"])?;
-    let graph = plan.build(|id, kind| upload_reference(h, p, id, kind, request.r#budget_ms))?;
+    if speech {
+        profiles::verify_audio(h, p)?;
+    }
+    let mut graph = plan.build(|id, kind| upload_reference(h, p, id, kind, request.r#budget_ms))?;
+    if speech {
+        graph["23"]["inputs"]["length"] = json!(profiles::timing(&p["input"])?.1);
+    }
     let url = format!("{}/prompt", base(&p["configuration"])?);
     let body = json!({"prompt":graph,"client_id":request.r#request_id});
     // Exactly one POST; any transport loss or unreadable reply is ACCEPTANCE_UNKNOWN (never resubmitted).
@@ -359,7 +410,11 @@ fn submit(h: &mut dyn Host, request: &Invocation, p: &Value) -> Outcome<Value> {
     {
         return Err(malformed());
     }
-    let accepted = json!({"kind":"accepted","vendorTaskId":id,"appliedParams":null,"resumeToken":{"requestId":request.r#request_id,"width":512,"height":768},"usage":null});
+    let mut accepted = json!({"kind":"accepted","vendorTaskId":id,"appliedParams":null,"resumeToken":{"requestId":request.r#request_id,"width":normalized["width"],"height":normalized["height"]},"usage":null});
+    if speech {
+        accepted["resumeToken"]["receipt"] = profiles::receipt(&p["input"]);
+        accepted["resumeToken"]["promptId"] = json!(id);
+    }
     persist_accepted(h, request, &accepted)?;
     Ok(accepted)
 }
@@ -388,7 +443,16 @@ fn query_result(
         }
         _ => Value::Null,
     };
-    json!({"status":status,"outputs":outputs,"data":{"description":description},"usage":null,
+    let data = if let Some(receipt) = token.get("receipt") {
+        if status == "succeeded" {
+            json!({"schemaVersion":1,"video":{"mediaId":outputs[0]["media"]["id"]},"receipt":receipt})
+        } else {
+            Value::Null
+        }
+    } else {
+        json!({"description":description})
+    };
+    json!({"status":status,"outputs":outputs,"data":data,"usage":null,
         "progress":if matches!(status,"queued"|"running"){json!({"fraction":null,"message":status})}else{Value::Null},
         "terminalFailure":failure,"resumeToken":token})
 }
@@ -452,6 +516,11 @@ fn query(h: &mut dyn Host, request: &Invocation, p: &Value) -> Outcome<Value> {
     let base = base(&p["configuration"])?;
     let id = text(p, "vendorTaskId")?.to_string();
     let budget = request.r#budget_ms;
+    if p["operationId"] == profiles::SPEECH
+        && (p["resumeToken"]["promptId"] != id || !p["resumeToken"]["receipt"].is_object())
+    {
+        return Err(malformed());
+    }
     let history = get_json(h, format!("{base}/history/{}", pct(&id)), budget)?;
     let token = p["resumeToken"].clone();
     let Some(entry) = history.get(&id) else {

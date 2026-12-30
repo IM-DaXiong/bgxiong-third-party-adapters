@@ -4,11 +4,10 @@ fn invalid() -> Failure {
     fail("INVALID_INPUT", "请核对 EchoV3 提示词、原图和驱动音频。")
 }
 pub(super) fn resolve(s: &Value) -> Outcome<()> {
-    if s["operationId"] != OPERATION
-        || s.get("modelId").is_some_and(|v| v != MODEL)
+    let (model, key) = profiles::identity(s)?;
+    if s.get("modelId").is_some_and(|v| v != model)
         || s.get("operationVersion").is_some_and(|v| v != 1)
-        || s.get("capabilityKey")
-            .is_some_and(|v| v != "video.generate")
+        || s.get("capabilityKey").is_some_and(|v| v != key)
     {
         return Err(invalid());
     }
@@ -45,10 +44,10 @@ pub(super) fn capabilities() -> Value {
         }
         controls.push(c);
     }
-    json!({"schemaVersion":2,"pluginId":PLUGIN_ID,"pluginVersion":env!("CARGO_PKG_VERSION"),
+    let mut result = json!({"schemaVersion":2,"pluginId":PLUGIN_ID,"pluginVersion":env!("CARGO_PKG_VERSION"),
  "capabilityContracts":[{"schemaVersion":2,"localId":"driving-audio","capabilityKey":"video.generate","transportSlot":"video","modelIds":[MODEL],
  "configurationSchema":{"id":"config","digest":config["digest"]},
- "operations":[{"id":OPERATION,"version":1,"label":"EchoV3 Flash · 图和驱动音频",
+ "operations":[{"id":OPERATION,"version":1,"label":"EchoV3 Flash · 固定规格",
  "inputSchema":{"id":"input","digest":input["digest"]},"outputSchema":{"id":"output","digest":output["digest"]},
  "resumeSchema":{"id":"resume","digest":resume["digest"]},"inputProfile":"operation-input-v1",
  "uiSchema":{"controls":controls},
@@ -56,7 +55,9 @@ pub(super) fn capabilities() -> Value {
  {"role":"soundtrack_copy","mediaKind":"audio","inputPointer":"/referenceAudios","minCount":1,"maxCount":1}],
  "execution":{"mode":"asynchronous","streaming":false,"cancellation":"remote","resumable":true,"remoteIdempotency":false},
  "outputSlots":[{"role":"video","kind":"video","minCount":1,"maxCount":1}]}],
- "schemas":[input,output,config,resume]}]})
+ "schemas":[input,output,config,resume]}]});
+    profiles::extend(&mut result);
+    result
 }
 pub(super) struct Plan<'a> {
     input: &'a Value,
@@ -65,6 +66,9 @@ pub(super) struct Plan<'a> {
 }
 impl<'a> Plan<'a> {
     pub fn parse(input: &'a Value) -> Outcome<Self> {
+        Self::parse_mode(input, false)
+    }
+    pub fn parse_mode(input: &'a Value, speech: bool) -> Outcome<Self> {
         let id = |key: &str| {
             input[key]
                 .as_array()
@@ -82,13 +86,10 @@ impl<'a> Plan<'a> {
             || input.as_object().is_none_or(|v| v.len() != 13)
             || input["inputMode"] != "image_to_video"
             || input["fps"] != 25
-            || input["durationSeconds"] != 10
-            || input["width"] != 512
-            || input["height"] != 768
-            || input["aspectRatio"] != "2:3"
+            || !profiles::valid_dimensions(input)
             || input["prompt"]
                 .as_str()
-                .is_none_or(|s| s.trim().is_empty() || s.chars().count() > MAX_PROMPT)
+                .is_none_or(|s| !speech && (s.trim().is_empty() || s.chars().count() > MAX_PROMPT))
             || input["negativePrompt"]
                 .as_str()
                 .is_none_or(|s| s.chars().count() > MAX_PROMPT)
@@ -133,6 +134,11 @@ impl<'a> Plan<'a> {
     }
     pub fn build(&self, mut upload: impl FnMut(&str, &str) -> Outcome<String>) -> Outcome<Value> {
         let mut g: Value = serde_json::from_str(include_str!("graph.json")).expect("EchoV3 graph");
+        for k in ["width", "height"] {
+            g["23"]["inputs"][k] = self.input[k].clone();
+        }
+        g["23"]["inputs"]["length"] =
+            json!((self.input["durationSeconds"].as_u64().unwrap() * 25 + 1).min(5000));
         g["23"]["inputs"]["prompt"] = self.input["prompt"].clone();
         g["23"]["inputs"]["negative_prompt"] = self.input["negativePrompt"].clone();
         for k in ["cfg", "steps", "seed"] {

@@ -4,9 +4,10 @@ fn input() -> Value {
 }
 #[test]
 fn contract() {
-    let contract =
-        serde_json::from_value(capabilities()["capabilityContracts"][0].clone()).unwrap();
-    bgx_adapter_v2_validator::validate_contract(&contract).unwrap();
+    for c in capabilities()["capabilityContracts"].as_array().unwrap() {
+        let contract = serde_json::from_value(c.clone()).unwrap();
+        bgx_adapter_v2_validator::validate_contract(&contract).unwrap();
+    }
 }
 #[test]
 fn driving_and_soundtrack_share_one_upload() {
@@ -59,7 +60,10 @@ fn remote_cancel_is_scoped_to_one_queued_prompt() {
     }
     let task = json!({"vendorTaskId":"job","resumeToken":{"requestId":"mine"}});
     let row = json!([1,"job",{},{"client_id":"mine"}]);
-    assert!(owned_pending(&json!({"queue_running":[],"queue_pending":[row]}), &task));
+    assert!(owned_pending(
+        &json!({"queue_running":[],"queue_pending":[row]}),
+        &task
+    ));
     for q in [
         json!({"queue_pending":[row]}),
         json!({"queue_running":[row],"queue_pending":[row]}),
@@ -68,5 +72,51 @@ fn remote_cancel_is_scoped_to_one_queued_prompt() {
         json!({"queue_running":[],"queue_pending":[]}),
     ] {
         assert!(!owned_pending(&q, &task));
+    }
+}
+
+#[test]
+fn all_sizes_and_old_settings() {
+    let mut i = input();
+    let s = json!({"operationId":"local.bgx.echov3-flash/flexible"});
+    let spec: Value = serde_json::from_str(include_str!("../schemas/flexible.json")).unwrap();
+    i.as_object_mut()
+        .unwrap()
+        .retain(|k, _| k != "width" && k != "height");
+    i["durationSeconds"] = json!(200);
+    for group in spec["allOf"].as_array().unwrap() {
+        i["aspectRatio"] = group["if"]["properties"]["aspectRatio"]["const"].clone();
+        for size in group["then"]["properties"]["resolution"]["enum"]
+            .as_array()
+            .unwrap()
+        {
+            i["resolution"] = size.clone();
+            let v = profiles::normalized(&s, &i).unwrap();
+            let g = Plan::parse(&v)
+                .unwrap()
+                .build(|id, _| Ok(id.into()))
+                .unwrap();
+            let out = &g["23"]["inputs"];
+            assert_eq!(format!("{}x{}", out["width"], out["height"]), *size);
+            assert_eq!(out["length"], 5000);
+        }
+    }
+    i["resolution"] = json!("512x768");
+    i["aspectRatio"] = json!("1:1");
+    assert!(profiles::normalized(&s, &i).is_err());
+    let old = json!({"operationId":OPERATION});
+    assert_eq!(profiles::normalized(&old, &input()).unwrap(), input());
+    assert!(profiles::normalized(&old, &i).is_err());
+}
+#[test]
+fn speech_uses_measured_duration() {
+    for (ms, n) in [(520, 13), (1000, 25), (10000, 249), (200000, 4997)] {
+        assert_eq!(
+            profiles::timing(&json!({"audio":{"durationMs":ms}})).unwrap(),
+            (ms, n)
+        );
+    }
+    for ms in [0, 519, 200001] {
+        assert!(profiles::timing(&json!({"audio":{"durationMs":ms}})).is_err());
     }
 }

@@ -61,7 +61,13 @@ class LocalComfy(BaseHTTPRequestHandler):
     def do_GET(self):
         self.server.requests.append(self.path)
         case = self.server.case
-        if self.path == "/history/" + case:
+        if self.path == "/system_stats":
+            self.reply({"system":{"comfyui_version":"0.50.0"}})
+        elif self.path.startswith("/object_info/"):
+            name = self.path.split("/")[-1]
+            options = ["clip_vision_h_wan.safetensors","umt5_xxl_fp8_e4m3fn_scaled.safetensors","Wan2.1_VAE.pth"]
+            self.reply({name:{"input":{"required":{"clip_name":[options],"vae":[options]}}}})
+        elif self.path == "/history/" + case:
             self.server.queries += 1
             self.reply({case: dict(status=dict(status_str="success", completed=True),
                                   outputs={"25": dict(images=[dict(type="output", filename=case + ".mp4", subfolder="video")])})})
@@ -84,7 +90,7 @@ def fixtures(root):
 
 
 def verify_graph(case, g):
-    assert case == "driving-audio" and len(g) == 9
+    assert case in ("driving-audio","flexible","speech") and len(g) == 9
     assert g["8"]["inputs"]["image"] == "local/frame-0.png"
     assert g["9"]["inputs"]["audio"] == "local/sample.wav"
     assert g["23"]["inputs"]["audio"] == g["24"]["inputs"]["audio"] == ["9", 0]
@@ -115,11 +121,11 @@ class Sdk:
         self.identity = dict(pluginId=self.catalog["pluginId"], version=self.catalog["pluginVersion"],
                              digest=sha((self.package / "manifest.sha256").read_bytes()))
         rows = [dict(modelId=c["modelIds"][0], operationId=o["id"], label=o["label"],
-                     inputMode=json.loads(c["schemas"][0]["schemaJson"])["properties"]["inputMode"]["const"],
+                     inputMode=json.loads(c["schemas"][0]["schemaJson"])["properties"].get("inputMode",{}).get("const","speech"),
                      mediaSlots=o["mediaSlots"]) for c in self.catalog["capabilityContracts"] for o in c["operations"]]
         save(root / "operations.json", dict(package=self.identity, operations=rows))
         print("Operations", root / "operations.json", flush=True)
-        assert len(rows) == len({row["modelId"] for row in rows}) == 1
+        assert len(rows) == len({row["modelId"] for row in rows}) == 3
 
     def invoke(self, op, request_id, payload, media=None, original=None):
         path = self.root / (request_id + ".json")
@@ -146,7 +152,7 @@ class Sdk:
     def check(self, c, server):
         op, = c["operations"]
         case = server.case = c["localId"]
-        server.graph, server.uploads = {}, []
+        server.graph, server.uploads, server.requests = {}, [], []
         server.views = server.queries = 0
         props = json.loads(c["schemas"][0]["schemaJson"])["properties"]
         values = {k: v.get("default", v.get("const")) for k, v in props.items() if "default" in v or "const" in v}
@@ -180,6 +186,20 @@ class Sdk:
                                   handle="pending", byteLength=str(path.stat().st_size)))
                 staged.append(dict(id=ident, kind=kind, path=str(path)))
                 facts.append(dict(mediaId=ident, kind=kind, mime=mime, sha256=checksum))
+        if case == "speech":
+            values.pop("prompt")
+            values.update(schemaVersion=1,instruction="A traveler speaks.",
+                audio=dict(durationMs=1000,sha256=facts[1]["sha256"],sampleRateHz=44100,channels=1),
+                parameters={k:v["default"] for k,v in props["parameters"]["properties"].items()})
+            facts[0].update(width=128,height=128)
+            facts[1].update(values["audio"])
+            probe=dict(schemaVersion=2,kind="operation_preflight",**definition,configuration=config,input=values,
+                       mediaMetadata=facts,environmentReady=False,requestDigest=digest(values))
+            ready=self.invoke("probe",case+"-prepare",probe)
+            assert ready["status"]=="ready" and ready["specification"]["frameCount"]==25,ready
+            payload=dict(schemaVersion=2,**definition,configuration=config,input=values,media=media,uploads=[])
+            server.requests=[]
+            return self.complete(case,payload,staged,server,identity,config,media)
         env = dict(ready=True, revisionDigest="e"*64)
         probe = dict(schemaVersion=2, kind="operation_input_preflight", selection=selection,
                      configuration=config, input=values, environment=env, mediaMetadata=facts)
@@ -200,7 +220,7 @@ class Sdk:
             raise AssertionError("stale preparation accepted")
         assert server.requests == [] and not server.graph
         original_package = self.package
-        tampered = self.root / 'tampered'
+        tampered = self.root / ('tampered-'+case)
         shutil.copytree(original_package, tampered)
         with (tampered / 'adapter.wasm').open('ab') as f:
             f.write(b"tamper")
@@ -221,6 +241,9 @@ class Sdk:
                 self.package = original_package
                 self.host["network"]["origins"] = original_network
             assert server.requests == [], server.requests
+        self.complete(case,payload,staged,server,identity,config,media)
+
+    def complete(self,case,payload,staged,server,identity,config,media):
         accepted = self.invoke("submit", case, payload, staged)
         assert accepted["kind"] == "accepted" and accepted["vendorTaskId"] == case
         g = server.graph
@@ -230,6 +253,10 @@ class Sdk:
                              dict(schemaVersion=2, **identity, configuration=config, vendorTaskId=case,
                                   resumeToken=accepted["resumeToken"]), original=case)
         assert result["status"] == "succeeded" and server.views == server.queries == 1, result
+        if case=="speech":
+            assert result["data"]["receipt"]["drivingAudioSha256"]==payload["input"]["audio"]["sha256"]
+            assert result["data"]["video"]["mediaId"]==result["outputs"][0]["media"]["id"]
+            assert g["23"]["inputs"]["length"]==25
         output, = result["outputs"]
         assert output["role"] == "video" and output["media"]["mime"] == "video/mp4"
         assert (self.ws / "objects" / output["media"]["fileName"]).read_bytes() == server.video

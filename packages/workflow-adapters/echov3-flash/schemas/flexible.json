@@ -1,0 +1,355 @@
+{
+  "type": "object",
+  "properties": {
+    "inputMode": {
+      "type": "string",
+      "const": "image_to_video"
+    },
+    "prompt": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 8000
+    },
+    "negativePrompt": {
+      "type": "string",
+      "maxLength": 8000,
+      "default": " Gesture is bad. Gesture is unclear. Strange and twisted hands. Bad hands. Bad fingers. Unclear and blurry hands. 手部快速摆动, 手指频繁抽搐, 夸张手势, 重复机械性动作."
+    },
+    "seed": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991,
+      "default": 917844618
+    },
+    "steps": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100,
+      "default": 8
+    },
+    "cfg": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 10,
+      "default": 6
+    },
+    "fps": {
+      "type": "integer",
+      "const": 25,
+      "enum": [
+        25
+      ],
+      "default": 25
+    },
+    "durationSeconds": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 200,
+      "default": 10
+    },
+    "aspectRatio": {
+      "type": "string",
+      "enum": [
+        "2:3",
+        "3:2",
+        "1:1",
+        "16:9",
+        "9:16",
+        "4:3",
+        "3:4"
+      ],
+      "default": "2:3"
+    },
+    "referenceImages": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "mediaId": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "mediaId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "referenceAudios": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "mediaId": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "mediaId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "resolution": {
+      "type": "string",
+      "enum": [
+        "128x192",
+        "256x384",
+        "288x432",
+        "352x528",
+        "384x576",
+        "480x720",
+        "512x768",
+        "192x128",
+        "384x256",
+        "432x288",
+        "528x352",
+        "576x384",
+        "720x480",
+        "768x512",
+        "128x128",
+        "144x144",
+        "176x176",
+        "192x192",
+        "240x240",
+        "256x256",
+        "320x320",
+        "384x384",
+        "448x448",
+        "512x512",
+        "576x576",
+        "640x640",
+        "704x704",
+        "768x768",
+        "256x144",
+        "512x288",
+        "768x432",
+        "1024x576",
+        "144x256",
+        "288x512",
+        "432x768",
+        "576x1024",
+        "256x192",
+        "512x384",
+        "576x432",
+        "704x528",
+        "768x576",
+        "192x256",
+        "384x512",
+        "432x576",
+        "528x704",
+        "576x768"
+      ],
+      "default": "512x768"
+    }
+  },
+  "required": [
+    "inputMode",
+    "prompt",
+    "negativePrompt",
+    "seed",
+    "steps",
+    "cfg",
+    "fps",
+    "durationSeconds",
+    "aspectRatio",
+    "referenceImages",
+    "referenceAudios",
+    "resolution"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "aspectRatio": {
+            "const": "2:3"
+          }
+        },
+        "required": [
+          "aspectRatio"
+        ]
+      },
+      "then": {
+        "properties": {
+          "resolution": {
+            "enum": [
+              "128x192",
+              "256x384",
+              "288x432",
+              "352x528",
+              "384x576",
+              "480x720",
+              "512x768"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "aspectRatio": {
+            "const": "3:2"
+          }
+        },
+        "required": [
+          "aspectRatio"
+        ]
+      },
+      "then": {
+        "properties": {
+          "resolution": {
+            "enum": [
+              "192x128",
+              "384x256",
+              "432x288",
+              "528x352",
+              "576x384",
+              "720x480",
+              "768x512"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "aspectRatio": {
+            "const": "1:1"
+          }
+        },
+        "required": [
+          "aspectRatio"
+        ]
+      },
+      "then": {
+        "properties": {
+          "resolution": {
+            "enum": [
+              "128x128",
+              "144x144",
+              "176x176",
+              "192x192",
+              "240x240",
+              "256x256",
+              "320x320",
+              "384x384",
+              "448x448",
+              "512x512",
+              "576x576",
+              "640x640",
+              "704x704",
+              "768x768"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "aspectRatio": {
+            "const": "16:9"
+          }
+        },
+        "required": [
+          "aspectRatio"
+        ]
+      },
+      "then": {
+        "properties": {
+          "resolution": {
+            "enum": [
+              "256x144",
+              "512x288",
+              "768x432",
+              "1024x576"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "aspectRatio": {
+            "const": "9:16"
+          }
+        },
+        "required": [
+          "aspectRatio"
+        ]
+      },
+      "then": {
+        "properties": {
+          "resolution": {
+            "enum": [
+              "144x256",
+              "288x512",
+              "432x768",
+              "576x1024"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "aspectRatio": {
+            "const": "4:3"
+          }
+        },
+        "required": [
+          "aspectRatio"
+        ]
+      },
+      "then": {
+        "properties": {
+          "resolution": {
+            "enum": [
+              "256x192",
+              "512x384",
+              "576x432",
+              "704x528",
+              "768x576"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "aspectRatio": {
+            "const": "3:4"
+          }
+        },
+        "required": [
+          "aspectRatio"
+        ]
+      },
+      "then": {
+        "properties": {
+          "resolution": {
+            "enum": [
+              "192x256",
+              "384x512",
+              "432x576",
+              "528x704",
+              "576x768"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

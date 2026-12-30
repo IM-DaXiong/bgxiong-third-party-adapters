@@ -1,5 +1,5 @@
 {
-  "artifactSha256": "a6e70b862d77fd36a2a4853c9af5dc17ea2122337bb6a723e8de6e6dfab46d63",
+  "artifactSha256": "a4dee47b181d576d97fec2354cc9af56c8ca3640fa1066617883e6b0b4da2bad",
   "displayName": "EchoV3 Flash",
   "entry": "adapter.wasm",
   "language": "rust",
@@ -35,8 +35,9 @@
   },
   "requiredFeatures": [
     "operation-input-preflight-v2",
-    "operation-preflight-v1"
+    "operation-preflight-v1",
+    "video-speech-v1"
   ],
   "schemaVersion": 2,
-  "version": "0.1.2"
+  "version": "0.2.0"
 }
