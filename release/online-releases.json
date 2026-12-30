@@ -1165,7 +1165,7 @@
     },
     {
       "pluginId": "local.bgx.echov3-flash",
-      "version": "0.1.2",
+      "version": "0.2.0",
       "newInstall": true,
       "hostVersionRange": ">=0.6.1221",
       "upgradeFrom": [
@@ -1176,9 +1176,13 @@
         {
           "version": "0.1.1",
           "manifestSha256": "22dac1cce5a04e910bd1f4934a957aae9f29584b3fc021cbc8653252a830839c"
+        },
+        {
+          "version": "0.1.2",
+          "manifestSha256": "cfd373028da3d9d01d6882807a1ed06878c259cfd450de0a86079bd3624696e5"
         }
       ],
-      "evidence": "release/evidence/20261220-echo-012-online.json"
+      "evidence": "release/evidence/20261230-echo-020-online.json"
     },
     {
       "pluginId": "local.bgx.minimax-m3",

@@ -92,6 +92,10 @@
       "bytes": 321984,
       "sha256": "7080dd5a4ff6b98fe627178f4616f7df346a1416f58abb092326de02ce35bf47"
     },
+    "local.bgx.echov3-flash-0.2.0.zip": {
+      "bytes": 238832,
+      "sha256": "27c807bd43cbf4c6df4b11f8ef83b2ed618ad96480fdb07122b7b58318184174"
+    },
     "local.bgx.ltx23-0.1.2.zip": {
       "bytes": 227056,
       "sha256": "5497ee6fe6f965a438479e988032e047880b63f3200bac5e3359643fb78278db"

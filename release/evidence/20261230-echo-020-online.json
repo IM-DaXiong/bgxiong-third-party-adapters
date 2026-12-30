@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "kind": "ownerAuthorizedBeforeOnlineAcceptance",
+  "authorization": "用户授权定向测试通过后上线供客户端验收。三项 SDK 回环通过。语音驱动实测 ComfyUI 0.50.0 输出 512×288、25 帧、1 秒带静音音轨。未验真人口型和长片。",
+  "packages": [
+    {
+      "pluginId": "local.bgx.echov3-flash",
+      "version": "0.2.0",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1221",
+      "upgradeFrom": [
+        {
+          "version": "0.1.0",
+          "manifestSha256": "d0a5d27d978962983763cba9a19989a812ec30fd2b6aa2b635f5ff02047c770b"
+        },
+        {
+          "version": "0.1.1",
+          "manifestSha256": "22dac1cce5a04e910bd1f4934a957aae9f29584b3fc021cbc8653252a830839c"
+        },
+        {
+          "version": "0.1.2",
+          "manifestSha256": "cfd373028da3d9d01d6882807a1ed06878c259cfd450de0a86079bd3624696e5"
+        }
+      ],
+      "targetZipBytes": 238832,
+      "targetZipSha256": "27c807bd43cbf4c6df4b11f8ef83b2ed618ad96480fdb07122b7b58318184174"
+    }
+  ],
+  "sourceLock": "release/evidence/20261230-echo-020-sources.json"
+}
