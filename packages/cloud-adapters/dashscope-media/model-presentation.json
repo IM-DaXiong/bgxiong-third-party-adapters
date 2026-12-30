@@ -1,4 +1,10 @@
 {
+  "qwen-image-3.5": {
+    "displayName": "qwen-image-3.5",
+    "vendor": "阿里百炼",
+    "summary": "文生图与图生图，最多 10 张参考图，支持持续编辑与透明背景 RGBA 输出。",
+    "pricing": "北京区 1K、2K 输出约 0.08、0.16 元/张，输入另计 0.05 元/张。"
+  },
   "qwen-image-3.0": {
     "displayName": "qwen-image-3.0",
     "vendor": "阿里百炼",

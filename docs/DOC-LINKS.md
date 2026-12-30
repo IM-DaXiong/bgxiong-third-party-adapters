@@ -40,3 +40,6 @@ SDK V2 仍以 `contract/v2/release-lock.json` 的 `sdkReady: false` 为预览，
 - [字段映射与实现说明](./20261208-GUIDE-百炼HappyWan字段映射与实现说明.md)
 - [1.2.0 交接](./20261208-HANDOFF-百炼HappyWan-1.2.0.md)
 
+## 百炼千问 Image 3.5（2026-12-30）
+
+- [API 摘录](./20261230-REF-阿里百炼千问Image3.5图像生成API.md)

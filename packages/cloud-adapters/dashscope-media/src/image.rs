@@ -16,6 +16,8 @@ const OUTPUT_SCHEMA: &str = r#"{"type":"object","additionalProperties":false,"re
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Operation {
+    Qwen35Text,
+    Qwen35Edit,
     QwenText,
     QwenEdit,
     ProText,
@@ -27,7 +29,9 @@ enum Operation {
     ZImageText,
 }
 
-const OPERATIONS: [Operation; 9] = [
+const OPERATIONS: [Operation; 11] = [
+    Operation::Qwen35Text,
+    Operation::Qwen35Edit,
     Operation::QwenText,
     Operation::QwenEdit,
     Operation::ProText,
@@ -42,6 +46,8 @@ const OPERATIONS: [Operation; 9] = [
 impl Operation {
     fn key(self) -> &'static str {
         match self {
+            Self::Qwen35Text => "qwen-image-3.5-text",
+            Self::Qwen35Edit => "qwen-image-3.5-edit",
             Self::QwenText => "image-text",
             Self::QwenEdit => "image-edit",
             Self::ProText => "qwen-image-2.1-pro-text",
@@ -56,6 +62,8 @@ impl Operation {
 
     fn label(self) -> &'static str {
         match self {
+            Self::Qwen35Text => "qwen-image-3.5",
+            Self::Qwen35Edit => "qwen-image-3.5",
             Self::QwenText => "千问图像 3.0 文生图",
             Self::QwenEdit => "千问图像 3.0 图像编辑",
             Self::ProText => "qwen-image-2.1-pro",
@@ -70,6 +78,7 @@ impl Operation {
 
     fn models(self) -> &'static [&'static str] {
         match self {
+            Self::Qwen35Text | Self::Qwen35Edit => &["qwen-image-3.5"],
             Self::QwenText | Self::QwenEdit => QWEN_MODELS,
             Self::ProText => &["qwen-image-2.1-pro"],
             Self::ProEdit => &["qwen-image-2.1-pro"],
@@ -87,7 +96,7 @@ impl Operation {
     fn reference_limit(self) -> usize {
         match self {
             Self::QwenEdit => 3,
-            Self::ProEdit | Self::TurboEdit => 10,
+            Self::Qwen35Edit | Self::ProEdit | Self::TurboEdit => 10,
             Self::WanEdit => 9,
             _ => 0,
         }
@@ -105,6 +114,22 @@ impl Operation {
 
     fn qwen(self) -> bool {
         !self.wan() && self != Self::ZImageText
+    }
+
+    fn qwen35(self) -> bool {
+        matches!(self, Self::Qwen35Text | Self::Qwen35Edit)
+    }
+
+    fn supports_extend_mode(self) -> bool {
+        self.qwen() && (!self.accepts_references() || self.qwen35())
+    }
+
+    fn default_extend_mode(self) -> &'static str {
+        if self.qwen35() {
+            "agent"
+        } else {
+            "direct"
+        }
     }
 
     fn supports_negative(self) -> bool {
@@ -144,10 +169,16 @@ impl Operation {
         if self == Self::WanText {
             properties["thinkingMode"] = json!({"type":"boolean","default":true});
         }
-        if self.qwen() && !self.accepts_references() {
+        if self.supports_extend_mode() {
             let modes = ["direct", "agent"];
             properties["promptExtendMode"] =
-                json!({"type": "string", "enum": modes, "default": "direct"});
+                json!({"type": "string", "enum": modes, "default": self.default_extend_mode()});
+        }
+        if self.qwen35() {
+            properties["forceRgba"] = json!({"type": "boolean", "default": false});
+        }
+        if self == Self::Qwen35Edit {
+            properties["consistentEdit"] = json!({"type": "boolean", "default": false});
         }
         if self.accepts_references() {
             properties["referenceImages"] = json!({"type": "array", "minItems": 1, "maxItems": self.reference_limit(),
@@ -181,8 +212,14 @@ impl Operation {
         if self == Self::WanText {
             controls.push(control("/thinkingMode", "toggle", "思考模式", None));
         }
-        if self.qwen() && !self.accepts_references() {
+        if self.supports_extend_mode() {
             controls.push(control("/promptExtendMode", "select", "改写方式", None));
+        }
+        if self.qwen35() {
+            controls.push(control("/forceRgba", "toggle", "透明背景 RGBA", None));
+        }
+        if self == Self::Qwen35Edit {
+            controls.push(control("/consistentEdit", "toggle", "持续编辑", None));
         }
         if self.accepts_references() {
             controls.push(control("/referenceImages", "media", "参考图", None));
@@ -299,8 +336,48 @@ pub(crate) fn material(
             parameters["negative_prompt"] = json!(prompt);
         }
     }
+    let force_rgba = match input.get("forceRgba") {
+        None | Some(Value::Null) => None,
+        Some(value) => {
+            if !op.qwen35() {
+                return Err(("/forceRgba", "仅千问图像 3.5 支持透明背景 RGBA 输出"));
+            }
+            Some(
+                value
+                    .as_bool()
+                    .ok_or(("/forceRgba", "透明背景 RGBA 开关必须为布尔值"))?,
+            )
+        }
+    };
+    let consistent_edit = match input.get("consistentEdit") {
+        None | Some(Value::Null) => None,
+        Some(value) => {
+            if op != Operation::Qwen35Edit {
+                return Err(("/consistentEdit", "仅千问图像 3.5 图像编辑支持持续编辑"));
+            }
+            Some(
+                value
+                    .as_bool()
+                    .ok_or(("/consistentEdit", "持续编辑开关必须为布尔值"))?,
+            )
+        }
+    };
+    if force_rgba == Some(true) && consistent_edit == Some(true) {
+        return Err((
+            "/consistentEdit",
+            "持续编辑与透明背景 RGBA 输出互斥，不能同时开启",
+        ));
+    }
+    if let Some(value) = force_rgba {
+        parameters["force_rgba"] = json!(value);
+    }
+    if let Some(value) = consistent_edit {
+        parameters["consistent_edit"] = json!(value);
+    }
     if let Some(mode) = input["promptExtendMode"].as_str() {
-        if !op.qwen() || (mode != "direct" && (mode != "agent" || op.accepts_references())) {
+        if !op.qwen()
+            || (mode != "direct" && (mode != "agent" || (op.accepts_references() && !op.qwen35())))
+        {
             return Err(("/promptExtendMode", "所选操作不支持该提示词改写方式"));
         }
         if parameters["prompt_extend"] == true {
@@ -537,6 +614,88 @@ mod tests {
         assert_eq!(
             material(&identity, &input).unwrap_err().0,
             "/referenceImages"
+        );
+    }
+
+    #[test]
+    fn qwen_image_35_supports_agent_edit_rgba_and_consistent_edit_exclusion() {
+        let text_schema = Operation::Qwen35Text.input_schema();
+        assert_eq!(text_schema["properties"]["promptExtendMode"]["default"], "agent");
+        assert!(text_schema["properties"]["negativePrompt"].is_null());
+        assert_eq!(text_schema["properties"]["forceRgba"]["default"], false);
+        assert!(text_schema["properties"]["consistentEdit"].is_null());
+
+        let edit_schema = Operation::Qwen35Edit.input_schema();
+        assert_eq!(edit_schema["properties"]["promptExtendMode"]["default"], "agent");
+        assert_eq!(edit_schema["properties"]["referenceImages"]["maxItems"], 10);
+        assert_eq!(edit_schema["properties"]["forceRgba"]["default"], false);
+        assert_eq!(edit_schema["properties"]["consistentEdit"]["default"], false);
+
+        let text_id = selection(Operation::Qwen35Text, "qwen-image-3.5");
+        let text_body = material(
+            &text_id,
+            &json!({"prompt": "transparent logo", "forceRgba": true, "promptExtend": false}),
+        )
+        .unwrap();
+        assert_eq!(
+            text_body["parameters"],
+            json!({"n": 1, "prompt_extend": false, "watermark": false, "force_rgba": true})
+        );
+        assert_eq!(
+            material(&text_id, &json!({"prompt": "logo", "consistentEdit": true}))
+                .unwrap_err()
+                .0,
+            "/consistentEdit"
+        );
+        assert_eq!(
+            material(&text_id, &json!({"prompt": "logo", "negativePrompt": "blur"}))
+                .unwrap_err()
+                .0,
+            "/negativePrompt"
+        );
+
+        let edit_id = selection(Operation::Qwen35Edit, "qwen-image-3.5");
+        let edit_body = material(
+            &edit_id,
+            &json!({
+                "prompt": "change stamp to green",
+                "referenceImages": ["poster"],
+                "promptExtendMode": "agent",
+                "consistentEdit": true
+            }),
+        )
+        .unwrap();
+        assert_eq!(
+            edit_body["parameters"],
+            json!({
+                "n": 1,
+                "prompt_extend": true,
+                "prompt_extend_mode": "agent",
+                "watermark": false,
+                "consistent_edit": true
+            })
+        );
+        assert_eq!(
+            material(
+                &edit_id,
+                &json!({
+                    "prompt": "both",
+                    "referenceImages": ["poster"],
+                    "forceRgba": true,
+                    "consistentEdit": true
+                })
+            )
+            .unwrap_err()
+            .0,
+            "/consistentEdit"
+        );
+
+        let qwen30_id = selection(Operation::QwenText, "qwen-image-3.0");
+        assert_eq!(
+            material(&qwen30_id, &json!({"prompt": "logo", "forceRgba": true}))
+                .unwrap_err()
+                .0,
+            "/forceRgba"
         );
     }
 }

@@ -109,6 +109,12 @@ fn edit_submits_frozen_reference_order_and_downloads_without_account_credential(
 fn new_models_use_one_account_and_enforce_each_lane_limit() {
     for (text, edit, model, max) in [
         (
+            Operation::Qwen35Text,
+            Operation::Qwen35Edit,
+            "qwen-image-3.5",
+            10,
+        ),
+        (
             Operation::ProText,
             Operation::ProEdit,
             "qwen-image-2.1-pro",
