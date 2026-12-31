@@ -143,6 +143,36 @@ fn post(
         )),
     }
 }
+// Only this field in a successful Qwen synthesis response may request the
+// broker's exact HTTPS result-link lease. Do not rewrite the signed path/query.
+fn qwen_result_url(body: &Value) -> Result<String, Failure> {
+    let url = text(&body["output"]["audio"], "url").map_err(|_| REPLY)?;
+    if url.starts_with("https://") {
+        return Ok(String::from(url));
+    }
+    let raw = url.strip_prefix("http://").ok_or(REPLY)?;
+    let (domain, path) = raw.split_once('/').ok_or(REPLY)?;
+    let (bucket, endpoint) = domain.split_once('.').ok_or(REPLY)?;
+    if SEED
+        || path.is_empty()
+        || raw.contains(['#', '\\'])
+        || raw.chars().any(|c| c.is_control() || c.is_whitespace())
+        || !matches!(
+            endpoint,
+            "oss-cn-beijing.aliyuncs.com" | "oss-ap-southeast-1.aliyuncs.com"
+        )
+        || !(3..=63).contains(&bucket.len())
+        || bucket.starts_with('-')
+        || bucket.ends_with('-')
+        || !bucket
+            .bytes()
+            .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
+    {
+        return Err(REPLY);
+    }
+    Ok(format!("https://{raw}"))
+}
+
 fn download(host: &mut dyn Host, url: &str, budget: u64) -> Result<Vec<u8>, Failure> {
     let domain = url
         .strip_prefix("https://")
@@ -205,6 +235,27 @@ fn check_wav(data: &mut Vec<u8>, rate: u32) -> Result<(), Failure> {
             b.get(..4).ok_or(REPLY)?.try_into().map_err(|_| REPLY)?,
         ))
     };
+    // Qwen can leave encoder placeholders in both lengths of a complete
+    // mono PCM result. Never repair an arbitrary truncated or mismatched WAV.
+    if !SEED
+        && data.len() >= 44
+        && data.starts_with(b"RIFF")
+        && number(&data[4..])? == 0x7fff_ffbf
+        && number(&data[40..])? == 0x7fff_ff9b
+    {
+        let size = u32::try_from(data.len() - 44).map_err(|_| REPLY)?;
+        if size == 0
+            || size % 2 != 0
+            || data[8..24] != *b"WAVEfmt \x10\0\0\0\x01\0\x01\0"
+            || number(&data[24..])? != rate
+            || number(&data[28..])? != rate.checked_mul(2).ok_or(REPLY)?
+            || data[32..40] != *b"\x02\0\x10\0data"
+        {
+            return Err(REPLY);
+        }
+        data[4..8].copy_from_slice(&size.checked_add(36).ok_or(REPLY)?.to_le_bytes());
+        data[40..44].copy_from_slice(&size.to_le_bytes());
+    }
     let mut next = data.as_slice();
     let mut samples = Vec::new();
     while !next.is_empty() {
@@ -266,6 +317,29 @@ fn check_wav(data: &mut Vec<u8>, rate: u32) -> Result<(), Failure> {
 #[cfg(test)]
 mod wave_tests {
     use super::*;
+    #[test]
+    fn qwen_placeholder_lengths_preserve_all_pcm_frames() {
+        let canonical = wav(&vec![1; 38400], 24000).unwrap();
+        let mut bytes = canonical.clone();
+        bytes[4..8].copy_from_slice(&0x7fff_ffbfu32.to_le_bytes());
+        bytes[40..44].copy_from_slice(&0x7fff_ff9bu32.to_le_bytes());
+        let mut bad = bytes.clone();
+        bad.pop();
+        assert!(check_wav(&mut bad, 24000).is_err());
+        let mut bad = bytes.clone();
+        bad[40] = 0;
+        assert!(check_wav(&mut bad, 24000).is_err());
+        let mut bad = bytes.clone();
+        bad[28] = 0;
+        assert!(check_wav(&mut bad, 24000).is_err());
+        if SEED {
+            assert!(check_wav(&mut bytes, 24000).is_err());
+        } else {
+            check_wav(&mut bytes, 24000).unwrap();
+            assert_eq!(bytes, canonical);
+        }
+    }
+
     #[test]
     fn validates_wav_across_sentences() {
         let mut data = wav(&[0, 1, 2, 3], 24000).unwrap();
@@ -362,11 +436,7 @@ fn execute(host: &mut dyn Host, r: &Invocation, p: &Value) -> Result<Value, Fail
                     return Err(REPLY);
                 }
                 ResultAudio {
-                    data: download(
-                        host,
-                        text(&body["output"]["audio"], "url").map_err(|_| REPLY)?,
-                        r.r#budget_ms,
-                    )?,
+                    data: download(host, &qwen_result_url(&body)?, r.r#budget_ms)?,
                     request_id: body["request_id"].as_str().map(String::from),
                     characters: body["usage"]["characters"].as_u64(),
                     ..ResultAudio::default()

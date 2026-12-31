@@ -321,3 +321,48 @@ fn pcm_returns_raw_and_playable() {
         assert_eq!(sent["audio"]["data"].as_str().unwrap().len(), 640000);
     }
 }
+
+#[test]
+fn only_exact_oss_results_upgrade_without_credential() {
+    let make = |url: &str| {
+        Mock::new(json!(
+            json!({"output":{"finish_reason":"stop","audio":{"url":url}}}).to_string()
+        ))
+    };
+    let mut inp = sample();
+    inp["outputPreference"] = json!({"mime":"audio/mpeg"});
+    let attempt = |url: &str| {
+        let mut m = make(url);
+        m.replies.push(json!("ID3abc"));
+        let r = m.invoke(fixture(inp.clone()));
+        (m, r)
+    };
+    for zone in ["cn-beijing", "ap-southeast-1"] {
+        let path = format!("abc-3.oss-{zone}.aliyuncs.com/a.wav?x=a%2Fb&y=2");
+        let (m, r) = attempt(&format!("http://{path}"));
+        if SEED {
+            assert_eq!(m.plans.len(), 1);
+            continue;
+        }
+        assert_eq!(r["kind"], "completed", "{r}");
+        assert_eq!(m.plans.len(), 2);
+        assert_eq!(m.plans[1]["plan"]["method"], "GET");
+        assert_eq!(m.plans[1]["plan"]["url"], format!("https://{path}"));
+        assert_eq!(m.plans[1]["credential"], Value::Null);
+        assert_eq!(m.plans[1]["plan"]["generatedHeaders"], json!([]));
+        assert_eq!(m.plans[1]["plan"]["headers"], json!([]));
+    }
+    for domain in [
+        "abc.oss-cn-beijing.aliyuncs.com.evil.test",
+        "abc.oss-cn-beijing.aliyuncs.com:80",
+        "abc.oss-cn-hangzhou.aliyuncs.com",
+        "foo@abc.oss-cn-beijing.aliyuncs.com",
+        "-abc.oss-cn-beijing.aliyuncs.com",
+        "x.oss-cn-beijing.aliyuncs.com",
+        "abc.foo.oss-cn-beijing.aliyuncs.com",
+    ] {
+        let (m, r) = attempt(&format!("http://{domain}/f"));
+        assert!(r["error"].is_object());
+        assert_eq!(m.plans.len(), 1);
+    }
+}
