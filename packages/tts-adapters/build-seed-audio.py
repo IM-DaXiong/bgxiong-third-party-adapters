@@ -1,4 +1,4 @@
-"""Build and verify both Seed Audio installable packages from the shared SDK contract."""
+"""Build and verify cloud speech packages from the shared SDK contract."""
 
 import argparse
 import hashlib
@@ -12,7 +12,14 @@ import tomllib
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
+CLOUD = {
+    "seed-tts-30": ("doubao-seed-tts-3.0", "voice.cn-beijing.volces.com", "custom-header",
+                    {"std/speech.synthesize": 3, "std/speech.voice.enroll": 4, "std/speech.voice.get": 1}),
+    "qwen-audio-4-tts": ("qwen-audio-4-tts", "maas.aliyuncs.com", "bearer",
+                        {"std/speech.synthesize": 3, "std/speech.voice.enroll": 3, "std/speech.voice.get": 1}),
+}
 PROFILES = {
+    **CLOUD,
     "10": ("seed-audio-1.0", "openspeech.bytedance.com", "custom-header",
            {"std/speech.synthesize": 3, "std/speech.voice.enroll": 3}),
     "15": ("doubao-seed-audio-1-5-261128", "ark.cn-beijing.volces.com", "bearer",
@@ -37,8 +44,7 @@ def run(*args, cwd=None):
 def capabilities(project, sdk, model, plugin, version, operations):
     contract = load(sdk / "profiles/speech-v1/fixtures/capability.json")
     contract["modelIds"] = [model]
-    # These guests use a fixed provider origin. The linked account may add
-    # endpointBaseUrl to the binding without changing the adapter's inputs.
+    # Origin is supplied by the linked account. Reject unrelated settings.
     config_schema_id = f"https://bgxiong.local/vendor-adapter/v2/{plugin}/configuration.schema.json"
     config_schema = json.dumps({
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -62,6 +68,12 @@ def capabilities(project, sdk, model, plugin, version, operations):
                            "source_subtitle_srt", "source_subtitle_jsonl"],
     }
     for operation in contract["operations"]:
+        if project.name in CLOUD:
+            operation["label"] = {
+                "std/speech.synthesize": "语音合成",
+                "std/speech.voice.enroll": "创建音色",
+                "std/speech.voice.get": "查询音色",
+            }[operation["id"]]
         operation["outputSlots"].extend({
             "role": role, "kind": "file", "minCount": 0,
             "maxCount": 6 if operation["id"] == "std/speech.separate" else 1,
@@ -72,37 +84,113 @@ def capabilities(project, sdk, model, plugin, version, operations):
     })
 
 
+def generate_pricing(info):
+    # Older clients use pricing/details. Never maintain a second rate table.
+    details = info["pricingDetails"]
+    entries = details["entries"]
+    regions = {"cn-beijing": "北京", "ap-southeast-1": "新加坡"}
+    rates = []
+    for row in entries:
+        if (row["currency"], row["unitQuantity"], row["unit"]) != ("CNY", 10000, "characters"):
+            raise ValueError("Unexpected speech pricing unit")
+        label = regions[row["region"]] + " " if len(entries) > 1 else ""
+        rates.append(label + row["inputPrice"] + " 元/万字符")
+    output, = {row["outputBilling"] for row in entries}
+    rates.append({"not_stated": "输出音频未单列费用", "free": "输出不计费"}[output])
+    info["pricing"] = "，".join(rates)
+    lines = {line["label"]: line for line in info["details"]}
+    lines["价格来源"]["value"] = f'{details["sourceUrl"]} （{details["checkedAt"]}）'
+    for fee in details.get("extras", []):
+        if (fee["currency"], fee["unit"], fee["label"]) != ("CNY", "voice", "后付费音色槽位"):
+            raise ValueError("Unexpected speech extra")
+        lines["音色槽位"]["value"] = f'后付费 {fee["price"]} 元/音色，预付费 28–138 元/音色'
+
+
+def check_caps(args, stage, config, expected):
+    # Exercise the packed guest with the exact installation host configuration.
+    binding = config["bindingId"]
+    # The application owns budget selection and injects media before invoking the CLI.
+    runtime_config = {k: v for k, v in config.items() if k != "budgetMs"}
+    runtime_config["media"] = []
+    write(stage / "host.json", runtime_config)
+    write(stage / "invoke.json", {
+        "protocolVersion": 2, "operation": "capabilities", "profileId": binding,
+        "bindingId": binding, "capabilitySlot": "generic", "requestId": "check-caps",
+        "budgetMs": config["budgetMs"]["capabilities"], "negotiatedVersion": 2,
+        "enabledFeatures": [], "payloadJson": "{}",
+    })
+    workspace = stage / "workspace"
+    receipt = workspace / "receipts/caps.json"
+    subprocess.run([
+        args.cli, "caps", "--sdk", args.worker.parent, "--worker", args.worker,
+        "--package", stage / "install/package", "--workspace", workspace,
+        "--config", stage / "host.json", "--input", stage / "invoke.json",
+        "--output", receipt, "--create-workspace",
+    ], check=True, stdout=subprocess.DEVNULL)
+    if json.loads(load(receipt)["dataJson"]) != expected:
+        raise ValueError("Packed capabilities differ from the generated contract")
+    print(f'{expected["pluginId"]}@{expected["pluginVersion"]}: caps verified')
+
+
+def install_envelope(source, code):
+    envelope = load(source / "installation/adapter-install.template.json")
+    # Older clients reject unknown installation fields before binding a credential.
+    if code in CLOUD and envelope.get("requiredSpeechProfile") != "cloud-tts-v1":
+        raise ValueError(f"{code} requires the cloud-tts-v1 speech host")
+    envelope["hostConfig"]["configuration"] = {}
+    return envelope
+
+
 def build(args, code):
     model, origin, auth, operations = PROFILES[code]
-    source = HERE / f"seed-audio-{code}"
-    plugin = f"local.bgx.seed-audio-{code}"
+    cloud = code in CLOUD
+    source = HERE / (code if cloud else f"seed-audio-{code}")
+    plugin = "local.bgx." + source.name
+    workspace = code == "qwen-audio-4-tts"
     version = tomllib.loads((source / "Cargo.toml").read_text(encoding="utf-8"))["package"]["version"]
     destination = ROOT / "artifacts/current" / plugin / version
-    if destination.exists():
+    if destination.exists() and not args.check_only:
         raise FileExistsError(f"Version already exists: {destination}")
     capabilities(source, args.sdk, model, plugin, version, operations)
-    generated = source / "vendor-sdk/sdk/rust/src/generated.rs"
-    shutil.copyfile(args.sdk / "sdk/rust/src/generated.rs", generated)
+    if not cloud:
+        generated = source / "vendor-sdk/sdk/rust/src/generated.rs"
+        shutil.copyfile(args.sdk / "sdk/rust/src/generated.rs", generated)
+    else:
+        info = load(source / "model-presentation.json")
+        assert list(info) == [model]
+        bundle, = load(source / "tts-bundle.json")["models"]
+        assert bundle["modelId"] == model
+        assert bundle["voiceCatalog"]["voices"] == load(source / "src/voices.json")
+        if not workspace:
+            assert bundle["voiceCatalog"]["tags"] == load(source / "src/tags.json")
+        generate_pricing(info[model])
+        write(source / "model-presentation.json", info)
     with tempfile.TemporaryDirectory(prefix=f"seed-audio-{code}-") as staging:
         stage = Path(staging)
         project = stage / "project"
         project.mkdir()
         for name in ("Cargo.toml", "Cargo.lock"):
             shutil.copyfile(source / name, project / name)
-        for name in ("src", "vendor-sdk"):
-            shutil.copytree(source / name, project / name)
-        shutil.copytree(HERE / "seed-audio-common", stage / "seed-audio-common")
-        envelope = load(source / "installation/adapter-install.template.json")
+        shutil.copytree(source / "src", project / "src")
+        if cloud:
+            manifest = project / "Cargo.toml"
+            manifest.write_bytes(manifest.read_bytes().replace(
+                b"../../../../bgxiong-adapter-sdk/templates/rust/vendor-sdk", b"vendor-sdk"))
+            shutil.copytree(args.sdk / "templates/rust/vendor-sdk", project / "vendor-sdk")
+            shutil.copytree(HERE / "cloud-tts-common", stage / "cloud-tts-common")
+        else:
+            shutil.copytree(source / "vendor-sdk", project / "vendor-sdk")
+            shutil.copytree(HERE / "seed-audio-common", stage / "seed-audio-common")
+        envelope = install_envelope(source, code)
         origins = envelope["hostConfig"]["network"]["origins"]
-        envelope["hostConfig"]["configuration"] = {}
         write(project / "manifest.json", {
             "schemaVersion": 2, "pluginId": plugin, "version": version,
-            "displayName": f"豆包 Seed Audio {code[0]}.{code[1]}",
+            "displayName": info[model]["displayName"] if cloud else f"豆包 Seed Audio {code[0]}.{code[1]}",
             "protocolRange": {"min": 2, "max": 2}, "requiredFeatures": [],
             "optionalFeatures": [], "language": "rust", "entry": "adapter.wasm",
             "artifactSha256": "0" * 64, "publisherId": None, "publisherKeyId": None,
             "requestedCapabilities": {
-                "endpointPolicy": ["staticHosts"],
+                "endpointPolicy": ["userConfigurable"] if workspace else ["staticHosts"],
                 "networkHosts": [item.removeprefix("https://") for item in origins],
                 "allowPrivateNetwork": False, "auth": [auth],
                 "mediaSlots": ["audio", "image", "file"] + (["video"] if code == "15" else []),
@@ -118,21 +206,25 @@ def build(args, code):
             if log.is_file():
                 print(log.read_text(encoding="utf-8", errors="replace")[-12000:])
             raise
-        checked_sdk = stage / "sdk"
-        shutil.copytree(args.sdk, checked_sdk)
-        checked_worker = checked_sdk / args.worker.name
-        shutil.copyfile(args.worker, checked_worker)
+        checked_sdk = args.worker.parent
+        checked_worker = args.worker
         run(args.cli, "check", "--sdk", checked_sdk, "--worker", checked_worker, "--project", project)
         install = stage / "install"
         install.mkdir()
         package = install / "package"
         run(args.cli, "pack", "--sdk", args.sdk, "--project", project, "--out", package)
+        run(args.cli, "check", "--sdk", checked_sdk, "--worker", checked_worker, "--project", package)
         envelope["manifestSha256"] = hashlib.sha256((package / "manifest.json").read_bytes()).hexdigest()
         write(install / "adapter-install.json", envelope)
         for name in ("tts-bundle.json", "model-presentation.json"):
             shutil.copyfile(source / name, install / name)
         shutil.copyfile(source / "README.md", install / "README.txt")
         shutil.copyfile(ROOT / "LICENSE", install / "LICENSE")
+        if cloud:
+            check_caps(args, stage, envelope["hostConfig"], load(source / "src/capabilities.json"))
+        if args.check_only:
+            print(f"{plugin}@{version}: verified")
+            return
         destination.parent.mkdir(parents=True, exist_ok=True)
         shutil.copytree(install, destination)
     print(f"{plugin}@{version}: {destination}")
@@ -144,8 +236,9 @@ def main():
     parser.add_argument("--cli", required=True, type=lambda value: Path(value).resolve(strict=True))
     parser.add_argument("--worker", required=True, type=lambda value: Path(value).resolve(strict=True))
     parser.add_argument("--model", choices=PROFILES, action="append")
+    parser.add_argument("--check-only", action="store_true")
     args = parser.parse_args()
-    for code in args.model or PROFILES:
+    for code in args.model or ("10", "15"):
         build(args, code)
 
 

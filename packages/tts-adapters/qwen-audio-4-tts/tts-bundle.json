@@ -1,0 +1,358 @@
+{
+  "models": [
+    {
+      "modelId": "qwen-audio-4-tts",
+      "speech": {
+        "schemaVersion": 1,
+        "modes": [
+          {
+            "mode": "plain",
+            "support": "supported"
+          },
+          {
+            "mode": "voice_design",
+            "support": "unsupported"
+          },
+          {
+            "mode": "reference_clone",
+            "support": "unsupported"
+          },
+          {
+            "mode": "voice_enroll",
+            "support": "supported"
+          },
+          {
+            "mode": "audio_separate",
+            "support": "unsupported"
+          },
+          {
+            "mode": "video_dub",
+            "support": "unsupported"
+          }
+        ],
+        "fields": [
+          {
+            "pointer": "/voiceId",
+            "support": "supported"
+          },
+          {
+            "pointer": "/instruction",
+            "support": "supported"
+          },
+          {
+            "pointer": "/outputs",
+            "support": "supported"
+          },
+          {
+            "pointer": "/rate",
+            "support": "supported"
+          },
+          {
+            "pointer": "/outputPreference",
+            "support": "supported"
+          },
+          {
+            "pointer": "/watermark",
+            "support": "supported"
+          },
+          {
+            "pointer": "/language",
+            "support": "supported"
+          },
+          {
+            "pointer": "/extensions",
+            "support": "supported"
+          },
+          {
+            "pointer": "/seed",
+            "support": "supported"
+          }
+        ],
+        "references": {
+          "mimeTypes": [
+            "audio/wav",
+            "audio/mpeg",
+            "audio/mp4"
+          ],
+          "durationMs": {
+            "max": 60000
+          }
+        },
+        "outputMimeTypes": [
+          "audio/mpeg",
+          "audio/pcm",
+          "audio/wav",
+          "audio/opus"
+        ],
+        "extensions": [
+          {
+            "namespace": "local.bgx.qwen-audio-4-tts",
+            "key": "volume"
+          },
+          {
+            "namespace": "local.bgx.qwen-audio-4-tts",
+            "key": "bit_rate"
+          },
+          {
+            "namespace": "local.bgx.qwen-audio-4-tts",
+            "key": "custom_voice"
+          },
+          {
+            "namespace": "local.bgx.qwen-audio-4-tts",
+            "key": "enable_markdown_filter"
+          },
+          {
+            "namespace": "local.bgx.qwen-audio-4-tts",
+            "key": "duration"
+          },
+          {
+            "namespace": "local.bgx.qwen-audio-4-tts",
+            "key": "pitch"
+          },
+          {
+            "namespace": "local.bgx.qwen-audio-4-tts",
+            "key": "speaker_timbre"
+          },
+          {
+            "namespace": "local.bgx.qwen-audio-4-tts",
+            "key": "speaker_prosody"
+          },
+          {
+            "namespace": "local.bgx.qwen-audio-4-tts",
+            "key": "speech_mode"
+          },
+          {
+            "namespace": "local.bgx.qwen-audio-4-tts",
+            "key": "enable_ssml"
+          },
+          {
+            "namespace": "local.bgx.qwen-audio-4-tts",
+            "key": "hot_fix"
+          },
+          {
+            "namespace": "local.bgx.qwen-audio-4-tts",
+            "key": "enable_llm_tn"
+          },
+          {
+            "namespace": "local.bgx.qwen-audio-4-tts",
+            "key": "aigc_propagator"
+          },
+          {
+            "namespace": "local.bgx.qwen-audio-4-tts",
+            "key": "aigc_propagate_id"
+          },
+          {
+            "namespace": "local.bgx.qwen-audio-4-tts",
+            "key": "stream"
+          }
+        ]
+      },
+      "voiceCatalog": {
+        "voices": [
+          {
+            "name": "龙安灵心",
+            "id": "longanlingxin_v4",
+            "gender": "女",
+            "language": "中文"
+          },
+          {
+            "name": "龙安灵希",
+            "id": "longanlingxi_v4",
+            "gender": "女",
+            "language": "中文"
+          },
+          {
+            "name": "龙安风悦",
+            "id": "longanfengyue_v4",
+            "gender": "女",
+            "language": "中文"
+          },
+          {
+            "name": "唐小柠",
+            "id": "tangxiaoning_v4",
+            "gender": "女",
+            "language": "中文"
+          },
+          {
+            "name": "龙安欢",
+            "id": "longanhuan_v4",
+            "gender": "女",
+            "language": "中文"
+          },
+          {
+            "name": "许南川",
+            "id": "xunanchuan_v4",
+            "gender": "男",
+            "language": "中文"
+          },
+          {
+            "name": "方清越",
+            "id": "fangqingyue_v4",
+            "gender": "女",
+            "language": "中文"
+          },
+          {
+            "name": "韩劲舟",
+            "id": "hanjinzhou_v4",
+            "gender": "男",
+            "language": "中文"
+          },
+          {
+            "name": "贺曜辰",
+            "id": "heyaochen_v4",
+            "gender": "男",
+            "language": "中文"
+          },
+          {
+            "name": "周知衡",
+            "id": "zhouzhiheng_v4",
+            "gender": "男",
+            "language": "中文"
+          },
+          {
+            "name": "程安和",
+            "id": "chenganhe_v4",
+            "gender": "女",
+            "language": "中文"
+          },
+          {
+            "name": "林语嘉",
+            "id": "linyujia_v4",
+            "gender": "女",
+            "language": "中文"
+          },
+          {
+            "name": "乔晴悠",
+            "id": "qiaoqingyou_v4",
+            "gender": "女",
+            "language": "中文"
+          },
+          {
+            "name": "苏予安",
+            "id": "suyuan_v4",
+            "gender": "女",
+            "language": "中文"
+          },
+          {
+            "name": "方庭岚",
+            "id": "fangtinglan_v4",
+            "gender": "女",
+            "language": "中文"
+          },
+          {
+            "name": "陈昭阳",
+            "id": "chenzhaoyang_v4",
+            "gender": "男",
+            "language": "中文"
+          },
+          {
+            "name": "梁墨衡",
+            "id": "liangmoheng_v4",
+            "gender": "男",
+            "language": "中文"
+          },
+          {
+            "name": "苏怀宁",
+            "id": "suhuaining_v4",
+            "gender": "女",
+            "language": "中文"
+          },
+          {
+            "name": "程书晏",
+            "id": "chengshuyan_v4",
+            "gender": "男",
+            "language": "中文"
+          },
+          {
+            "name": "Ethan",
+            "id": "Ethan_v4",
+            "gender": "男",
+            "language": "英语"
+          },
+          {
+            "name": "Claire",
+            "id": "Claire_v4",
+            "gender": "女",
+            "language": "英语"
+          },
+          {
+            "name": "Beth",
+            "id": "Beth_v4",
+            "gender": "女",
+            "language": "英语"
+          },
+          {
+            "name": "Cally",
+            "id": "Cally_v4",
+            "gender": "女",
+            "language": "英语"
+          },
+          {
+            "name": "Abby",
+            "id": "Abby_v4",
+            "gender": "女",
+            "language": "英语"
+          },
+          {
+            "name": "许言初",
+            "id": "xuyanchu_v4",
+            "gender": "女",
+            "language": "中文"
+          },
+          {
+            "name": "闻怀之",
+            "id": "wenhuaizhi_v4",
+            "gender": "女",
+            "language": "中文"
+          },
+          {
+            "name": "霍拙石",
+            "id": "huozhuoshi_v4",
+            "gender": "男",
+            "language": "中文"
+          },
+          {
+            "name": "龙小夏",
+            "id": "longxiaoxia_v4",
+            "gender": "女",
+            "language": "中文"
+          },
+          {
+            "name": "于小云",
+            "id": "yuxiaoyun_v4",
+            "gender": "女",
+            "language": "中文"
+          },
+          {
+            "name": "安明远",
+            "id": "anmingyuan_v4",
+            "gender": "男",
+            "language": "中文"
+          },
+          {
+            "name": "龙铃",
+            "id": "longling_v4",
+            "gender": "女",
+            "language": "中文"
+          },
+          {
+            "name": "龙牛牛",
+            "id": "longniuniu_v4",
+            "gender": "男",
+            "language": "中文"
+          },
+          {
+            "name": "龙修",
+            "id": "longxiu_v4",
+            "gender": "男",
+            "language": "中文"
+          }
+        ],
+        "tags": {
+          "quality": [],
+          "fast": []
+        }
+      }
+    }
+  ]
+}

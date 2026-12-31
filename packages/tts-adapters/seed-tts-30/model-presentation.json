@@ -1,0 +1,55 @@
+{
+  "doubao-seed-tts-3.0": {
+    "displayName": "豆包 Seed TTS 3.0",
+    "vendor": "火山语音",
+    "summary": "多语种语音合成，支持情感标签、音色复刻和音色设计",
+    "limits": "单次最多 10000 字符，正式版默认 10 并发",
+    "pricingDetails": {
+      "sourceUrl": "https://docs.volcengine.com/docs/zh/doubao-voice/billing-instructions.md",
+      "checkedAt": "2026-12-31",
+      "entries": [
+        {
+          "region": "cn-beijing",
+          "currency": "CNY",
+          "unit": "characters",
+          "unitQuantity": 10000,
+          "inputPrice": "1.5",
+          "outputBilling": "not_stated",
+          "characterRule": "han_double",
+          "ssmlTagsBilled": true
+        }
+      ],
+      "extras": [
+        {
+          "label": "后付费音色槽位",
+          "currency": "CNY",
+          "price": "138",
+          "unit": "voice"
+        }
+      ]
+    },
+    "pricing": "1.5 元/万字符，输出音频未单列费用",
+    "details": [
+      {
+        "label": "字符口径",
+        "value": "汉字计 2 个字符，其他字符计 1 个。SSML 标签计费"
+      },
+      {
+        "label": "资源包",
+        "value": "有效期 1 年，20 万字符 30 元起"
+      },
+      {
+        "label": "音色槽位",
+        "value": "后付费 138 元/音色，预付费 28–138 元/音色"
+      },
+      {
+        "label": "并发增购",
+        "value": "100 元/并发/月"
+      },
+      {
+        "label": "价格来源",
+        "value": "https://docs.volcengine.com/docs/zh/doubao-voice/billing-instructions.md （2026-12-31）"
+      }
+    ]
+  }
+}

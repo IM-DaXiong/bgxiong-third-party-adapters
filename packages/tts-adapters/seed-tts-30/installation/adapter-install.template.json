@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "packageDirectory": "package",
+  "manifestSha256": "BUILD_GENERATED_MANIFEST_SHA256",
+  "hostConfig": {
+    "bindingId": "seed-tts-30",
+    "bindingRevision": 1,
+    "configurationRef": "seed-tts-30-v1",
+    "configuration": {},
+    "network": {
+      "origins": [
+        "https://voice.cn-beijing.volces.com"
+      ],
+      "allowPrivate": false,
+      "allowEmbeddedAuthorization": false,
+      "deniedHosts": [],
+      "deniedNetworks": []
+    },
+    "credentials": [],
+    "trust": {
+      "publishers": [],
+      "revokedPlugins": [],
+      "revokedVersions": [],
+      "revokedKeys": [],
+      "denylistedHosts": [],
+      "isFresh": false,
+      "supportedFeatures": [
+        "synchronous-http-wait-v1"
+      ]
+    },
+    "transport": {
+      "handshakeTimeoutMs": 10000,
+      "writeTimeoutMs": 900000,
+      "shutdownTimeoutMs": 10000,
+      "cancelGraceMs": 100
+    },
+    "mediaTtlMs": 3600000,
+    "budgetMs": {
+      "capabilities": 60000,
+      "probe": 60000,
+      "submit": 900000,
+      "query": 60000,
+      "cancel": 60000
+    },
+    "probe": null
+  },
+  "authentication": {
+    "source": "userInput",
+    "fields": [
+      {
+        "reference": "seed-tts-30-key",
+        "label": "豆包 Seed TTS 3.0 API Key",
+        "mode": "custom-header",
+        "origins": [],
+        "customHeader": "X-Api-Key",
+        "accountOriginHostSuffix": "voice.cn-beijing.volces.com"
+      }
+    ]
+  },
+  "managedMediaProbe": true,
+  "requiredSpeechProfile": "cloud-tts-v1"
+}

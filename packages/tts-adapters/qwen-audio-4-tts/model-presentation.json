@@ -1,0 +1,58 @@
+{
+  "qwen-audio-4-tts": {
+    "displayName": "千问 Qwen-Audio-4-TTS",
+    "vendor": "阿里百炼",
+    "summary": "多语种语音合成，支持指令控制和复刻音色与韵律分离",
+    "limits": "指令最多 100 个计费字符，指定时长最多 60 秒",
+    "pricingDetails": {
+      "sourceUrl": "https://help.aliyun.com/zh/model-studio/model-pricing",
+      "checkedAt": "2026-12-31",
+      "entries": [
+        {
+          "region": "cn-beijing",
+          "currency": "CNY",
+          "unit": "characters",
+          "unitQuantity": 10000,
+          "inputPrice": "1.4",
+          "outputBilling": "free",
+          "characterRule": "han_double",
+          "ssmlTagsBilled": false,
+          "freeQuota": {
+            "quantity": 10000,
+            "validityDays": 90
+          }
+        },
+        {
+          "region": "ap-southeast-1",
+          "currency": "CNY",
+          "unit": "characters",
+          "unitQuantity": 10000,
+          "inputPrice": "1.458348",
+          "outputBilling": "free",
+          "characterRule": "han_double",
+          "ssmlTagsBilled": false
+        }
+      ]
+    },
+    "vendorFamily": "阿里百炼",
+    "pricing": "北京 1.4 元/万字符，新加坡 1.458348 元/万字符，输出不计费",
+    "details": [
+      {
+        "label": "字符口径",
+        "value": "汉字计 2 个字符，其他字符计 1 个。SSML 标签不计费"
+      },
+      {
+        "label": "免费额度",
+        "value": "北京 1 万字符，有效期 90 天。新加坡无免费额度"
+      },
+      {
+        "label": "音色复刻",
+        "value": "创建免费，合成按目标模型计费"
+      },
+      {
+        "label": "价格来源",
+        "value": "https://help.aliyun.com/zh/model-studio/model-pricing （2026-12-31）"
+      }
+    ]
+  }
+}
