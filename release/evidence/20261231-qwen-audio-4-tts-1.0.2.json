@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "pluginId": "local.bgx.qwen-audio-4-tts",
+  "version": "1.0.2",
+  "newInstallQualified": true,
+  "exitCode": 0,
+  "targetZipSha256": "5d367adfa50f611e9822a00c3f375d4103b3c7d3583b60fae3087f7eb525ae12",
+  "targetZipBytes": 238122,
+  "hostVersion": "0.7.107",
+  "sourceCommit": "025b4bc4296ade63a51bc82d7788b27060769fc4",
+  "region": "cn-beijing",
+  "test": "real_online_first_install",
+  "testLogSha256": "d441a6dfd85627f4b35467bc08cb2d0f25870eb07e4abb9138a573a9abf90f55",
+  "manifestSha256": "ebc8c81a624aa4136b24c272bcfb859850774109122b6596d24bd04021b19267"
+}

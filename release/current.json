@@ -2413,6 +2413,55 @@
           "sha256": "5df43f9231b3d2c7e61d8544655fa3c719d9064776119af36c0f32e6c48c8398"
         }
       ]
+    },
+    {
+      "pluginId": "local.bgx.qwen-audio-4-tts",
+      "version": "1.0.2",
+      "kind": "installable",
+      "validation": "sdk_package_and_install_envelope_validated",
+      "sourceManifest": "packages/tts-adapters/qwen-audio-4-tts/tts-bundle.json",
+      "files": [
+        {
+          "path": "adapter-install.json",
+          "source": "artifacts/current/local.bgx.qwen-audio-4-tts/1.0.2/adapter-install.json",
+          "sha256": "904507378e56f479d98374042498b7c4028d766ca2162bc61bc8a82ace919103"
+        },
+        {
+          "path": "LICENSE",
+          "source": "artifacts/current/local.bgx.qwen-audio-4-tts/1.0.2/LICENSE",
+          "sha256": "4ee6669f6cec3d69f68e7c340cbaaba0fdd71203984298135a7259d7b22e4c17"
+        },
+        {
+          "path": "model-presentation.json",
+          "source": "artifacts/current/local.bgx.qwen-audio-4-tts/1.0.2/model-presentation.json",
+          "sha256": "cc7d6c034a09da5a2b6e91bd17e20c3b6fc79ac98897976531d714b1fda27669"
+        },
+        {
+          "path": "package/adapter.wasm",
+          "source": "artifacts/current/local.bgx.qwen-audio-4-tts/1.0.2/package/adapter.wasm",
+          "sha256": "1b079761ee489e8342b03f6f56a65addaafd10cc96b30f7f6629fe888c3eef72"
+        },
+        {
+          "path": "package/manifest.json",
+          "source": "artifacts/current/local.bgx.qwen-audio-4-tts/1.0.2/package/manifest.json",
+          "sha256": "ebc8c81a624aa4136b24c272bcfb859850774109122b6596d24bd04021b19267"
+        },
+        {
+          "path": "package/manifest.sha256",
+          "source": "artifacts/current/local.bgx.qwen-audio-4-tts/1.0.2/package/manifest.sha256",
+          "sha256": "07aff60bad655630c5ce9a6608aafda7e7020129485e074a2509561e888f9d88"
+        },
+        {
+          "path": "README.txt",
+          "source": "artifacts/current/local.bgx.qwen-audio-4-tts/1.0.2/README.txt",
+          "sha256": "7650f4c77efc0343b4c9e47fca19596336805ce56a1aa58d05f2f3b2d3c49ebb"
+        },
+        {
+          "path": "tts-bundle.json",
+          "source": "artifacts/current/local.bgx.qwen-audio-4-tts/1.0.2/tts-bundle.json",
+          "sha256": "7fb9bb1b89d660f2d376c25dffe61889736d08f15c15e21fa89ccdc25d60b0b8"
+        }
+      ]
     }
   ],
   "unpublishable": [

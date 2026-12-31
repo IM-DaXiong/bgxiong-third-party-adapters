@@ -1713,6 +1713,14 @@
         }
       ],
       "evidence": "release/evidence/20261229-h3-long-prompt.json"
+    },
+    {
+      "pluginId": "local.bgx.qwen-audio-4-tts",
+      "version": "1.0.2",
+      "newInstall": true,
+      "hostVersionRange": ">=0.7.107",
+      "upgradeFrom": [],
+      "evidence": "release/evidence/20261231-qwen-audio-4-tts-1.0.2.json"
     }
   ]
 }
