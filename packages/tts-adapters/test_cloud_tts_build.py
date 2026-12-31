@@ -32,6 +32,19 @@ class SpeechPackages(unittest.TestCase):
                     with self.assertRaises(ValueError):
                         SCRIPT["install_envelope"](source, code)
 
+    def test_qwen_beijing_only(self):
+        code = "qwen-audio-4-tts"
+        source = HERE / code
+        envelope = SCRIPT["install_envelope"](source, code)
+        field, = envelope["authentication"]["fields"]
+        self.assertEqual(field["accountOriginHostSuffix"], "cn-beijing.maas.aliyuncs.com")
+        info = SCRIPT["load"](source / "model-presentation.json")[code]
+        price, = info["pricingDetails"]["entries"]
+        self.assertEqual(price["region"], "cn-beijing")
+        price["region"] = "ap-southeast-1"
+        with self.assertRaises(ValueError):
+            SCRIPT["generate_pricing"](info)
+
     def test_generated_price_and_catalog(self):
         for code, (model, *_) in SCRIPT["CLOUD"].items():
             source = HERE / code

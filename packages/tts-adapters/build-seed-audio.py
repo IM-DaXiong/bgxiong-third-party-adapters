@@ -15,7 +15,7 @@ ROOT = HERE.parents[1]
 CLOUD = {
     "seed-tts-30": ("doubao-seed-tts-3.0", "voice.cn-beijing.volces.com", "custom-header",
                     {"std/speech.synthesize": 3, "std/speech.voice.enroll": 4, "std/speech.voice.get": 1}),
-    "qwen-audio-4-tts": ("qwen-audio-4-tts", "maas.aliyuncs.com", "bearer",
+    "qwen-audio-4-tts": ("qwen-audio-4-tts", "cn-beijing.maas.aliyuncs.com", "bearer",
                         {"std/speech.synthesize": 3, "std/speech.voice.enroll": 3, "std/speech.voice.get": 1}),
 }
 PROFILES = {
@@ -88,12 +88,13 @@ def generate_pricing(info):
     # Older clients use pricing/details. Never maintain a second rate table.
     details = info["pricingDetails"]
     entries = details["entries"]
-    regions = {"cn-beijing": "北京", "ap-southeast-1": "新加坡"}
+    if [row["region"] for row in entries] != ["cn-beijing"]:
+        raise ValueError("Cloud speech packages require Beijing pricing")
     rates = []
     for row in entries:
         if (row["currency"], row["unitQuantity"], row["unit"]) != ("CNY", 10000, "characters"):
             raise ValueError("Unexpected speech pricing unit")
-        label = regions[row["region"]] + " " if len(entries) > 1 else ""
+        label = "北京 " if info.get("vendorFamily") == "阿里百炼" else ""
         rates.append(label + row["inputPrice"] + " 元/万字符")
     output, = {row["outputBilling"] for row in entries}
     rates.append({"not_stated": "输出音频未单列费用", "free": "输出不计费"}[output])
@@ -137,6 +138,8 @@ def install_envelope(source, code):
     # Older clients reject unknown installation fields before binding a credential.
     if code in CLOUD and envelope.get("requiredSpeechProfile") != "cloud-tts-v1":
         raise ValueError(f"{code} requires the cloud-tts-v1 speech host")
+    if code == "qwen-audio-4-tts" and envelope["authentication"]["fields"][0]["accountOriginHostSuffix"] != PROFILES[code][1]:
+        raise ValueError("Qwen Audio requires a Beijing workspace")
     envelope["hostConfig"]["configuration"] = {}
     return envelope
 

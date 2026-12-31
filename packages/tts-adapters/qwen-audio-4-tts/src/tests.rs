@@ -8,14 +8,15 @@ fn ext(key: &str, value: Value) -> Value {
 }
 #[test]
 fn workspace() {
-    for domain in ["cn-beijing", "ap-southeast-1"] {
-        let uri = format!("https://ws-123.{domain}.maas.aliyuncs.com");
+    let uri = "https://ws-123.cn-beijing.maas.aliyuncs.com";
+    for endpoint in [uri.to_string(), format!("{uri}/")] {
         assert_eq!(
-            origin(&json!({"configuration":{"endpointBaseUrl":format!("{uri}/")}})).unwrap(),
+            origin(&json!({"configuration":{"endpointBaseUrl":endpoint}})).unwrap(),
             uri
         );
     }
     for bad in [
+        "https://ws.ap-southeast-1.maas.aliyuncs.com",
         "https://token-plan.cn-beijing.maas.aliyuncs.com",
         "http://ws.cn-beijing.maas.aliyuncs.com",
         "https://ws.cn-beijing.maas.aliyuncs.com/x",

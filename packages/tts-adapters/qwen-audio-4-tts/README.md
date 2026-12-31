@@ -1,7 +1,7 @@
 # 千问 Qwen-Audio-4-TTS
 
 - [合成](https://help.aliyun.com/zh/model-studio/qwen-audio-tts-http-api)、[复刻](https://help.aliyun.com/zh/model-studio/voice-clone-design-http-api)、[音色](https://help.aliyun.com/zh/model-studio/qwen-audio-tts-voice-list)及[价目](https://help.aliyun.com/zh/model-studio/model-pricing)。
-- 33 个系统音色，音色原始语言用于筛选。账号必须使用北京或新加坡专属业务空间地址，不支持 Token Plan。只使用当前账号下本型号的复刻音色。
+- 33 个系统音色，音色原始语言用于筛选。账号必须使用北京地域的专属业务空间地址，不支持 Token Plan。只使用当前账号下本型号的复刻音色。
 - 默认非流式 WAV 24000 Hz。启用字幕时自动使用 SSE，按服务端最后报告的累计字符数计量。百炼要求复刻音色的名称前缀由 1–10 个英文字母或数字组成。
 
 ## 资料快照

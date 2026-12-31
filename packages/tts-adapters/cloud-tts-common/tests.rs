@@ -241,7 +241,7 @@ fn no_auth_on_download() {
         return;
     }
     let mut m = Mock::new(json!(
-        r#"{"output":{"finish_reason":"stop","audio":{"url":"https://cdn.example.org/result.mp3"}},"usage":{"characters":0}}"#
+        r#"{"output":{"finish_reason":"stop","audio":{"url":"https://abc.oss-cn-beijing.aliyuncs.com/result.mp3"}},"usage":{"characters":0}}"#
     ));
     m.replies.push(json!("ID3abc"));
     let mut inp = sample();
@@ -337,9 +337,9 @@ fn only_exact_oss_results_upgrade_without_credential() {
         let r = m.invoke(fixture(inp.clone()));
         (m, r)
     };
-    for zone in ["cn-beijing", "ap-southeast-1"] {
-        let path = format!("abc-3.oss-{zone}.aliyuncs.com/a.wav?x=a%2Fb&y=2");
-        let (m, r) = attempt(&format!("http://{path}"));
+    for scheme in ["http", "https"] {
+        let path = "abc-3.oss-cn-beijing.aliyuncs.com/a.wav?x=a%2Fb&y=2";
+        let (m, r) = attempt(&format!("{scheme}://{path}"));
         if SEED {
             assert_eq!(m.plans.len(), 1);
             continue;
@@ -351,6 +351,11 @@ fn only_exact_oss_results_upgrade_without_credential() {
         assert_eq!(m.plans[1]["credential"], Value::Null);
         assert_eq!(m.plans[1]["plan"]["generatedHeaders"], json!([]));
         assert_eq!(m.plans[1]["plan"]["headers"], json!([]));
+    }
+    for scheme in ["http", "https"] {
+        let (m, r) = attempt(&format!("{scheme}://abc.oss-ap-southeast-1.aliyuncs.com/f"));
+        assert!(r["error"].is_object());
+        assert_eq!(m.plans.len(), 1);
     }
     for domain in [
         "abc.oss-cn-beijing.aliyuncs.com.evil.test",

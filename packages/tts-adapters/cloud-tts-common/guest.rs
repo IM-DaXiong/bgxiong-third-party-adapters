@@ -147,20 +147,14 @@ fn post(
 // broker's exact HTTPS result-link lease. Do not rewrite the signed path/query.
 fn qwen_result_url(body: &Value) -> Result<String, Failure> {
     let url = text(&body["output"]["audio"], "url").map_err(|_| REPLY)?;
-    if url.starts_with("https://") {
-        return Ok(String::from(url));
-    }
-    let raw = url.strip_prefix("http://").ok_or(REPLY)?;
+    let raw = url.strip_prefix("https://").or_else(|| url.strip_prefix("http://")).ok_or(REPLY)?;
     let (domain, path) = raw.split_once('/').ok_or(REPLY)?;
     let (bucket, endpoint) = domain.split_once('.').ok_or(REPLY)?;
     if SEED
         || path.is_empty()
         || raw.contains(['#', '\\'])
         || raw.chars().any(|c| c.is_control() || c.is_whitespace())
-        || !matches!(
-            endpoint,
-            "oss-cn-beijing.aliyuncs.com" | "oss-ap-southeast-1.aliyuncs.com"
-        )
+        || endpoint != "oss-cn-beijing.aliyuncs.com"
         || !(3..=63).contains(&bucket.len())
         || bucket.starts_with('-')
         || bucket.ends_with('-')

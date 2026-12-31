@@ -10,10 +10,8 @@ pub fn origin(payload: &Value) -> Result<&str, Failure> {
         .and_then(|url| url.split_once('.'))
         .ok_or(INVALID)?;
     require(
-        matches!(
-            zone,
-            "cn-beijing.maas.aliyuncs.com" | "ap-southeast-1.maas.aliyuncs.com"
-        ) && !workspace.is_empty()
+        zone == "cn-beijing.maas.aliyuncs.com"
+            && !workspace.is_empty()
             && workspace.len() <= 63
             && !workspace.starts_with('-')
             && !workspace.ends_with('-')
