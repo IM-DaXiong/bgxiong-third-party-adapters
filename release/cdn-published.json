@@ -539,6 +539,18 @@
     "local.bgx.bailian-qwen3-asr-flash-1.0.7.zip": {
       "bytes": 211065,
       "sha256": "b41faf3faf38d41ea0a27e759d28222e3be5b6f538b5493e2efc0c8013615374"
+    },
+    "local.bgx.bailian-fun-asr-1.0.8.zip": {
+      "bytes": 212091,
+      "sha256": "fbe494e67496b10458cd8c61d21dc9e9d8e89ba926b97387095d747f4fb91699"
+    },
+    "local.bgx.bailian-paraformer-v2-1.0.8.zip": {
+      "bytes": 212113,
+      "sha256": "58fe746727071b26f4017b6f0fa288c44620d49ca034a8348cd4784433097abd"
+    },
+    "local.bgx.bailian-qwen3-asr-flash-1.0.8.zip": {
+      "bytes": 212054,
+      "sha256": "991561c196f9c7db8b332cc17cb0d78c86134f30a0a981ea6770d86ec07044a6"
     }
   },
   "schemaVersion": 1
