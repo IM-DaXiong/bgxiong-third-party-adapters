@@ -1,5 +1,5 @@
 {
-  "artifactSha256": "7e401ab73f9c34fa5eeeef4633cfec55ba8cba27589e811b9f7ed0e037dfb94c",
+  "artifactSha256": "d1f7ac9ae89850f903b4343f61f06fecc7cb2aa1c789f4a1811febd3f6f93ea9",
   "displayName": "百炼 Fun-ASR",
   "entry": "adapter.wasm",
   "language": "rust",
@@ -35,5 +35,5 @@
   },
   "requiredFeatures": [],
   "schemaVersion": 2,
-  "version": "1.0.7"
+  "version": "1.0.8"
 }

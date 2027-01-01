@@ -51,16 +51,25 @@ $envelope = Get-Content -LiteralPath (Join-Path $projectRoot 'installation/adapt
 $envelope.manifestSha256 = $manifestSha
 $envelope.hostConfig.network.origins = @()
 Write-Json (Join-Path $stage 'adapter-install.json') $envelope
-Write-Json (Join-Path $stage 'sdk-source-lock.json') @{sourceCommit = $sourceCommit; sdkRelease = $receipt.sdkRelease }
+Write-Json (Join-Path $stage 'sdk-source-lock.json') ([ordered]@{sourceCommit = $sourceCommit; sdkRelease = $receipt.sdkRelease })
 Copy-Item -LiteralPath (Join-Path $repo 'LICENSE'),(Join-Path $projectRoot 'README.md') -Destination $stage
 
 $output = Join-Path $repo "artifacts/current/$($manifest.pluginId)/$($manifest.version)"
 if (Test-Path -LiteralPath $output) {
-    $oldManifest = Join-Path $output 'package/manifest.json'
-    $oldEnvelope = Join-Path $output 'adapter-install.json'
-    if ((Get-Sha $oldManifest) -ne $manifestSha -or (Get-Sha $oldEnvelope) -ne (Get-Sha (Join-Path $stage 'adapter-install.json'))) {
-        throw 'Different bytes already exist for this version. Build a new version.'
+    # Qualification must compare all freshly rebuilt bytes, including the actual
+    # component and SDK receipt. A matching envelope alone is insufficient.
+    foreach ($file in Get-ChildItem -LiteralPath $stage -File -Recurse) {
+        $relative = [IO.Path]::GetRelativePath($stage, $file.FullName)
+        if ((Get-Sha (Join-Path $output $relative)) -ne (Get-Sha $file.FullName)) {
+            throw "Different bytes already exist for $relative. Build a new version."
+        }
     }
+    $verifiedStage = (Resolve-Path -LiteralPath $stage).Path
+    if ((Split-Path $verifiedStage -Parent) -ne (Resolve-Path -LiteralPath $buildCache).Path -or
+        (Split-Path $verifiedStage -Leaf) -notmatch '^install-[0-9a-f]{32}$') {
+        throw 'Unexpected temporary build directory.'
+    }
+    Remove-Item -LiteralPath $verifiedStage -Recurse -Force
 } else {
     New-Item -ItemType Directory -Path (Split-Path $output) -Force | Out-Null
     Move-Item -LiteralPath $stage -Destination $output

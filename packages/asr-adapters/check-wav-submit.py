@@ -8,7 +8,89 @@ import tempfile
 import wave
 
 HERE = Path(__file__).resolve().parent
-SCHEMA = HERE.parents[2] / "bgxiong-adapter-sdk/profiles/speech-analysis-v1/transcribe.input.schema.json"
+PROFILES = HERE.parents[2] / "bgxiong-adapter-sdk/profiles/speech-analysis-v1"
+SEGMENT_SAMPLES = 90 * 16000
+
+
+def schema_digest(name):
+    contents = (PROFILES / (name + ".input.schema.json")).read_bytes()
+    return hashlib.sha256(contents.replace(b"\r\n", b"\n")).hexdigest()
+
+
+def record(runtime, root, config, payload, ws):
+    sdk = runtime / "adapter-sdk-v2"
+    cli = runtime / "bgx-adapter-v2.exe"
+    plugin = config["bindingId"]
+    invocation = dict(bindingId=plugin, profileId=plugin, protocolVersion=2, negotiatedVersion=2,
+                      operation="submit", requestId="transcribe.offline", capabilitySlot="generic",
+                      budgetMs=120000, enabledFeatures=[], payloadJson=json.dumps(payload))
+    for name, value in (("config", config), ("input", invocation)):
+        (ws.parent / name).write_text(json.dumps(value), encoding="utf8")
+    trace = ws / "receipts/trace.json"
+    run = subprocess.run([cli, "record", "--sdk", sdk, "--worker", sdk / "bgx-adapter-v2-worker.exe",
+                          "--package", root / "package", "--workspace", ws, "--config", ws.parent / "config",
+                          "--input", ws.parent / "input", "--output", ws / "receipts/out.json",
+                          "--transcript", trace, "--seed", "1", "--now-unix-ms", "1800000000000"],
+                         capture_output=True, timeout=150)
+    if not trace.exists():
+        raise RuntimeError((run.stderr + run.stdout).decode("utf8", "replace")[-600:])
+    submit, = [i for i in json.loads(trace.read_bytes())["transcript"]["invocations"]
+               if i["invocation"]["operation"] == "submit"]
+    if any(p.stat().st_size for p in ws.rglob("before-send.jsonl")):
+        raise RuntimeError(f"{plugin}: offline test attempted network access")
+    return submit["response"], submit["ports"]
+
+
+def check_policy(runtime, root, config, model, version, inputs, expected):
+    config = dict(config, configuration={}, media=[])
+    schema = "transcribe-policy" if version == 1 else "transcribe-policy-v2"
+    payload = dict(schemaVersion=2, modelId=model, capabilityKey="speech.transcribe.policy",
+                   operationId="std/speech.transcribe.policy", operationVersion=version,
+                   inputSchemaDigest=schema_digest(schema), input=inputs, configuration={}, media=[], uploads=[])
+    with tempfile.TemporaryDirectory(prefix="asr-policy-") as folder:
+        ws = Path(folder) / "ws"
+        subprocess.run([runtime / "bgx-adapter-v2.exe", "workspace-create", "--workspace", ws],
+                       capture_output=True, check=True, timeout=30)
+        response, calls = record(runtime, root, config, payload, ws)
+        if calls:
+            raise RuntimeError((model, inputs, "policy attempted host I/O", calls))
+        if expected is None:
+            if response.get("error", {}).get("code") != "INVALID_INPUT":
+                raise RuntimeError((model, inputs, "invalid policy accepted", response))
+        else:
+            result = json.loads(response.get("dataJson", "{}"))
+            if (result.get("kind") != "completed" or result.get("data") != expected
+                    or result.get("usage") is not None or result.get("outputs") != []):
+                raise RuntimeError((model, inputs, "unexpected policy response", response))
+
+
+def check_audio(runtime, root, config, model, samples, rate):
+    with tempfile.TemporaryDirectory(prefix="asr-port-") as folder:
+        ws = Path(folder) / "ws"
+        subprocess.run([runtime / "bgx-adapter-v2.exe", "workspace-create", "--workspace", ws],
+                       capture_output=True, check=True, timeout=30)
+        audio = ws / "fixture.wav"
+        with wave.open(str(audio), "wb") as out:
+            out.setparams((1, 2, rate, 0, "NONE", ""))
+            out.writeframes(bytes(2 * samples))
+        data = audio.read_bytes()
+        config = dict(config, media=[dict(id="captured-audio", path=str(audio), kind="audio")])
+        payload = dict(schemaVersion=2, modelId=model, capabilityKey="speech.transcribe",
+                       operationId="std/speech.transcribe", operationVersion=1,
+                       inputSchemaDigest=schema_digest("transcribe"),
+                       input=dict(schemaVersion=1, audio=dict(mediaId="captured-audio"), language="zh", timing="textOnly"),
+                       configuration=config["configuration"], uploads=[],
+                       media=[dict(id="captured-audio", handle="pending", kind="audio", mime="audio/x-wav",
+                                   fileName=hashlib.sha256(data).hexdigest()+".wav", byteLength=str(len(data)))])
+        response, calls = record(runtime, root, config, payload, ws)
+        methods = [p["call"]["method"] for p in calls]
+        expected = "PERMISSION_DENIED" if rate == 16000 else "INVALID_INPUT"
+        if (methods[:2] != ["host-media.info", "host-media.read"]
+                or calls[1]["result"].get("ok") != list(data[:44])
+                or (rate == 16000 and methods[2:] != ["host-http.execute"])
+                or (rate != 16000 and len(methods) != 2)
+                or response.get("error", {}).get("code") != expected):
+            raise RuntimeError((model, samples, rate, methods, response.get("error")))
 
 
 def check(runtime, root):
@@ -20,49 +102,18 @@ def check(runtime, root):
     config["configuration"]["endpointBaseUrl"] = "https://offline.cn-beijing.maas.aliyuncs.com"
     config["network"]["origins"] = []
     config["credentials"] = []
-    sdk = runtime / "adapter-sdk-v2"
-    cli = runtime / "bgx-adapter-v2.exe"
-    with tempfile.TemporaryDirectory(prefix="asr-port-") as folder:
-        base = Path(folder)
-        ws = base / "ws"
-        subprocess.run([cli, "workspace-create", "--workspace", ws], capture_output=True, check=True, timeout=30)
-        audio = ws / "fixture.wav"
-        with wave.open(str(audio), "wb") as out:
-            out.setparams((1, 2, 16000, 0, "NONE", ""))
-            out.writeframes(bytes(16000))
-        data = audio.read_bytes()
-        config["media"] = [dict(id="captured-audio", path=str(audio), kind="audio")]
-        payload = dict(schemaVersion=2, modelId=model, capabilityKey="speech.transcribe",
-                       operationId="std/speech.transcribe", operationVersion=1,
-                       inputSchemaDigest=hashlib.sha256(SCHEMA.read_bytes().replace(b"\r\n", b"\n")).hexdigest(),
-                       input=dict(schemaVersion=1, audio=dict(mediaId="captured-audio"), language="zh", timing="textOnly"),
-                       configuration=config["configuration"], uploads=[],
-                       media=[dict(id="captured-audio", handle="pending", kind="audio", mime="audio/x-wav",
-                                   fileName=hashlib.sha256(data).hexdigest()+".wav", byteLength=str(len(data)))])
-        invocation = dict(bindingId=plugin, profileId=plugin, protocolVersion=2, negotiatedVersion=2,
-                          operation="submit", requestId="transcribe.offline", capabilitySlot="generic",
-                          budgetMs=120000, enabledFeatures=[], payloadJson=json.dumps(payload))
-        for name, value in (("config", config), ("input", invocation)):
-            (base / name).write_text(json.dumps(value), encoding="utf8")
-        trace = ws / "receipts/trace.json"
-        run = subprocess.run([cli, "record", "--sdk", sdk, "--worker", sdk / "bgx-adapter-v2-worker.exe",
-                              "--package", root / "package", "--workspace", ws, "--config", base / "config",
-                              "--input", base / "input", "--output", ws / "receipts/out.json",
-                              "--transcript", trace, "--seed", "1", "--now-unix-ms", "1800000000000"],
-                             capture_output=True, timeout=150)
-        if not trace.exists():
-            raise RuntimeError((run.stderr + run.stdout).decode("utf8", "replace")[-600:])
-        submit, = [i for i in json.loads(trace.read_bytes())["transcript"]["invocations"]
-                   if i["invocation"]["operation"] == "submit"]
-        calls = submit["ports"]
-        methods = [p["call"]["method"] for p in calls]
-        if (methods[:2] != ["host-media.info", "host-media.read"]
-                or calls[1]["result"].get("ok") != list(data[:44])
-                or methods[-1] != "host-http.execute"
-                or submit["response"].get("error", {}).get("code") != "PERMISSION_DENIED"
-                or any(p.stat().st_size for p in ws.rglob("before-send.jsonl"))):
-            raise RuntimeError((plugin, methods, submit["response"].get("error")))
-        print(plugin, manifest["version"], "WAV header OK, reached denied HTTP port", flush=True)
+    limit = 3_520_000 if model == "qwen3-asr-flash" else 4_800_000
+    chat = dict(schemaVersion=1, usage="chatMessage")
+    continuous = dict(schemaVersion=2, usage="continuousDictation")
+    check_policy(runtime, root, config, model, 1, chat, dict(chat, strategy="wholeFile", maxBatchSamples=limit))
+    check_policy(runtime, root, config, model, 2, dict(continuous, segmentMaxSamples=SEGMENT_SAMPLES),
+                 dict(continuous, strategy="pauseBoundedFile", maxBatchSamples=SEGMENT_SAMPLES))
+    check_policy(runtime, root, config, model, 1, dict(schemaVersion=1, usage="continuousDictation"), None)
+    check_policy(runtime, root, config, model, 2, dict(continuous, segmentMaxSamples=limit + 1), None)
+    for samples, rate in [(8000, 16000), (SEGMENT_SAMPLES, 16000), (8000, 8000)]:
+        check_audio(runtime, root, config, model, samples, rate)
+    print(plugin, manifest["version"], "chat @1 and dictation @2 local, legacy and oversize rejected,"
+          " short and 90 s WAV reached denied HTTP, invalid WAV rejected", flush=True)
 
 
 def qualify(build):

@@ -12,7 +12,6 @@ mod upload;
 use alloc::{
     format,
     string::{String, ToString},
-    vec::Vec,
 };
 pub use bgx_adapter_v2_sdk as sdk;
 use http::Failure;
@@ -155,8 +154,8 @@ fn dispatch(
         _ => {}
     }
     if request.r#operation == Op::V3
-        && payload["capabilityKey"] == "speech.transcribe.policy"
-        && payload["operationId"] == "std/speech.transcribe.policy"
+        && payload["capabilityKey"] == policy::CAPABILITY
+        && payload["operationId"] == policy::OPERATION
     {
         return policy::submit(model, &payload);
     }

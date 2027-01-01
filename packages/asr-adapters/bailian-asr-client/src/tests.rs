@@ -228,3 +228,78 @@ fn one_header_read_and_one_upload_reference_per_recording() {
         ]}));
     }
 }
+
+fn policy_request(model: Model, version: u8) -> Value {
+    let mut root = json!({"capabilityContracts":[]});
+    policy::attach_contract(&mut root, model);
+    let contract = &root["capabilityContracts"][0];
+    assert_eq!(contract["operations"].as_array().unwrap().len(), 2);
+    let op = &contract["operations"][usize::from(version - 1)];
+    assert_eq!(op["id"], "std/speech.transcribe.policy");
+    assert_eq!(op["version"], version);
+    assert_eq!(op["mediaSlots"], json!([]));
+    assert_eq!(op["outputSlots"], json!([]));
+    let input = match version {
+        1 => json!({"schemaVersion":1, "usage":"chatMessage"}),
+        2 => json!({"schemaVersion":2, "usage":"continuousDictation","segmentMaxSamples":1_440_000}),
+        _ => unreachable!(),
+    };
+    json!({"schemaVersion":2, "modelId": model.id(), "operationVersion":version,
+           "input":input, "inputSchemaDigest":op["inputSchema"]["digest"],
+           "configuration":{}, "media":[], "uploads":[]})
+}
+
+#[test]
+fn chat_keeps_file_limits_and_dictation_confirms_the_exact_segment_limit() {
+    for (model, limit) in [(Model::Paraformer, 4_800_000), (Model::Fun, 4_800_000), (Model::Qwen, 3_520_000)] {
+        let chat = policy_request(model, 1);
+        let result = policy::submit(model, &chat).unwrap();
+        assert_eq!(result["data"], json!({"schemaVersion":1,"usage":"chatMessage",
+                    "strategy":"wholeFile","maxBatchSamples":limit}));
+        let mut dictation = policy_request(model, 2);
+        assert_ne!(dictation["inputSchemaDigest"], chat["inputSchemaDigest"]);
+        for samples in [1, 1_440_000, limit] {
+            dictation["input"]["segmentMaxSamples"] = json!(samples);
+            let result = policy::submit(model, &dictation).unwrap();
+            assert_eq!(result["data"], json!({"schemaVersion":2,"usage":"continuousDictation",
+                        "strategy":"pauseBoundedFile","maxBatchSamples":samples}));
+            assert_eq!(result["outputs"], json!([]));
+            assert!(result["usage"].is_null());
+        }
+    }
+}
+
+#[test]
+fn policy_rejects_legacy_dictation_and_mismatched_or_ambiguous_inputs() {
+    for model in [Model::Paraformer, Model::Fun, Model::Qwen] {
+        let mut legacy = policy_request(model, 1);
+        legacy["input"]["usage"] = json!("continuousDictation");
+        assert!(policy::submit(model, &legacy).is_err());
+        let request = policy_request(model, 2);
+        for (path, value) in [
+            ("/operationVersion", json!(1)),
+            ("/operationVersion", json!(3)),
+            ("/inputSchemaDigest", legacy["inputSchemaDigest"].clone()),
+            ("/modelId", json!("other")),
+            ("/configuration", account()),
+            ("/media", json!([{}])),
+            ("/uploads", json!([{}])),
+            ("/input/schemaVersion", json!(1)),
+            ("/input/usage", json!("chatMessage")),
+            ("/input/segmentMaxSamples", json!(0)),
+            ("/input/segmentMaxSamples", json!(-1)),
+            ("/input/segmentMaxSamples", json!(1.5)),
+            ("/input/segmentMaxSamples", json!("1440000")),
+            ("/input/segmentMaxSamples", json!(policy::max_samples(model) + 1)),
+        ] {
+            let mut invalid = request.clone();
+            *invalid.pointer_mut(path).unwrap() = value;
+            assert!(policy::submit(model, &invalid).is_err(), "{path}");
+        }
+        let mut invalid = request.clone();
+        invalid["input"]["maxBufferedMs"] = json!(8000);
+        assert!(policy::submit(model, &invalid).is_err());
+        invalid["input"].as_object_mut().unwrap().remove("segmentMaxSamples");
+        assert!(policy::submit(model, &invalid).is_err());
+    }
+}

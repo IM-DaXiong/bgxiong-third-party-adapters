@@ -1,5 +1,5 @@
 use alloc::{
-    string::{String, ToString},
+    string::String,
     vec::Vec,
 };
 use bgx_adapter_v2_sdk::{host, Host};

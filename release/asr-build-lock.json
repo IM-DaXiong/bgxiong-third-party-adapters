@@ -1,20 +1,20 @@
 {
   "local.bgx.bailian-fun-asr": {
-    "inputsSha256": "d045c92e15e81080fa1d6978db704bcd95c9d54b6ead63356b473e3b91110701",
-    "sdkLockSha256": "9a19becd560a30fab6ab76da86d67f7db0476c1b3cdf5e8fb8cf9f52d47565f4",
-    "version": "1.0.7",
-    "wasmSha256": "7e401ab73f9c34fa5eeeef4633cfec55ba8cba27589e811b9f7ed0e037dfb94c"
+    "inputsSha256": "40f259abfb622439c5f66594b95fc289b028c7dd2237afc85e3613ef06cef03f",
+    "sdkLockSha256": "9bdfc1e90ceab4f2140d5498114776989b8857bb391d17681c6e4974ffc9d1bb",
+    "version": "1.0.8",
+    "wasmSha256": "d1f7ac9ae89850f903b4343f61f06fecc7cb2aa1c789f4a1811febd3f6f93ea9"
   },
   "local.bgx.bailian-paraformer-v2": {
-    "inputsSha256": "45a279dfa9337327ee66c0d704b2c837496120a7b1a0b427524a33f65bc4637e",
-    "sdkLockSha256": "9a19becd560a30fab6ab76da86d67f7db0476c1b3cdf5e8fb8cf9f52d47565f4",
-    "version": "1.0.7",
-    "wasmSha256": "ba79aca6a629dda5ac95d0c194902b248cd9da98c502652f208d33394331b44c"
+    "inputsSha256": "21432ed1108c44d1e51645d8b39aa228afeb8cdb81dd6f51f33be57688b71af0",
+    "sdkLockSha256": "9bdfc1e90ceab4f2140d5498114776989b8857bb391d17681c6e4974ffc9d1bb",
+    "version": "1.0.8",
+    "wasmSha256": "a226ac1842201fbeb24982868a196221f5609a9b0fa935ad9f2b86f859dd0301"
   },
   "local.bgx.bailian-qwen3-asr-flash": {
-    "inputsSha256": "e241fe9e8d066cafa01fa6f4e95fd7f4a2456848416e2d3a7999475f0ac26156",
-    "sdkLockSha256": "9a19becd560a30fab6ab76da86d67f7db0476c1b3cdf5e8fb8cf9f52d47565f4",
-    "version": "1.0.7",
-    "wasmSha256": "fb504fa4c7da58594ad67d809662d84c573500560304acefc7f22dae364ca2ec"
+    "inputsSha256": "32f1bd7016135c396209d499397afd17e997309f78c1a4057b482f00645c1e93",
+    "sdkLockSha256": "9bdfc1e90ceab4f2140d5498114776989b8857bb391d17681c6e4974ffc9d1bb",
+    "version": "1.0.8",
+    "wasmSha256": "7691d6cd0e3edddcaba086fde086a20d92269761ecded67e3372fae45908c2a9"
   }
 }

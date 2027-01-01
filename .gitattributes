@@ -16,3 +16,4 @@ artifacts/releases/** -text whitespace=blank-at-eol,blank-at-eof,space-before-ta
 # Keep the two bundled relay guides byte-identical across checkouts.
 packages/cloud-adapters/bgxiong-text-relay/README.zh-CN.md text eol=lf
 packages/cloud-adapters/bgxiong-media-relay/README.zh-CN.md text eol=lf
+packages/asr-adapters/bgxiong-bailian-*/README.md text eol=lf

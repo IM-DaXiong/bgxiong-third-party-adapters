@@ -24,7 +24,8 @@ def inventory(root, rows):
                 or len({row["version"], manifest["version"], caps["pluginVersion"], cargo["package"]["version"]}) != 1
                 or manifest["artifactSha256"] != files["package/adapter.wasm"]):
             raise ValueError(f"{plugin}: inconsistent ASR identity or Wasm digest")
-        inputs = [folder / "manifest.json", folder / "manifest.sha256",
+        inputs = [base / "Build-InstallCandidate.ps1", base / "check-wav-submit.py",
+                  folder / "manifest.json", folder / "manifest.sha256", folder / "README.md",
                   folder / "installation/adapter-install.template.json"]
         for project in (folder, base / "bailian-asr-client"):
             inputs.extend([project / "Cargo.toml", project / "Cargo.lock"])
