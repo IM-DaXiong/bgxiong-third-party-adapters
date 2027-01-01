@@ -1,0 +1,44 @@
+{
+  "qwen-audio-3.0-tts-plus": {
+    "displayName": "千问音频 TTS 3.0 Plus",
+    "vendor": "阿里百炼",
+    "summary": "使用系统音色合成，可指定说话方式",
+    "limits": "MP3，24000 Hz"
+  },
+  "cosyvoice-v3.5-plus": {
+    "displayName": "CosyVoice v3.5 Plus",
+    "vendor": "阿里百炼",
+    "summary": "使用已登记的专属音色合成",
+    "limits": "MP3，24000 Hz"
+  },
+  "cosyvoice-v2": {
+    "displayName": "CosyVoice v2",
+    "vendor": "阿里百炼",
+    "summary": "使用系统音色或已登记的专属音色合成",
+    "limits": "MP3，24000 Hz"
+  },
+  "qwen-audio-3.0-tts-flash": {
+    "displayName": "千问音频 TTS 3.0 Flash",
+    "vendor": "阿里百炼",
+    "summary": "使用系统音色合成，可指定说话方式",
+    "limits": "MP3，24000 Hz"
+  },
+  "cosyvoice-v3.5-flash": {
+    "displayName": "CosyVoice v3.5 Flash",
+    "vendor": "阿里百炼",
+    "summary": "使用已登记的专属音色合成",
+    "limits": "MP3，24000 Hz"
+  },
+  "cosyvoice-v3-flash": {
+    "displayName": "CosyVoice v3 Flash",
+    "vendor": "阿里百炼",
+    "summary": "使用系统音色或已登记的专属音色合成",
+    "limits": "MP3，24000 Hz"
+  },
+  "cosyvoice-v3-plus": {
+    "displayName": "CosyVoice v3 Plus",
+    "vendor": "阿里百炼",
+    "summary": "使用系统音色或已登记的专属音色合成",
+    "limits": "MP3，24000 Hz"
+  }
+}

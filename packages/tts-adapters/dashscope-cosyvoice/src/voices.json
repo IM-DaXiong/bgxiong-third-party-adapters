@@ -1,0 +1,1984 @@
+[
+  {
+    "id": "longanlingxin",
+    "labelZh": "龙安灵心",
+    "labelEn": "Longan Lingxin",
+    "traitZh": "知心温暖音",
+    "traitEn": "Warm confiding voice",
+    "models": [
+      "qwen-audio-3.0-tts-plus"
+    ]
+  },
+  {
+    "id": "longanlufeng",
+    "labelZh": "龙安鲁风",
+    "labelEn": "Longan Lufeng",
+    "traitZh": "明亮开朗音",
+    "traitEn": "Bright cheerful voice",
+    "models": [
+      "qwen-audio-3.0-tts-plus"
+    ]
+  },
+  {
+    "id": "longanhuan_v3.6",
+    "labelZh": "龙安欢",
+    "labelEn": "Longan Huan",
+    "models": [
+      "qwen-audio-3.0-tts-flash"
+    ]
+  },
+  {
+    "id": "longjielidou_v3.6",
+    "labelZh": "龙杰力豆",
+    "labelEn": "Longjie Lidou",
+    "traitZh": "天真男童",
+    "traitEn": "Innocent boy",
+    "models": [
+      "qwen-audio-3.0-tts-flash"
+    ]
+  },
+  {
+    "id": "loongeva_v3.6",
+    "labelZh": "loongeva",
+    "labelEn": "LoongEva",
+    "traitZh": "高智美音",
+    "traitEn": "Clear American English female",
+    "models": [
+      "qwen-audio-3.0-tts-flash"
+    ],
+    "sampleLang": "en"
+  },
+  {
+    "id": "loongjohn",
+    "labelZh": "loongJohn",
+    "labelEn": "LoongJohn",
+    "traitZh": "沉稳亲切美音",
+    "traitEn": "Warm American English male",
+    "models": [
+      "qwen-audio-3.0-tts-flash"
+    ],
+    "sampleLang": "en"
+  },
+  {
+    "id": "longanyang",
+    "labelZh": "龙安洋",
+    "labelEn": "龙安洋",
+    "traitZh": "阳光大男孩",
+    "traitEn": "阳光大男孩",
+    "models": [
+      "cosyvoice-v3-flash",
+      "cosyvoice-v3-plus"
+    ]
+  },
+  {
+    "id": "longanhuan_v3",
+    "labelZh": "龙安欢",
+    "labelEn": "龙安欢",
+    "traitZh": "欢脱元气女",
+    "traitEn": "欢脱元气女",
+    "models": [
+      "cosyvoice-v3-flash"
+    ]
+  },
+  {
+    "id": "longanhuan",
+    "labelZh": "龙安欢",
+    "labelEn": "龙安欢",
+    "traitZh": "欢脱元气女",
+    "traitEn": "欢脱元气女",
+    "models": [
+      "cosyvoice-v3-flash",
+      "cosyvoice-v3-plus"
+    ]
+  },
+  {
+    "id": "longhuhu_v3",
+    "labelZh": "龙呼呼",
+    "labelEn": "龙呼呼",
+    "traitZh": "天真烂漫女童",
+    "traitEn": "天真烂漫女童",
+    "models": [
+      "cosyvoice-v3-flash"
+    ]
+  },
+  {
+    "id": "longpaopao_v3",
+    "labelZh": "龙泡泡",
+    "labelEn": "龙泡泡",
+    "traitZh": "飞天泡泡音",
+    "traitEn": "飞天泡泡音",
+    "models": [
+      "cosyvoice-v3-flash"
+    ]
+  },
+  {
+    "id": "longjielidou_v3",
+    "labelZh": "龙杰力豆",
+    "labelEn": "龙杰力豆",
+    "traitZh": "阳光顽皮男",
+    "traitEn": "阳光顽皮男",
+    "models": [
+      "cosyvoice-v3-flash"
+    ]
+  },
+  {
+    "id": "longxian_v3",
+    "labelZh": "龙仙",
+    "labelEn": "龙仙",
+    "traitZh": "豪放可爱女",
+    "traitEn": "豪放可爱女",
+    "models": [
+      "cosyvoice-v3-flash"
+    ]
+  },
+  {
+    "id": "longling_v3",
+    "labelZh": "龙铃",
+    "labelEn": "龙铃",
+    "traitZh": "稚气呆板女",
+    "traitEn": "稚气呆板女",
+    "models": [
+      "cosyvoice-v3-flash"
+    ]
+  },
+  {
+    "id": "longshanshan_v3",
+    "labelZh": "龙闪闪",
+    "labelEn": "龙闪闪",
+    "traitZh": "戏剧化童声",
+    "traitEn": "戏剧化童声",
+    "models": [
+      "cosyvoice-v3-flash"
+    ]
+  },
+  {
+    "id": "longniuniu_v3",
+    "labelZh": "龙牛牛",
+    "labelEn": "龙牛牛",
+    "traitZh": "阳光男童声",
+    "traitEn": "阳光男童声",
+    "models": [
+      "cosyvoice-v3-flash"
+    ]
+  },
+  {
+    "id": "longjiaxin_v3",
+    "labelZh": "龙嘉欣",
+    "labelEn": "龙嘉欣",
+    "traitZh": "优雅粤语女",
+    "traitEn": "优雅粤语女",
+    "models": [
+      "cosyvoice-v3-flash"
+    ]
+  },
+  {
+    "id": "longjiayi_v3",
+    "labelZh": "龙嘉怡",
+    "labelEn": "龙嘉怡",
+    "traitZh": "知性粤语女",
+    "traitEn": "知性粤语女",
+    "models": [
+      "cosyvoice-v3-flash"
+    ]
+  },
+  {
+    "id": "longanyue_v3",
+    "labelZh": "龙安粤",
+    "labelEn": "龙安粤",
+    "traitZh": "欢脱粤语男",
+    "traitEn": "欢脱粤语男",
+    "models": [
+      "cosyvoice-v3-flash"
+    ]
+  },
+  {
+    "id": "longlaotie_v3",
+    "labelZh": "龙老铁",
+    "labelEn": "龙老铁",
+    "traitZh": "东北直率男",
+    "traitEn": "东北直率男",
+    "models": [
+      "cosyvoice-v3-flash"
+    ]
+  },
+  {
+    "id": "longshange_v3",
+    "labelZh": "龙陕哥",
+    "labelEn": "龙陕哥",
+    "traitZh": "原味陕北男",
+    "traitEn": "原味陕北男",
+    "models": [
+      "cosyvoice-v3-flash"
+    ]
+  },
+  {
+    "id": "longanmin_v3",
+    "labelZh": "龙安闽",
+    "labelEn": "龙安闽",
+    "traitZh": "清纯萝莉女",
+    "traitEn": "清纯萝莉女",
+    "models": [
+      "cosyvoice-v3-flash"
+    ]
+  },
+  {
+    "id": "loongkyong_v3",
+    "labelZh": "loongkyong",
+    "labelEn": "loongkyong",
+    "traitZh": "韩语女",
+    "traitEn": "韩语女",
+    "models": [
+      "cosyvoice-v3-flash"
+    ]
+  },
+  {
+    "id": "loongriko_v3",
+    "labelZh": "Riko",
+    "labelEn": "Riko",
+    "traitZh": "二次元霓虹女",
+    "traitEn": "二次元霓虹女",
+    "models": [
+      "cosyvoice-v3-flash"
+    ]
+  },
+  {
+    "id": "loongtomoka_v3",
+    "labelZh": "loongtomoka",
+    "labelEn": "loongtomoka",
+    "traitZh": "日语女",
+    "traitEn": "日语女",
+    "models": [
+      "cosyvoice-v3-flash"
+    ]
+  },
+  {
+    "id": "loongabby_v3",
+    "labelZh": "loongabby",
+    "labelEn": "loongabby",
+    "traitZh": "美式英文女",
+    "traitEn": "美式英文女",
+    "models": [
+      "cosyvoice-v3-flash"
+    ]
+  },
+  {
+    "id": "loongandy_v3",
+    "labelZh": "loongandy",
+    "labelEn": "loongandy",
+    "traitZh": "美式英文男",
+    "traitEn": "美式英文男",
+    "models": [
+      "cosyvoice-v3-flash"
+    ]
+  },
+  {
+    "id": "loongannie_v3",
+    "labelZh": "loongannie",
+    "labelEn": "loongannie",
+    "traitZh": "美式英文女",
+    "traitEn": "美式英文女",
+    "models": [
+      "cosyvoice-v3-flash"
+    ]
+  },
+  {
+    "id": "loongava_v3",
+    "labelZh": "loongava",
+    "labelEn": "loongava",
+    "traitZh": "美式英文女",
+    "traitEn": "美式英文女",
+    "models": [
+      "cosyvoice-v3-flash"
+    ]
+  },
+  {
+    "id": "loongbeth_v3",
+    "labelZh": "loongbeth",
+    "labelEn": "loongbeth",
+    "traitZh": "美式英文女",
+    "traitEn": "美式英文女",
+    "models": [
+      "cosyvoice-v3-flash"
+    ]
+  },
+  {
+    "id": "loongbetty_v3",
+    "labelZh": "loongbetty",
+    "labelEn": "loongbetty",
+    "traitZh": "美式英文女",
+    "traitEn": "美式英文女",
+    "models": [
+      "cosyvoice-v3-flash"
+    ]
+  },
+  {
+    "id": "loongcally_v3",
+    "labelZh": "loongcally",
+    "labelEn": "loongcally",
+    "traitZh": "美式英文女",
+    "traitEn": "美式英文女",
+    "models": [
+      "cosyvoice-v3-flash"
+    ]
+  },
+  {
+    "id": "loongcindy_v3",
+    "labelZh": "loongcindy",
+    "labelEn": "loongcindy",
+    "traitZh": "美式英文女",
+    "traitEn": "美式英文女",
+    "models": [
+      "cosyvoice-v3-flash"
+    ]
+  },
+  {
+    "id": "loongdavid_v3",
+    "labelZh": "loongdavid",
+    "labelEn": "loongdavid",
+    "traitZh": "美式英文男",
+    "traitEn": "美式英文男",
+    "models": [
+      "cosyvoice-v3-flash"
+    ]
+  },
+  {
+    "id": "loongdonna_v3",
+    "labelZh": "loongdonna",
+    "labelEn": "loongdonna",
+    "traitZh": "美式英文女",
+    "traitEn": "美式英文女",
+    "models": [
+      "cosyvoice-v3-flash"
+    ]
+  },
+  {
+    "id": "loongemily_v3",
+    "labelZh": "loongemily",
+    "labelEn": "loongemily",
+    "traitZh": "英式英文女",
+    "traitEn": "英式英文女",
+    "models": [
+      "cosyvoice-v3-flash"
+    ]
+  },
+  {
+    "id": "loongeric_v3",
+    "labelZh": "loongeric",
+    "labelEn": "loongeric",
+    "traitZh": "英式英文男",
+    "traitEn": "英式英文男",
+    "models": [
+      "cosyvoice-v3-flash"
+    ]
+  },
+  {
+    "id": "loongluna_v3",
+    "labelZh": "loongluna",
+    "labelEn": "loongluna",
+    "traitZh": "英式英文女",
+    "traitEn": "英式英文女",
+    "models": [
+      "cosyvoice-v3-flash"
+    ]
+  },
+  {
+    "id": "loongluca_v3",
+    "labelZh": "loongluca",
+    "labelEn": "loongluca",
+    "traitZh": "英式英文男",
+    "traitEn": "英式英文男",
+    "models": [
+      "cosyvoice-v3-flash"
+    ]
+  },
+  {
+    "id": "loongtomoya_v3",
+    "labelZh": "loongtomoya",
+    "labelEn": "loongtomoya",
+    "traitZh": "日语男",
+    "traitEn": "日语男",
+    "models": [
+      "cosyvoice-v3-flash"
+    ]
+  },
+  {
+    "id": "loongyuuna_v3",
+    "labelZh": "Yuuna",
+    "labelEn": "Yuuna",
+    "traitZh": "日语女",
+    "traitEn": "日语女",
+    "models": [
+      "cosyvoice-v3-flash"
+    ]
+  },
+  {
+    "id": "loongyuuma_v3",
+    "labelZh": "Yuuma",
+    "labelEn": "Yuuma",
+    "traitZh": "日语男",
+    "traitEn": "日语男",
+    "models": [
+      "cosyvoice-v3-flash"
+    ]
+  },
+  {
+    "id": "loongjihun_v3",
+    "labelZh": "Jihun",
+    "labelEn": "Jihun",
+    "traitZh": "韩语男",
+    "traitEn": "韩语男",
+    "models": [
+      "cosyvoice-v3-flash"
+    ]
+  },
+  {
+    "id": "loongindah_v3",
+    "labelZh": "loongindah",
+    "labelEn": "loongindah",
+    "traitZh": "印尼女",
+    "traitEn": "印尼女",
+    "models": [
+      "cosyvoice-v3-flash"
+    ]
+  },
+  {
+    "id": "longfei_v3",
+    "labelZh": "龙飞",
+    "labelEn": "龙飞",
+    "traitZh": "热血磁性男",
+    "traitEn": "热血磁性男",
+    "models": [
+      "cosyvoice-v3-flash"
+    ]
+  },
+  {
+    "id": "longyingxiao_v3",
+    "labelZh": "龙应笑",
+    "labelEn": "龙应笑",
+    "traitZh": "清甜推销女",
+    "traitEn": "清甜推销女",
+    "models": [
+      "cosyvoice-v3-flash"
+    ]
+  },
+  {
+    "id": "longyingjing_v3",
+    "labelZh": "龙应静",
+    "labelEn": "龙应静",
+    "traitZh": "低调冷静女",
+    "traitEn": "低调冷静女",
+    "models": [
+      "cosyvoice-v3-flash"
+    ]
+  },
+  {
+    "id": "longyingling_v3",
+    "labelZh": "龙应聆",
+    "labelEn": "龙应聆",
+    "traitZh": "温和共情女",
+    "traitEn": "温和共情女",
+    "models": [
+      "cosyvoice-v3-flash"
+    ]
+  },
+  {
+    "id": "longyingtao_v3",
+    "labelZh": "龙应桃",
+    "labelEn": "龙应桃",
+    "traitZh": "温柔淡定女",
+    "traitEn": "温柔淡定女",
+    "models": [
+      "cosyvoice-v3-flash"
+    ]
+  },
+  {
+    "id": "longxiaochun_v3",
+    "labelZh": "龙小淳",
+    "labelEn": "龙小淳",
+    "traitZh": "知性积极女",
+    "traitEn": "知性积极女",
+    "models": [
+      "cosyvoice-v3-flash"
+    ]
+  },
+  {
+    "id": "longxiaoxia_v3",
+    "labelZh": "龙小夏",
+    "labelEn": "龙小夏",
+    "traitZh": "沉稳权威女",
+    "traitEn": "沉稳权威女",
+    "models": [
+      "cosyvoice-v3-flash"
+    ]
+  },
+  {
+    "id": "longyumi_v3",
+    "labelZh": "YUMI",
+    "labelEn": "YUMI",
+    "traitZh": "正经青",
+    "traitEn": "正经青",
+    "models": [
+      "cosyvoice-v3-flash"
+    ]
+  },
+  {
+    "id": "longanyun_v3",
+    "labelZh": "龙安昀",
+    "labelEn": "龙安昀",
+    "traitZh": "居家暖男",
+    "traitEn": "居家暖男",
+    "models": [
+      "cosyvoice-v3-flash"
+    ]
+  },
+  {
+    "id": "longanwen_v3",
+    "labelZh": "龙安温",
+    "labelEn": "龙安温",
+    "traitZh": "优雅知性女",
+    "traitEn": "优雅知性女",
+    "models": [
+      "cosyvoice-v3-flash"
+    ]
+  },
+  {
+    "id": "longanli_v3",
+    "labelZh": "龙安莉",
+    "labelEn": "龙安莉",
+    "traitZh": "利落从容女",
+    "traitEn": "利落从容女",
+    "models": [
+      "cosyvoice-v3-flash"
+    ]
+  },
+  {
+    "id": "longanlang_v3",
+    "labelZh": "龙安朗",
+    "labelEn": "龙安朗",
+    "traitZh": "清爽利落男",
+    "traitEn": "清爽利落男",
+    "models": [
+      "cosyvoice-v3-flash"
+    ]
+  },
+  {
+    "id": "longyingmu_v3",
+    "labelZh": "龙应沐",
+    "labelEn": "龙应沐",
+    "traitZh": "优雅知性女",
+    "traitEn": "优雅知性女",
+    "models": [
+      "cosyvoice-v3-flash"
+    ]
+  },
+  {
+    "id": "longantai_v3",
+    "labelZh": "龙安台",
+    "labelEn": "龙安台",
+    "traitZh": "嗲甜台湾女",
+    "traitEn": "嗲甜台湾女",
+    "models": [
+      "cosyvoice-v3-flash"
+    ]
+  },
+  {
+    "id": "longhua_v3",
+    "labelZh": "龙华",
+    "labelEn": "龙华",
+    "traitZh": "元气甜美女",
+    "traitEn": "元气甜美女",
+    "models": [
+      "cosyvoice-v3-flash"
+    ]
+  },
+  {
+    "id": "longcheng_v3",
+    "labelZh": "龙橙",
+    "labelEn": "龙橙",
+    "traitZh": "智慧青",
+    "traitEn": "智慧青",
+    "models": [
+      "cosyvoice-v3-flash"
+    ]
+  },
+  {
+    "id": "longze_v3",
+    "labelZh": "龙泽",
+    "labelEn": "龙泽",
+    "traitZh": "温暖元气男",
+    "traitEn": "温暖元气男",
+    "models": [
+      "cosyvoice-v3-flash"
+    ]
+  },
+  {
+    "id": "longzhe_v3",
+    "labelZh": "龙哲",
+    "labelEn": "龙哲",
+    "traitZh": "呆板大暖男",
+    "traitEn": "呆板大暖男",
+    "models": [
+      "cosyvoice-v3-flash"
+    ]
+  },
+  {
+    "id": "longyan_v3",
+    "labelZh": "龙颜",
+    "labelEn": "龙颜",
+    "traitZh": "温暖春风女",
+    "traitEn": "温暖春风女",
+    "models": [
+      "cosyvoice-v3-flash"
+    ]
+  },
+  {
+    "id": "longxing_v3",
+    "labelZh": "龙星",
+    "labelEn": "龙星",
+    "traitZh": "温婉邻家女",
+    "traitEn": "温婉邻家女",
+    "models": [
+      "cosyvoice-v3-flash"
+    ]
+  },
+  {
+    "id": "longtian_v3",
+    "labelZh": "龙天",
+    "labelEn": "龙天",
+    "traitZh": "磁性理智男",
+    "traitEn": "磁性理智男",
+    "models": [
+      "cosyvoice-v3-flash"
+    ]
+  },
+  {
+    "id": "longwan_v3",
+    "labelZh": "龙婉",
+    "labelEn": "龙婉",
+    "traitZh": "细腻柔声女",
+    "traitEn": "细腻柔声女",
+    "models": [
+      "cosyvoice-v3-flash"
+    ]
+  },
+  {
+    "id": "longqiang_v3",
+    "labelZh": "龙嫱",
+    "labelEn": "龙嫱",
+    "traitZh": "浪漫风情女",
+    "traitEn": "浪漫风情女",
+    "models": [
+      "cosyvoice-v3-flash"
+    ]
+  },
+  {
+    "id": "longfeifei_v3",
+    "labelZh": "龙菲菲",
+    "labelEn": "龙菲菲",
+    "traitZh": "甜美娇气女",
+    "traitEn": "甜美娇气女",
+    "models": [
+      "cosyvoice-v3-flash"
+    ]
+  },
+  {
+    "id": "longhao_v3",
+    "labelZh": "龙浩",
+    "labelEn": "龙浩",
+    "traitZh": "多情忧郁男",
+    "traitEn": "多情忧郁男",
+    "models": [
+      "cosyvoice-v3-flash"
+    ]
+  },
+  {
+    "id": "longanrou_v3",
+    "labelZh": "龙安柔",
+    "labelEn": "龙安柔",
+    "traitZh": "温柔闺蜜女",
+    "traitEn": "温柔闺蜜女",
+    "models": [
+      "cosyvoice-v3-flash"
+    ]
+  },
+  {
+    "id": "longhan_v3",
+    "labelZh": "龙寒",
+    "labelEn": "龙寒",
+    "traitZh": "温暖痴情男",
+    "traitEn": "温暖痴情男",
+    "models": [
+      "cosyvoice-v3-flash"
+    ]
+  },
+  {
+    "id": "longanzhi_v3",
+    "labelZh": "龙安智",
+    "labelEn": "龙安智",
+    "traitZh": "睿智轻熟男",
+    "traitEn": "睿智轻熟男",
+    "models": [
+      "cosyvoice-v3-flash"
+    ]
+  },
+  {
+    "id": "longanling_v3",
+    "labelZh": "龙安灵",
+    "labelEn": "龙安灵",
+    "traitZh": "思维灵动女",
+    "traitEn": "思维灵动女",
+    "models": [
+      "cosyvoice-v3-flash"
+    ]
+  },
+  {
+    "id": "longanya_v3",
+    "labelZh": "龙安雅",
+    "labelEn": "龙安雅",
+    "traitZh": "高雅气质女",
+    "traitEn": "高雅气质女",
+    "models": [
+      "cosyvoice-v3-flash"
+    ]
+  },
+  {
+    "id": "longanqin_v3",
+    "labelZh": "龙安亲",
+    "labelEn": "龙安亲",
+    "traitZh": "亲和活泼女",
+    "traitEn": "亲和活泼女",
+    "models": [
+      "cosyvoice-v3-flash"
+    ]
+  },
+  {
+    "id": "longmiao_v3",
+    "labelZh": "龙妙",
+    "labelEn": "龙妙",
+    "traitZh": "抑扬顿挫女",
+    "traitEn": "抑扬顿挫女",
+    "models": [
+      "cosyvoice-v3-flash"
+    ]
+  },
+  {
+    "id": "longsanshu_v3",
+    "labelZh": "龙三叔",
+    "labelEn": "龙三叔",
+    "traitZh": "沉稳质感男",
+    "traitEn": "沉稳质感男",
+    "models": [
+      "cosyvoice-v3-flash"
+    ]
+  },
+  {
+    "id": "longyuan_v3",
+    "labelZh": "龙媛",
+    "labelEn": "龙媛",
+    "traitZh": "温暖治愈女",
+    "traitEn": "温暖治愈女",
+    "models": [
+      "cosyvoice-v3-flash"
+    ]
+  },
+  {
+    "id": "longyue_v3",
+    "labelZh": "龙悦",
+    "labelEn": "龙悦",
+    "traitZh": "温暖磁性女",
+    "traitEn": "温暖磁性女",
+    "models": [
+      "cosyvoice-v3-flash"
+    ]
+  },
+  {
+    "id": "longxiu_v3",
+    "labelZh": "龙修",
+    "labelEn": "龙修",
+    "traitZh": "博才说书男",
+    "traitEn": "博才说书男",
+    "models": [
+      "cosyvoice-v3-flash"
+    ]
+  },
+  {
+    "id": "longnan_v3",
+    "labelZh": "龙楠",
+    "labelEn": "龙楠",
+    "traitZh": "睿智青",
+    "traitEn": "睿智青",
+    "models": [
+      "cosyvoice-v3-flash"
+    ]
+  },
+  {
+    "id": "longwanjun_v3",
+    "labelZh": "龙婉君",
+    "labelEn": "龙婉君",
+    "traitZh": "细腻柔声女",
+    "traitEn": "细腻柔声女",
+    "models": [
+      "cosyvoice-v3-flash"
+    ]
+  },
+  {
+    "id": "longyichen_v3",
+    "labelZh": "龙逸尘",
+    "labelEn": "龙逸尘",
+    "traitZh": "洒脱活力男",
+    "traitEn": "洒脱活力男",
+    "models": [
+      "cosyvoice-v3-flash"
+    ]
+  },
+  {
+    "id": "longlaobo_v3",
+    "labelZh": "龙老伯",
+    "labelEn": "龙老伯",
+    "traitZh": "沧桑岁月爷",
+    "traitEn": "沧桑岁月爷",
+    "models": [
+      "cosyvoice-v3-flash"
+    ]
+  },
+  {
+    "id": "longlaoyi_v3",
+    "labelZh": "龙老姨",
+    "labelEn": "龙老姨",
+    "traitZh": "烟火从容阿姨",
+    "traitEn": "烟火从容阿姨",
+    "models": [
+      "cosyvoice-v3-flash"
+    ]
+  },
+  {
+    "id": "longjiqi_v3",
+    "labelZh": "龙机器",
+    "labelEn": "龙机器",
+    "traitZh": "呆萌机器人",
+    "traitEn": "呆萌机器人",
+    "models": [
+      "cosyvoice-v3-flash"
+    ]
+  },
+  {
+    "id": "longhouge_v3",
+    "labelZh": "龙猴哥",
+    "labelEn": "龙猴哥",
+    "traitZh": "经典猴哥",
+    "traitEn": "经典猴哥",
+    "models": [
+      "cosyvoice-v3-flash"
+    ]
+  },
+  {
+    "id": "longdaiyu_v3",
+    "labelZh": "龙黛玉",
+    "labelEn": "龙黛玉",
+    "traitZh": "娇率才女音",
+    "traitEn": "娇率才女音",
+    "models": [
+      "cosyvoice-v3-flash"
+    ]
+  },
+  {
+    "id": "longanran_v3",
+    "labelZh": "龙安燃",
+    "labelEn": "龙安燃",
+    "traitZh": "活泼质感女",
+    "traitEn": "活泼质感女",
+    "models": [
+      "cosyvoice-v3-flash"
+    ]
+  },
+  {
+    "id": "longanxuan_v3",
+    "labelZh": "龙安宣",
+    "labelEn": "龙安宣",
+    "traitZh": "经典直播女",
+    "traitEn": "经典直播女",
+    "models": [
+      "cosyvoice-v3-flash"
+    ]
+  },
+  {
+    "id": "longshuo_v3",
+    "labelZh": "龙硕",
+    "labelEn": "龙硕",
+    "traitZh": "博才干练男",
+    "traitEn": "博才干练男",
+    "models": [
+      "cosyvoice-v3-flash"
+    ]
+  },
+  {
+    "id": "longshu_v3",
+    "labelZh": "龙书",
+    "labelEn": "龙书",
+    "traitZh": "沉稳青",
+    "traitEn": "沉稳青",
+    "models": [
+      "cosyvoice-v3-flash"
+    ]
+  },
+  {
+    "id": "loongbella_v3",
+    "labelZh": "Bella3.0",
+    "labelEn": "Bella3.0",
+    "traitZh": "精准干练女",
+    "traitEn": "精准干练女",
+    "models": [
+      "cosyvoice-v3-flash"
+    ]
+  },
+  {
+    "id": "longyingxiao",
+    "labelZh": "龙应笑",
+    "labelEn": "龙应笑",
+    "traitZh": "清甜推销女 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "traitEn": "清甜推销女 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "longjiqi",
+    "labelZh": "龙机器",
+    "labelEn": "龙机器",
+    "traitZh": "呆萌机器人 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "traitEn": "呆萌机器人 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "longhouge",
+    "labelZh": "龙猴哥",
+    "labelEn": "龙猴哥",
+    "traitZh": "经典猴哥 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "traitEn": "经典猴哥 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "longjixin",
+    "labelZh": "龙机心",
+    "labelEn": "龙机心",
+    "traitZh": "毒舌心机女 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "traitEn": "毒舌心机女 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "longanyue",
+    "labelZh": "龙安粤",
+    "labelEn": "龙安粤",
+    "traitZh": "欢脱粤语男 语言：中文（粤语）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "traitEn": "欢脱粤语男 语言：中文（粤语）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "longshange",
+    "labelZh": "龙陕哥",
+    "labelEn": "龙陕哥",
+    "traitZh": "原味陕北男 语言：中文（陕西话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "traitEn": "原味陕北男 语言：中文（陕西话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "longanmin",
+    "labelZh": "龙安敏",
+    "labelEn": "龙安敏",
+    "traitZh": "甜美闽南女 语言：中文（闽南话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "traitEn": "甜美闽南女 语言：中文（闽南话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "longdaiyu",
+    "labelZh": "龙黛玉",
+    "labelEn": "龙黛玉",
+    "traitZh": "娇率才女音 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "traitEn": "娇率才女音 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "longgaoseng",
+    "labelZh": "龙高僧",
+    "labelEn": "龙高僧",
+    "traitZh": "得道高僧音 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "traitEn": "得道高僧音 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "longanli",
+    "labelZh": "龙安莉",
+    "labelEn": "龙安莉",
+    "traitZh": "利落从容女 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "traitEn": "利落从容女 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "longanlang",
+    "labelZh": "龙安朗",
+    "labelEn": "龙安朗",
+    "traitZh": "清爽利落男 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "traitEn": "清爽利落男 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "longanwen",
+    "labelZh": "龙安温",
+    "labelEn": "龙安温",
+    "traitZh": "优雅知性女 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "traitEn": "优雅知性女 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "longanyun",
+    "labelZh": "龙安昀",
+    "labelEn": "龙安昀",
+    "traitZh": "居家暖男 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "traitEn": "居家暖男 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "longyumi_v2",
+    "labelZh": "YUMI",
+    "labelEn": "YUMI",
+    "traitZh": "正经青",
+    "traitEn": "正经青",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "longxiaochun_v2",
+    "labelZh": "龙小淳",
+    "labelEn": "龙小淳",
+    "traitZh": "知性积极女 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "traitEn": "知性积极女 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "longxiaoxia_v2",
+    "labelZh": "龙小夏",
+    "labelEn": "龙小夏",
+    "traitZh": "沉稳权威女 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "traitEn": "沉稳权威女 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "longyichen",
+    "labelZh": "龙逸尘",
+    "labelEn": "龙逸尘",
+    "traitZh": "洒脱活力男 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "traitEn": "洒脱活力男 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "longwanjun",
+    "labelZh": "龙婉君",
+    "labelEn": "龙婉君",
+    "traitZh": "细腻柔声女 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "traitEn": "细腻柔声女 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "longlaobo",
+    "labelZh": "龙老伯",
+    "labelEn": "龙老伯",
+    "traitZh": "沧桑岁月爷 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "traitEn": "沧桑岁月爷 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "longlaoyi",
+    "labelZh": "龙老姨",
+    "labelEn": "龙老姨",
+    "traitZh": "烟火从容阿姨 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "traitEn": "烟火从容阿姨 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "longbaizhi",
+    "labelZh": "龙白芷",
+    "labelEn": "龙白芷",
+    "traitZh": "睿气旁白女 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "traitEn": "睿气旁白女 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "longsanshu",
+    "labelZh": "龙三叔",
+    "labelEn": "龙三叔",
+    "traitZh": "沉稳质感男 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "traitEn": "沉稳质感男 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "longxiu_v2",
+    "labelZh": "龙修",
+    "labelEn": "龙修",
+    "traitZh": "博才说书男 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "traitEn": "博才说书男 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "longmiao_v2",
+    "labelZh": "龙妙",
+    "labelEn": "龙妙",
+    "traitZh": "抑扬顿挫女 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "traitEn": "抑扬顿挫女 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "longyue_v2",
+    "labelZh": "龙悦",
+    "labelEn": "龙悦",
+    "traitZh": "温暖磁性女 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "traitEn": "温暖磁性女 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "longnan_v2",
+    "labelZh": "龙楠",
+    "labelEn": "龙楠",
+    "traitZh": "睿智青",
+    "traitEn": "睿智青",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "longyuan_v2",
+    "labelZh": "龙媛",
+    "labelEn": "龙媛",
+    "traitZh": "温暖治愈女 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "traitEn": "温暖治愈女 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "longanqin",
+    "labelZh": "龙安亲",
+    "labelEn": "龙安亲",
+    "traitZh": "亲和活泼女 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "traitEn": "亲和活泼女 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "longanya",
+    "labelZh": "龙安雅",
+    "labelEn": "龙安雅",
+    "traitZh": "高雅气质女 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "traitEn": "高雅气质女 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "longanshuo",
+    "labelZh": "龙安朔",
+    "labelEn": "龙安朔",
+    "traitZh": "干净清爽男 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "traitEn": "干净清爽男 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "longanling",
+    "labelZh": "龙安灵",
+    "labelEn": "龙安灵",
+    "traitZh": "思维灵动女 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "traitEn": "思维灵动女 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "longanzhi",
+    "labelZh": "龙安智",
+    "labelEn": "龙安智",
+    "traitZh": "睿智轻熟男 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "traitEn": "睿智轻熟男 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "longanrou",
+    "labelZh": "龙安柔",
+    "labelEn": "龙安柔",
+    "traitZh": "温柔闺蜜女 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "traitEn": "温柔闺蜜女 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "longqiang_v2",
+    "labelZh": "龙嫱",
+    "labelEn": "龙嫱",
+    "traitZh": "浪漫风情女 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "traitEn": "浪漫风情女 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "longhan_v2",
+    "labelZh": "龙寒",
+    "labelEn": "龙寒",
+    "traitZh": "温暖痴情男 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "traitEn": "温暖痴情男 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "longxing_v2",
+    "labelZh": "龙星",
+    "labelEn": "龙星",
+    "traitZh": "温婉邻家女 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "traitEn": "温婉邻家女 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "longhua_v2",
+    "labelZh": "龙华",
+    "labelEn": "龙华",
+    "traitZh": "元气甜美女 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "traitEn": "元气甜美女 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "longwan_v2",
+    "labelZh": "龙婉",
+    "labelEn": "龙婉",
+    "traitZh": "积极知性女 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "traitEn": "积极知性女 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "longcheng_v2",
+    "labelZh": "龙橙",
+    "labelEn": "龙橙",
+    "traitZh": "智慧青",
+    "traitEn": "智慧青",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "longfeifei_v2",
+    "labelZh": "龙菲菲",
+    "labelEn": "龙菲菲",
+    "traitZh": "甜美娇气女 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "traitEn": "甜美娇气女 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "longxiaocheng_v2",
+    "labelZh": "龙小诚",
+    "labelEn": "龙小诚",
+    "traitZh": "磁性低音男 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "traitEn": "磁性低音男 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "longzhe_v2",
+    "labelZh": "龙哲",
+    "labelEn": "龙哲",
+    "traitZh": "呆板大暖男 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "traitEn": "呆板大暖男 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "longyan_v2",
+    "labelZh": "龙颜",
+    "labelEn": "龙颜",
+    "traitZh": "温暖春风女 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "traitEn": "温暖春风女 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "longtian_v2",
+    "labelZh": "龙天",
+    "labelEn": "龙天",
+    "traitZh": "磁性理智男 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "traitEn": "磁性理智男 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "longze_v2",
+    "labelZh": "龙泽",
+    "labelEn": "龙泽",
+    "traitZh": "温暖元气男 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "traitEn": "温暖元气男 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "longshao_v2",
+    "labelZh": "龙邵",
+    "labelEn": "龙邵",
+    "traitZh": "积极向上男 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "traitEn": "积极向上男 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "longhao_v2",
+    "labelZh": "龙浩",
+    "labelEn": "龙浩",
+    "traitZh": "多情忧郁男 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "traitEn": "多情忧郁男 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "kabuleshen_v2",
+    "labelZh": "龙深",
+    "labelEn": "龙深",
+    "traitZh": "实力歌手男 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "traitEn": "实力歌手男 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "longhuhu",
+    "labelZh": "龙呼呼",
+    "labelEn": "龙呼呼",
+    "traitZh": "天真烂漫女童 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "traitEn": "天真烂漫女童 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "longanpei",
+    "labelZh": "龙安培",
+    "labelEn": "龙安培",
+    "traitZh": "青少",
+    "traitEn": "青少",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "longwangwang",
+    "labelZh": "龙汪汪",
+    "labelEn": "龙汪汪",
+    "traitZh": "台湾少",
+    "traitEn": "台湾少",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "longpaopao",
+    "labelZh": "龙泡泡",
+    "labelEn": "龙泡泡",
+    "traitZh": "飞天泡泡音 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "traitEn": "飞天泡泡音 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "longshanshan",
+    "labelZh": "龙闪闪",
+    "labelEn": "龙闪闪",
+    "traitZh": "戏剧化童声 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "traitEn": "戏剧化童声 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "longniuniu",
+    "labelZh": "龙牛牛",
+    "labelEn": "龙牛牛",
+    "traitZh": "阳光男童声 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "traitEn": "阳光男童声 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "longyingmu",
+    "labelZh": "龙应沐",
+    "labelEn": "龙应沐",
+    "traitZh": "优雅知性女 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "traitEn": "优雅知性女 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "longyingcui",
+    "labelZh": "龙应催",
+    "labelEn": "龙应催",
+    "traitZh": "严肃催收男 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "traitEn": "严肃催收男 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "longyingda",
+    "labelZh": "龙应答",
+    "labelEn": "龙应答",
+    "traitZh": "开朗高音女 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "traitEn": "开朗高音女 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "longyingjing",
+    "labelZh": "龙应静",
+    "labelEn": "龙应静",
+    "traitZh": "低调冷静女 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "traitEn": "低调冷静女 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "longyingyan",
+    "labelZh": "龙应严",
+    "labelEn": "龙应严",
+    "traitZh": "义正严辞女 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "traitEn": "义正严辞女 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "longyingtian",
+    "labelZh": "龙应甜",
+    "labelEn": "龙应甜",
+    "traitZh": "温柔甜美女 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "traitEn": "温柔甜美女 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "longyingbing",
+    "labelZh": "龙应冰",
+    "labelEn": "龙应冰",
+    "traitZh": "尖锐强势女 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "traitEn": "尖锐强势女 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "longyingtao",
+    "labelZh": "龙应桃",
+    "labelEn": "龙应桃",
+    "traitZh": "温柔淡定女 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "traitEn": "温柔淡定女 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "longyingling",
+    "labelZh": "龙应聆",
+    "labelEn": "龙应聆",
+    "traitZh": "温和共情女 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "traitEn": "温和共情女 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "longanran",
+    "labelZh": "龙安燃",
+    "labelEn": "龙安燃",
+    "traitZh": "活泼质感女 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "traitEn": "活泼质感女 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "longanxuan",
+    "labelZh": "龙安宣",
+    "labelEn": "龙安宣",
+    "traitZh": "经典直播女 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "traitEn": "经典直播女 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "longanchong",
+    "labelZh": "龙安冲",
+    "labelEn": "龙安冲",
+    "traitZh": "激情推销男 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "traitEn": "激情推销男 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "longanping",
+    "labelZh": "龙安萍",
+    "labelEn": "龙安萍",
+    "traitZh": "高亢直播女 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "traitEn": "高亢直播女 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "longjielidou_v2",
+    "labelZh": "龙杰力豆",
+    "labelEn": "龙杰力豆",
+    "traitZh": "阳光顽皮男 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "traitEn": "阳光顽皮男 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "longling_v2",
+    "labelZh": "龙铃",
+    "labelEn": "龙铃",
+    "traitZh": "稚气呆板女 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "traitEn": "稚气呆板女 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "longke_v2",
+    "labelZh": "龙可",
+    "labelEn": "龙可",
+    "traitZh": "懵懂乖乖女 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "traitEn": "懵懂乖乖女 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "longxian_v2",
+    "labelZh": "龙仙",
+    "labelEn": "龙仙",
+    "traitZh": "豪放可爱女 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "traitEn": "豪放可爱女 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "longlaotie_v2",
+    "labelZh": "龙老铁",
+    "labelEn": "龙老铁",
+    "traitZh": "东北直率男 语言：中文（东北话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "traitEn": "东北直率男 语言：中文（东北话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "longjiayi_v2",
+    "labelZh": "龙嘉怡",
+    "labelEn": "龙嘉怡",
+    "traitZh": "知性粤语女 语言：中文（粤语）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "traitEn": "知性粤语女 语言：中文（粤语）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "longtao_v2",
+    "labelZh": "龙桃",
+    "labelEn": "龙桃",
+    "traitZh": "积极粤语女 语言：中文（粤语）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "traitEn": "积极粤语女 语言：中文（粤语）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "longfei_v2",
+    "labelZh": "龙飞",
+    "labelEn": "龙飞",
+    "traitZh": "热血磁性男 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "traitEn": "热血磁性男 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "libai_v2",
+    "labelZh": "李白",
+    "labelEn": "李白",
+    "traitZh": "古代诗仙男 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "traitEn": "古代诗仙男 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "longjin_v2",
+    "labelZh": "龙津",
+    "labelEn": "龙津",
+    "traitZh": "优雅温润男 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "traitEn": "优雅温润男 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "longshu_v2",
+    "labelZh": "龙书",
+    "labelEn": "龙书",
+    "traitZh": "沉稳青",
+    "traitEn": "沉稳青",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "loongbella_v2",
+    "labelZh": "Bella2.0",
+    "labelEn": "Bella2.0",
+    "traitZh": "精准干练女 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "traitEn": "精准干练女 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "longshuo_v2",
+    "labelZh": "龙硕",
+    "labelEn": "龙硕",
+    "traitZh": "博才干练男 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "traitEn": "博才干练男 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "longxiaobai_v2",
+    "labelZh": "龙小白",
+    "labelEn": "龙小白",
+    "traitZh": "沉稳播报女 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "traitEn": "沉稳播报女 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "longjing_v2",
+    "labelZh": "龙婧",
+    "labelEn": "龙婧",
+    "traitZh": "典型播音女 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "traitEn": "典型播音女 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "loongstella_v2",
+    "labelZh": "loongstella",
+    "labelEn": "loongstella",
+    "traitZh": "飒爽利落女 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "traitEn": "飒爽利落女 语言：中文（普通话）、英文 | SSML：支持 Instruct：不支持 时间戳：支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "loongyuuna_v2",
+    "labelZh": "loongyuuna",
+    "labelEn": "loongyuuna",
+    "traitZh": "元气霓虹女 语言：日语 | SSML：支持 Instruct：不支持 时间戳：不支持 | | 华北2（北京） |",
+    "traitEn": "元气霓虹女 语言：日语 | SSML：支持 Instruct：不支持 时间戳：不支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "loongyuuma_v2",
+    "labelZh": "loongyuuma",
+    "labelEn": "loongyuuma",
+    "traitZh": "干练霓虹男 语言：日语 | SSML：支持 Instruct：不支持 时间戳：不支持 | | 华北2（北京） |",
+    "traitEn": "干练霓虹男 语言：日语 | SSML：支持 Instruct：不支持 时间戳：不支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "loongjihun_v2",
+    "labelZh": "loongjihun",
+    "labelEn": "loongjihun",
+    "traitZh": "阳光韩国男 语言：韩语 | SSML：支持 Instruct：不支持 时间戳：不支持 | | 华北2（北京） |",
+    "traitEn": "阳光韩国男 语言：韩语 | SSML：支持 Instruct：不支持 时间戳：不支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "loongeva_v2",
+    "labelZh": "loongeva",
+    "labelEn": "loongeva",
+    "traitZh": "知性英文女 语言：英式英文 | SSML：不支持 Instruct：不支持 时间戳：不支持 | | 华北2（北京） |",
+    "traitEn": "知性英文女 语言：英式英文 | SSML：不支持 Instruct：不支持 时间戳：不支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "loongbrian_v2",
+    "labelZh": "loongbrian",
+    "labelEn": "loongbrian",
+    "traitZh": "沉稳英文男 语言：英式英文 | SSML：不支持 Instruct：不支持 时间戳：不支持 | | 华北2（北京） |",
+    "traitEn": "沉稳英文男 语言：英式英文 | SSML：不支持 Instruct：不支持 时间戳：不支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "loongluna_v2",
+    "labelZh": "loongluna",
+    "labelEn": "loongluna",
+    "traitZh": "英式英文女 语言：英式英文 | SSML：不支持 Instruct：不支持 时间戳：不支持 | | 华北2（北京） |",
+    "traitEn": "英式英文女 语言：英式英文 | SSML：不支持 Instruct：不支持 时间戳：不支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "loongluca_v2",
+    "labelZh": "loongluca",
+    "labelEn": "loongluca",
+    "traitZh": "英式英文男 语言：英式英文 | SSML：不支持 Instruct：不支持 时间戳：不支持 | | 华北2（北京） |",
+    "traitEn": "英式英文男 语言：英式英文 | SSML：不支持 Instruct：不支持 时间戳：不支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "loongemily_v2",
+    "labelZh": "loongemily",
+    "labelEn": "loongemily",
+    "traitZh": "英式英文女 语言：英式英文 | SSML：不支持 Instruct：不支持 时间戳：不支持 | | 华北2（北京） |",
+    "traitEn": "英式英文女 语言：英式英文 | SSML：不支持 Instruct：不支持 时间戳：不支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "loongeric_v2",
+    "labelZh": "loongeric",
+    "labelEn": "loongeric",
+    "traitZh": "英式英文男 语言：英式英文 | SSML：不支持 Instruct：不支持 时间戳：不支持 | | 华北2（北京） |",
+    "traitEn": "英式英文男 语言：英式英文 | SSML：不支持 Instruct：不支持 时间戳：不支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "loongabby_v2",
+    "labelZh": "loongabby",
+    "labelEn": "loongabby",
+    "traitZh": "美式英文女 语言：美式英文 | SSML：不支持 Instruct：不支持 时间戳：不支持 | | 华北2（北京） |",
+    "traitEn": "美式英文女 语言：美式英文 | SSML：不支持 Instruct：不支持 时间戳：不支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "loongannie_v2",
+    "labelZh": "loongannie",
+    "labelEn": "loongannie",
+    "traitZh": "美式英文女 语言：美式英文 | SSML：不支持 Instruct：不支持 时间戳：不支持 | | 华北2（北京） |",
+    "traitEn": "美式英文女 语言：美式英文 | SSML：不支持 Instruct：不支持 时间戳：不支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "loongandy_v2",
+    "labelZh": "loongandy",
+    "labelEn": "loongandy",
+    "traitZh": "美式英文男 语言：美式英文 | SSML：不支持 Instruct：不支持 时间戳：不支持 | | 华北2（北京） |",
+    "traitEn": "美式英文男 语言：美式英文 | SSML：不支持 Instruct：不支持 时间戳：不支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "loongava_v2",
+    "labelZh": "loongava",
+    "labelEn": "loongava",
+    "traitZh": "美式英文女 语言：美式英文 | SSML：不支持 Instruct：不支持 时间戳：不支持 | | 华北2（北京） |",
+    "traitEn": "美式英文女 语言：美式英文 | SSML：不支持 Instruct：不支持 时间戳：不支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "loongbeth_v2",
+    "labelZh": "loongbeth",
+    "labelEn": "loongbeth",
+    "traitZh": "美式英文女 语言：美式英文 | SSML：不支持 Instruct：不支持 时间戳：不支持 | | 华北2（北京） |",
+    "traitEn": "美式英文女 语言：美式英文 | SSML：不支持 Instruct：不支持 时间戳：不支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "loongbetty_v2",
+    "labelZh": "loongbetty",
+    "labelEn": "loongbetty",
+    "traitZh": "美式英文女 语言：美式英文 | SSML：不支持 Instruct：不支持 时间戳：不支持 | | 华北2（北京） |",
+    "traitEn": "美式英文女 语言：美式英文 | SSML：不支持 Instruct：不支持 时间戳：不支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "loongcindy_v2",
+    "labelZh": "loongcindy",
+    "labelEn": "loongcindy",
+    "traitZh": "美式英文女 语言：美式英文 | SSML：不支持 Instruct：不支持 时间戳：不支持 | | 华北2（北京） |",
+    "traitEn": "美式英文女 语言：美式英文 | SSML：不支持 Instruct：不支持 时间戳：不支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "loongcally_v2",
+    "labelZh": "loongcally",
+    "labelEn": "loongcally",
+    "traitZh": "美式英文女 语言：美式英文 | SSML：不支持 Instruct：不支持 时间戳：不支持 | | 华北2（北京） |",
+    "traitEn": "美式英文女 语言：美式英文 | SSML：不支持 Instruct：不支持 时间戳：不支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "loongdavid_v2",
+    "labelZh": "loongdavid",
+    "labelEn": "loongdavid",
+    "traitZh": "美式英文男 语言：美式英文 | SSML：不支持 Instruct：不支持 时间戳：不支持 | | 华北2（北京） |",
+    "traitEn": "美式英文男 语言：美式英文 | SSML：不支持 Instruct：不支持 时间戳：不支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "loongdonna_v2",
+    "labelZh": "loongdonna",
+    "labelEn": "loongdonna",
+    "traitZh": "美式英文女 语言：美式英文 | SSML：不支持 Instruct：不支持 时间戳：不支持 | | 华北2（北京） |",
+    "traitEn": "美式英文女 语言：美式英文 | SSML：不支持 Instruct：不支持 时间戳：不支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "loongkyong_v2",
+    "labelZh": "loongkyong",
+    "labelEn": "loongkyong",
+    "traitZh": "韩语女 语言：韩语 | SSML：不支持 Instruct：不支持 时间戳：不支持 | | 华北2（北京） |",
+    "traitEn": "韩语女 语言：韩语 | SSML：不支持 Instruct：不支持 时间戳：不支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "loongtomoka_v2",
+    "labelZh": "loongtomoka",
+    "labelEn": "loongtomoka",
+    "traitZh": "日语女 语言：日语 | SSML：不支持 Instruct：不支持 时间戳：不支持 | | 华北2（北京） |",
+    "traitEn": "日语女 语言：日语 | SSML：不支持 Instruct：不支持 时间戳：不支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  },
+  {
+    "id": "loongtomoya_v2",
+    "labelZh": "loongtomoya",
+    "labelEn": "loongtomoya",
+    "traitZh": "日语男 语言：日语 | SSML：不支持 Instruct：不支持 时间戳：不支持 | | 华北2（北京） |",
+    "traitEn": "日语男 语言：日语 | SSML：不支持 Instruct：不支持 时间戳：不支持 | | 华北2（北京） |",
+    "models": [
+      "cosyvoice-v2"
+    ]
+  }
+]
