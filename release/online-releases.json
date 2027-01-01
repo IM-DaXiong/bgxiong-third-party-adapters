@@ -1665,11 +1665,16 @@
     },
     {
       "pluginId": "local.bgx.qwen-audio-4-tts",
-      "version": "1.0.2",
+      "version": "1.0.4",
       "newInstall": true,
       "hostVersionRange": ">=0.7.107",
-      "upgradeFrom": [],
-      "evidence": "release/evidence/20261231-qwen-audio-4-tts-1.0.2.json"
+      "upgradeFrom": [
+        {
+          "version": "1.0.2",
+          "manifestSha256": "ebc8c81a624aa4136b24c272bcfb859850774109122b6596d24bd04021b19267"
+        }
+      ],
+      "evidence": "release/evidence/20270101-qwen-audio-4-tts-1.0.4.json"
     },
     {
       "pluginId": "local.bgx.bailian-paraformer-v2",

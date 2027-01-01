@@ -264,6 +264,10 @@
       "bytes": 238122,
       "sha256": "5d367adfa50f611e9822a00c3f375d4103b3c7d3583b60fae3087f7eb525ae12"
     },
+    "local.bgx.qwen-audio-4-tts-1.0.4.zip": {
+      "bytes": 241151,
+      "sha256": "139444563ac7964e7fc658b562e2c07243765b48b4e675233fff3c982ebc1fe7"
+    },
     "local.bgx.seed-audio-10-1.0.0.zip": {
       "bytes": 215664,
       "sha256": "50de9c3c6e52b55bf1afe38de7792571f64396e53756d9303f9801de452bc272"
