@@ -1,5 +1,5 @@
 {
-  "artifactSha256": "ab64e85d8c8a853a6e1298ff6de39b378863c8804ac738138230de9066d72d1b",
+  "artifactSha256": "fb504fa4c7da58594ad67d809662d84c573500560304acefc7f22dae364ca2ec",
   "displayName": "百炼 Qwen3-ASR-Flash",
   "entry": "adapter.wasm",
   "language": "rust",
@@ -35,5 +35,5 @@
   },
   "requiredFeatures": [],
   "schemaVersion": 2,
-  "version": "1.0.6"
+  "version": "1.0.7"
 }

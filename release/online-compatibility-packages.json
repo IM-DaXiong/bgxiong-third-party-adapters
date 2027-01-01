@@ -2702,6 +2702,138 @@
           "sha256": "cab73608f8a8473e0fd574be04a544345759fd341992b583bf130584c8fd4328"
         }
       ]
+    },
+    {
+      "pluginId": "local.bgx.bailian-paraformer-v2",
+      "version": "1.0.6",
+      "kind": "installable",
+      "validation": "sdk_package_validated",
+      "sourceManifest": "packages/asr-adapters/bgxiong-bailian-paraformer-v2/manifest.json",
+      "files": [
+        {
+          "path": "LICENSE",
+          "source": "artifacts/current/local.bgx.bailian-paraformer-v2/1.0.6/LICENSE",
+          "sha256": "167618679a782bcde34af87d1f7c45afa2d11677d8c5d9f3ff540d4e5935a504"
+        },
+        {
+          "path": "README.md",
+          "source": "artifacts/current/local.bgx.bailian-paraformer-v2/1.0.6/README.md",
+          "sha256": "2618dfc4ed156462a222c72fb8debddc35fddfd44eccb74816ee596b689d70df"
+        },
+        {
+          "path": "adapter-install.json",
+          "source": "artifacts/current/local.bgx.bailian-paraformer-v2/1.0.6/adapter-install.json",
+          "sha256": "dbccd403a48ee8e6616a1b3a24b69a540b739639c6c735125e2b9b8e5130480a"
+        },
+        {
+          "path": "package/adapter.wasm",
+          "source": "artifacts/current/local.bgx.bailian-paraformer-v2/1.0.6/package/adapter.wasm",
+          "sha256": "ba6cd680af99ef97caf726b0101b7309982394aa76cef502b68dfedf155c1048"
+        },
+        {
+          "path": "package/manifest.json",
+          "source": "artifacts/current/local.bgx.bailian-paraformer-v2/1.0.6/package/manifest.json",
+          "sha256": "f9b86016a548829aa4ba623091f624c49afc7a03217f8c8315c4edc37c465d29"
+        },
+        {
+          "path": "package/manifest.sha256",
+          "source": "artifacts/current/local.bgx.bailian-paraformer-v2/1.0.6/package/manifest.sha256",
+          "sha256": "bee2fded0be68ce0473c711d58416058ee4931fb97c99e994cff982fed886444"
+        },
+        {
+          "path": "sdk-source-lock.json",
+          "source": "artifacts/current/local.bgx.bailian-paraformer-v2/1.0.6/sdk-source-lock.json",
+          "sha256": "19aa852f180e20a1bb6303f1ec27bc0ce716ac820b73b2a1fa132460cdc5e0ce"
+        }
+      ]
+    },
+    {
+      "pluginId": "local.bgx.bailian-fun-asr",
+      "version": "1.0.6",
+      "kind": "installable",
+      "validation": "sdk_package_validated",
+      "sourceManifest": "packages/asr-adapters/bgxiong-bailian-fun-asr/manifest.json",
+      "files": [
+        {
+          "path": "LICENSE",
+          "source": "artifacts/current/local.bgx.bailian-fun-asr/1.0.6/LICENSE",
+          "sha256": "167618679a782bcde34af87d1f7c45afa2d11677d8c5d9f3ff540d4e5935a504"
+        },
+        {
+          "path": "README.md",
+          "source": "artifacts/current/local.bgx.bailian-fun-asr/1.0.6/README.md",
+          "sha256": "902d80cb6c65f25e7fb605b0a0e49ad717b12f1354823d3da8a233932b74cbca"
+        },
+        {
+          "path": "adapter-install.json",
+          "source": "artifacts/current/local.bgx.bailian-fun-asr/1.0.6/adapter-install.json",
+          "sha256": "63b46aacc897059a1cc45bbd1ed0999b2e1e3ca76059908694899ae05a523b62"
+        },
+        {
+          "path": "package/adapter.wasm",
+          "source": "artifacts/current/local.bgx.bailian-fun-asr/1.0.6/package/adapter.wasm",
+          "sha256": "962d1b20fcbd32a2491ff6559ab70b759d84fd87f41c3db2e616a59fd6256807"
+        },
+        {
+          "path": "package/manifest.json",
+          "source": "artifacts/current/local.bgx.bailian-fun-asr/1.0.6/package/manifest.json",
+          "sha256": "b0e450363e5fb45c083f767fad09dda0dfb225a01bf2772fb00de624bb71b83e"
+        },
+        {
+          "path": "package/manifest.sha256",
+          "source": "artifacts/current/local.bgx.bailian-fun-asr/1.0.6/package/manifest.sha256",
+          "sha256": "1a4829b9678203ae3ab793632bf3fe4f9b044ec9004ea0798253d132f0572a4d"
+        },
+        {
+          "path": "sdk-source-lock.json",
+          "source": "artifacts/current/local.bgx.bailian-fun-asr/1.0.6/sdk-source-lock.json",
+          "sha256": "19aa852f180e20a1bb6303f1ec27bc0ce716ac820b73b2a1fa132460cdc5e0ce"
+        }
+      ]
+    },
+    {
+      "pluginId": "local.bgx.bailian-qwen3-asr-flash",
+      "version": "1.0.6",
+      "kind": "installable",
+      "validation": "sdk_package_validated",
+      "sourceManifest": "packages/asr-adapters/bgxiong-bailian-qwen3-asr-flash/manifest.json",
+      "files": [
+        {
+          "path": "LICENSE",
+          "source": "artifacts/current/local.bgx.bailian-qwen3-asr-flash/1.0.6/LICENSE",
+          "sha256": "167618679a782bcde34af87d1f7c45afa2d11677d8c5d9f3ff540d4e5935a504"
+        },
+        {
+          "path": "README.md",
+          "source": "artifacts/current/local.bgx.bailian-qwen3-asr-flash/1.0.6/README.md",
+          "sha256": "a98ee8b4d9fd69c59be15662f11d64614ce989a8c8bcd63bd8a3399473ae1ae4"
+        },
+        {
+          "path": "adapter-install.json",
+          "source": "artifacts/current/local.bgx.bailian-qwen3-asr-flash/1.0.6/adapter-install.json",
+          "sha256": "6d85e768a2216fb00220ad5f6719523db45dd52d3f571aaeb62f8d347f369714"
+        },
+        {
+          "path": "package/adapter.wasm",
+          "source": "artifacts/current/local.bgx.bailian-qwen3-asr-flash/1.0.6/package/adapter.wasm",
+          "sha256": "ab64e85d8c8a853a6e1298ff6de39b378863c8804ac738138230de9066d72d1b"
+        },
+        {
+          "path": "package/manifest.json",
+          "source": "artifacts/current/local.bgx.bailian-qwen3-asr-flash/1.0.6/package/manifest.json",
+          "sha256": "e245d68906ce04cb21a14e8f393fcbf28ff8d59f6a2a73103b667cc47cbf2067"
+        },
+        {
+          "path": "package/manifest.sha256",
+          "source": "artifacts/current/local.bgx.bailian-qwen3-asr-flash/1.0.6/package/manifest.sha256",
+          "sha256": "64c2538fcd8899cb0501178833c54fbe05885b39f35174fa2b4789d5589c16fa"
+        },
+        {
+          "path": "sdk-source-lock.json",
+          "source": "artifacts/current/local.bgx.bailian-qwen3-asr-flash/1.0.6/sdk-source-lock.json",
+          "sha256": "19aa852f180e20a1bb6303f1ec27bc0ce716ac820b73b2a1fa132460cdc5e0ce"
+        }
+      ]
     }
   ]
 }

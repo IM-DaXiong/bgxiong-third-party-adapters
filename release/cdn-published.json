@@ -515,6 +515,18 @@
     "local.zeroauthor.comfy-zimage-turbo-1.1.1.zip": {
       "bytes": 198885,
       "sha256": "27c49af95c75f205c4c3340d2df71561445ed6a2d2832a719e7352cfefd3e572"
+    },
+    "local.bgx.bailian-paraformer-v2-1.0.6.zip": {
+      "bytes": 208591,
+      "sha256": "f7e8733de906176c237e2f93def605397f926bb8e8c6c033894dfb6d14b91b03"
+    },
+    "local.bgx.bailian-fun-asr-1.0.6.zip": {
+      "bytes": 208550,
+      "sha256": "82090349cebc02b6a9f3e5701fdac3018fc108222f2f3ffa3afb9ac12809c008"
+    },
+    "local.bgx.bailian-qwen3-asr-flash-1.0.6.zip": {
+      "bytes": 208482,
+      "sha256": "8a046e26b939e0add3d9f7c32d4a824e5c365e7c99db3dc11d9b16c8ff5ce150"
     }
   },
   "schemaVersion": 1

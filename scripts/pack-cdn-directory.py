@@ -18,6 +18,7 @@ import sys
 from types import SimpleNamespace
 import zipfile
 from artifact_paths import archive_checkout, cdn_directory
+import asr_release
 from online_compatibility import retained_files, retained_rows
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -74,6 +75,7 @@ def locked_packages() -> list[tuple[str, list[tuple[str, bytes]]]]:
     lock = json.loads((ROOT / "release/current.json").read_text(encoding="utf-8-sig"))
     if lock.get("schemaVersion") != 1 or not isinstance(lock.get("packages"), list):
         raise PackError("Invalid current release lock")
+    asr_release.verify(ROOT, lock["packages"])
     packages = []
     seen = set()
     problems = []

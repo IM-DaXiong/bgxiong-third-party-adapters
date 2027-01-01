@@ -1545,133 +1545,133 @@
     },
     {
       "pluginId": "local.bgx.bailian-paraformer-v2",
-      "version": "1.0.6",
+      "version": "1.0.7",
       "kind": "installable",
       "validation": "sdk_package_validated",
       "sourceManifest": "packages/asr-adapters/bgxiong-bailian-paraformer-v2/manifest.json",
       "files": [
         {
           "path": "LICENSE",
-          "source": "artifacts/current/local.bgx.bailian-paraformer-v2/1.0.6/LICENSE",
-          "sha256": "167618679a782bcde34af87d1f7c45afa2d11677d8c5d9f3ff540d4e5935a504"
+          "source": "artifacts/current/local.bgx.bailian-paraformer-v2/1.0.7/LICENSE",
+          "sha256": "4ee6669f6cec3d69f68e7c340cbaaba0fdd71203984298135a7259d7b22e4c17"
         },
         {
           "path": "README.md",
-          "source": "artifacts/current/local.bgx.bailian-paraformer-v2/1.0.6/README.md",
+          "source": "artifacts/current/local.bgx.bailian-paraformer-v2/1.0.7/README.md",
           "sha256": "2618dfc4ed156462a222c72fb8debddc35fddfd44eccb74816ee596b689d70df"
         },
         {
           "path": "adapter-install.json",
-          "source": "artifacts/current/local.bgx.bailian-paraformer-v2/1.0.6/adapter-install.json",
-          "sha256": "dbccd403a48ee8e6616a1b3a24b69a540b739639c6c735125e2b9b8e5130480a"
+          "source": "artifacts/current/local.bgx.bailian-paraformer-v2/1.0.7/adapter-install.json",
+          "sha256": "243b69a8dcecff58cb5fbf98ec9f8ccdf06b728fe81460b50b661cb8171201bb"
         },
         {
           "path": "package/adapter.wasm",
-          "source": "artifacts/current/local.bgx.bailian-paraformer-v2/1.0.6/package/adapter.wasm",
-          "sha256": "ba6cd680af99ef97caf726b0101b7309982394aa76cef502b68dfedf155c1048"
+          "source": "artifacts/current/local.bgx.bailian-paraformer-v2/1.0.7/package/adapter.wasm",
+          "sha256": "ba79aca6a629dda5ac95d0c194902b248cd9da98c502652f208d33394331b44c"
         },
         {
           "path": "package/manifest.json",
-          "source": "artifacts/current/local.bgx.bailian-paraformer-v2/1.0.6/package/manifest.json",
-          "sha256": "f9b86016a548829aa4ba623091f624c49afc7a03217f8c8315c4edc37c465d29"
+          "source": "artifacts/current/local.bgx.bailian-paraformer-v2/1.0.7/package/manifest.json",
+          "sha256": "77943c8e77e320896a310ba21618353325e8837c197e76e3b0697fa2045850d0"
         },
         {
           "path": "package/manifest.sha256",
-          "source": "artifacts/current/local.bgx.bailian-paraformer-v2/1.0.6/package/manifest.sha256",
-          "sha256": "bee2fded0be68ce0473c711d58416058ee4931fb97c99e994cff982fed886444"
+          "source": "artifacts/current/local.bgx.bailian-paraformer-v2/1.0.7/package/manifest.sha256",
+          "sha256": "05b08fc1b4e849202982c961c1b14c0efd5da09d3a325911a55b297c8c6de574"
         },
         {
           "path": "sdk-source-lock.json",
-          "source": "artifacts/current/local.bgx.bailian-paraformer-v2/1.0.6/sdk-source-lock.json",
-          "sha256": "19aa852f180e20a1bb6303f1ec27bc0ce716ac820b73b2a1fa132460cdc5e0ce"
+          "source": "artifacts/current/local.bgx.bailian-paraformer-v2/1.0.7/sdk-source-lock.json",
+          "sha256": "9a19becd560a30fab6ab76da86d67f7db0476c1b3cdf5e8fb8cf9f52d47565f4"
         }
       ]
     },
     {
       "pluginId": "local.bgx.bailian-fun-asr",
-      "version": "1.0.6",
+      "version": "1.0.7",
       "kind": "installable",
       "validation": "sdk_package_validated",
       "sourceManifest": "packages/asr-adapters/bgxiong-bailian-fun-asr/manifest.json",
       "files": [
         {
           "path": "LICENSE",
-          "source": "artifacts/current/local.bgx.bailian-fun-asr/1.0.6/LICENSE",
-          "sha256": "167618679a782bcde34af87d1f7c45afa2d11677d8c5d9f3ff540d4e5935a504"
+          "source": "artifacts/current/local.bgx.bailian-fun-asr/1.0.7/LICENSE",
+          "sha256": "4ee6669f6cec3d69f68e7c340cbaaba0fdd71203984298135a7259d7b22e4c17"
         },
         {
           "path": "README.md",
-          "source": "artifacts/current/local.bgx.bailian-fun-asr/1.0.6/README.md",
+          "source": "artifacts/current/local.bgx.bailian-fun-asr/1.0.7/README.md",
           "sha256": "902d80cb6c65f25e7fb605b0a0e49ad717b12f1354823d3da8a233932b74cbca"
         },
         {
           "path": "adapter-install.json",
-          "source": "artifacts/current/local.bgx.bailian-fun-asr/1.0.6/adapter-install.json",
-          "sha256": "63b46aacc897059a1cc45bbd1ed0999b2e1e3ca76059908694899ae05a523b62"
+          "source": "artifacts/current/local.bgx.bailian-fun-asr/1.0.7/adapter-install.json",
+          "sha256": "2f45f2cf68bd6533731c21ce65d0c55ad813284f64232de7b6f912768cba8532"
         },
         {
           "path": "package/adapter.wasm",
-          "source": "artifacts/current/local.bgx.bailian-fun-asr/1.0.6/package/adapter.wasm",
-          "sha256": "962d1b20fcbd32a2491ff6559ab70b759d84fd87f41c3db2e616a59fd6256807"
+          "source": "artifacts/current/local.bgx.bailian-fun-asr/1.0.7/package/adapter.wasm",
+          "sha256": "7e401ab73f9c34fa5eeeef4633cfec55ba8cba27589e811b9f7ed0e037dfb94c"
         },
         {
           "path": "package/manifest.json",
-          "source": "artifacts/current/local.bgx.bailian-fun-asr/1.0.6/package/manifest.json",
-          "sha256": "b0e450363e5fb45c083f767fad09dda0dfb225a01bf2772fb00de624bb71b83e"
+          "source": "artifacts/current/local.bgx.bailian-fun-asr/1.0.7/package/manifest.json",
+          "sha256": "d0ddfa8483e209713fd4f1058dc1a79b177f3747cccbe98fe04e6cf1b2cdb30f"
         },
         {
           "path": "package/manifest.sha256",
-          "source": "artifacts/current/local.bgx.bailian-fun-asr/1.0.6/package/manifest.sha256",
-          "sha256": "1a4829b9678203ae3ab793632bf3fe4f9b044ec9004ea0798253d132f0572a4d"
+          "source": "artifacts/current/local.bgx.bailian-fun-asr/1.0.7/package/manifest.sha256",
+          "sha256": "216a0d719c55a6711a0bdeb797df4701c9956daf03e55efb094fc6708a594c3f"
         },
         {
           "path": "sdk-source-lock.json",
-          "source": "artifacts/current/local.bgx.bailian-fun-asr/1.0.6/sdk-source-lock.json",
-          "sha256": "19aa852f180e20a1bb6303f1ec27bc0ce716ac820b73b2a1fa132460cdc5e0ce"
+          "source": "artifacts/current/local.bgx.bailian-fun-asr/1.0.7/sdk-source-lock.json",
+          "sha256": "9a19becd560a30fab6ab76da86d67f7db0476c1b3cdf5e8fb8cf9f52d47565f4"
         }
       ]
     },
     {
       "pluginId": "local.bgx.bailian-qwen3-asr-flash",
-      "version": "1.0.6",
+      "version": "1.0.7",
       "kind": "installable",
       "validation": "sdk_package_validated",
       "sourceManifest": "packages/asr-adapters/bgxiong-bailian-qwen3-asr-flash/manifest.json",
       "files": [
         {
           "path": "LICENSE",
-          "source": "artifacts/current/local.bgx.bailian-qwen3-asr-flash/1.0.6/LICENSE",
-          "sha256": "167618679a782bcde34af87d1f7c45afa2d11677d8c5d9f3ff540d4e5935a504"
+          "source": "artifacts/current/local.bgx.bailian-qwen3-asr-flash/1.0.7/LICENSE",
+          "sha256": "4ee6669f6cec3d69f68e7c340cbaaba0fdd71203984298135a7259d7b22e4c17"
         },
         {
           "path": "README.md",
-          "source": "artifacts/current/local.bgx.bailian-qwen3-asr-flash/1.0.6/README.md",
+          "source": "artifacts/current/local.bgx.bailian-qwen3-asr-flash/1.0.7/README.md",
           "sha256": "a98ee8b4d9fd69c59be15662f11d64614ce989a8c8bcd63bd8a3399473ae1ae4"
         },
         {
           "path": "adapter-install.json",
-          "source": "artifacts/current/local.bgx.bailian-qwen3-asr-flash/1.0.6/adapter-install.json",
-          "sha256": "6d85e768a2216fb00220ad5f6719523db45dd52d3f571aaeb62f8d347f369714"
+          "source": "artifacts/current/local.bgx.bailian-qwen3-asr-flash/1.0.7/adapter-install.json",
+          "sha256": "98a0a8cc4054795351d2525336c14ddfbb63987eab5fb3b455cf9a02cd0aede0"
         },
         {
           "path": "package/adapter.wasm",
-          "source": "artifacts/current/local.bgx.bailian-qwen3-asr-flash/1.0.6/package/adapter.wasm",
-          "sha256": "ab64e85d8c8a853a6e1298ff6de39b378863c8804ac738138230de9066d72d1b"
+          "source": "artifacts/current/local.bgx.bailian-qwen3-asr-flash/1.0.7/package/adapter.wasm",
+          "sha256": "fb504fa4c7da58594ad67d809662d84c573500560304acefc7f22dae364ca2ec"
         },
         {
           "path": "package/manifest.json",
-          "source": "artifacts/current/local.bgx.bailian-qwen3-asr-flash/1.0.6/package/manifest.json",
-          "sha256": "e245d68906ce04cb21a14e8f393fcbf28ff8d59f6a2a73103b667cc47cbf2067"
+          "source": "artifacts/current/local.bgx.bailian-qwen3-asr-flash/1.0.7/package/manifest.json",
+          "sha256": "8d62c1e7db6e41f89f806326ab92186c087f3fcd21400d6609a92688dbfca758"
         },
         {
           "path": "package/manifest.sha256",
-          "source": "artifacts/current/local.bgx.bailian-qwen3-asr-flash/1.0.6/package/manifest.sha256",
-          "sha256": "64c2538fcd8899cb0501178833c54fbe05885b39f35174fa2b4789d5589c16fa"
+          "source": "artifacts/current/local.bgx.bailian-qwen3-asr-flash/1.0.7/package/manifest.sha256",
+          "sha256": "e98838acb7dea27f12d251c7644726cb09cbe1784348577bb4535a5edbe432e5"
         },
         {
           "path": "sdk-source-lock.json",
-          "source": "artifacts/current/local.bgx.bailian-qwen3-asr-flash/1.0.6/sdk-source-lock.json",
-          "sha256": "19aa852f180e20a1bb6303f1ec27bc0ce716ac820b73b2a1fa132460cdc5e0ce"
+          "source": "artifacts/current/local.bgx.bailian-qwen3-asr-flash/1.0.7/sdk-source-lock.json",
+          "sha256": "9a19becd560a30fab6ab76da86d67f7db0476c1b3cdf5e8fb8cf9f52d47565f4"
         }
       ]
     },

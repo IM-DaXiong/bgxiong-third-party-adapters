@@ -1,0 +1,125 @@
+{
+  "schemaVersion": 1,
+  "kind": "ownerAuthorizedBeforeOnlineAcceptance",
+  "authorization": "依据 2026-12-20 长期授权，三款百炼听写包定向测试通过后上线供人工验收。1.0.6 仅保留原始归档，停止首装和作为升级目标，1.0.7 直接承接历史来源。未以真实账号发起付费转写。",
+  "packages": [
+    {
+      "pluginId": "local.bgx.bailian-paraformer-v2",
+      "version": "1.0.6",
+      "newInstall": false,
+      "hostVersionRange": ">=0.6.1130",
+      "upgradeFrom": [],
+      "targetZipBytes": 208591,
+      "targetZipSha256": "f7e8733de906176c237e2f93def605397f926bb8e8c6c033894dfb6d14b91b03"
+    },
+    {
+      "pluginId": "local.bgx.bailian-paraformer-v2",
+      "version": "1.0.7",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1130",
+      "upgradeFrom": [
+        {
+          "version": "1.0.2",
+          "manifestSha256": "9b0b1c4a8e788a5f59c38f945d386c3a4c7e1c9726b9fb7469940c785ed5cec5"
+        },
+        {
+          "version": "1.0.3",
+          "manifestSha256": "90fa2c6541e0687bd20e147195150537db5faf79fc5f545f9cf31be0dcf895d8"
+        },
+        {
+          "version": "1.0.4",
+          "manifestSha256": "ebe50099402a986498b6694ecd20194a31b79de6b9e5ae973a76daf85582834c"
+        },
+        {
+          "version": "1.0.5",
+          "manifestSha256": "1a5a6d6aebff80bbfa314c629ca6e5bdcd839216f90d570a90f4efa33f3c0d4e"
+        },
+        {
+          "version": "1.0.6",
+          "manifestSha256": "f9b86016a548829aa4ba623091f624c49afc7a03217f8c8315c4edc37c465d29"
+        }
+      ],
+      "targetZipBytes": 211142,
+      "targetZipSha256": "fa6c16205599ba3c9c6287505389b9fcc55189552e516a6eef2f0854facf4118"
+    },
+    {
+      "pluginId": "local.bgx.bailian-fun-asr",
+      "version": "1.0.6",
+      "newInstall": false,
+      "hostVersionRange": ">=0.6.1130",
+      "upgradeFrom": [],
+      "targetZipBytes": 208550,
+      "targetZipSha256": "82090349cebc02b6a9f3e5701fdac3018fc108222f2f3ffa3afb9ac12809c008"
+    },
+    {
+      "pluginId": "local.bgx.bailian-fun-asr",
+      "version": "1.0.7",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1130",
+      "upgradeFrom": [
+        {
+          "version": "1.0.2",
+          "manifestSha256": "dfe64676d808d9f9b411a5a9c70d0721482f3c82d1f1fd374306b82efa69ad88"
+        },
+        {
+          "version": "1.0.3",
+          "manifestSha256": "e276672ebc4a583f8ddb7b814de5e5a586b544d3ccebbc82abde1c1fe6f5ef1d"
+        },
+        {
+          "version": "1.0.4",
+          "manifestSha256": "7a5780f98e8bb2719e210a45bd10788dd3f771eec0c035d31a1548340e5995d5"
+        },
+        {
+          "version": "1.0.5",
+          "manifestSha256": "eadfd2dd2a0c0fae2d02201e1a68464578f2d827990bdd94affc7c0cbf3ea27a"
+        },
+        {
+          "version": "1.0.6",
+          "manifestSha256": "b0e450363e5fb45c083f767fad09dda0dfb225a01bf2772fb00de624bb71b83e"
+        }
+      ],
+      "targetZipBytes": 211132,
+      "targetZipSha256": "ad08138e4ec87e73a2f44a418c615f02c45471e620a8a189920ff8adfd892a7b"
+    },
+    {
+      "pluginId": "local.bgx.bailian-qwen3-asr-flash",
+      "version": "1.0.6",
+      "newInstall": false,
+      "hostVersionRange": ">=0.6.1130",
+      "upgradeFrom": [],
+      "targetZipBytes": 208482,
+      "targetZipSha256": "8a046e26b939e0add3d9f7c32d4a824e5c365e7c99db3dc11d9b16c8ff5ce150"
+    },
+    {
+      "pluginId": "local.bgx.bailian-qwen3-asr-flash",
+      "version": "1.0.7",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1130",
+      "upgradeFrom": [
+        {
+          "version": "1.0.2",
+          "manifestSha256": "cdc31c86d9b4bd16862b52a8074a5c14bc4b9f1d8af1999d1a01b25d63400a86"
+        },
+        {
+          "version": "1.0.3",
+          "manifestSha256": "0d6d99bf1ab8e33c858df6268adabfedc8d3e6b2bc276fde29c7280c4c7bb45d"
+        },
+        {
+          "version": "1.0.4",
+          "manifestSha256": "d9344c50cb008f081994004f5bcba8f493a12d22467c94042553cb03acbbaa9f"
+        },
+        {
+          "version": "1.0.5",
+          "manifestSha256": "80810d0b4d0d00b4f2713e08d47756dd205f1f191bc70fde2e32076a75b1b6bc"
+        },
+        {
+          "version": "1.0.6",
+          "manifestSha256": "e245d68906ce04cb21a14e8f393fcbf28ff8d59f6a2a73103b667cc47cbf2067"
+        }
+      ],
+      "targetZipBytes": 211065,
+      "targetZipSha256": "b41faf3faf38d41ea0a27e759d28222e3be5b6f538b5493e2efc0c8013615374"
+    }
+  ],
+  "sourceLock": "release/evidence/20261210-adapter-bytes-upgrade-sources.json"
+}

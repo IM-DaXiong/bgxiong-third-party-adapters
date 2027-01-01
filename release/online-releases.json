@@ -283,77 +283,26 @@
     {
       "pluginId": "local.bgx.bailian-paraformer-v2",
       "version": "1.0.6",
-      "newInstall": true,
+      "newInstall": false,
       "hostVersionRange": ">=0.6.1130",
-      "upgradeFrom": [
-        {
-          "version": "1.0.2",
-          "manifestSha256": "9b0b1c4a8e788a5f59c38f945d386c3a4c7e1c9726b9fb7469940c785ed5cec5"
-        },
-        {
-          "version": "1.0.3",
-          "manifestSha256": "90fa2c6541e0687bd20e147195150537db5faf79fc5f545f9cf31be0dcf895d8"
-        },
-        {
-          "version": "1.0.4",
-          "manifestSha256": "ebe50099402a986498b6694ecd20194a31b79de6b9e5ae973a76daf85582834c"
-        },
-        {
-          "version": "1.0.5",
-          "manifestSha256": "1a5a6d6aebff80bbfa314c629ca6e5bdcd839216f90d570a90f4efa33f3c0d4e"
-        }
-      ],
-      "evidence": "release/evidence/20261210-adapter-bytes-online-authorization.json"
+      "upgradeFrom": [],
+      "evidence": "release/evidence/20270101-bailian-asr-1.0.7.json"
     },
     {
       "pluginId": "local.bgx.bailian-fun-asr",
       "version": "1.0.6",
-      "newInstall": true,
+      "newInstall": false,
       "hostVersionRange": ">=0.6.1130",
-      "upgradeFrom": [
-        {
-          "version": "1.0.2",
-          "manifestSha256": "dfe64676d808d9f9b411a5a9c70d0721482f3c82d1f1fd374306b82efa69ad88"
-        },
-        {
-          "version": "1.0.3",
-          "manifestSha256": "e276672ebc4a583f8ddb7b814de5e5a586b544d3ccebbc82abde1c1fe6f5ef1d"
-        },
-        {
-          "version": "1.0.4",
-          "manifestSha256": "7a5780f98e8bb2719e210a45bd10788dd3f771eec0c035d31a1548340e5995d5"
-        },
-        {
-          "version": "1.0.5",
-          "manifestSha256": "eadfd2dd2a0c0fae2d02201e1a68464578f2d827990bdd94affc7c0cbf3ea27a"
-        }
-      ],
-      "evidence": "release/evidence/20261210-adapter-bytes-online-authorization.json"
+      "upgradeFrom": [],
+      "evidence": "release/evidence/20270101-bailian-asr-1.0.7.json"
     },
     {
       "pluginId": "local.bgx.bailian-qwen3-asr-flash",
       "version": "1.0.6",
-      "newInstall": true,
+      "newInstall": false,
       "hostVersionRange": ">=0.6.1130",
-      "upgradeFrom": [
-        {
-          "version": "1.0.2",
-          "manifestSha256": "cdc31c86d9b4bd16862b52a8074a5c14bc4b9f1d8af1999d1a01b25d63400a86"
-        },
-        {
-          "version": "1.0.3",
-          "manifestSha256": "0d6d99bf1ab8e33c858df6268adabfedc8d3e6b2bc276fde29c7280c4c7bb45d"
-        },
-        {
-          "version": "1.0.4",
-          "manifestSha256": "d9344c50cb008f081994004f5bcba8f493a12d22467c94042553cb03acbbaa9f"
-        },
-        {
-          "version": "1.0.5",
-          "manifestSha256": "80810d0b4d0d00b4f2713e08d47756dd205f1f191bc70fde2e32076a75b1b6bc"
-        }
-      ],
-      "evidence": "release/evidence/20261210-adapter-bytes-online-authorization.json"
+      "upgradeFrom": [],
+      "evidence": "release/evidence/20270101-bailian-asr-1.0.7.json"
     },
     {
       "pluginId": "local.thirdparty.runninghub-magi-2",
@@ -1721,6 +1670,93 @@
       "hostVersionRange": ">=0.7.107",
       "upgradeFrom": [],
       "evidence": "release/evidence/20261231-qwen-audio-4-tts-1.0.2.json"
+    },
+    {
+      "pluginId": "local.bgx.bailian-paraformer-v2",
+      "version": "1.0.7",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1130",
+      "upgradeFrom": [
+        {
+          "version": "1.0.2",
+          "manifestSha256": "9b0b1c4a8e788a5f59c38f945d386c3a4c7e1c9726b9fb7469940c785ed5cec5"
+        },
+        {
+          "version": "1.0.3",
+          "manifestSha256": "90fa2c6541e0687bd20e147195150537db5faf79fc5f545f9cf31be0dcf895d8"
+        },
+        {
+          "version": "1.0.4",
+          "manifestSha256": "ebe50099402a986498b6694ecd20194a31b79de6b9e5ae973a76daf85582834c"
+        },
+        {
+          "version": "1.0.5",
+          "manifestSha256": "1a5a6d6aebff80bbfa314c629ca6e5bdcd839216f90d570a90f4efa33f3c0d4e"
+        },
+        {
+          "version": "1.0.6",
+          "manifestSha256": "f9b86016a548829aa4ba623091f624c49afc7a03217f8c8315c4edc37c465d29"
+        }
+      ],
+      "evidence": "release/evidence/20270101-bailian-asr-1.0.7.json"
+    },
+    {
+      "pluginId": "local.bgx.bailian-fun-asr",
+      "version": "1.0.7",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1130",
+      "upgradeFrom": [
+        {
+          "version": "1.0.2",
+          "manifestSha256": "dfe64676d808d9f9b411a5a9c70d0721482f3c82d1f1fd374306b82efa69ad88"
+        },
+        {
+          "version": "1.0.3",
+          "manifestSha256": "e276672ebc4a583f8ddb7b814de5e5a586b544d3ccebbc82abde1c1fe6f5ef1d"
+        },
+        {
+          "version": "1.0.4",
+          "manifestSha256": "7a5780f98e8bb2719e210a45bd10788dd3f771eec0c035d31a1548340e5995d5"
+        },
+        {
+          "version": "1.0.5",
+          "manifestSha256": "eadfd2dd2a0c0fae2d02201e1a68464578f2d827990bdd94affc7c0cbf3ea27a"
+        },
+        {
+          "version": "1.0.6",
+          "manifestSha256": "b0e450363e5fb45c083f767fad09dda0dfb225a01bf2772fb00de624bb71b83e"
+        }
+      ],
+      "evidence": "release/evidence/20270101-bailian-asr-1.0.7.json"
+    },
+    {
+      "pluginId": "local.bgx.bailian-qwen3-asr-flash",
+      "version": "1.0.7",
+      "newInstall": true,
+      "hostVersionRange": ">=0.6.1130",
+      "upgradeFrom": [
+        {
+          "version": "1.0.2",
+          "manifestSha256": "cdc31c86d9b4bd16862b52a8074a5c14bc4b9f1d8af1999d1a01b25d63400a86"
+        },
+        {
+          "version": "1.0.3",
+          "manifestSha256": "0d6d99bf1ab8e33c858df6268adabfedc8d3e6b2bc276fde29c7280c4c7bb45d"
+        },
+        {
+          "version": "1.0.4",
+          "manifestSha256": "d9344c50cb008f081994004f5bcba8f493a12d22467c94042553cb03acbbaa9f"
+        },
+        {
+          "version": "1.0.5",
+          "manifestSha256": "80810d0b4d0d00b4f2713e08d47756dd205f1f191bc70fde2e32076a75b1b6bc"
+        },
+        {
+          "version": "1.0.6",
+          "manifestSha256": "e245d68906ce04cb21a14e8f393fcbf28ff8d59f6a2a73103b667cc47cbf2067"
+        }
+      ],
+      "evidence": "release/evidence/20270101-bailian-asr-1.0.7.json"
     }
   ]
 }

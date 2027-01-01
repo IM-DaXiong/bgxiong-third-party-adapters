@@ -19,6 +19,7 @@ import sys
 import tempfile
 import urllib.request
 import zipfile
+import asr_release
 from online_compatibility import retained_rows, retained_files
 from artifact_paths import archive_checkout, cdn_directory
 
@@ -203,6 +204,7 @@ def validated_packages(args, zip_directory=None):
     if zip_directory is None:
         zip_directory = cdn_directory(ROOT)
     current = read(ROOT/'release/current.json')
+    asr_release.verify(ROOT, current['packages'])
     packer = importlib.import_module('pack-cdn-directory')
     current['packages'] = [*current['packages'], *packer.online_only_packages(ROOT)]
     music_lock = packer.managed_music_packages(ROOT)

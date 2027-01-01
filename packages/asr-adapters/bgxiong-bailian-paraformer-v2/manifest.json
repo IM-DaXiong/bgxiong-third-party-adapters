@@ -1,5 +1,5 @@
 {
-  "artifactSha256": "ba6cd680af99ef97caf726b0101b7309982394aa76cef502b68dfedf155c1048",
+  "artifactSha256": "ba79aca6a629dda5ac95d0c194902b248cd9da98c502652f208d33394331b44c",
   "displayName": "百炼 Paraformer v2",
   "entry": "adapter.wasm",
   "language": "rust",
@@ -35,5 +35,5 @@
   },
   "requiredFeatures": [],
   "schemaVersion": 2,
-  "version": "1.0.6"
+  "version": "1.0.7"
 }
