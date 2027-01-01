@@ -230,8 +230,13 @@ fn enroll_voice(request: &Invocation, host: &mut dyn Host, payload: &Value) -> R
     } else if let Some(url) = design["imageUrl"].as_str() {
         prompt["image_prompt"] = json!({"image_url":url});
     }
+    let language = match input["language"].as_str().unwrap_or("zh").trim().to_ascii_lowercase().as_str() {
+        "zh" | "chinese" => 0,
+        "en" | "english" => 1,
+        _ => return Err(INVALID),
+    };
     let (reply, _) = post(request, host, "voice_design", json!({
-        "speaker_id":voice,"text":preview_text,"language":u8::from(input["language"] == "en"),
+        "speaker_id":voice,"text":preview_text,"language":language,
         "prompt":prompt
     }))?;
     if reply["speaker_id"] != voice {
@@ -432,6 +437,20 @@ mod tests {
             "capabilitySlot":"speech","requestId":"req","budgetMs":10000,
             "negotiatedVersion":2,"enabledFeatures":[],"payloadJson":"{}"
         })).unwrap();
+        for (bad_id, prompt, preview, lang) in [
+            ("古风少女", "描述".to_string(), "试听".to_string(), "zh"),
+            ("S_valid", "字".repeat(201), "试听".to_string(), "zh"),
+            ("S_valid", "描述".to_string(), "字".repeat(301), "zh"),
+            ("S_valid", "描述".to_string(), "试听".to_string(), "invalid"),
+        ] {
+            assert!(execute(&invocation, &mut host, &json!({
+                "operationId":"std/speech.voice.enroll","operationVersion":3,"input":{
+                    "schemaVersion":1,"prompt":prompt,"language":lang,
+                    "design":{"voiceId":bad_id,"previewText":preview}
+                }
+            })).is_err());
+            assert!(host.sent.is_empty());
+        }
         let response = execute(&invocation, &mut host, &json!({
             "operationId":"std/speech.voice.enroll","operationVersion":3,"input":{
                 "schemaVersion":1,"prompt":"缓慢、平静","design":{"voiceId":"S_trial","previewText":"明天见。"}

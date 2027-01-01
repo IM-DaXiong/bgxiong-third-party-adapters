@@ -1,0 +1,93 @@
+{
+  "volume": {
+    "type": "integer",
+    "minimum": 0,
+    "maximum": 100
+  },
+  "bit_rate": {
+    "type": "integer",
+    "minimum": 6,
+    "maximum": 510
+  },
+  "custom_voice": {
+    "type": "boolean",
+    "readOnly": true
+  },
+  "enable_markdown_filter": {
+    "type": "boolean"
+  },
+  "duration": {
+    "type": "number",
+    "minimum": 0,
+    "maximum": 60
+  },
+  "pitch": {
+    "type": "number",
+    "minimum": 0.5,
+    "maximum": 2
+  },
+  "speaker_timbre": {
+    "type": "string",
+    "pattern": "^qwen-audio-4-tts-[A-Za-z0-9_-]+$"
+  },
+  "speaker_prosody": {
+    "type": "string",
+    "pattern": "^qwen-audio-4-tts-[A-Za-z0-9_-]+$"
+  },
+  "speech_mode": {
+    "type": "string",
+    "enum": [
+      "similarity",
+      "prosody"
+    ]
+  },
+  "enable_ssml": {
+    "type": "boolean"
+  },
+  "hot_fix": {
+    "type": "object",
+    "properties": {
+      "pronunciation": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {
+            "minLength": 1
+          },
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      },
+      "replace": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {
+            "minLength": 1
+          },
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "additionalProperties": false
+  },
+  "enable_llm_tn": {
+    "type": "boolean"
+  },
+  "aigc_propagator": {
+    "type": "string",
+    "pattern": "\\S"
+  },
+  "aigc_propagate_id": {
+    "type": "string",
+    "pattern": "\\S"
+  },
+  "stream": {
+    "type": "boolean"
+  }
+}

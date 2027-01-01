@@ -1,0 +1,88 @@
+{
+  "modelId": "moss_tts_v15",
+  "displayName": "MOSS-TTS",
+  "speech": {
+    "schemaVersion": 1,
+    "outputMimeTypes": [
+      "audio/wav"
+    ],
+    "runtimeProfiles": [
+      {
+        "id": "cpu"
+      }
+    ],
+    "references": {
+      "mimeTypes": [
+        "audio/wav"
+      ],
+      "requiresTranscript": false
+    },
+    "requirements": [
+      {
+        "mode": "reference_clone",
+        "field": "/reference/audio",
+        "reason": "model_requires_reference"
+      }
+    ],
+    "modes": [
+      {
+        "mode": "plain",
+        "support": "supported"
+      },
+      {
+        "mode": "reference_clone",
+        "support": "supported"
+      }
+    ],
+    "fields": [
+      {
+        "pointer": "/text",
+        "support": "supported"
+      },
+      {
+        "pointer": "/mode",
+        "support": "supported"
+      },
+      {
+        "pointer": "/reference/audio",
+        "support": "supported"
+      },
+      {
+        "pointer": "/seed",
+        "support": "supported",
+        "numericRange": {
+          "min": 0,
+          "max": 2147483647
+        }
+      }
+    ]
+  },
+  "models": {
+    "moss_tts_v15": "MOSS-TTS v1.5 Q8_0",
+    "moss_tts_local": "MOSS-TTS Local v1.5 Q8_0"
+  },
+  "resources": [
+    {
+      "id": "moss_tts_v15.gguf",
+      "version": "1.5.0",
+      "kind": "model",
+      "source": {
+        "kind": "download",
+        "url": "https://huggingface.co/christopherthompson81/MOSS-TTS-v1.5-GGUF/resolve/a8acc93aef7acc2e74eafe3a70833b33a92fd38a/moss_tts_v15_q8_0_codec_f16.gguf"
+      },
+      "byteLength": "13184125376",
+      "sha256": "2cc439a9574c6541621351fbeef924c7cfc0abcfef454549a070ac0fc44af08a"
+    },
+    {
+      "id": "moss_tts_local.gguf",
+      "version": "1.5.0",
+      "kind": "model",
+      "source": {
+        "kind": "download",
+        "url": "https://huggingface.co/audio-cpp/audio.cpp-gguf/resolve/0dc9c9307387635eb7731ae879671026c6994824/MOSS-TTS-Local-v1.5-GGUF/moss-tts-local-v1.5-q8_0.gguf"
+      },
+      "byteLength": "7512224256",
+      "sha256": "d465210814e60cc09224b33bf272bde519c871dda76997a8c17aed4878d1ba9a"
+    }
+  ]
+}

@@ -1,16 +1,7 @@
-# local.tts.voxcpm A-pack (S3 T17)
+# VoxCPM2
 
-第二引擎适配包：与 Breeze 共用 speech-v1 / adapter-v2 宿主，**不**改 H1。
+`local.tts.voxcpm` 的语音合成操作为 `std/speech.synthesize@3`。构建和离线验收步骤见[本地语音适配器](../local-tts-common/README.md)。
 
-- pluginId: `local.tts.voxcpm`
-- version: `1.0.0-a`
-- model: `openbmb/VoxCPM2`
-- companion: 自 `runtimes/tts/voxcpm` 拷贝；启动依赖本机 checkpoints + wheelhouse（见 manifest remoteArtifacts）。
+包内保留普通朗读、声音设计和参考克隆三种模式。指定参考文本时同时传入提示音和提示文本，指定风格时将它写入合成文本前缀。原运行时的 `cfgValue`、`inferenceTimesteps` 和 `denoiseReference` 由本包命名空间声明。加载器沿用原版的 `load_denoiser=False`。降噪参数传给推理库，实际降噪取决于模型侧是否具备降噪器。
 
-## 构建
-
-本仓库没有独立的 VoxCPM 打包脚本。当前公开内容是材料包：`tts-bundle.json`、`resources.json` 和 `companion/start-sidecar.ps1`。生成目录不入库。缺权重时 plain 合成仍是未验，见下一节。
-
-## 真实合成前提
-- 已准备 VoxCPM2 checkpoints（`config.json` + `model.safetensors`）与 pip 环境
-- 缺资源时：包可构建/导入，plain 合成记为 **未验（缺资源）**，不阻断 Breeze A/B
+此包需要预先准备好的 Python 3.12 环境与 `checkpoints`。启动及合成不安装依赖、不下载权重。请在资源管理入口按需准备 `resources.json` 所列内容。

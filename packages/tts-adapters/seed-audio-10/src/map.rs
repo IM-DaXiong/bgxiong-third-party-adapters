@@ -84,7 +84,7 @@ pub fn openspeech_body(input: &Value) -> Result<Value, &'static str> {
         }
     }
     if let Some(value) = input["rate"]["value"].as_f64() {
-        audio_config["speech_rate"] = json!(speed_to_rate(value)?);
+        audio_config["speech_rate"] = json!(speed_to_rate(&input["rate"], value)?);
     }
     if let Some(loudness) = input["loudness"].as_i64() {
         if !(-50..=100).contains(&loudness) {
@@ -171,7 +171,12 @@ fn format_from_mime(mime: &str) -> Result<&'static str, &'static str> {
     }
 }
 
-fn speed_to_rate(ratio: f64) -> Result<i64, &'static str> {
+fn speed_to_rate(rate: &Value, ratio: f64) -> Result<i64, &'static str> {
+    let ratio = match rate["unit"].as_str() {
+        Some("speed_ratio") => ratio,
+        Some("duration_ratio") if ratio > 0.0 => 1.0 / ratio,
+        _ => return Err("语速单位无效"),
+    };
     if !(0.5..=2.0).contains(&ratio) {
         return Err("语速需要在 0.5 到 2 之间");
     }
@@ -181,6 +186,14 @@ fn speed_to_rate(ratio: f64) -> Result<i64, &'static str> {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn speed_and_duration_use_explicit_units() {
+        assert_eq!(super::speed_to_rate(&serde_json::json!({"unit":"duration_ratio"}), 0.8), Ok(25));
+        assert_eq!(super::speed_to_rate(&serde_json::json!({"unit":"speed_ratio"}), 1.25), Ok(25));
+        assert!(super::speed_to_rate(&serde_json::json!({"unit":"duration_ratio"}), 0.0).is_err());
+        assert!(super::speed_to_rate(&serde_json::json!({}), 1.0).is_err());
+    }
+
     use super::*;
     use serde_json::json;
 

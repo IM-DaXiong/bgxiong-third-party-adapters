@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "revision": "2.5.7",
+  "resources": [
+    {
+      "id": "python311-windows-x64",
+      "resourceId": "archive/4b85ede0b442d7832a97f592843b51d8e7e4ecc7c4723914b391289bed321cf7",
+      "sha256": "4b85ede0b442d7832a97f592843b51d8e7e4ecc7c4723914b391289bed321cf7",
+      "bytes": 44777683,
+      "target": "python",
+      "version": "3.11.11-20241219",
+      "kind": "runtime",
+      "requiredFiles": [
+        "python/python.exe",
+        "python/python311.dll",
+        "python/Lib/venv/__init__.py",
+        "python/Lib/ensurepip/__init__.py"
+      ]
+    },
+    {
+      "id": "pip_indextts25_inference",
+      "resourceId": "archive/c3eda0c2cc810c3ac73a85388a55071446a13464612e030200dac1eae80ce441",
+      "sha256": "c3eda0c2cc810c3ac73a85388a55071446a13464612e030200dac1eae80ce441",
+      "bytes": 3804752117,
+      "target": "wheelhouse",
+      "requiredFiles": [
+        "indextts-2.0.0-py3-none-any.whl"
+      ],
+      "version": "2.5.0",
+      "kind": "dependency"
+    },
+    {
+      "id": "indextts25_checkpoints",
+      "resourceId": "archive/08d92d1750639548b244d3fa58540beaa06ef5b16462d9cb98228c7bf354cae9",
+      "sha256": "08d92d1750639548b244d3fa58540beaa06ef5b16462d9cb98228c7bf354cae9",
+      "bytes": 4916191351,
+      "target": "checkpoints",
+      "requiredFiles": [
+        "config.yaml",
+        "gpt.pth",
+        "s2mel.pth",
+        "codec.pth",
+        "feat1.pt",
+        "feat2.pt",
+        "wav2vec2bert_stats.pt",
+        "multilingual_zh_ja_yue_char_del.tiktoken",
+        "qwen0.6bemo4-merge/config.json",
+        "qwen0.6bemo4-merge/model.safetensors"
+      ],
+      "version": "2.5.0",
+      "kind": "model"
+    },
+    {
+      "id": "indextts25_hf_cache",
+      "resourceId": "archive/31c3a02b59fa763408c208dfce8c204fe42a618da59e1385fdf05c726d4bab3a",
+      "sha256": "31c3a02b59fa763408c208dfce8c204fe42a618da59e1385fdf05c726d4bab3a",
+      "bytes": 13446762340,
+      "target": "hf_home",
+      "requiredFiles": [
+        "hub/models--facebook--w2v-bert-2.0/snapshots/local/preprocessor_config.json",
+        "hub/models--facebook--w2v-bert-2.0/snapshots/local/model.safetensors",
+        "hub/models--amphion--MaskGCT/snapshots/local/semantic_codec/model.safetensors",
+        "hub/models--funasr--campplus/snapshots/local/campplus_cn_common.bin",
+        "hub/models--nvidia--bigvgan_v2_22khz_80band_256x/snapshots/local/config.json",
+        "hub/models--nvidia--bigvgan_v2_22khz_80band_256x/snapshots/local/bigvgan_generator.pt"
+      ],
+      "version": "2.5.0",
+      "kind": "model"
+    }
+  ]
+}

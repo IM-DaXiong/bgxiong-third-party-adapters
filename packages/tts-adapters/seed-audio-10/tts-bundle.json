@@ -57,7 +57,11 @@
           },
           {
             "pointer": "/rate",
-            "support": "supported"
+            "support": "supported",
+            "numericRange": {
+              "min": 0.5,
+              "max": 2
+            }
           },
           {
             "pointer": "/watermark",
@@ -77,6 +81,14 @@
           },
           {
             "pointer": "/contentAttribution",
+            "support": "supported"
+          },
+          {
+            "pointer": "/voiceDesign/controlPrompt",
+            "support": "supported"
+          },
+          {
+            "pointer": "/reference/audio",
             "support": "supported"
           }
         ],

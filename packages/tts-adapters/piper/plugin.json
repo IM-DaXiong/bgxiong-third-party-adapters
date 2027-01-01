@@ -1,0 +1,49 @@
+{
+  "modelId": "piper",
+  "displayName": "Piper",
+  "vendor": "Piper",
+  "summary": "使用本机已授权的 ONNX 声库合成语音。",
+  "device": "cpu",
+  "entry": "piper-session.exe",
+  "files": [],
+  "speech": {
+    "schemaVersion": 1,
+    "outputMimeTypes": [
+      "audio/wav"
+    ],
+    "runtimeProfiles": [
+      {
+        "id": "cpu"
+      }
+    ],
+    "languages": [
+      "zh-CN",
+      "en-US"
+    ],
+    "modes": [
+      {
+        "mode": "plain",
+        "support": "supported"
+      }
+    ],
+    "fields": [
+      {
+        "pointer": "/text",
+        "support": "supported"
+      },
+      {
+        "pointer": "/mode",
+        "support": "supported"
+      },
+      {
+        "pointer": "/voiceId",
+        "support": "supported"
+      }
+    ]
+  },
+  "executable": {
+    "source": "code",
+    "path": "piper-session.exe"
+  },
+  "lifetime": "request"
+}

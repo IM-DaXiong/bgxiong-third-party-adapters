@@ -1,0 +1,75 @@
+{
+  "volume": {
+    "type": "number",
+    "minimum": 0.5,
+    "maximum": 2
+  },
+  "bit_rate": {
+    "type": "integer",
+    "enum": [
+      64000,
+      160000
+    ]
+  },
+  "custom_voice": {
+    "type": "boolean",
+    "readOnly": true
+  },
+  "enable_markdown_filter": {
+    "type": "boolean"
+  },
+  "instructions": {
+    "type": "array",
+    "items": {
+      "type": "string",
+      "pattern": "\\S"
+    }
+  },
+  "similarity_boost": {
+    "type": "boolean"
+  },
+  "fidelity_boost": {
+    "type": "boolean"
+  },
+  "dialect_boost": {
+    "type": "boolean"
+  },
+  "pronunciation_dictionary": {
+    "type": "object",
+    "required": [
+      "tone"
+    ],
+    "properties": {
+      "tone": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^.+/.+$"
+        }
+      }
+    },
+    "additionalProperties": false
+  },
+  "session_id": {
+    "type": "string",
+    "pattern": "\\S"
+  },
+  "silence_duration": {
+    "type": "integer",
+    "minimum": 0,
+    "maximum": 30000
+  },
+  "enable_inline_tag": {
+    "type": "boolean"
+  },
+  "text_normalization": {
+    "type": "boolean"
+  },
+  "max_length_to_filter_parenthesis": {
+    "type": "integer",
+    "minimum": 0
+  },
+  "enable_ssml": {
+    "type": "boolean"
+  }
+}

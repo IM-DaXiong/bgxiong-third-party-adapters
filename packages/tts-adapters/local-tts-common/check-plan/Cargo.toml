@@ -1,0 +1,15 @@
+[workspace]
+members = ["."]
+
+[package]
+name = "check-local-speech-plan"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+bgx-adapter-v2-validator = { path = "../../../../../bgxiong-adapter-sdk/crates/validator" }
+serde_json = "=1.0.149"
+
+[profile.dev]
+debug = 0

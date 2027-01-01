@@ -56,6 +56,9 @@ def capabilities(project, sdk, model, plugin, version, operations):
     config_ref = {"id": config_schema_id, "digest": hashlib.sha256(config_schema.encode()).hexdigest()}
     contract["configurationSchema"] = config_ref
     contract["schemas"].append({**config_ref, "schemaJson": config_schema})
+    if (project / "speech-schemas.json").is_file():
+        speech = load(project / "tts-bundle.json")["models"][0]
+        contract["schemas"].extend(check_extension_schemas(project, speech, plugin))
     contract["operations"] = [op for op in contract["operations"]
                               if operations.get(op["id"]) == op["version"]]
     if len(contract["operations"]) != len(operations):
@@ -133,6 +136,38 @@ def check_caps(args, stage, config, expected):
     print(f'{expected["pluginId"]}@{expected["pluginVersion"]}: caps verified')
 
 
+def check_extension_schemas(source, model, plugin):
+    """Embed every extension in the operation's SDK registry, including its exact digest."""
+    definitions = load(source / "speech-schemas.json")
+    declared = set()
+    records = []
+    for entry in model["speech"]["extensions"]:
+        key = entry["key"]
+        schema_id = f"https://bgxiong.local/vendor-adapter/v2/{plugin}/{key}.schema.json"
+        if entry["namespace"] != plugin or key in declared:
+            raise ValueError("Invalid extension identity")
+        declared.add(key)
+        encoded = json.dumps({"$schema": "https://json-schema.org/draft/2020-12/schema",
+                              "$id": schema_id, **definitions[key]}, separators=(",", ":"), allow_nan=False)
+        ref = {"id": schema_id, "digest": hashlib.sha256(encoded.encode("utf-8")).hexdigest()}
+        if ref != entry["schema"]:
+            raise ValueError(f"Extension digest mismatch: {schema_id}")
+        records.append({**ref, "schemaJson": encoded})
+    if declared != set(definitions):
+        raise ValueError("Orphan extension schemas")
+    catalog = model["voiceCatalog"]
+    policy = catalog["policy"]
+    if policy["defaultVoice"] not in {v["id"] for v in catalog["voices"]}:
+        raise ValueError("Default voice missing from the package")
+    fields = definitions
+    if fields[policy["customFlag"]].get("readOnly") is not True:
+        raise ValueError("Voice authorization marker must be read-only")
+    for key in policy["voiceExtensions"]:
+        if key not in fields:
+            raise ValueError(f"Missing voice extension: {key}")
+    return records
+
+
 def install_envelope(source, code):
     envelope = load(source / "installation/adapter-install.template.json")
     # Older clients reject unknown installation fields before binding a credential.
@@ -162,6 +197,7 @@ def build(args, code):
         info = load(source / "model-presentation.json")
         assert list(info) == [model]
         bundle, = load(source / "tts-bundle.json")["models"]
+        check_extension_schemas(source, bundle, plugin)
         assert bundle["modelId"] == model
         assert bundle["voiceCatalog"]["voices"] == load(source / "src/voices.json")
         if not workspace:

@@ -45,7 +45,11 @@
           },
           {
             "pointer": "/rate",
-            "support": "supported"
+            "support": "supported",
+            "numericRange": {
+              "min": 0.5,
+              "max": 2
+            }
           },
           {
             "pointer": "/outputPreference",
@@ -65,7 +69,11 @@
           },
           {
             "pointer": "/seed",
-            "support": "supported"
+            "support": "supported",
+            "numericRange": {
+              "min": 0,
+              "max": 65535
+            }
           }
         ],
         "references": {
@@ -75,7 +83,8 @@
             "audio/mp4"
           ],
           "durationMs": {
-            "max": 60000
+            "max": 60000,
+            "min": 5000
           }
         },
         "outputMimeTypes": [
@@ -87,63 +96,123 @@
         "extensions": [
           {
             "namespace": "local.bgx.qwen-audio-4-tts",
-            "key": "volume"
+            "key": "volume",
+            "schema": {
+              "id": "https://bgxiong.local/vendor-adapter/v2/local.bgx.qwen-audio-4-tts/volume.schema.json",
+              "digest": "bbadfbaf041e01c6bc0fe6dc70d1d460d997a3c479d50832245717a358005143"
+            }
           },
           {
             "namespace": "local.bgx.qwen-audio-4-tts",
-            "key": "bit_rate"
+            "key": "bit_rate",
+            "schema": {
+              "id": "https://bgxiong.local/vendor-adapter/v2/local.bgx.qwen-audio-4-tts/bit_rate.schema.json",
+              "digest": "f49ca1ee5f1801979187dd21b2f39b32e485c635999a470afba017e6774fe3e7"
+            }
           },
           {
             "namespace": "local.bgx.qwen-audio-4-tts",
-            "key": "custom_voice"
+            "key": "custom_voice",
+            "schema": {
+              "id": "https://bgxiong.local/vendor-adapter/v2/local.bgx.qwen-audio-4-tts/custom_voice.schema.json",
+              "digest": "7426d1d5954073b7c90e9c76c66d9d03d9b70175f2b0233ff995775b7335d42c"
+            }
           },
           {
             "namespace": "local.bgx.qwen-audio-4-tts",
-            "key": "enable_markdown_filter"
+            "key": "enable_markdown_filter",
+            "schema": {
+              "id": "https://bgxiong.local/vendor-adapter/v2/local.bgx.qwen-audio-4-tts/enable_markdown_filter.schema.json",
+              "digest": "d1f64369b6b4c763f882de2747e5e56560e6aa94c41cf251762a275c6040e94e"
+            }
           },
           {
             "namespace": "local.bgx.qwen-audio-4-tts",
-            "key": "duration"
+            "key": "duration",
+            "schema": {
+              "id": "https://bgxiong.local/vendor-adapter/v2/local.bgx.qwen-audio-4-tts/duration.schema.json",
+              "digest": "1afe2819c8df07a85fa5c1204700875690a0ab4b1b40c43a6f70764d1c697752"
+            }
           },
           {
             "namespace": "local.bgx.qwen-audio-4-tts",
-            "key": "pitch"
+            "key": "pitch",
+            "schema": {
+              "id": "https://bgxiong.local/vendor-adapter/v2/local.bgx.qwen-audio-4-tts/pitch.schema.json",
+              "digest": "f5575b3dcff5a066e61fb12595f5f69d2387838154edd95d7c8211eec1335ae4"
+            }
           },
           {
             "namespace": "local.bgx.qwen-audio-4-tts",
-            "key": "speaker_timbre"
+            "key": "speaker_timbre",
+            "schema": {
+              "id": "https://bgxiong.local/vendor-adapter/v2/local.bgx.qwen-audio-4-tts/speaker_timbre.schema.json",
+              "digest": "3b3b8a4f588803327ae6c32d8b1717dd7173d3072af0ff218cd1215a165d63d6"
+            }
           },
           {
             "namespace": "local.bgx.qwen-audio-4-tts",
-            "key": "speaker_prosody"
+            "key": "speaker_prosody",
+            "schema": {
+              "id": "https://bgxiong.local/vendor-adapter/v2/local.bgx.qwen-audio-4-tts/speaker_prosody.schema.json",
+              "digest": "a64fa4b12fae425f6ca3b6dd94795ca84d46512814a0c82a288360c478e418fd"
+            }
           },
           {
             "namespace": "local.bgx.qwen-audio-4-tts",
-            "key": "speech_mode"
+            "key": "speech_mode",
+            "schema": {
+              "id": "https://bgxiong.local/vendor-adapter/v2/local.bgx.qwen-audio-4-tts/speech_mode.schema.json",
+              "digest": "e2497be873378a9a06a2fbddd361551a6b5a21f860a2440dac64dac5f1122958"
+            }
           },
           {
             "namespace": "local.bgx.qwen-audio-4-tts",
-            "key": "enable_ssml"
+            "key": "enable_ssml",
+            "schema": {
+              "id": "https://bgxiong.local/vendor-adapter/v2/local.bgx.qwen-audio-4-tts/enable_ssml.schema.json",
+              "digest": "66690f6ea095f4eea9a28223a1fb2ae54cf856cf8dda9eb91eed5e7a77265c4b"
+            }
           },
           {
             "namespace": "local.bgx.qwen-audio-4-tts",
-            "key": "hot_fix"
+            "key": "hot_fix",
+            "schema": {
+              "id": "https://bgxiong.local/vendor-adapter/v2/local.bgx.qwen-audio-4-tts/hot_fix.schema.json",
+              "digest": "d6e97ad09c26c64df451215bcd3b3514736c6b101db4dba62a8aaaea296cf66a"
+            }
           },
           {
             "namespace": "local.bgx.qwen-audio-4-tts",
-            "key": "enable_llm_tn"
+            "key": "enable_llm_tn",
+            "schema": {
+              "id": "https://bgxiong.local/vendor-adapter/v2/local.bgx.qwen-audio-4-tts/enable_llm_tn.schema.json",
+              "digest": "e4bee9b833c399b324c1feb0b4b078a0d4893f061a520b9e56eb3ae2f394c4f1"
+            }
           },
           {
             "namespace": "local.bgx.qwen-audio-4-tts",
-            "key": "aigc_propagator"
+            "key": "aigc_propagator",
+            "schema": {
+              "id": "https://bgxiong.local/vendor-adapter/v2/local.bgx.qwen-audio-4-tts/aigc_propagator.schema.json",
+              "digest": "558fc222e9dd96f4241a015b14e5c41574099c23f411d564d47c08cdc2e885cd"
+            }
           },
           {
             "namespace": "local.bgx.qwen-audio-4-tts",
-            "key": "aigc_propagate_id"
+            "key": "aigc_propagate_id",
+            "schema": {
+              "id": "https://bgxiong.local/vendor-adapter/v2/local.bgx.qwen-audio-4-tts/aigc_propagate_id.schema.json",
+              "digest": "c67d82b320c81c0139a204d84c3ad1b9410e164da217d2673e0104c15f0f1706"
+            }
           },
           {
             "namespace": "local.bgx.qwen-audio-4-tts",
-            "key": "stream"
+            "key": "stream",
+            "schema": {
+              "id": "https://bgxiong.local/vendor-adapter/v2/local.bgx.qwen-audio-4-tts/stream.schema.json",
+              "digest": "796332698e7eca7445bb93eff9ea1f274b9136e12be870122ff8c563cc1dee80"
+            }
           }
         ]
       },
@@ -351,6 +420,54 @@
         "tags": {
           "quality": [],
           "fast": []
+        },
+        "policy": {
+          "defaultVoice": "longanhuan_v4",
+          "customFlag": "custom_voice",
+          "voiceExtensions": [
+            "speaker_timbre",
+            "speaker_prosody"
+          ],
+          "idSchema": {
+            "type": "string",
+            "pattern": "^qwen-audio-4-tts-[A-Za-z0-9_-]+$"
+          },
+          "voiceScheme": "qwen-tts",
+          "enrollVersion": 3,
+          "originSchema": {
+            "type": "string",
+            "pattern": "^https://[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\\.cn-beijing\\.maas\\.aliyuncs\\.com$",
+            "not": {
+              "const": "https://token-plan.cn-beijing.maas.aliyuncs.com"
+            }
+          },
+          "enrollSchema": {
+            "type": "object",
+            "required": [
+              "displayName",
+              "sampleAudio"
+            ],
+            "properties": {
+              "displayName": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9]{1,10}$"
+              },
+              "sampleAudio": {},
+              "schemaVersion": {
+                "const": 1
+              }
+            },
+            "additionalProperties": false
+          },
+          "requestsPerMinute": 180,
+          "sample": {
+            "minSampleRateHz": 16000,
+            "channels": [
+              1,
+              2
+            ],
+            "wavCodec": "pcm_s16le"
+          }
         }
       }
     }

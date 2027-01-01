@@ -1,0 +1,158 @@
+{
+  "modelId": "IndexTeam/IndexTTS-2.5",
+  "displayName": "IndexTTS-2.5",
+  "vendor": "IndexTeam",
+  "summary": "五种语言，支持说话人和情绪参考音、情绪向量与时长控制。",
+  "device": "gpu",
+  "entry": "server.py",
+  "files": [
+    "engine.py",
+    "requirements.txt",
+    "assets/default_spk_zh.wav",
+    "map_infer_kwargs.py",
+    "offline_cache.py",
+    "patch_torchaudio_save.py"
+  ],
+  "speech": {
+    "schemaVersion": 1,
+    "outputMimeTypes": [
+      "audio/wav"
+    ],
+    "runtimeProfiles": [
+      {
+        "id": "gpu"
+      }
+    ],
+    "languages": [
+      "zh",
+      "en",
+      "ja",
+      "es",
+      "ar"
+    ],
+    "emotionVector": {
+      "dimensions": 8
+    },
+    "references": {
+      "mimeTypes": [
+        "audio/wav",
+        "audio/flac",
+        "audio/mpeg",
+        "audio/ogg",
+        "audio/mp4"
+      ],
+      "requiresTranscript": false
+    },
+    "requirements": [
+      {
+        "mode": "reference_clone",
+        "field": "/reference/audio",
+        "reason": "model_requires_reference"
+      }
+    ],
+    "modes": [
+      {
+        "mode": "plain",
+        "support": "supported"
+      },
+      {
+        "mode": "reference_clone",
+        "support": "supported"
+      }
+    ],
+    "fields": [
+      {
+        "pointer": "/text",
+        "support": "supported"
+      },
+      {
+        "pointer": "/mode",
+        "support": "supported"
+      },
+      {
+        "pointer": "/language",
+        "support": "supported",
+        "values": [
+          "zh",
+          "en",
+          "ja",
+          "es",
+          "ar"
+        ]
+      },
+      {
+        "pointer": "/rate",
+        "support": "supported"
+      },
+      {
+        "pointer": "/rate/unit",
+        "support": "supported",
+        "values": [
+          "duration_ratio"
+        ]
+      },
+      {
+        "pointer": "/rate/value",
+        "support": "supported",
+        "numericRange": {
+          "min": 0.5,
+          "max": 2
+        }
+      },
+      {
+        "pointer": "/emotionControl/mode",
+        "support": "supported",
+        "values": [
+          "none",
+          "inherit_speaker",
+          "text",
+          "audio_reference",
+          "vector"
+        ]
+      },
+      {
+        "pointer": "/emotionControl/text",
+        "support": "supported"
+      },
+      {
+        "pointer": "/emotionControl/vector",
+        "support": "supported"
+      },
+      {
+        "pointer": "/emotionControl/audio",
+        "support": "supported"
+      },
+      {
+        "pointer": "/emotionControl/alpha",
+        "support": "supported"
+      },
+      {
+        "pointer": "/emotionControl/useRandom",
+        "support": "supported"
+      },
+      {
+        "pointer": "/emotionControl/intervalSilenceMs",
+        "support": "supported"
+      },
+      {
+        "pointer": "/emotionControl/maxTextTokensPerSegment",
+        "support": "supported"
+      },
+      {
+        "pointer": "/reference/audio",
+        "support": "supported"
+      }
+    ]
+  },
+  "executable": {
+    "source": "resource",
+    "resourceId": "python",
+    "path": "python/python.exe"
+  },
+  "args": [
+    "-B",
+    "-s",
+    "server.py"
+  ],
+  "lifetime": "resident"
+}

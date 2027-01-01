@@ -1,0 +1,8 @@
+# IndexTTS-2.5 inference stack (vendored wheel in wheelhouse · cp311 cu128)
+indextts==2.0.0
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+soundfile==0.13.1
+torchcodec==0.14.0
+pydantic==2.10.4
+huggingface-hub>=0.26.0

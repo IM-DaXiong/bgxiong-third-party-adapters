@@ -45,7 +45,11 @@
           },
           {
             "pointer": "/rate",
-            "support": "supported"
+            "support": "supported",
+            "numericRange": {
+              "min": 0.5,
+              "max": 2
+            }
           },
           {
             "pointer": "/outputPreference",
@@ -94,63 +98,123 @@
         "extensions": [
           {
             "namespace": "local.bgx.seed-tts-30",
-            "key": "volume"
+            "key": "volume",
+            "schema": {
+              "id": "https://bgxiong.local/vendor-adapter/v2/local.bgx.seed-tts-30/volume.schema.json",
+              "digest": "1e2e574275c73c830e6ba490017b4ca63bef34176b982e8631a7336b1569ce6a"
+            }
           },
           {
             "namespace": "local.bgx.seed-tts-30",
-            "key": "bit_rate"
+            "key": "bit_rate",
+            "schema": {
+              "id": "https://bgxiong.local/vendor-adapter/v2/local.bgx.seed-tts-30/bit_rate.schema.json",
+              "digest": "de49c5029184a63ab00f51ac00c8626393d3881b4d8df6b440e358a5d039d94b"
+            }
           },
           {
             "namespace": "local.bgx.seed-tts-30",
-            "key": "custom_voice"
+            "key": "custom_voice",
+            "schema": {
+              "id": "https://bgxiong.local/vendor-adapter/v2/local.bgx.seed-tts-30/custom_voice.schema.json",
+              "digest": "8693157bf6a068d8c873d47e755a3363a8eb76fbe53886cbcd253a2a4fdaeef1"
+            }
           },
           {
             "namespace": "local.bgx.seed-tts-30",
-            "key": "enable_markdown_filter"
+            "key": "enable_markdown_filter",
+            "schema": {
+              "id": "https://bgxiong.local/vendor-adapter/v2/local.bgx.seed-tts-30/enable_markdown_filter.schema.json",
+              "digest": "6e87f100412ba0e3fa38d8b8e9a09589c84c8ef7381b1d1b830861a863d7625e"
+            }
           },
           {
             "namespace": "local.bgx.seed-tts-30",
-            "key": "instructions"
+            "key": "instructions",
+            "schema": {
+              "id": "https://bgxiong.local/vendor-adapter/v2/local.bgx.seed-tts-30/instructions.schema.json",
+              "digest": "d095c41ee7cef23a8100053cfd7a1f2cd5cc5f48d161a66c412f79653d37cb74"
+            }
           },
           {
             "namespace": "local.bgx.seed-tts-30",
-            "key": "similarity_boost"
+            "key": "similarity_boost",
+            "schema": {
+              "id": "https://bgxiong.local/vendor-adapter/v2/local.bgx.seed-tts-30/similarity_boost.schema.json",
+              "digest": "57c84c112e8247746d3170699063c6cae505f9b44bf1e0a3311772adad2f99b2"
+            }
           },
           {
             "namespace": "local.bgx.seed-tts-30",
-            "key": "fidelity_boost"
+            "key": "fidelity_boost",
+            "schema": {
+              "id": "https://bgxiong.local/vendor-adapter/v2/local.bgx.seed-tts-30/fidelity_boost.schema.json",
+              "digest": "da205f0687067fae7bea9a67f0c9ba6725f430308e52b13f00ac688453d7ca28"
+            }
           },
           {
             "namespace": "local.bgx.seed-tts-30",
-            "key": "dialect_boost"
+            "key": "dialect_boost",
+            "schema": {
+              "id": "https://bgxiong.local/vendor-adapter/v2/local.bgx.seed-tts-30/dialect_boost.schema.json",
+              "digest": "da6658fbd2ccac563282f786ee176076db1ff9324d395fd700e60556e1890d86"
+            }
           },
           {
             "namespace": "local.bgx.seed-tts-30",
-            "key": "pronunciation_dictionary"
+            "key": "pronunciation_dictionary",
+            "schema": {
+              "id": "https://bgxiong.local/vendor-adapter/v2/local.bgx.seed-tts-30/pronunciation_dictionary.schema.json",
+              "digest": "5a867e23784ea2eb42086855c51043f777e1e4c742d8215130df5209cc16844d"
+            }
           },
           {
             "namespace": "local.bgx.seed-tts-30",
-            "key": "session_id"
+            "key": "session_id",
+            "schema": {
+              "id": "https://bgxiong.local/vendor-adapter/v2/local.bgx.seed-tts-30/session_id.schema.json",
+              "digest": "f844edb0e82f8293e7a72ecf8027bafc54ee18a2a21c4a285bdf3e2467f4827a"
+            }
           },
           {
             "namespace": "local.bgx.seed-tts-30",
-            "key": "silence_duration"
+            "key": "silence_duration",
+            "schema": {
+              "id": "https://bgxiong.local/vendor-adapter/v2/local.bgx.seed-tts-30/silence_duration.schema.json",
+              "digest": "b6c2653617f0104a850043b32132a41b2976c5419e3dba9fba1bf9b9ab411ff3"
+            }
           },
           {
             "namespace": "local.bgx.seed-tts-30",
-            "key": "enable_inline_tag"
+            "key": "enable_inline_tag",
+            "schema": {
+              "id": "https://bgxiong.local/vendor-adapter/v2/local.bgx.seed-tts-30/enable_inline_tag.schema.json",
+              "digest": "518c230524b12091f02013c5a6373657e3d412919cc1395696fbb427869e8dd0"
+            }
           },
           {
             "namespace": "local.bgx.seed-tts-30",
-            "key": "text_normalization"
+            "key": "text_normalization",
+            "schema": {
+              "id": "https://bgxiong.local/vendor-adapter/v2/local.bgx.seed-tts-30/text_normalization.schema.json",
+              "digest": "ed13e8175b26f0029a85b55a25fe3dbcd75e7f0a607062436fe00d9825812cb1"
+            }
           },
           {
             "namespace": "local.bgx.seed-tts-30",
-            "key": "max_length_to_filter_parenthesis"
+            "key": "max_length_to_filter_parenthesis",
+            "schema": {
+              "id": "https://bgxiong.local/vendor-adapter/v2/local.bgx.seed-tts-30/max_length_to_filter_parenthesis.schema.json",
+              "digest": "cb281bdb084215ce3a209b752bc7965725f5ea7a40bb98e300173c1a27bab7a0"
+            }
           },
           {
             "namespace": "local.bgx.seed-tts-30",
-            "key": "enable_ssml"
+            "key": "enable_ssml",
+            "schema": {
+              "id": "https://bgxiong.local/vendor-adapter/v2/local.bgx.seed-tts-30/enable_ssml.schema.json",
+              "digest": "b303476a143a48a96a5efd5ed8508f5116811f6b550ecf4735394a2dcf1e2b7d"
+            }
           }
         ],
         "languages": [
@@ -3660,6 +3724,76 @@
             "yawns",
             "sighs"
           ]
+        },
+        "policy": {
+          "defaultVoice": "multi_female_tuanzi_v3_uranus_bigtts",
+          "customFlag": "custom_voice",
+          "voiceExtensions": [],
+          "idSchema": {
+            "type": "string",
+            "minLength": 1
+          },
+          "voiceScheme": "seed-tts",
+          "enrollVersion": 4,
+          "originSchema": {
+            "const": "https://voice.cn-beijing.volces.com"
+          },
+          "enrollSchema": {
+            "type": "object",
+            "oneOf": [
+              {
+                "required": [
+                  "displayName"
+                ]
+              },
+              {
+                "required": [
+                  "speakerId"
+                ]
+              }
+            ],
+            "properties": {
+              "demoText": {
+                "type": "string",
+                "minLength": 4,
+                "maxLength": 300
+              }
+            }
+          },
+          "activation": {
+            "priceLabel": "后付费音色槽位",
+            "status": "trained",
+            "prepaidStatus": "prepaid",
+            "prepaidIdPrefix": "S_"
+          },
+          "designSchema": {
+            "type": "object",
+            "properties": {
+              "description": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "language": {
+                "enum": [
+                  "zh",
+                  "en"
+                ]
+              },
+              "design": {
+                "type": "object",
+                "properties": {
+                  "voiceId": {
+                    "pattern": "^S_.+"
+                  },
+                  "previewText": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 300
+                  }
+                }
+              }
+            }
+          }
         }
       }
     }

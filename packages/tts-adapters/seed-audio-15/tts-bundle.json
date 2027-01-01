@@ -57,7 +57,11 @@
           },
           {
             "pointer": "/rate",
-            "support": "supported"
+            "support": "supported",
+            "numericRange": {
+              "min": 0.5,
+              "max": 2
+            }
           },
           {
             "pointer": "/watermark",

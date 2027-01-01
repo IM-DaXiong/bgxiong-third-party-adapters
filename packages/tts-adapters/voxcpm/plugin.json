@@ -1,0 +1,121 @@
+{
+  "modelId": "openbmb/VoxCPM2",
+  "displayName": "VoxCPM2",
+  "vendor": "OpenBMB",
+  "summary": "支持声音设计、参考克隆、续写与风格控制。",
+  "device": "gpu",
+  "entry": "server.py",
+  "files": [
+    "engine.py",
+    "requirements.txt"
+  ],
+  "speech": {
+    "schemaVersion": 1,
+    "outputMimeTypes": [
+      "audio/wav"
+    ],
+    "runtimeProfiles": [
+      {
+        "id": "gpu"
+      }
+    ],
+    "extensions": [
+      {
+        "namespace": "local.tts.voxcpm",
+        "key": "cfgValue",
+        "label": "引导强度"
+      },
+      {
+        "namespace": "local.tts.voxcpm",
+        "key": "inferenceTimesteps",
+        "label": "推理步数"
+      },
+      {
+        "namespace": "local.tts.voxcpm",
+        "key": "denoiseReference",
+        "label": "参考音降噪"
+      }
+    ],
+    "references": {
+      "mimeTypes": [
+        "audio/wav",
+        "audio/flac",
+        "audio/mpeg",
+        "audio/ogg",
+        "audio/mp4"
+      ],
+      "requiresTranscript": false
+    },
+    "requirements": [
+      {
+        "mode": "reference_clone",
+        "field": "/reference/audio",
+        "reason": "model_requires_reference"
+      }
+    ],
+    "modes": [
+      {
+        "mode": "plain",
+        "support": "supported"
+      },
+      {
+        "mode": "voice_design",
+        "support": "supported"
+      },
+      {
+        "mode": "reference_clone",
+        "support": "supported"
+      }
+    ],
+    "fields": [
+      {
+        "pointer": "/text",
+        "support": "supported"
+      },
+      {
+        "pointer": "/mode",
+        "support": "supported"
+      },
+      {
+        "pointer": "/voiceDesign/controlPrompt",
+        "support": "supported"
+      },
+      {
+        "pointer": "/reference/promptText",
+        "support": "supported"
+      },
+      {
+        "pointer": "/reference/styleControl",
+        "support": "supported"
+      },
+      {
+        "pointer": "/emotionControl/mode",
+        "support": "supported",
+        "values": [
+          "none",
+          "inherit_speaker",
+          "text"
+        ]
+      },
+      {
+        "pointer": "/emotionControl/text",
+        "support": "supported"
+      },
+      {
+        "pointer": "/reference/audio",
+        "support": "supported"
+      }
+    ]
+  },
+  "executable": {
+    "source": "resource",
+    "resourceId": "python",
+    "path": "python/python.exe"
+  },
+  "args": [
+    "-B",
+    "-s",
+    "server.py"
+  ],
+  "lifetime": "resident"
+}

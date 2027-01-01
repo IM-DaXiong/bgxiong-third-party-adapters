@@ -1,0 +1,15 @@
+{
+  "cfgValue": {
+    "type": "number",
+    "default": 2.0
+  },
+  "inferenceTimesteps": {
+    "type": "integer",
+    "minimum": 1,
+    "default": 10
+  },
+  "denoiseReference": {
+    "type": "boolean",
+    "default": false
+  }
+}

@@ -1,17 +1,46 @@
 {
   "schemaVersion": 1,
-  "packageId": "local.tts.voxcpm",
-  "version": "1.0.0-a",
+  "revision": "2.0.16",
   "resources": [
     {
-      "id": "voxcpm2_checkpoints",
-      "kind": "huggingface_repo",
-      "repoId": "openbmb/VoxCPM2"
+      "id": "python-windows-x64",
+      "resourceId": "archive/b9f9d17a11944c13a3a2798c8b48ec861b2f10710dc345094f567beed4271427",
+      "sha256": "b9f9d17a11944c13a3a2798c8b48ec861b2f10710dc345094f567beed4271427",
+      "bytes": 45928901,
+      "target": "python",
+      "version": "3.12.13-20260310",
+      "kind": "runtime",
+      "requiredFiles": [
+        "python/python.exe",
+        "python/python312.dll",
+        "python/Lib/venv/__init__.py",
+        "python/Lib/ensurepip/__init__.py"
+      ]
     },
     {
       "id": "pip_voxcpm2",
-      "kind": "pip_requirements",
-      "file": "companion/requirements.txt"
+      "resourceId": "archive/3b90117d027b22d5a0a10a4cfa7cc4badb357801a0b07e73f127cb3d99a77d71",
+      "sha256": "3b90117d027b22d5a0a10a4cfa7cc4badb357801a0b07e73f127cb3d99a77d71",
+      "bytes": 375514302,
+      "target": "wheelhouse",
+      "requiredFiles": [
+        "voxcpm-2.0.3-py3-none-any.whl"
+      ],
+      "version": "2.0.7",
+      "kind": "dependency"
+    },
+    {
+      "id": "voxcpm2_checkpoints",
+      "resourceId": "archive/997cf30b6d9836defbd8c42eabe2dd5f86e71378838079e9ade09dbf3c0935b0",
+      "sha256": "997cf30b6d9836defbd8c42eabe2dd5f86e71378838079e9ade09dbf3c0935b0",
+      "bytes": 3975447953,
+      "target": "checkpoints",
+      "requiredFiles": [
+        "config.json",
+        "model.safetensors"
+      ],
+      "version": "2.0.7",
+      "kind": "model"
     }
   ]
 }
