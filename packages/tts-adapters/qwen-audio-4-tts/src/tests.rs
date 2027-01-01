@@ -132,3 +132,38 @@ fn voice_controls() {
     )
     .is_err());
 }
+
+#[test]
+fn language_codes() {
+    let mut p = sample();
+    assert!(synthesize(&p).unwrap().body["input"].get("language_hints").is_none());
+    for code in ["zh", "en", "zh-sh", "zh-yue", "zh-cmn-tw", "en-gb", "ja", "crs"] {
+        p["language"] = json!(code);
+        assert_eq!(
+            synthesize(&p).unwrap().body["input"]["language_hints"],
+            json!([code])
+        );
+    }
+    for bad in ["auto", "zh-CN", "上海话", "xx", "ZH"] {
+        p["language"] = json!(bad);
+        match synthesize(&p) {
+            Err(err) => {
+                assert_eq!(err.0, "INVALID_INPUT");
+                assert!(err.1.contains("语言"));
+            }
+            Ok(_) => panic!("invalid language accepted: {bad}"),
+        }
+    }
+    let bundle: Value = serde_json::from_str(include_str!("../tts-bundle.json")).unwrap();
+    let declared: Vec<&str> = bundle["models"][0]["speech"]["languages"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|v| v.as_str().unwrap())
+        .collect();
+    assert_eq!(declared, crate::map::LANGUAGES.to_vec());
+    assert_eq!(declared.len(), 178);
+    assert!(bundle["models"][0]["speech"]["references"]["durationMs"]
+        .get("min")
+        .is_none());
+}

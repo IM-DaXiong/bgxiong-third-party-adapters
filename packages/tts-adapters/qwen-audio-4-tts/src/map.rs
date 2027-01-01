@@ -42,6 +42,33 @@ fn instruction_size(s: &str) -> usize {
         })
         .sum()
 }
+/// Official language_hints codes for qwen-audio-4-tts (voice list, checked 2027-01-01).
+pub(crate) const LANGUAGES: &[&str] = &[
+    "en", "zh", "zh-ha", "zh-qd", "zh-nj", "zh-tj", "zh-nan", "zh-yue",
+    "zh-wz", "zh-hn", "zh-sc", "zh-sz", "zh-jn", "zh-shan", "zh-ne", "zh-yn",
+    "zh-ah", "zh-cq", "zh-hz", "zh-sh", "zh-hb", "zh-jx", "zh-sx", "zh-he",
+    "zh-gs", "zh-nx", "zh-cmn-tw", "zh-cmn-abc", "zh-cmn-hk", "zh-cmn-gx", "zh-yue-hk", "en-us",
+    "en-gb", "es-mx", "hi", "ca", "nl", "he", "uk", "ka",
+    "az", "si", "te", "ceb", "be", "my", "sq", "km",
+    "iu", "ml", "af", "pt-br", "id", "fil", "kk", "pt",
+    "sr", "ru", "tr", "mn", "ta", "la", "mg", "gn",
+    "it", "hy", "ig", "mt", "crh", "min", "kg", "de",
+    "ltg", "bug", "ht", "ilo", "pag", "ja", "ak", "ban",
+    "es", "ny", "nso", "bem", "fuv", "ss", "kab", "bjn",
+    "ki", "st", "sw", "dyu", "ace", "azj", "eu", "als",
+    "uzn", "rw", "lus", "prs", "pes", "gl", "so", "arz",
+    "sd", "fr", "ba", "am", "ckb", "azb", "pbt", "ar",
+    "ky", "mai", "hne", "awa", "mag", "or", "ug", "ti",
+    "gu", "kn", "bn", "pa", "ks", "as", "khk", "bho",
+    "ne", "mni", "mr", "sn", "kok", "sat", "vi", "kam",
+    "ko", "jv", "ha", "ln", "mi", "yo", "ast", "wo",
+    "cy", "ms", "ur", "lg", "oc", "th", "tg", "dz",
+    "lv", "sl", "is", "lt", "bg", "sk", "fi", "cs",
+    "et", "hu", "sv", "bs", "no", "hr", "pl", "lb",
+    "el", "da", "zu", "su", "ga", "mk", "lo", "fa",
+    "ro", "crs",
+];
+
 pub fn synthesize(input: &Value) -> Result<Synthesis, Failure> {
     let (body_text, captions) = basic(input)?;
     let e = extensions(
@@ -86,7 +113,14 @@ pub fn synthesize(input: &Value) -> Result<Synthesis, Failure> {
     )?;
     let mut body = json!({"text":body_text,"voice":id,"format":fmt,"sample_rate":rate});
     if input.get("language").is_some() {
-        body["language_hints"] = json!([language(input, "")?])
+        let code = language(input, "")?;
+        if !LANGUAGES.contains(&code.as_str()) {
+            return Err((
+                "INVALID_INPUT",
+                "语言代码不在千问 Qwen-Audio-4-TTS 支持的语言、方言和口音列表中，请从语言列表中选择".into(),
+            ));
+        }
+        body["language_hints"] = json!([code])
     }
     for k in ["speaker_timbre", "speaker_prosody"] {
         if e.get(k).is_some() {
